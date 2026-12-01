@@ -1,0 +1,205 @@
+/* Kinds, verdicts, the panel sheet and the item frame (2026-10-05, GUI brief).
+   A chip or a pill sets only --h and --s from a table row (src/shared/kinds.ts,
+   src/webview/panels/panels.ts); every colour below is derived from them and
+   from the theme's lightness tokens, so a new kind or panel is one row. */
+
+:root {
+  /* text, fill and border lightness for chips and pills, dark theme */
+  --l-fg: 78%; --l-fill: 50%; --a-fill: 0.14; --l-bd: 60%; --a-bd: 0.45; --l-vfg: 76%;
+}
+/* Light: both the explicit attribute and the OS preference (with no
+   attribute) set them. Scoping the override to only one of the two left
+   chips unreadable in the brief's first mock. Text at 25%, not the brief's
+   30%: at 30% the teal process chip measured 4.09:1 on its fill, under the
+   4.5:1 its own acceptance test asks (test/e2e/gui-design.spec.ts). */
+:root[data-theme="light"] { --l-fg: 25%; --l-fill: 50%; --a-fill: 0.12; --l-bd: 40%; --a-bd: 0.45; --l-vfg: 27%; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { --l-fg: 25%; --l-fill: 50%; --a-fill: 0.12; --l-bd: 40%; --a-bd: 0.45; --l-vfg: 27%; }
+}
+
+/* ── chip: a reference to a code object ─────────────────────────────────── */
+.vg-chip {
+  --h: 220; --s: 22%;
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 4px;
+  border-radius: 6px; font: var(--fs-12)/1.7 var(--font-mono); white-space: nowrap;
+  vertical-align: baseline; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  color: hsl(var(--h) var(--s) var(--l-fg));
+  background: hsl(var(--h) var(--s) var(--l-fill) / var(--a-fill));
+  border: 1px solid hsl(var(--h) var(--s) var(--l-bd) / var(--a-bd));
+  cursor: default;
+}
+.vg-chip[data-dashed="true"] { border-style: dashed; }
+.vg-chip[role="button"] { cursor: pointer; }
+.vg-chip[role="button"]:hover { border-color: hsl(var(--h) var(--s) var(--l-fg)); }
+.vg-chip[role="button"]:focus-visible { outline: 2px solid hsl(var(--h) var(--s) var(--l-fg)); outline-offset: 1px; }
+.vg-chip svg { flex: none; opacity: 0.9; }
+/* 2026-10-19 — a chip that toggles into a rule's scope (rules/ScopePicker.tsx):
+   picked = a stronger fill and the full-strength border; the count is how many
+   threads that chip alone reaches */
+.vg-scope-chip { cursor: pointer; font-size: var(--fs-12); }
+.vg-scope-chip:hover { border-color: hsl(var(--h) var(--s) var(--l-fg)); }
+.vg-scope-chip:focus-visible { outline: 2px solid hsl(var(--h) var(--s) var(--l-fg)); outline-offset: 1px; }
+.vg-scope-chip[aria-pressed="true"] { background: hsl(var(--h) var(--s) var(--l-fill) / calc(var(--a-fill) * 2.5)); border-color: hsl(var(--h) var(--s) var(--l-fg)); }
+.vg-scope-chip .vg-scope-label { overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+.vg-scope-chip .vg-scope-n { color: var(--text-muted); font-size: var(--fs-11); }
+
+/* ── verdict: a judgement, a different shape ────────────────────────────── */
+.vg-verdict {
+  --h: 220; --s: 15%;
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px;
+  font: 600 var(--fs-11)/1.8 var(--font-ui); letter-spacing: 0.02em; white-space: nowrap;
+  color: hsl(var(--h) var(--s) var(--l-vfg));
+  background: hsl(var(--h) var(--s) var(--l-fill) / var(--a-fill));
+  border: 1px solid transparent;
+}
+.vg-verdict::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.vg-verdict[data-dashed="true"] { background: none; border: 1px dashed hsl(var(--h) var(--s) var(--l-bd) / 0.7); }
+button.vg-verdict { cursor: pointer; }
+button.vg-verdict[aria-pressed="true"] { border-color: hsl(var(--h) var(--s) var(--l-vfg)); }
+
+/* ── the panel sheet ────────────────────────────────────────────────────── */
+/* 2026-10-08 (Ben: "remove multi colour — keep in theme with the app"): every
+   panel is the app's own surface; the panels are told apart by their title
+   and icon, the colour stays with the chips. A selected tab or section is a
+   neutral highlight, never a hue. */
+/* Inside a panel, only the chips, the pills and the operation words carry
+   colour (Ben, same day: "just the chips and the bubble around the core
+   terminology"). Every panel colours its prose, borders and icons through the
+   accent tokens, so the sheet redefines those tokens as neutral — one rule
+   instead of one edit per panel — and gives the real ones back inside the
+   bubbles. A custom property resolves where it is declared, so these hold the
+   theme's real accents (dark or light) for the bubbles to restore. Errors stay
+   red: a refusal must stand out. */
+:root { --keep-thread: var(--accent-thread); --keep-warning: var(--accent-warning); --keep-chat: var(--accent-chat); --keep-proposed: var(--proposed-border); }
+.vg-sheet {
+  --accent-thread: var(--text-secondary);
+  --accent-warning: var(--text-secondary);
+  --accent-chat: var(--text-secondary);
+  --proposed-border: var(--border-edge);
+}
+/* + .vg-keep-accent (2026-10-16): a decision waiting for the person — the Agent
+   Manager's "Claude asks you" card and its waiting status — is such a bubble too */
+.vg-sheet .vg-chip, .vg-sheet .vg-verdict, .vg-sheet .vg-op, .vg-sheet .vg-keep-accent {
+  --accent-thread: var(--keep-thread); --accent-warning: var(--keep-warning); --accent-chat: var(--keep-chat); --proposed-border: var(--keep-proposed);
+}
+.vg-sheet-scrim { position: fixed; inset: 0; z-index: 1148; background: hsl(222 40% 2% / 0.5); }
+.vg-sheet {
+  --sel: color-mix(in oklab, var(--text-primary) 10%, transparent);
+  --hov: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  position: fixed; z-index: 1149; box-sizing: border-box;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(1100px, 92vw); height: min(820px, 88vh);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 14px;
+  background: var(--bg-node);
+  border: 1px solid var(--border-edge);
+  box-shadow: 0 24px 80px hsl(222 40% 2% / 0.55);
+  color: var(--text-primary); font-family: var(--font-ui);
+}
+/* Docked: beside the graph, at the old drawers' layer, so a node's tooltip
+   and the canvas's own popovers still draw over it. */
+.vg-sheet[data-docked="true"] {
+  left: auto; right: 16px; transform: none; top: var(--vg-toolbar-bottom, 56px); z-index: 60;
+  width: min(520px, 92vw); height: calc(100vh - var(--vg-toolbar-bottom, 56px) - 16px);
+}
+.vg-sheet-head {
+  display: flex; align-items: center; gap: 8px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border-edge);
+}
+.vg-sheet-head b { font-size: var(--fs-16); }
+.vg-sheet-head .vg-sheet-sub { color: var(--text-muted); font-size: var(--fs-12); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vg-sheet-head .vg-grow { flex: 1; }
+.vg-sheet-btn {
+  display: inline-flex; align-items: center; gap: 4px; background: none; border: 1px solid transparent;
+  color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 6px; font: var(--fs-12) var(--font-ui);
+}
+.vg-sheet-btn:hover { color: var(--text-primary); border-color: var(--border-edge); }
+.vg-switcher { display: flex; gap: 4px; padding: 8px 20px; border-bottom: 1px solid var(--border-edge); flex-wrap: wrap; }
+.vg-switcher button {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 12px; border-radius: 8px; font: var(--fs-12) var(--font-ui); cursor: pointer;
+  color: var(--text-secondary); background: none; border: 1px solid transparent;
+}
+.vg-switcher button:hover { color: var(--text-primary); background: var(--hov); }
+.vg-switcher button[aria-selected="true"] { color: var(--text-primary); background: var(--sel); border-color: var(--border-edge); }
+.vg-switcher .vg-badge { font-weight: 600; color: var(--text-primary); }
+.vg-sheet-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 0; }
+.vg-sheet-body[data-nav="none"] { grid-template-columns: minmax(0, 1fr); }
+.vg-sheet-nav { border-right: 1px solid var(--border-edge); padding: 12px 8px; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+.vg-sheet-nav button {
+  display: flex; justify-content: space-between; gap: 8px; text-align: left; background: none; border: none; cursor: pointer;
+  color: var(--text-secondary); padding: 4px 12px; border-radius: 6px; font: var(--fs-13) var(--font-ui);
+}
+.vg-sheet-nav button:hover { background: var(--hov); color: var(--text-primary); }
+.vg-sheet-nav button[aria-current="true"] { background: var(--sel); color: var(--text-primary); }
+.vg-sheet-nav button i { font-style: normal; color: var(--text-muted); font-size: var(--fs-12); }
+.vg-sheet-content { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; overflow: auto; min-width: 0; }
+/* 2026-10-19 — a docked sheet is 520px: a 200px nav column left its content
+   ~260px (the rule form's scope chips wrapped one per line). Docked, the nav is
+   a wrapping row on top, as on a narrow screen. */
+.vg-sheet[data-docked="true"] .vg-sheet-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.vg-sheet[data-docked="true"] .vg-sheet-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-edge); }
+.vg-sheet[data-docked="true"] .vg-sheet-content { padding: 12px 16px; }
+@media (max-width: 760px) {
+  .vg-sheet-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .vg-sheet-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-edge); }
+  .vg-sheet-head { flex-wrap: wrap; padding: 12px 16px; }
+  .vg-switcher { padding: 8px 16px; }
+  .vg-sheet-content { padding: 12px 16px; }
+}
+
+/* ── the item frame ─────────────────────────────────────────────────────── */
+.vg-item { border: 1px solid var(--border-edge); border-radius: 10px; background: color-mix(in oklab, var(--bg-canvas) 35%, var(--bg-node)); min-width: 0; }
+/* 2026-10-16 — a proposal waiting for a person reads as one at a glance: dashed,
+   in the real proposed accent (the sheet neutralises the token; --keep-* holds it) */
+.vg-item-proposed { border-style: dashed; border-color: color-mix(in oklab, var(--keep-warning) 55%, transparent); }
+.vg-item-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+.vg-item-head .vg-item-name { font-weight: 600; font-size: var(--fs-13); }
+.vg-item-head .vg-grow { flex: 1; }
+.vg-item ul { margin: 0; padding: 0 12px 8px; list-style: none; display: grid; gap: 4px; }
+.vg-item li {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: baseline;
+  font-size: var(--fs-13); color: var(--text-secondary); line-height: 1.6;
+}
+.vg-item li > b { font: 600 var(--fs-11)/1.9 var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+/* 2026-10-21 (Ben: "do not truncate text for rules and like things"): a bullet
+   shows its whole text; the frame stays concise by its bullet and chip caps */
+.vg-item li > span { overflow-wrap: anywhere; }
+.vg-item details { border-top: 1px dashed var(--border-edge); padding: 8px 12px; font-size: var(--fs-12); color: var(--text-muted); }
+.vg-item details summary { cursor: pointer; color: var(--text-secondary); }
+.vg-item details p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.vg-item-acts { display: flex; gap: 8px; padding: 0 12px 12px; flex-wrap: wrap; }
+.vg-btn {
+  font: 600 var(--fs-12)/1 var(--font-ui); padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border-edge); color: var(--text-primary); background: var(--bg-node);
+}
+.vg-btn { display: inline-flex; align-items: center; gap: 4px; transition: background var(--motion-hover-dur) var(--motion-hover-ease), border-color var(--motion-hover-dur) var(--motion-hover-ease); }
+.vg-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--text-primary) 8%, var(--bg-node)); }
+.vg-btn:active:not(:disabled) { background: color-mix(in oklab, var(--text-primary) 14%, var(--bg-node)); }
+.vg-btn:disabled { opacity: 0.5; cursor: default; }
+/* the yes / no of a decision: the app's accent and a plain outline, no fills */
+.vg-btn[data-tone="go"] { border-color: color-mix(in oklab, var(--accent-thread) 70%, transparent); }
+.vg-btn[data-tone="no"] { color: var(--text-secondary); }
+.vg-queue { border: 1px solid var(--border-edge); border-radius: 10px; padding: 12px; display: grid; gap: 12px; }
+.vg-queue > b { font-size: var(--fs-13); }
+.vg-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font: var(--fs-12)/1.5 var(--font-mono); padding: 0 12px 8px; }
+.vg-diff > div { padding: 8px; border-radius: 6px; overflow-wrap: anywhere; min-width: 0; }
+.vg-diff > div > small { display: block; font: 600 var(--fs-11) var(--font-ui); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.vg-diff .vg-was { background: color-mix(in oklab, var(--accent-error) 10%, transparent); }
+.vg-diff .vg-now { background: color-mix(in oklab, var(--keep-thread) 12%, transparent); }
+.vg-score { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .vg-item li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .vg-diff { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── op: a processing word (src/shared/operations.json) ─────────────────── */
+/* What a box DOES, not a reference: a rounded pill in the word's accent, its
+   icon first. Set --a to the word's accent token. */
+.vg-op {
+  --a: var(--accent-thread);
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; border-radius: 999px;
+  font: 600 var(--fs-11)/1.8 var(--font-ui); white-space: nowrap; color: var(--a);
+  background: color-mix(in oklab, var(--a) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--a) 45%, transparent);
+}
+.vg-op[data-project=true] { border-style: dashed; }

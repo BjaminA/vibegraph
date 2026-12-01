@@ -1,0 +1,8 @@
+{
+  "slug": "job-3",
+  "title": "Role 3",
+  "status": "closed",
+  "employer": {
+    "ref": "initech"
+  }
+}

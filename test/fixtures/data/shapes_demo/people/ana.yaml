@@ -1,0 +1,4 @@
+$schema: https://example.test/schemas/person.json
+id: ana
+name: Person ana
+team: alpha

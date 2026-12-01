@@ -1,0 +1,8 @@
+Users need a display name that is separate from their login.
+
+Today a user only has a login, which is what we show everywhere, and people want to be shown as "Ada Lovelace" rather than "ada". Give users a display name:
+
+- add a migration for it and update the user model, so a user can be created with a display name and read back with it;
+- a user created without one should get their login as their display name.
+
+Add tests for it.

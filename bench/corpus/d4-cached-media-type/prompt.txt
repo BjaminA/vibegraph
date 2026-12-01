@@ -1,0 +1,12 @@
+`c.req.formData()` fails when the body has already been read through another accessor:
+
+    app.post('/', async (c) => {
+      const raw = await c.req.text() // e.g. verify a signature first
+      const form = await c.req.formData() // TypeError: Content-Type was not one of ...
+    })
+
+`HonoRequest` caches the body so that it can be read through more than one representation, but the fallback that rebuilds a body from an already cached representation loses the request's media type. For an `application/x-www-form-urlencoded` or `multipart/form-data` request the second call throws, even though the bytes are still available. `c.req.parseBody()` is not affected, so the same app behaves differently depending on which accessor it used. `c.req.blob()` shows the same loss: after `c.req.text()` on a form request the blob's `type` is `text/plain;charset=utf-8`, and after `c.req.arrayBuffer()` it is empty, where it should be the request's Content-Type.
+
+Keep the request's media type when reusing a cached body, so `formData()` works after `text()`, `arrayBuffer()`, `bytes()` and `blob()`, for both form encodings, and `blob()` after `text()` or `arrayBuffer()` reports the request's Content-Type. What is already cached must still come back unchanged.
+
+Add tests for it.

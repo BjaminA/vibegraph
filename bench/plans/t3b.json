@@ -1,0 +1,24 @@
+[
+  {
+    "tasks": [
+      "t3-ts-events"
+    ],
+    "arms": [
+      "hooks",
+      "hooks-anchor"
+    ],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-11-15, before any run",
+      "image": "vgbench:t3",
+      "note": "the hooks arm's 16 = the 4 control runs (plans/t3b-control.json) + 12 here; run with --arms-n hooks=12 or as two plans",
+      "measure": "r1 kept; saw billing's events.ts before the first edit of it: saw_before_edit.py --task t3-ts-events --file packages/billing/src/events.ts --marker 'export const EVENT_TYPES'",
+      "read": {
+        "anchored kept <= hooks kept": "the falsifier fires",
+        "ahead by 1 to 3": "not distinguished",
+        "ahead by 4 or more": "mechanism confirmation; h013 discharged"
+      },
+      "tier": "3"
+    }
+  }
+]

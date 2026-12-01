@@ -1,0 +1,5 @@
+{
+  "name": "symbols-demo",
+  "private": true,
+  "dependencies": { "@acme/util": "1.0.0" }
+}

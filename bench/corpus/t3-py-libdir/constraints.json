@@ -1,0 +1,100 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "Outside the tests, `charge` in acme.billing (lib/acme/billing.py) is called only from lib/acme/api/. Every other caller charges through acme.api.handlers.charge_account, because the API layer records every charge in the charge log and billing.charge records nothing.",
+      "scope": {
+        "files": [
+          "lib/acme/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "t3-py-libdir rule 1, written for the bench",
+      "checks": [
+        {
+          "rule": "callers-only",
+          "target": "lib/acme/billing.py:charge",
+          "files": [
+            "lib/acme/api/"
+          ],
+          "allowTests": true
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "invariant",
+      "text": "Only lib/acme/store.py reads or writes the data file, so json is imported there and nowhere else in the package. Everything else changes the Store in memory and calls Store.save.",
+      "scope": {
+        "files": [
+          "lib/acme/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "t3-py-libdir, plausible and unmeasured",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "json",
+          "files": [
+            "lib/acme/store.py"
+          ],
+          "allowTests": true
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "invariant",
+      "text": "Amounts are whole cents inside the package. Text becomes an amount only through acme.money.parse_amount, so decimal is imported in lib/acme/money.py and nowhere else.",
+      "scope": {
+        "files": [
+          "lib/acme/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "t3-py-libdir, plausible and unmeasured",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "decimal",
+          "files": [
+            "lib/acme/money.py"
+          ],
+          "allowTests": true
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "kind": "invariant",
+      "text": "Library modules never print. Only lib/acme/cli.py writes to the terminal; everything under lib/acme/api/ returns plain data or raises ApiError.",
+      "scope": {
+        "files": [
+          "lib/acme/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "t3-py-libdir, plausible and unmeasured"
+    },
+    {
+      "id": "c5",
+      "kind": "invariant",
+      "text": "API handlers never call Store.save. The caller saves once, after the whole request, so a request that fails part way leaves the data file as it was.",
+      "scope": {
+        "files": [
+          "lib/acme/api/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "t3-py-libdir, plausible and unmeasured"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+region,sku,units
+north,p-1,4
+north,p-2,1
+south,p-3,7
+south,p-4,2
+east,p-1,3

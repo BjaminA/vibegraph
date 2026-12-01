@@ -1,0 +1,12 @@
+When an output guardrail trips on a final output that came straight from a tool (`tool_use_behavior="stop_on_first_tool"` and the like), the run raises `OutputGuardrailTripwireTriggered` and keeps the tool call in history with a fixed placeholder, "Output withheld by an output guardrail.", in place of the rejected output. Teams with localised or branded products want to choose that text.
+
+Please add a `RunConfig` option for it, `output_guardrail_blocked_message`:
+
+- It takes a non-empty string, or a synchronous formatter. `None`, the default, keeps today's text.
+- A formatter is called with an `OutputGuardrailBlockedMessageArgs` dataclass with the fields `default_message` (today's text), `guardrail_name`, `agent` and `run_context`. It never receives the rejected output or the guardrail's `output_info`. The callable's type is `OutputGuardrailBlockedMessageFormatter`.
+- If a formatter raises, or returns anything other than a non-empty string (`None`, an empty string, a non-string, an awaitable), the run uses today's text.
+- `RunConfig` refuses a bad value when it is constructed: an empty string is a `ValueError`, a value that is neither a string, a callable nor `None` is a `TypeError`, and an `async def` formatter is a `TypeError`. Each message names `output_guardrail_blocked_message`.
+
+The chosen text takes the place of the placeholder in the saved session history (and so in what the model is sent on the next turn) and in the `agent_output` of the guardrail result on the tripwire exception.
+
+Add tests for what you build.

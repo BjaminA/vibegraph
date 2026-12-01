@@ -1,0 +1,76 @@
+{"n": 1, "verdict": "NOT", "why": "Module doc describing opt-in scope of the service"}
+{"n": 2, "verdict": "NOT", "why": "Commit record of a past fix"}
+{"n": 3, "verdict": "RULE", "why": "Codex tool must always stream so on_stream callbacks work"}
+{"n": 4, "verdict": "RULE", "why": "States invariant: held checkpoint on different Session must fail at boot"}
+{"n": 5, "verdict": "NOT", "why": "User-facing documentation (Korean translation)"}
+{"n": 6, "verdict": "NOT", "why": "Commit subject, record of past change"}
+{"n": 7, "verdict": "NOT", "why": "Commit description of how a helper works"}
+{"n": 8, "verdict": "NOT", "why": "PR checklist, process"}
+{"n": 9, "verdict": "NOT", "why": "User-facing API documentation"}
+{"n": 10, "verdict": "NOT", "why": "Record of past behaviour"}
+{"n": 11, "verdict": "NOT", "why": "Explains why sanitizing is needed; no obligation"}
+{"n": 12, "verdict": "RULE", "why": "pop_item must target the branch at call time despite concurrent switch"}
+{"n": 13, "verdict": "RULE", "why": "Behavioural requirement pinned by test: explicit limit overrides settings"}
+{"n": 14, "verdict": "NOT", "why": "User-facing documentation of session behaviour"}
+{"n": 15, "verdict": "NOT", "why": "Describes a storage limitation"}
+{"n": 16, "verdict": "NOT", "why": "Describes why serializer exists"}
+{"n": 17, "verdict": "RULE", "why": "Behavioural requirement: no usage reinsert for removed turn"}
+{"n": 18, "verdict": "NOT", "why": "Explains a code branch"}
+{"n": 19, "verdict": "NOT", "why": "User-facing documentation of client support"}
+{"n": 20, "verdict": "NOT", "why": "Explains which branch handles case-only paths"}
+{"n": 21, "verdict": "NOT", "why": "User-facing documentation of ownership semantics"}
+{"n": 22, "verdict": "NOT", "why": "Example comment documenting API behaviour"}
+{"n": 23, "verdict": "NOT", "why": "User-facing documentation (Japanese translation)"}
+{"n": 24, "verdict": "NOT", "why": "Function docstring describing behaviour"}
+{"n": 25, "verdict": "NOT", "why": "API docstring"}
+{"n": 26, "verdict": "NOT", "why": "Describes third-party behaviour"}
+{"n": 27, "verdict": "NOT", "why": "Commit subject, record of past change"}
+{"n": 28, "verdict": "RULE", "why": "extract_last_content must never return None"}
+{"n": 29, "verdict": "NOT", "why": "Record of past bug"}
+{"n": 30, "verdict": "NOT", "why": "User-facing documentation of model fields"}
+{"n": 31, "verdict": "NOT", "why": "Record of past bug"}
+{"n": 32, "verdict": "NOT", "why": "User-facing documentation"}
+{"n": 33, "verdict": "NOT", "why": "User-facing API docstring"}
+{"n": 34, "verdict": "NOT", "why": "Record of past bug"}
+{"n": 35, "verdict": "NOT", "why": "Describes a parameter"}
+{"n": 36, "verdict": "NOT", "why": "Describes a regression test in commit"}
+{"n": 37, "verdict": "RULE", "why": "Symlink containment must be proven from captured topology, not live tree"}
+{"n": 38, "verdict": "NOT", "why": "Commit describing new behaviour"}
+{"n": 39, "verdict": "RULE", "why": "Error formatting must never replace the propagating exception"}
+{"n": 40, "verdict": "NOT", "why": "States an assumption about callers, no obligation"}
+{"n": 41, "verdict": "NOT", "why": "Describes function output"}
+{"n": 42, "verdict": "NOT", "why": "User-facing API docstring"}
+{"n": 43, "verdict": "RULE", "why": "Module organisation rule: only execution-time helpers, public APIs elsewhere"}
+{"n": 44, "verdict": "NOT", "why": "User-facing testing documentation"}
+{"n": 45, "verdict": "NOT", "why": "Deployment requirement on users, not code"}
+{"n": 46, "verdict": "NOT", "why": "Commit describing the change made"}
+{"n": 47, "verdict": "NOT", "why": "User-facing documentation"}
+{"n": 48, "verdict": "NOT", "why": "User-facing usage advice"}
+{"n": 49, "verdict": "NOT", "why": "Function docstring describing return"}
+{"n": 50, "verdict": "NOT", "why": "User-facing documentation of option constraints"}
+{"n": 51, "verdict": "NOT", "why": "Commit record of fix"}
+{"n": 52, "verdict": "NOT", "why": "Commit subject"}
+{"n": 53, "verdict": "NOT", "why": "Record of past bug"}
+{"n": 54, "verdict": "RULE", "why": "Service binding must never be serialized"}
+{"n": 55, "verdict": "NOT", "why": "Commit subject about process"}
+{"n": 56, "verdict": "NOT", "why": "Commit describing changed behaviour"}
+{"n": 57, "verdict": "NOT", "why": "User-facing API documentation"}
+{"n": 58, "verdict": "RULE", "why": "approve_unsafe_replay must not lift request-level replay veto"}
+{"n": 59, "verdict": "NOT", "why": "User-facing documentation"}
+{"n": 60, "verdict": "NOT", "why": "Commit describing refactor rationale"}
+{"n": 61, "verdict": "NOT", "why": "Docstring of test-helper input format"}
+{"n": 62, "verdict": "NOT", "why": "Process/CI setup note"}
+{"n": 63, "verdict": "NOT", "why": "Commit subject"}
+{"n": 64, "verdict": "NOT", "why": "Describes close behaviour"}
+{"n": 65, "verdict": "NOT", "why": "Commit subject"}
+{"n": 66, "verdict": "RULE", "why": "Removal worker may use only standard-library code"}
+{"n": 67, "verdict": "NOT", "why": "User-facing documentation (Chinese translation)"}
+{"n": 68, "verdict": "NOT", "why": "User-facing documentation"}
+{"n": 69, "verdict": "NOT", "why": "User-facing documentation"}
+{"n": 70, "verdict": "NOT", "why": "API docstring notes on copy semantics"}
+{"n": 71, "verdict": "NOT", "why": "User-facing documentation (Japanese translation)"}
+{"n": 72, "verdict": "NOT", "why": "Commit summary of past change"}
+{"n": 73, "verdict": "NOT", "why": "User-facing documentation (Chinese translation)"}
+{"n": 74, "verdict": "RULE", "why": "Teardown must explicitly release response sequencing waiters"}
+{"n": 75, "verdict": "NOT", "why": "User-facing testing documentation"}
+{"n": 76, "verdict": "NOT", "why": "User-facing documentation of SDK behaviour"}

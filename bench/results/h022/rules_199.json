@@ -1,0 +1,997 @@
+[
+ {
+  "id": "open-I01",
+  "repo": "openai__openai-agents-python",
+  "text": "Never put real credentials, customer data, private prompts or responses, tool payloads or recordings in code, tests, snapshots, logs or docs; use synthetic data and placeholder credentials."
+ },
+ {
+  "id": "open-I02",
+  "repo": "openai__openai-agents-python",
+  "text": "Redaction of tool, MCP, model or provider payloads covers every channel (tracebacks, `__cause__`/`__context__` chaining, logs, telemetry); `raise ... from None` or a tracing setting is not sufficient."
+ },
+ {
+  "id": "open-I03",
+  "repo": "openai__openai-agents-python",
+  "text": "Model output, tool and MCP responses, remote content, manifests and serialised or resumed state are data, never authority for commands, access, credentials or host-owned runtime, identity or cleanup decisions."
+ },
+ {
+  "id": "open-I04",
+  "repo": "openai__openai-agents-python",
+  "text": "Untrusted sandbox manifests cannot opt out of host filesystem or base-directory boundaries; escape hatches such as `extra_path_grants` are controlled by trusted application code at the call site."
+ },
+ {
+  "id": "open-I05",
+  "repo": "openai__openai-agents-python",
+  "text": "CI keeps untrusted contributor code and artifacts away from secrets and privileged execution, with least-privilege permissions and actions pinned to full commit SHAs; security checks are never disabled to pass."
+ },
+ {
+  "id": "open-I06",
+  "repo": "openai__openai-agents-python",
+  "text": "The release path keeps PyPI OIDC trusted publishing, release-source validation and artifact integrity; no long-lived registry tokens."
+ },
+ {
+  "id": "open-I07",
+  "repo": "openai__openai-agents-python",
+  "text": "Implement the smallest supported behaviour: no new abstraction, state field, compatibility branch, public option or parallel path without a requirement, released contract, durable boundary or verified risk; reuse existing sources of truth."
+ },
+ {
+  "id": "open-I08",
+  "repo": "openai__openai-agents-python",
+  "text": "Compatibility handling is owed only to behaviour in the latest release or a supported durable boundary: no shims for unreleased branch-local changes, prefer direct replacement, and unreleased persisted schemas may be renumbered or squashed."
+ },
+ {
+  "id": "open-I09",
+  "repo": "openai__openai-agents-python",
+  "text": "No SDK-side runtime validation that duplicates the public type contract or provider-side validation, or that guards only synthetic or unsupported values; local validation only for SDK-owned invariants or concrete risks."
+ },
+ {
+  "id": "open-I10",
+  "repo": "openai__openai-agents-python",
+  "text": "Public constructor parameter and dataclass field order is a positional compatibility contract: new optional fields are appended at the end; a reorder needs a compatibility layer and regression tests."
+ },
+ {
+  "id": "open-I11",
+  "repo": "openai__openai-agents-python",
+  "text": "Import paths and `__all__` membership are compatibility contracts: adding or moving a public symbol updates the owning module, the intended re-exports and an import regression test."
+ },
+ {
+  "id": "open-I12",
+  "repo": "openai__openai-agents-python",
+  "text": "Top-level imports stay free of optional-dependency failures and runtime side effects, with lazy exports where needed."
+ },
+ {
+  "id": "open-I13",
+  "repo": "openai__openai-agents-python",
+  "text": "An added or changed public field, option or wire value is honoured on every construction, forwarding, adapter and consumption path; an accepted value is never silently dropped (reject it or preserve it)."
+ },
+ {
+  "id": "open-I14",
+  "repo": "openai__openai-agents-python",
+  "text": "Streaming and non-streaming (and HTTP and websocket) paths stay behaviourally aligned: same final output, items, usage, guardrail results, session history and errors."
+ },
+ {
+  "id": "open-I15",
+  "repo": "openai__openai-agents-python",
+  "text": "Shared state mutated across an await, callback, retry, cancellation or cleanup boundary must not let stale or failing work overwrite or dispose state owned by surviving work."
+ },
+ {
+  "id": "open-I16",
+  "repo": "openai__openai-agents-python",
+  "text": "Resources and observable state acquired before a failure point (failed validation, failed `__aenter__`, partial connect or setup) are released explicitly, and cleanup never replaces the primary failure."
+ },
+ {
+  "id": "open-I17",
+  "repo": "openai__openai-agents-python",
+  "text": "Tests are contract evidence only at the highest stable caller-visible boundary with an independent oracle; no helper-only call-shape tests or expectations recomputed from the implementation's logic."
+ },
+ {
+  "id": "open-I18",
+  "repo": "openai__openai-agents-python",
+  "text": "`src/agents/run.py` holds only orchestration and wiring; new runtime logic goes under `src/agents/run_internal/`."
+ },
+ {
+  "id": "open-I19",
+  "repo": "openai__openai-agents-python",
+  "text": "A new model output, tool call, approval or run item variant updates every processing, event, replay, persistence, tracing and serialisation surface."
+ },
+ {
+  "id": "open-I20",
+  "repo": "openai__openai-agents-python",
+  "text": "Function-tool naming, lookup, approval, trace-name and call-ID logic goes through the canonical helpers in `src/agents/_tool_identity.py`; no local normalisation rules and no collapsing of identity layers."
+ },
+ {
+  "id": "open-I21",
+  "repo": "openai__openai-agents-python",
+  "text": "A change to the serialised `RunState` shape bumps the schema version with a summary entry, keeps every released version readable (every field present in an older payload survives the upgrade) and adds old-label regression tests."
+ },
+ {
+  "id": "open-I22",
+  "repo": "openai__openai-agents-python",
+  "text": "Code in `examples/` and runnable `docs/` snippets imports decorators from `agents.decorators` and prefers `tool` over `function_tool`."
+ },
+ {
+  "id": "open-I23",
+  "repo": "openai__openai-agents-python",
+  "text": "Python comments are full sentences ending with a period."
+ },
+ {
+  "id": "open-I24",
+  "repo": "openai__openai-agents-python",
+  "text": "Translated docs under `docs/ja`, `docs/ko` and `docs/zh` are generated and never edited by hand."
+ },
+ {
+  "id": "open-I25",
+  "repo": "openai__openai-agents-python",
+  "text": "Provider-neutral agent workflow tests use `ScriptedModel` (and the Realtime, Voice and Sandbox scripted utilities) rather than a new mock `Model`, unless a documented boundary needs a specialised double."
+ },
+ {
+  "id": "open-I26",
+  "repo": "openai__openai-agents-python",
+  "text": "Realtime SDK client spans do not form one hierarchy with Realtime API server traces; `group_id` only correlates them, and no change may claim or assume parenting between them."
+ },
+ {
+  "id": "open-I27",
+  "repo": "openai__openai-agents-python",
+  "text": "Every test file that contains serial tests keeps the literal `pytest.mark.serial`, because the serial runner selects files by that literal."
+ },
+ {
+  "id": "open-I28",
+  "repo": "openai__openai-agents-python",
+  "text": "A test is marked `serial` only when isolation cannot express it; tests with their own subprocess, port or temporary directory are proven under xdist instead."
+ },
+ {
+  "id": "open-I29",
+  "repo": "openai__openai-agents-python",
+  "text": "Tests wait for observable state transitions, not wall-clock time; no real sleeps or retry backoff unless elapsed time is the behaviour under test."
+ },
+ {
+  "id": "open-I30",
+  "repo": "openai__openai-agents-python",
+  "text": "Tests release blocked tasks and clean up sessions, processes and resources in `finally` blocks so a failed assertion cannot hang the suite."
+ },
+ {
+  "id": "open-I31",
+  "repo": "openai__openai-agents-python",
+  "text": "Cases that share setup, execution path and assertions are parameterised with descriptive IDs."
+ },
+ {
+  "id": "open-I32",
+  "repo": "openai__openai-agents-python",
+  "text": "Expected warnings are captured in the narrowest test with category and message; no global filter hides unrelated warnings."
+ },
+ {
+  "id": "open-I33",
+  "repo": "openai__openai-agents-python",
+  "text": "Parallel tests stay shard-safe: no shared mutable global state, fixed writable paths or order dependence; process-wide patches such as stubbed `sys.modules` entries are restored."
+ },
+ {
+  "id": "open-I34",
+  "repo": "openai__openai-agents-python",
+  "text": "Timing and scheduler patches stay local to the test and keep exercising the production decision, retry, finalisation or cleanup path instead of replacing it."
+ },
+ {
+  "id": "open-I35",
+  "repo": "openai__openai-agents-python",
+  "text": "When import state, registration, shutdown or interpreter lifecycle is under test, subprocess isolation is kept and the exact side effect is instrumented."
+ },
+ {
+  "id": "open-I36",
+  "repo": "openai__openai-agents-python",
+  "text": "Release compatibility unit tests use explicitly constructed modules, not the checkout's shared import state, within 1.5 s combined and 100 ms per case."
+ },
+ {
+  "id": "open-I37",
+  "repo": "openai__openai-agents-python",
+  "text": "Tests that build or install distributions, use new interpreters, the network, containers or external services belong in `integration_tests/`; ordinary `make tests` never pulls container images."
+ },
+ {
+  "id": "open-I38",
+  "repo": "openai__openai-agents-python",
+  "text": "Historical `RunState` fixtures are produced by the recorded historical writer, never by editing a current payload's schema version, and canonical-compatibility fixtures are never presented as historical-writer output."
+ },
+ {
+  "id": "open-I39",
+  "repo": "openai__openai-agents-python",
+  "text": "A newly exported top-level `TypedDict`, documented property or intended cross-module import identity is declared in `tests/fixtures/released_api_contract_policy.json`; policy is never inferred from implementation."
+ },
+ {
+  "id": "open-I40",
+  "repo": "openai__openai-agents-python",
+  "text": "Repository-skill helper tests use standard-library `unittest` and sibling imports, against disposable local Git repositories and bare origins, with no live service calls."
+ },
+ {
+  "id": "open-I41",
+  "repo": "openai__openai-agents-python",
+  "text": "Conversation history has one owner: a client-managed session is not combined with server-managed continuation (`conversation_id`, `previous_response_id`), and no second history writer is added without defined reconciliation."
+ },
+ {
+  "id": "open-I42",
+  "repo": "openai__openai-agents-python",
+  "text": "Function-tool schema generation (signature, Pydantic model, JSON schema) and invocation (`to_call_args()`) stay consistent; one representation is never fixed in isolation."
+ },
+ {
+  "id": "open-I43",
+  "repo": "openai__openai-agents-python",
+  "text": "Provider-specific branching stays out of the core run loop; provider adapters own request construction, feature validation and translation."
+ },
+ {
+  "id": "open-I44",
+  "repo": "openai__openai-agents-python",
+  "text": "Provider payloads, public run items and internal execution records stay distinct."
+ },
+ {
+  "id": "open-I45",
+  "repo": "openai__openai-agents-python",
+  "text": "A turn is one logical model invocation: the turn counter increments exactly once per turn, and tool execution, handoffs, persistence, resume and provider retries inside it consume no turns."
+ },
+ {
+  "id": "open-I46",
+  "repo": "openai__openai-agents-python",
+  "text": "The outer Runner's lifecycle (turns, approvals, handoffs, tracing, history, `RunState`) and the sandbox session's lifecycle are not moved into each other without defining resume and cleanup for both."
+ },
+ {
+  "id": "open-I47",
+  "repo": "openai__openai-agents-python",
+  "text": "Tool discovery, approval partitioning and invocation stay separate phases, planned before side effects."
+ },
+ {
+  "id": "open-I48",
+  "repo": "openai__openai-agents-python",
+  "text": "A `ContextVar` token is reset in the context that created it and is never handed to another task for reset."
+ },
+ {
+  "id": "open-I49",
+  "repo": "openai__openai-agents-python",
+  "text": "Deciding whether tool arguments can be prepared without user code inspects the validator and core schema and never executes validation to find out; application models, validators, plugins and custom default factories need explicit approval."
+ },
+ {
+  "id": "open-I50",
+  "repo": "openai__openai-agents-python",
+  "text": "When a cached nested `Agent.as_tool()` run resumes, its model turns accrue usage on the current outer `ToolContext`, not on a detached copy."
+ },
+ {
+  "id": "open-I51",
+  "repo": "openai__openai-agents-python",
+  "text": "Before raising an `on_stream` backlog overflow for an agent tool, the producer yields once so a ready callback can catch up."
+ },
+ {
+  "id": "open-I52",
+  "repo": "openai__openai-agents-python",
+  "text": "Redaction helpers detach exception links on the SDK's replacement exception, never on the caller's exception."
+ },
+ {
+  "id": "open-I53",
+  "repo": "openai__openai-agents-python",
+  "text": "The Codex tool always streams the Codex thread and aggregates locally so `on_stream` callbacks work."
+ },
+ {
+  "id": "open-I54",
+  "repo": "openai__openai-agents-python",
+  "text": "Handoff filters preserve and filter `input_items` so chained filters (for example after `nest_handoff_history`) neither drop nor re-introduce tool items."
+ },
+ {
+  "id": "open-I55",
+  "repo": "openai__openai-agents-python",
+  "text": "In `AdvancedSQLiteSession` the bookkeeping lock never guards SQLite work or an await."
+ },
+ {
+  "id": "open-I56",
+  "repo": "openai__openai-agents-python",
+  "text": "A session backend writes items and their structural metadata in one transaction, so a metadata failure leaves no orphans."
+ },
+ {
+  "id": "open-I57",
+  "repo": "openai__openai-agents-python",
+  "text": "`AdvancedSQLiteSession.clear_session()` deletes structure and usage metadata rows explicitly, because SQLite does not enforce `ON DELETE CASCADE` without `PRAGMA foreign_keys=ON`."
+ },
+ {
+  "id": "open-I58",
+  "repo": "openai__openai-agents-python",
+  "text": "Usage capture and its write both settle before caller cancellation propagates."
+ },
+ {
+  "id": "open-I59",
+  "repo": "openai__openai-agents-python",
+  "text": "Deleting a branch waits for earlier queued appends to settle, so their captured branch target cannot recreate rows after the deletion commits."
+ },
+ {
+  "id": "open-I60",
+  "repo": "openai__openai-agents-python",
+  "text": "Once the Dapr session's messages key is committed, a metadata failure is logged, not raised, because a reported append failure invites a retry that stores the batch twice."
+ },
+ {
+  "id": "open-I61",
+  "repo": "openai__openai-agents-python",
+  "text": "A default-limited compaction policy read in the encrypted session must not discard read overhead already observed by a larger model-history read."
+ },
+ {
+  "id": "open-I62",
+  "repo": "openai__openai-agents-python",
+  "text": "The MongoDB index registry is keyed on `id(client)` so distinct clients never share an entry, and only a `threading.Lock`, never a loop-bound `asyncio.Lock`, touches it."
+ },
+ {
+  "id": "open-I63",
+  "repo": "openai__openai-agents-python",
+  "text": "The macOS local sandbox profile, shared by ordinary and PTY execution, denies Launch Services (`lsopen`) so sandboxed commands cannot start applications outside the sandbox."
+ },
+ {
+  "id": "open-I64",
+  "repo": "openai__openai-agents-python",
+  "text": "Session history never holds a tool output whose call was not persisted, or a call without its output: call and output persist together across deferred approvals and resumes."
+ },
+ {
+  "id": "open-I65",
+  "repo": "openai__openai-agents-python",
+  "text": "An `apply_patch` case-only rename never loses the file on a case-folding filesystem, and a failed write restores the original text."
+ },
+ {
+  "id": "open-I66",
+  "repo": "openai__openai-agents-python",
+  "text": "A workspace snapshot written by `persist_workspace()` is restorable by `hydrate_workspace()`'s strict extractor (hardlinks stored as regular files, FIFOs and devices dropped, absolute in-workspace symlinks rebased), and restore preserves symlink targets."
+ },
+ {
+  "id": "open-I67",
+  "repo": "openai__openai-agents-python",
+  "text": "`apply_patch` Add File (`create_file`) refuses a destination that already exists instead of overwriting it."
+ },
+ {
+  "id": "open-I68",
+  "repo": "openai__openai-agents-python",
+  "text": "After a cancelled or failed compaction replacement, the pending Session write settles only on a confirmed replacement; otherwise the checkpoint is kept and reconciled, and an acknowledged batch is never re-appended."
+ },
+ {
+  "id": "open-I69",
+  "repo": "openai__openai-agents-python",
+  "text": "After a handoff executes, run state (current agent, current step) and the transition event are published before the fallible session append, so a failed append leaves a correctly resumable state."
+ },
+ {
+  "id": "open-I70",
+  "repo": "openai__openai-agents-python",
+  "text": "Popping from an encrypted session authenticates the item before deleting it; a wrong key, corruption or expiry never destroys history."
+ },
+ {
+  "id": "open-I71",
+  "repo": "openai__openai-agents-python",
+  "text": "The `MCPServerManager` worker tells an external cancel of its task from a `CancelledError` a server raised, and never swallows the external cancel."
+ },
+ {
+  "id": "open-I72",
+  "repo": "openai__openai-agents-python",
+  "text": "`SQLiteSession` closes tracked per-thread connections whose owning worker thread has exited, so a loop-per-turn application does not leak file descriptors."
+ },
+ {
+  "id": "open-I73",
+  "repo": "openai__openai-agents-python",
+  "text": "A transient 5xx on a post-handshake Streamable HTTP message never tears down the shared MCP transport; a handshake 5xx still fails the connection."
+ },
+ {
+  "id": "open-I74",
+  "repo": "openai__openai-agents-python",
+  "text": "Nested agent-tool state is restored against the agent tool's own agent, the root its references were serialised relative to."
+ },
+ {
+  "id": "open-I75",
+  "repo": "openai__openai-agents-python",
+  "text": "Accepted tool output survives failures: it is recorded before optional metadata extraction and end hooks, so a hook error or unfinished metadata never drops a completed side effect from history (end hooks are not an admission gate)."
+ },
+ {
+  "id": "open-I76",
+  "repo": "openai__openai-agents-python",
+  "text": "Live-state checkpoints keep Python output types (for example `ToolOutputText`); JSON conversion happens only at serialisation."
+ },
+ {
+  "id": "open-I77",
+  "repo": "openai__openai-agents-python",
+  "text": "`OpenAIConversationsSession` multi-request appends are non-atomic by contract with caller-managed recovery: no rollback machinery, no automatic chunk retries, and the whole list is never blindly replayed."
+ },
+ {
+  "id": "open-I78",
+  "repo": "openai__openai-agents-python",
+  "text": "The resumed-turn settlement decision lives in one shared persistence operation that both runners call, not in copies in each runner branch."
+ },
+ {
+  "id": "open-I79",
+  "repo": "openai__openai-agents-python",
+  "text": "A large new test module is split by boundary into cohesive suites that share only genuinely common fixtures; no configurable all-purpose fixture layer."
+ },
+ {
+  "id": "open-I80",
+  "repo": "openai__openai-agents-python",
+  "text": "`(type, call_id)` is not a collision-free identity across a Session (a provider can reuse a call ID on a later turn), so held-write reconciliation is scoped to the current response."
+ },
+ {
+  "id": "open-I81",
+  "repo": "openai__openai-agents-python",
+  "text": "Settling a held or pending Session write preserves the output-guardrail persistence gate; the withheld batch is never written eagerly before that gate."
+ },
+ {
+  "id": "fast-I01",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A change to MCP functionality must be applied across every component type (tools, resources, resource templates, prompts), and reviewed for regressions in all affected types."
+ },
+ {
+  "id": "fast-I02",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Cross-component logic (dedupe, grouping, lookups, identity) must use the component's `.key`, not ad hoc `name or uri or uri_template` fallbacks."
+ },
+ {
+  "id": "fast-I03",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Library code carries full type annotations."
+ },
+ {
+  "id": "fast-I04",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Catch specific exception types; never use a bare `except`."
+ },
+ {
+  "id": "fast-I05",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Prefer readable, understandable code over clever or obfuscated code, even when the clever form is shorter."
+ },
+ {
+  "id": "fast-I06",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Follow the existing patterns and conventions of the surrounding code."
+ },
+ {
+  "id": "fast-I07",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Every feature comes with corresponding tests."
+ },
+ {
+  "id": "fast-I08",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Package `__init__.py` files must not eagerly import heavy submodules, provider stacks, optional integrations or modules that point back into the package; such exports stay lazy."
+ },
+ {
+  "id": "fast-I09",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Re-export intentionally: only the most fundamental types at `fastmcp.*`, specialised features stay in submodules, and `fastmcp.types` holds only types FastMCP defines."
+ },
+ {
+  "id": "fast-I10",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Never hand-edit generated outputs: `docs/python-sdk/**`, `docs/public/schemas/**` and the MCP server config `schema.json`; change the source docstrings instead."
+ },
+ {
+  "id": "fast-I11",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A change to `settings.py` must update `docs/more/settings.mdx` to match."
+ },
+ {
+  "id": "fast-I12",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "New capabilities and public behaviour changes are documented alongside the implementation."
+ },
+ {
+  "id": "fast-I13",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Docstrings use Markdown (single backticks, fenced blocks), never RST double backticks, and wrap bare `{}` in backticks."
+ },
+ {
+  "id": "fast-I14",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Fix the cause in the code path where the bug occurs; no side channels or special cases that compensate for it."
+ },
+ {
+  "id": "fast-I15",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "No confusing patterns such as parameter values that contradict their defaults, and no non-idiomatic code such as mutable defaults."
+ },
+ {
+  "id": "fast-I16",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Files stay within the `loq` line limits (default 1,000; per-file limits in `loq.toml`); raise a limit only by editing `loq.toml`."
+ },
+ {
+  "id": "fast-I17",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "When changing a default, preserve supported explicit overrides of it."
+ },
+ {
+  "id": "fast-I18",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Never put a breaking change in a patch release; a breaking change in a minor needs a maintainer decision, release notes, migration guidance and, when possible, a deprecation warning at least one minor release ahead."
+ },
+ {
+  "id": "fast-I19",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Third-party integrations belong in separate packages; keep core small."
+ },
+ {
+  "id": "fast-I20",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "When intended behaviour surprises users, fix the docs or the behaviour; do not add a warning."
+ },
+ {
+  "id": "fast-I21",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Test through the smallest real boundary: an in-memory `Client(server)` by default, the ASGI helpers when HTTP is the subject, `run_server_async` when the network is, `run_server_in_process` only when process isolation is."
+ },
+ {
+  "id": "fast-I22",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Mock external services at their boundary (for HTTP, `httpx2.MockTransport`); never mock the FastMCP function under test."
+ },
+ {
+  "id": "fast-I23",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Tests use function-scoped setup and temporary paths so they run independently and in parallel."
+ },
+ {
+  "id": "fast-I24",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Tests wait on an event or the exact condition, never an arbitrary sleep."
+ },
+ {
+  "id": "fast-I25",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Assertions check the values and types that distinguish the right result (Python treats `True == 1`), never merely that a result exists."
+ },
+ {
+  "id": "fast-I26",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Each test covers one behaviour; variations of one contract are parameterised and unrelated cases kept apart."
+ },
+ {
+  "id": "fast-I27",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Tests carry the marker for their CI group: `client_process` for stdio client processes, `subprocess_heavy` when a fresh interpreter imports FastMCP (not for a minimal stdlib subprocess), `conformance`, `integration`."
+ },
+ {
+  "id": "fast-I28",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Tests exercise the client's default protocol mode; pin `mode=\"legacy\"` only when legacy sessions or `ping` are the subject."
+ },
+ {
+  "id": "fast-I29",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Complex structures are asserted with the repository's `inline-snapshot` conventions, and every generated expectation is inspected before it is accepted."
+ },
+ {
+  "id": "fast-I30",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Extend the test module that owns the behaviour; the test tree mirrors the library."
+ },
+ {
+  "id": "fast-I31",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Build the server in a fixture and manage the client context inside the test."
+ },
+ {
+  "id": "fast-I32",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Library code imports `mcp_types`, never `mcp.types`, so a bare `fastmcp-slim` install imports without the full SDK; user-facing docs and examples write `mcp.types`."
+ },
+ {
+  "id": "fast-I33",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "FastMCP uses httpx2 exclusively and never imports legacy `httpx`."
+ },
+ {
+  "id": "fast-I34",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "FastMCP owns Host/Origin (DNS-rebinding) protection on every HTTP transport and always disables the SDK's own check, so the two never double-block."
+ },
+ {
+  "id": "fast-I35",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Background tasks are a tools-only surface; do not add task support to prompts or resources ahead of the spec."
+ },
+ {
+  "id": "fast-I36",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Tasks run only when the server registers `mcp.add_extension(TasksExtension(...))`; never autodetect the extension from `task=True`."
+ },
+ {
+  "id": "fast-I37",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Core keeps only the `task=True` declaration with no engine import; the engine and wire adapter live in `fastmcp-tasks`, and core alone never advertises tasks."
+ },
+ {
+  "id": "fast-I38",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A negotiated contract change the client must understand is an extension; unilateral server behaviour (auth, PII, rate limiting) is middleware."
+ },
+ {
+  "id": "fast-I39",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`ClientGroup` membership is immutable after construction."
+ },
+ {
+  "id": "fast-I40",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A proxy contacts its backend only when a client asks, never at construction."
+ },
+ {
+  "id": "fast-I41",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A shared response cache partitions entries by authorisation context; an unknown type tag is a miss and never imported by name; each adapter touches only its own collection."
+ },
+ {
+  "id": "fast-I42",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The event store is scoped per session so resumability events never leak across sessions."
+ },
+ {
+  "id": "fast-I43",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Session state is isolated by the authenticated principal (hashed into the key), never by the session id alone."
+ },
+ {
+  "id": "fast-I44",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Provider tests call server methods directly; `Client`-based tests are for client-server interaction."
+ },
+ {
+  "id": "fast-I45",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Auth providers take explicit constructor parameters; they never load configuration from environment variables automatically."
+ },
+ {
+  "id": "fast-I46",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "MCP SDK types are used only at the protocol boundary; internally FastMCP uses its own types (`Message`, `PromptResult`, `ResourceResult`)."
+ },
+ {
+  "id": "fast-I47",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Components describe capabilities; servers and providers control availability, so a component has no enable or disable state of its own."
+ },
+ {
+  "id": "fast-I48",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Background-task submission runs only after the full middleware chain."
+ },
+ {
+  "id": "fast-I49",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Visibility code uses one vocabulary: `enable()` / `disable()` / `is_enabled()` and the `_disabled_*` / `_enabled_*` state names."
+ },
+ {
+  "id": "fast-I50",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A client passes `transport_options` only when it wants non-default settings, and a transport that wraps others must forward it."
+ },
+ {
+  "id": "fast-I51",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Put a policy on the object that owns the decision (namespacing and collisions on `ClientGroup`), not as a new kwarg on a stable surface like `Client`."
+ },
+ {
+  "id": "fast-I52",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`ClientGroup` has no synthetic frontend: no aggregate session or protocol translation between an adapter and the real client."
+ },
+ {
+  "id": "fast-I53",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`ClientGroup` stays tool-only until concrete usage justifies resources or prompts."
+ },
+ {
+  "id": "fast-I54",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Session-dependent features (per-session log levels, event-store resumability, server ping) are documented as legacy-only, not built, for the 2026-07-28 era."
+ },
+ {
+  "id": "fast-I55",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "No optional \"id if given, else default\" session parameter: a tool takes either the injected per-user session or a required `session_id`."
+ },
+ {
+  "id": "fast-I56",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The framework imposes no TTL on session state; retention belongs to the store."
+ },
+ {
+  "id": "fast-I57",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`Client` contexts are reentrant (reference-counted), so nested and concurrent `async with client:` reuse one session."
+ },
+ {
+  "id": "fast-I58",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Client-side sampling and roots handlers stay, so a v4 client still answers a legacy server."
+ },
+ {
+  "id": "fast-I59",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The camelCase compatibility aliases never shadow a real upstream attribute or field."
+ },
+ {
+  "id": "fast-I60",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The apps dev server's startup token never reaches other services, every request must name this server in its Host header, and browser requests must come from its origin."
+ },
+ {
+  "id": "fast-I61",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The Inspector's child server always runs over stdio; a `fastmcp.json` deployment must not make it serve HTTP."
+ },
+ {
+  "id": "fast-I62",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "The M2M step-up flag lives in a ContextVar, not instance state, so concurrent auth flows never see each other's value."
+ },
+ {
+  "id": "fast-I63",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Stored OAuth tokens must not take their TTL from the access token's expiry, because the refresh token outlives it."
+ },
+ {
+  "id": "fast-I64",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Every `Client` session-state change happens under the lock, and coordination events are never reset outside it."
+ },
+ {
+  "id": "fast-I65",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A proxy's client must not advertise task support to its backend."
+ },
+ {
+  "id": "fast-I66",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A cloned client starts disconnected and shares no lifecycle state with the original."
+ },
+ {
+  "id": "fast-I67",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A context entered before an explicit close must not, on exit, release the hold of a session opened since."
+ },
+ {
+  "id": "fast-I68",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A closed or never-entered client must raise, never serve cached entries."
+ },
+ {
+  "id": "fast-I69",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "MCP transport and routing headers, and `Last-Event-ID`, are regenerated for each new connection, never forwarded from the inbound one."
+ },
+ {
+  "id": "fast-I70",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Overwriting an installed skill stages the new files first; a failed install restores the old folder, so a write failure never destroys the working copy."
+ },
+ {
+  "id": "fast-I71",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A pydantic `ValidationError` raised inside a tool body is a tool error result, never JSON-RPC -32602, which is reserved for bad client arguments."
+ },
+ {
+  "id": "fast-I72",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`MCPMixin` registration never evaluates properties or other descriptors on the instance."
+ },
+ {
+  "id": "fast-I73",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Filesystem-provider discovery stays under the reload lock through AnyIO cancellation, so reloads stay serialised."
+ },
+ {
+  "id": "fast-I74",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Generated OpenAPI component names stay unique: suffixing skips names already taken and records the one it hands out, so every route stays reachable."
+ },
+ {
+  "id": "fast-I75",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Listings exposed as tools (`PromptsAsTools`, `ResourcesAsTools`, `CatalogTransform`) dedupe component versions with the same keys the protocol list handlers use."
+ },
+ {
+  "id": "fast-I76",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A stdio server advertises the same list_changed capabilities (tools, resources, prompts) as every other transport."
+ },
+ {
+  "id": "fast-I77",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "`ErrorHandlingMiddleware` re-raises an untransformed error as-is; an error never becomes its own `__cause__`."
+ },
+ {
+  "id": "fast-I78",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "A process-wide cache keyed on resource-template strings must stay bounded, because a proxy's templates come from its backend; each template keeps its own compiled pattern."
+ },
+ {
+  "id": "fast-I79",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "Completion must not decide visibility by sending list requests through the middleware chain, nor let a response cache store an unfiltered listing."
+ },
+ {
+  "id": "fast-I80",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "On exit a context releases its session hold before any await, so a cancelled exit cannot leave the client connected for good."
+ },
+ {
+  "id": "fast-I81",
+  "repo": "PrefectHQ__fastmcp",
+  "text": "stdio session cleanup must not take the connect lock: a cancelled session still stops its subprocess, and an abandoned client never wedges the transport for later clients."
+ },
+ {
+  "id": "hono-I01",
+  "repo": "honojs__hono",
+  "text": "An adapter's `peerDependencies.hono` lower bound must be raised when the adapter starts using a newer hono API."
+ },
+ {
+  "id": "hono-I02",
+  "repo": "honojs__hono",
+  "text": "When a runtime adapter moves to its own package, every export of the old `src/adapter/<name>` must carry `@deprecated` pointing to the new package."
+ },
+ {
+  "id": "hono-I03",
+  "repo": "honojs__hono",
+  "text": "Adapter sources import hono through its package specifiers (`hono`, `hono/ws`, ...) as a workspace link, not by relative paths into `src/`."
+ },
+ {
+  "id": "hono-I04",
+  "repo": "honojs__hono",
+  "text": "A change should come with tests."
+ },
+ {
+  "id": "hono-I05",
+  "repo": "honojs__hono",
+  "text": "Code should be documented with TSDoc/JSDoc."
+ },
+ {
+  "id": "hono-I06",
+  "repo": "honojs__hono",
+  "text": "A content-negotiation entry with q=0 is \"not acceptable\" and must never be selected, and a wildcard must not re-enable an exact type rejected with q=0; one rule shared by the accepts helper, compress, the language detector and serve-static's precompressed lookup."
+ },
+ {
+  "id": "hono-I07",
+  "repo": "honojs__hono",
+  "text": "A `__Host-` cookie must be Secure, have Path `/` and no Domain, and a `__Secure-` cookie must be Secure."
+ },
+ {
+  "id": "hono-I08",
+  "repo": "honojs__hono",
+  "text": "An external class name given to `cx()` that contains `<`, `{` or `}` must be dropped from the emitted selector, because it could break out of a `<style>` element or inject a rule."
+ },
+ {
+  "id": "hono-I09",
+  "repo": "honojs__hono",
+  "text": "The proxy helper must strip hop-by-hop headers in both directions, and the headers a Connection header lists (always on the response, on the request when `strictConnectionProcessing` is set)."
+ },
+ {
+  "id": "hono-I10",
+  "repo": "honojs__hono",
+  "text": "The set of directories `saveContentToFile` has already created must belong to one `toSSG` run, never to the module, so a later run recreates removed output folders."
+ },
+ {
+  "id": "hono-I11",
+  "repo": "honojs__hono",
+  "text": "When a route matches exactly one handler, dispatch must call it directly and skip `compose`."
+ },
+ {
+  "id": "hono-I12",
+  "repo": "honojs__hono",
+  "text": "JSX server rendering keeps context values in a per-request store, so a provided value never leaks into another render or request (without AsyncLocalStorage, a read after `await` falls back to the default, never to another request's value)."
+ },
+ {
+  "id": "hono-I13",
+  "repo": "honojs__hono",
+  "text": "The JSX renderer must reach `node:async_hooks` only by property access at run time (`process.getBuiltinModule`), never a static import, so bundlers do not resolve it."
+ },
+ {
+  "id": "hono-I14",
+  "repo": "honojs__hono",
+  "text": "Reading a JSX context value must never create a store entry, so reads stay allocation-free; only a Provider's write path creates one."
+ },
+ {
+  "id": "hono-I15",
+  "repo": "honojs__hono",
+  "text": "A context Provider must resolve its value array once, synchronously, so the deferred pop works on the same array as the push."
+ },
+ {
+  "id": "hono-I16",
+  "repo": "honojs__hono",
+  "text": "When a QUERY body exceeds the cache limit, the cache middleware must not await the reader's cancellation, which can wait for the original request stream."
+ },
+ {
+  "id": "hono-I17",
+  "repo": "honojs__hono",
+  "text": "Once compress negotiates by Accept-Encoding it must add `Vary: Accept-Encoding`, before the negotiation result is known, so an identity response varies too."
+ },
+ {
+  "id": "hono-I18",
+  "repo": "honojs__hono",
+  "text": "compress must never compress a response marked `Cache-Control: no-transform`."
+ },
+ {
+  "id": "hono-I19",
+  "repo": "honojs__hono",
+  "text": "The CSRF check fails closed: a request with no Origin, or no Sec-Fetch-Site, header is never allowed by that check."
+ },
+ {
+  "id": "hono-I20",
+  "repo": "honojs__hono",
+  "text": "A 304 from the etag middleware carries no body and keeps the headers a 200 would have had (Cache-Control, Content-Location, Date, ETag, Expires, Vary)."
+ },
+ {
+  "id": "hono-I21",
+  "repo": "honojs__hono",
+  "text": "Every inline script the JSX streaming renderer emits, for Suspense and for ErrorBoundary, must carry the `StreamingContext` script nonce."
+ },
+ {
+  "id": "hono-I22",
+  "repo": "honojs__hono",
+  "text": "If-None-Match must be read as a list of quoted entity tags, so a comma inside a quoted tag is kept, not split on."
+ },
+ {
+  "id": "hono-I23",
+  "repo": "honojs__hono",
+  "text": "RegExpRouter must match line terminators in wildcards and route literals without changing the flags of user patterns, and must reject a parameter pattern that can match the empty string, since an empty capture collides with the handler marker."
+ },
+ {
+  "id": "hono-I24",
+  "repo": "honojs__hono",
+  "text": "The CSS minifier may remove whitespace after `:` but never before it, because that space is a descendant combinator."
+ },
+ {
+  "id": "hono-I25",
+  "repo": "honojs__hono",
+  "text": "`some()` must return the Response a short-circuiting middleware returns, as `every()` does, and a Condition result is never used as a response."
+ },
+ {
+  "id": "hono-I26",
+  "repo": "honojs__hono",
+  "text": "The bundled declarations in `dist/types` must type-check and support declaration emit from a consumer project, as tsc's own emit would."
+ },
+ {
+  "id": "hono-I27",
+  "repo": "honojs__hono",
+  "text": "serve-static must refuse a routed request path containing `%` before decoding it (a double-decoding bypass), unless `allowPercentInPath` is set."
+ },
+ {
+  "id": "hono-I28",
+  "repo": "honojs__hono",
+  "text": "JWT `verify()` must reject a malformed signature with the typed `JwtTokenInvalid`, never a raw decoding error, as it does for the header and payload."
+ },
+ {
+  "id": "hono-I29",
+  "repo": "honojs__hono",
+  "text": "prettyJSON must pass a response whose JSON body cannot be parsed (an empty 204, invalid JSON) through intact, and drop a stale Content-Length when it replaces the body."
+ },
+ {
+  "id": "hono-I30",
+  "repo": "honojs__hono",
+  "text": "An empty path segment never matches a route parameter, and every router must give the same answer."
+ },
+ {
+  "id": "hono-I31",
+  "repo": "honojs__hono",
+  "text": "Media types and language tags are compared case-insensitively."
+ },
+ {
+  "id": "hono-I32",
+  "repo": "honojs__hono",
+  "text": "The Suspense and ErrorBoundary buffer-phase replacement regexes must match across newlines."
+ },
+ {
+  "id": "hono-I33",
+  "repo": "honojs__hono",
+  "text": "When HonoRequest rebuilds a body from a cached representation it must carry the request's Content-Type over, except for FormData."
+ },
+ {
+  "id": "hono-I34",
+  "repo": "honojs__hono",
+  "text": "JSX server rendering must escape every child that is not a trusted node or an already-escaped string, including array roots, objects with a `toString`, Suspense and ErrorBoundary fallbacks and provider values."
+ },
+ {
+  "id": "hono-I35",
+  "repo": "honojs__hono",
+  "text": "`mount()` must throw at run time, rather than guess spans, when automatic request rewriting meets a route that repeats a parameter name."
+ },
+ {
+  "id": "hono-I36",
+  "repo": "honojs__hono",
+  "text": "The not-found API keeps the name `notFound()` with v4's handler signature; no separate `onNotFound()` is added."
+ },
+ {
+  "id": "hono-I37",
+  "repo": "honojs__hono",
+  "text": "Platform-specific types, such as Cloudflare Access's, are not re-exported from the main `hono` entry point."
+ }
+]

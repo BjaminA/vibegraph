@@ -1,0 +1,13 @@
+--- a/src/agents/sandbox/apply_patch.py
++++ b/src/agents/sandbox/apply_patch.py
+@@ -263,9 +263,7 @@
+             await self._write_text(source, text)
+             return
+
+-        if not await self._session.same_file(
+-            source, moved_destination, follow_symlinks=False, user=self._user
+-        ):
++        if source.as_posix() != moved_destination.as_posix():
+             await self._write_text(moved_destination, text)
+             await self._session.rm(source, user=self._user)
+             return

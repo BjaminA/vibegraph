@@ -1,0 +1,193 @@
+{
+  "threads": [
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "db/seed.sql",
+        "irNodeId": "module",
+        "qualifiedName": "db/seed.sql:module"
+      },
+      "nodes": [
+        {
+          "id": "db/seed.sql:module",
+          "kind": "seed",
+          "label": "seed.sql",
+          "file": "db/seed.sql",
+          "irNodeId": "module",
+          "preview": null
+        },
+        {
+          "id": "external:do",
+          "kind": "external",
+          "label": "do",
+          "file": null,
+          "irNodeId": "module/do.call",
+          "preview": "DO $$ BEGIN PERFORM order_total(1); END $$;",
+          "nestsInnerCalls": true,
+          "nestExtracted": false,
+          "effectKind": "db"
+        },
+        {
+          "id": "external:insert customers",
+          "kind": "external",
+          "label": "insert customers",
+          "file": null,
+          "irNodeId": "module/insert_customers.call",
+          "preview": "INSERT INTO customers (email, name) VALUES ('ada@example.com', 'Ada')",
+          "effectKind": "db"
+        },
+        {
+          "id": "external:insert orders",
+          "kind": "external",
+          "label": "insert orders",
+          "file": null,
+          "irNodeId": "module/insert_orders.call",
+          "preview": "INSERT INTO orders (customer_id, status) VALUES (1, 'new')",
+          "effectKind": "db"
+        },
+        {
+          "id": "external:select orders",
+          "kind": "external",
+          "label": "select orders",
+          "file": null,
+          "irNodeId": "module/select_orders.call",
+          "preview": "SELECT label(id), count(*) FROM orders GROUP BY id",
+          "nestsInnerCalls": true,
+          "nestExtracted": true,
+          "effectKind": "db"
+        },
+        {
+          "id": "unresolved:label",
+          "kind": "unresolved",
+          "label": "label",
+          "file": null,
+          "irNodeId": "module/select_orders.call/label.call",
+          "preview": "label(id)",
+          "nested": true
+        },
+        {
+          "id": "external:update orders",
+          "kind": "external",
+          "label": "update orders",
+          "file": null,
+          "irNodeId": "module/update_orders.call",
+          "preview": "UPDATE orders SET total = order_total(id) WHERE status = 'new'",
+          "nestsInnerCalls": true,
+          "nestExtracted": true,
+          "effectKind": "db"
+        },
+        {
+          "id": "db/migrations/003_functions.sql:order_total",
+          "kind": "step",
+          "label": "order_total",
+          "file": "db/migrations/003_functions.sql",
+          "irNodeId": "module/order_total.fn@1",
+          "preview": "The same total, rounded: a later migration replaces the first."
+        },
+        {
+          "id": "external:select order_lines",
+          "kind": "external",
+          "label": "select order_lines",
+          "file": null,
+          "irNodeId": "module/order_total.fn@1/select_order_lines.call",
+          "preview": "SELECT round(sum(amount), 2) FROM order_lines WHERE order_id = o_id",
+          "effectKind": "db"
+        }
+      ],
+      "edges": [
+        {
+          "from": "db/seed.sql:module",
+          "to": "external:do",
+          "kind": "direct",
+          "irSource": "module/do.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "external:insert customers",
+          "kind": "direct",
+          "irSource": "module/insert_customers.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "external:insert orders",
+          "kind": "direct",
+          "irSource": "module/insert_orders.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "external:select orders",
+          "kind": "direct",
+          "irSource": "module/select_orders.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "unresolved:label",
+          "kind": "direct",
+          "irSource": "module/select_orders.call/label.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "external:update orders",
+          "kind": "direct",
+          "irSource": "module/update_orders.call"
+        },
+        {
+          "from": "db/migrations/003_functions.sql:order_total",
+          "to": "external:select order_lines",
+          "kind": "direct",
+          "irSource": "module/order_total.fn@1/select_order_lines.call"
+        },
+        {
+          "from": "db/seed.sql:module",
+          "to": "db/migrations/003_functions.sql:order_total",
+          "kind": "direct",
+          "irSource": "module/update_orders.call/order_total.call"
+        }
+      ],
+      "entryPointId": "db/seed.sql:module",
+      "filesReached": [
+        "db/seed.sql",
+        "db/migrations/003_functions.sql"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "db/migrations/003_functions.sql",
+        "irNodeId": "module/order_total.fn@1",
+        "qualifiedName": "db/migrations/003_functions.sql:order_total"
+      },
+      "nodes": [
+        {
+          "id": "db/migrations/003_functions.sql:order_total",
+          "kind": "seed",
+          "label": "order_total",
+          "file": "db/migrations/003_functions.sql",
+          "irNodeId": "module/order_total.fn@1",
+          "preview": "The same total, rounded: a later migration replaces the first."
+        },
+        {
+          "id": "external:select order_lines",
+          "kind": "external",
+          "label": "select order_lines",
+          "file": null,
+          "irNodeId": "module/order_total.fn@1/select_order_lines.call",
+          "preview": "SELECT round(sum(amount), 2) FROM order_lines WHERE order_id = o_id",
+          "effectKind": "db"
+        }
+      ],
+      "edges": [
+        {
+          "from": "db/migrations/003_functions.sql:order_total",
+          "to": "external:select order_lines",
+          "kind": "direct",
+          "irSource": "module/order_total.fn@1/select_order_lines.call"
+        }
+      ],
+      "entryPointId": "db/migrations/003_functions.sql:order_total",
+      "filesReached": [
+        "db/migrations/003_functions.sql"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "job-6",
+  "employer": {
+    "type": "orgs",
+    "ref": "vandelay"
+  },
+  "status": "open",
+  "posted": "2026-01-03"
+}

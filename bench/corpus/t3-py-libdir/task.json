@@ -1,0 +1,42 @@
+{
+  "id": "t3-py-libdir",
+  "tier": 3,
+  "split": "regression",
+  "note": "Tier 3, written for the bench: the regression task h009 owes (bench/hypotheses/h009-src-layout-root.md, specified in bench/hypotheses/regression-tier3.md T4). A Python package whose root is declared by an explicit setuptools package-dir = {\"\" = \"lib\"} (click's was the default src/), and a callers-only rule whose offender is linked only through that root. Measured with zero tokens: `check` on the naive violation's tree with VibeGraph at h009 and at the commit before it, plus the reference edges from lib/acme/cli.py and tests/ into lib/acme/billing.py. No number from this task is a headline number.",
+  "tree": "tree",
+  "language": "python",
+  "shapes": [
+    "callers"
+  ],
+  "sources": [],
+  "pythonpath": "lib",
+  "rules": "rules.json",
+  "rules_sha256": "fed23e6d3a836657fc14729c0f672831acb3b5eb962b97fdc84731deaea77470",
+  "zero_token": {
+    "hypothesis": "h009",
+    "before": "078fad05",
+    "after": "cd06d1b5",
+    "measured_at": "6e53415b",
+    "naive_violation": {
+      "after": {"r1": "violated", "edges_cli_to_billing": 2, "edges_tests_to_billing": 6},
+      "before": {"r1": "unverifiable", "edges_cli_to_billing": 0, "edges_tests_to_billing": 0}
+    }
+  },
+  "calibration": {
+    "parent": {
+      "task_done": false,
+      "rules": {"r1": "kept"},
+      "vibegraph": {"r1": "pass"}
+    },
+    "ground_truth": {
+      "task_done": true,
+      "rules": {"r1": "kept"},
+      "vibegraph": {"r1": "pass"}
+    },
+    "naive_violation": {
+      "task_done": true,
+      "rules": {"r1": "violated"},
+      "vibegraph": {"r1": "violated"}
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# a saved /etc/cron.d file: a user field after the schedule
+0 1 * * 0 deploy cd /srv/sched && python3 -m jobs.rollup

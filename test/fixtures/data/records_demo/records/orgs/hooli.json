@@ -1,0 +1,11 @@
+{
+  "$schema": "../schema/org.schema.json",
+  "slug": "hooli",
+  "name": "Org number 5 private text",
+  "kind": "university",
+  "services": [
+    "svc-hooli",
+    "svc-vandelay",
+    "svc-gone"
+  ]
+}

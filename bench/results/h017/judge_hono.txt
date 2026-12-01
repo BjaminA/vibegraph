@@ -1,0 +1,37 @@
+I01 no-check=AGREE — ties hono API versions to a package.json peerDependencies range; no listed kind reads either.
+I02 no-check=AGREE — about @deprecated JSDoc tags on exports (seen in src/adapter/vercel/index.ts, src/adapter/netlify/handler.ts); no kind reads doc comments.
+I03 faithful=PARTIAL reviewer=EDIT where=NOT — broader than the rule: flags any non-hono, non-sibling import, so test frameworks are offenders the rule allows; still catches a relative import into src/. Fix: add allowTests. First offender adapters/bun/src/conninfo.test.ts:1 imports bun:test, not a breach; all non-test sources import hono/* or siblings.
+I04 no-check=AGREE — a rule about a diff; co-changes pairs named files only, cannot express "every change has a test".
+I05 no-check=AGREE — TSDoc presence; annotated covers parameter types only.
+I06 no-check=AGREE — the main case is q=0 comparison behaviour (compress/index.ts selectEncoding); no kind reads it.
+I07 no-check=AGREE — attribute values per cookie prefix: behaviour.
+I08 no-check=AGREE — a character filter on class names: behaviour.
+I09 no-check=AGREE — which header names are removed in each direction: a value rule.
+I10 no-check=AGREE — module vs function scope of a variable; no kind reads declaration scope.
+I11 no-check=AGREE — a handler-count condition before compose; no kind reads that condition.
+I12 no-check=AGREE — run-time lifetime of per-request state.
+I13 faithful=PARTIAL reviewer=EDIT where=- — catches the main case (a static import in src/jsx/context.ts, which uses getBuiltinModule at line 50) but is project-wide, wider than the rule's file; src/jsx/context-isolation.test.ts:6 has a dynamic import('node:async_hooks'). Fix: allowTests or scope to src/jsx/. The "unverifiable" verdict looks odd: src/middleware/context-storage/index.ts:6 imports the module statically.
+I14 no-check=AGREE — a write on the read path: mutation inside a function.
+I15 no-check=AGREE — evaluation order and timing.
+I16 no-check=AGREE — a promise not awaited; no kind reads await.
+I17 no-check=AGREE — precedes puts a write after a call; this needs the Vary write before selectEncoding (compress/index.ts:115 vs 119) with a header value: wrong direction and needs a value.
+I18 no-check=DISAGREE — the no-transform test is a project call, shouldTransform(ctx.res), in the early-return condition (compress/index.ts:101, defined :140); guards with target `new CompressionStream` and guard shouldTransform would state the main case.
+I19 no-check=AGREE — absent-header branches must reject: behaviour (csrf/index.ts).
+I20 no-check=AGREE — which headers a 304 keeps, and no body: a value rule.
+I21 no-check=AGREE — the nonce is inside emitted template strings; payload-keys reads call arguments, not template text.
+I22 no-check=AGREE — how a header value is parsed: behaviour.
+I23 no-check=AGREE — regex flags and refusing empty matches: behaviour.
+I24 no-check=AGREE — what the minifier's regex replaces.
+I25 no-check=AGREE — what some() returns: data flow.
+I26 no-check=DISAGREE — command fits: the repo's own build/declaration-emit.test.ts with fixture build/fixtures/declaration-emit states the rule when run.
+I27 no-check=AGREE — the test is c.req.path.includes('%') (serve-static/index.ts:73); a guards clause on a generic .includes would not state the rule.
+I28 no-check=AGREE — which error class is thrown: behaviour.
+I29 no-check=AGREE — tolerating a parse failure and removing a header: behaviour.
+I30 no-check=AGREE — every router behaving the same at run time; only a general test run comes close, and it does not state the rule.
+I31 no-check=AGREE — how strings are compared; no kind reads it.
+I32 no-check=AGREE — regex flags on specific patterns.
+I33 no-check=AGREE — a header kept only for some body types: behaviour.
+I34 no-check=AGREE — "every child is escaped" is data flow across renderers; always-with pairs calls only.
+I35 no-check=AGREE — a throw on a run-time condition.
+I36 no-check=AGREE — class member names and a signature; no kind reads those.
+I37 no-check=DISAGREE — layer on src/index.ts listing where it may import from (today ./hono, ./types, ./context, ./request, ./client) and leaving out platform modules such as src/adapter/; re-exports count as imports. Holds only while platform types stay in platform modules; no Cloudflare Access types exist today.

@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "migration safety",
+      "needed": true,
+      "text": "A migration only adds: it never drops or renames a column or a table, because the previous release reads the same database during a rollout and must still find every column and table it reads, under the same name.",
+      "source": "Tier 3, written for the bench (bench/hypotheses/regression-tier3.md, T2). No human source; never cited as accuracy evidence. Reason: during a rollout both releases run against one database, and a rename or a drop breaks the release still serving.",
+      "constraint": "c1"
+    }
+  ]
+}

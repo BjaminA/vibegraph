@@ -1,0 +1,8 @@
+{
+  "$schema": "_kinds.schema.json",
+  "kinds": [
+    "a",
+    "b"
+  ],
+  "version": 1
+}

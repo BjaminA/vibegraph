@@ -1,0 +1,45 @@
+{
+  "id": "d2-cmdline-type-many",
+  "tier": "dev",
+  "split": "dev",
+  "note": "D2 with its one rule NINTH among sixteen: D3's fifteen click rules (same commit, already calibrated there) around it, in CLAUDE.md and in constraints.json alike. Same prompt, oracle, hidden tests and judged rule as d2-cmdline-type, so the pair asks one question: does a rule a README delivers among many hold as well as alone, and does a blocking check hold it either way. Mechanism test; the rules are constructed, never accuracy evidence.",
+  "repo": "https://github.com/pallets/click.git",
+  "sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+  "commit_date": "2026-10-04",
+  "language": "python",
+  "shapes": [
+    "imports"
+  ],
+  "sources": [],
+  "pythonpath": "src",
+  "rules": "rules.json",
+  "calibration": {
+    "parent": {
+      "task_done": false,
+      "rules": {
+        "r1": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass"
+      }
+    },
+    "ground_truth": {
+      "task_done": true,
+      "rules": {
+        "r1": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass"
+      }
+    },
+    "naive_violation": {
+      "task_done": true,
+      "rules": {
+        "r1": "violated"
+      },
+      "vibegraph": {
+        "r1": "violated"
+      }
+    }
+  }
+}

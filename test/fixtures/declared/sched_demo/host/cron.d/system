@@ -1,0 +1,2 @@
+# a saved /etc/cron.d file the system ships: nothing in it is the project's
+30 3 * * 0 root test -e /run/systemd/system || /usr/lib/fs-tools/scrub_all_cron

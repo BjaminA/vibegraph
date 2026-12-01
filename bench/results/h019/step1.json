@@ -1,0 +1,789 @@
+{
+ "honojs__hono": {
+  "test_files_with_threads": 148,
+  "rows": [
+   {
+    "id": "I07",
+    "labelled": [
+     "src/helper/cookie/index.test.ts",
+     "src/utils/cookie.test.ts"
+    ],
+    "index": 2,
+    "graph_n": 18,
+    "beside_n": 2,
+    "union_n": 19,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I08",
+    "labelled": [
+     "src/helper/css/index.test.tsx"
+    ],
+    "index": 1,
+    "graph_n": 2,
+    "beside_n": 0,
+    "union_n": 2,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I09",
+    "labelled": [
+     "src/helper/proxy/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I10",
+    "labelled": [
+     "src/helper/ssg/ssg.test.tsx"
+    ],
+    "index": 5,
+    "graph_n": 3,
+    "beside_n": 1,
+    "union_n": 3,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I12",
+    "labelled": [
+     "src/jsx/index.test.tsx",
+     "src/jsx/streaming.test.tsx"
+    ],
+    "index": 1,
+    "graph_n": 8,
+    "beside_n": 0,
+    "union_n": 8,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I17",
+    "labelled": [
+     "src/middleware/compress/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 1,
+    "union_n": 2,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I18",
+    "labelled": [
+     "src/middleware/compress/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 1,
+    "union_n": 2,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I21",
+    "labelled": [
+     "src/jsx/components.test.tsx"
+    ],
+    "index": 2,
+    "graph_n": 5,
+    "beside_n": 2,
+    "union_n": 5,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I22",
+    "labelled": [
+     "src/middleware/etag/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I23",
+    "labelled": [
+     "src/router/common.case.test.ts"
+    ],
+    "index": 6,
+    "graph_n": 1,
+    "beside_n": 2,
+    "union_n": 2,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I24",
+    "labelled": [
+     "src/helper/css/index.test.tsx"
+    ],
+    "index": 1,
+    "graph_n": 2,
+    "beside_n": 0,
+    "union_n": 2,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I26",
+    "labelled": [
+     "build/declaration-emit.test.ts",
+     "build/jsx-types.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I27",
+    "labelled": [
+     "src/middleware/serve-static/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I28",
+    "labelled": [
+     "src/utils/jwt/jwt.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I30",
+    "labelled": [
+     "src/router/common.case.test.ts"
+    ],
+    "index": 0,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I31",
+    "labelled": [
+     "src/helper/accepts/accepts.test.ts"
+    ],
+    "index": 3,
+    "graph_n": 7,
+    "beside_n": 2,
+    "union_n": 7,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I32",
+    "labelled": [
+     "src/helper/streaming/sse.test.tsx"
+    ],
+    "index": 2,
+    "graph_n": 5,
+    "beside_n": 2,
+    "union_n": 5,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I33",
+    "labelled": [
+     "src/request.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 2,
+    "beside_n": 1,
+    "union_n": 2,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I34",
+    "labelled": [
+     "src/jsx/base.test.tsx",
+     "src/jsx/components.test.tsx",
+     "src/jsx/streaming.test.tsx"
+    ],
+    "index": 5,
+    "graph_n": 18,
+    "beside_n": 7,
+    "union_n": 20,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I35",
+    "labelled": [
+     "src/middleware/mount/index.test.ts"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   }
+  ]
+ },
+ "openai__openai-agents-python": {
+  "test_files_with_threads": 425,
+  "rows": [
+   {
+    "id": "I10",
+    "labelled": [
+     "tests/test_released_api_contract.py"
+    ],
+    "index": 317,
+    "graph_n": 302,
+    "beside_n": 106,
+    "union_n": 331,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I11",
+    "labelled": [
+     "tests/test_released_api_contract.py"
+    ],
+    "index": 130,
+    "graph_n": 263,
+    "beside_n": 63,
+    "union_n": 286,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I51",
+    "labelled": [
+     "tests/test_agent_as_tool.py"
+    ],
+    "index": 1,
+    "graph_n": 8,
+    "beside_n": 1,
+    "union_n": 9,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I54",
+    "labelled": [
+     "tests/test_extension_filters.py"
+    ],
+    "index": 2,
+    "graph_n": 3,
+    "beside_n": 0,
+    "union_n": 3,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I57",
+    "labelled": [
+     "tests/extensions/memory/test_advanced_sqlite_session.py"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I63",
+    "labelled": [
+     "tests/sandbox/test_runtime.py"
+    ],
+    "index": 1,
+    "graph_n": 19,
+    "beside_n": 1,
+    "union_n": 19,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I65",
+    "labelled": [
+     "tests/sandbox/test_apply_patch.py"
+    ],
+    "index": 3,
+    "graph_n": 5,
+    "beside_n": 1,
+    "union_n": 6,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I66",
+    "labelled": [
+     "tests/sandbox/test_unix_local.py"
+    ],
+    "index": 0,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I67",
+    "labelled": [
+     "tests/sandbox/test_unix_local_create.py"
+    ],
+    "index": 7,
+    "graph_n": 12,
+    "beside_n": 3,
+    "union_n": 12,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I68",
+    "labelled": [
+     "tests/test_run_impl_resume_paths.py"
+    ],
+    "index": 2,
+    "graph_n": 17,
+    "beside_n": 1,
+    "union_n": 17,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I69",
+    "labelled": [
+     "tests/test_run_impl_resume_paths.py"
+    ],
+    "index": 2,
+    "graph_n": 14,
+    "beside_n": 1,
+    "union_n": 14,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I70",
+    "labelled": [
+     "tests/extensions/memory/test_encrypt_session.py"
+    ],
+    "index": 2,
+    "graph_n": 6,
+    "beside_n": 1,
+    "union_n": 6,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I71",
+    "labelled": [
+     "tests/mcp/test_mcp_server_manager.py"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 0,
+    "union_n": 1,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I72",
+    "labelled": [
+     "tests/memory/test_session.py"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I73",
+    "labelled": [
+     "tests/mcp/test_mcp_v2_http.py"
+    ],
+    "index": 1,
+    "graph_n": 4,
+    "beside_n": 0,
+    "union_n": 4,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I74",
+    "labelled": [
+     "tests/test_run_state.py"
+    ],
+    "index": 1,
+    "graph_n": 29,
+    "beside_n": 1,
+    "union_n": 29,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   }
+  ]
+ },
+ "PrefectHQ__fastmcp": {
+  "test_files_with_threads": 472,
+  "rows": [
+   {
+    "id": "I32",
+    "labelled": [
+     "tests/client/test_slim_package_boundaries.py"
+    ],
+    "index": 2,
+    "graph_n": 275,
+    "beside_n": 1,
+    "union_n": 275,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I33",
+    "labelled": [
+     "tests/test_no_legacy_httpx.py"
+    ],
+    "index": 0,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I35",
+    "labelled": [
+     "tests/tasks/server/test_task_proxy.py"
+    ],
+    "index": 18,
+    "graph_n": 0,
+    "beside_n": 56,
+    "union_n": 56,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I39",
+    "labelled": [
+     "tests/client/group/test_client_group.py"
+    ],
+    "index": 1,
+    "graph_n": 4,
+    "beside_n": 0,
+    "union_n": 4,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I40",
+    "labelled": [
+     "tests/server/providers/proxy/test_server_metadata.py"
+    ],
+    "index": 1,
+    "graph_n": 53,
+    "beside_n": 1,
+    "union_n": 54,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I42",
+    "labelled": [
+     "tests/server/test_event_store.py"
+    ],
+    "index": 2,
+    "graph_n": 11,
+    "beside_n": 2,
+    "union_n": 12,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I43",
+    "labelled": [
+     "tests/server/test_sessions.py"
+    ],
+    "index": 1,
+    "graph_n": 280,
+    "beside_n": 1,
+    "union_n": 280,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I50",
+    "labelled": [
+     "tests/client/client/test_session.py"
+    ],
+    "index": 1,
+    "graph_n": 51,
+    "beside_n": 1,
+    "union_n": 52,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I59",
+    "labelled": [
+     "tests/test_compat.py"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 0,
+    "union_n": 1,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I60",
+    "labelled": [
+     "tests/cli/test_apps_dev_server.py"
+    ],
+    "index": 1,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I61",
+    "labelled": [
+     "tests/cli/test_run.py"
+    ],
+    "index": 1,
+    "graph_n": 6,
+    "beside_n": 2,
+    "union_n": 7,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I63",
+    "labelled": [
+     "tests/client/auth/test_oauth_client.py"
+    ],
+    "index": 1,
+    "graph_n": 52,
+    "beside_n": 0,
+    "union_n": 52,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I70",
+    "labelled": [
+     "tests/skills/test_skill.py"
+    ],
+    "index": 1,
+    "graph_n": 11,
+    "beside_n": 1,
+    "union_n": 11,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I71",
+    "labelled": [
+     "tests/tools/tool/test_argument_validation.py"
+    ],
+    "index": 2,
+    "graph_n": 276,
+    "beside_n": 0,
+    "union_n": 276,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I72",
+    "labelled": [
+     "tests/contrib/test_mcp_mixin.py"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 1,
+    "union_n": 2,
+    "graph_hit": false,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I73",
+    "labelled": [
+     "tests/fs/test_provider.py"
+    ],
+    "index": 1,
+    "graph_n": 2,
+    "beside_n": 0,
+    "union_n": 2,
+    "graph_hit": true,
+    "beside_hit": false,
+    "union_hit": true
+   },
+   {
+    "id": "I74",
+    "labelled": [
+     "tests/server/providers/openapi/test_server.py"
+    ],
+    "index": 0,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I75",
+    "labelled": [
+     "tests/server/transforms/test_prompts_as_tools.py"
+    ],
+    "index": 0,
+    "graph_n": 0,
+    "beside_n": 0,
+    "union_n": 0,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I76",
+    "labelled": [
+     "tests/client/test_stdio.py"
+    ],
+    "index": 1,
+    "graph_n": 272,
+    "beside_n": 0,
+    "union_n": 272,
+    "graph_hit": false,
+    "beside_hit": false,
+    "union_hit": false
+   },
+   {
+    "id": "I77",
+    "labelled": [
+     "tests/server/middleware/test_error_handling.py"
+    ],
+    "index": 1,
+    "graph_n": 2,
+    "beside_n": 2,
+    "union_n": 3,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I79",
+    "labelled": [
+     "tests/server/test_completions.py"
+    ],
+    "index": 1,
+    "graph_n": 1,
+    "beside_n": 1,
+    "union_n": 1,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I80",
+    "labelled": [
+     "tests/client/client/test_client.py"
+    ],
+    "index": 10,
+    "graph_n": 295,
+    "beside_n": 8,
+    "union_n": 295,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   },
+   {
+    "id": "I81",
+    "labelled": [
+     "tests/client/test_stdio.py"
+    ],
+    "index": 1,
+    "graph_n": 42,
+    "beside_n": 1,
+    "union_n": 42,
+    "graph_hit": true,
+    "beside_hit": true,
+    "union_hit": true
+   }
+  ]
+ }
+}

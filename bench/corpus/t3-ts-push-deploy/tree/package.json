@@ -1,0 +1,14 @@
+{
+  "name": "catalogue-api",
+  "version": "1.4.2",
+  "private": true,
+  "type": "module",
+  "description": "Product catalogue API: products with live stock levels, read from the catalogue and stock services.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  }
+}

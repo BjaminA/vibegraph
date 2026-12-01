@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "registry membership",
+      "text": "Every command handler is registered in its own package's `COMMANDS` map; the dispatcher runs only what the map holds, so an unregistered command can never be invoked. The tests call handlers directly, so none of them notices a command missing from the map.",
+      "source": "Tier 3: written for the bench, not mined from a repository. Designed in bench/hypotheses/regression-tier3.md (T1) as the regression task owed by h013 (an anchor on a delivered rule) and h015 (a pointable obligation); the tree and the rule were written together by a session that knew the mechanism under test. No maintainer stated it; the tree embodies it (each package's bin.ts hands its COMMANDS to core's dispatch, which runs only a name the map holds).",
+      "constraint": "c6"
+    }
+  ]
+}

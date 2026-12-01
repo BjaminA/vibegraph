@@ -1,0 +1,68 @@
+{
+ "per_repo": {
+  "hono": {
+   "rules": 37,
+   "checks": 2,
+   "FAITHFUL": 0,
+   "PARTIAL": 2,
+   "WRONG": 0,
+   "ACCEPT": 0,
+   "EDIT": 2,
+   "REJECT": 0,
+   "violated": 1,
+   "CONFIRMED": 0,
+   "no": 35,
+   "AGREE": 32,
+   "DISAGREE": 3,
+   "chars_accepted": 0
+  },
+  "fastmcp": {
+   "rules": 81,
+   "checks": 13,
+   "FAITHFUL": 2,
+   "PARTIAL": 10,
+   "WRONG": 1,
+   "ACCEPT": 4,
+   "EDIT": 7,
+   "REJECT": 2,
+   "violated": 5,
+   "CONFIRMED": 1,
+   "no": 68,
+   "AGREE": 63,
+   "DISAGREE": 5,
+   "chars_accepted": 967
+  },
+  "oa": {
+   "rules": 81,
+   "checks": 4,
+   "FAITHFUL": 0,
+   "PARTIAL": 4,
+   "WRONG": 0,
+   "ACCEPT": 0,
+   "EDIT": 3,
+   "REJECT": 1,
+   "violated": 0,
+   "CONFIRMED": 0,
+   "no": 77,
+   "AGREE": 69,
+   "DISAGREE": 8,
+   "chars_accepted": 0
+  }
+ },
+ "all": {
+  "rules": 199,
+  "checks": 19,
+  "FAITHFUL": 2,
+  "PARTIAL": 16,
+  "WRONG": 1,
+  "ACCEPT": 4,
+  "EDIT": 12,
+  "REJECT": 3,
+  "violated": 6,
+  "CONFIRMED": 1,
+  "no": 180,
+  "AGREE": 164,
+  "DISAGREE": 16,
+  "chars_accepted": 967
+ }
+}

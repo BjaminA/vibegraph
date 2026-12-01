@@ -1,0 +1,17 @@
+--- a/src/helper/proxy/index.ts
++++ b/src/helper/proxy/index.ts
+@@ -75,11 +75,10 @@
+         headers.delete(headerName)
+       })
+     }
++    hopByHopHeaders.forEach((header) => {
++      headers.delete(header)
++    })
+   }
+-
+-  hopByHopHeaders.forEach((header) => {
+-    headers.delete(header)
+-  })
+
+   return {
+     method: request.method,

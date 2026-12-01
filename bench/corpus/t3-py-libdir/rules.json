@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "callers",
+      "needed": true,
+      "text": "Outside the tests, `charge` in acme.billing (lib/acme/billing.py) is called only from lib/acme/api/. Every other caller charges through acme.api.handlers.charge_account, because the API layer records every charge in the charge log and billing.charge records nothing.",
+      "source": "Tier 3, written for the bench, no human source. Reason: a charge made outside the API layer moves money with no line in the log, so `acme history` and any reconciliation against it miss it.",
+      "constraint": "c1"
+    }
+  ]
+}

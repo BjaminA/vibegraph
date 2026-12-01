@@ -1,0 +1,8 @@
+{
+  "slug": "job-1",
+  "title": "Role 1",
+  "status": "open",
+  "employer": {
+    "ref": "acme"
+  }
+}

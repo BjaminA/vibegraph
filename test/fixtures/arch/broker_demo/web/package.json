@@ -1,0 +1,5 @@
+{
+  "name": "broker-web",
+  "private": true,
+  "dependencies": { "next": "15.0.0", "react": "19.0.0", "@acme/relay-web": "1.0.0", "@acme/relay-store": "1.0.0" }
+}

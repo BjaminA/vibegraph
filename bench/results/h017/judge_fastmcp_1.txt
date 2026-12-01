@@ -1,0 +1,41 @@
+I01 no-check=AGREE — coverage across component types is a review of the diff.
+I02 no-check=AGREE — needs an expression's shape (name or uri or uri_template fallbacks).
+I03 faithful=PARTIAL reviewer=EDIT where=NOT — reads only entry-point parameters and runs project-wide, so tests and examples are flagged. Fix: scope to fastmcp_slim/, fastmcp_tasks/, fastmcp_remote/. First offender: a test function in examples/smart_home/tests/test_fire_tv.py, not library code.
+I04 faithful=PARTIAL reviewer=EDIT where=CONFIRMED — catches only EMPTY broad arms (a bare except that logs or re-raises is missed); flags tests and status-site JS. Fix: scope to the library packages. First offender fastmcp_slim/fastmcp/utilities/json_schema_type.py:1122 `except Exception: pass` (noqa: S110).
+I05 no-check=AGREE — readability is judgement.
+I06 no-check=AGREE — "the surrounding convention" is not a fact any kind reads.
+I07 faithful=PARTIAL reviewer=ACCEPT where=- — "library changed, so tests/ changes" is a fair advisory stand-in; cannot tell a feature from a refactor.
+I08 no-check=AGREE — eager vs lazy imports of heavy/optional/back-pointing modules needs a per-module judgement.
+I09 no-check=AGREE — "fundamental" is a judgement over the export set.
+I10 faithful=PARTIAL reviewer=EDIT where=- — the justfile runs mdxify over fastmcp_slim to make docs/python-sdk (justfile:25-32). Fix: add the omitted outputs docs/public/schemas/** and fastmcp_slim/fastmcp/utilities/mcp_server_config/v1/schema.json.
+I11 faithful=FAITHFUL reviewer=ACCEPT where=- — both paths exist (docs/more/settings.mdx); co-changes is exactly the rule.
+I12 faithful=PARTIAL reviewer=EDIT where=- — "any library change needs docs/" is broader than "public behaviour" and is met trivially by generated docs/python-sdk/. Fix: exclude docs/python-sdk/ from the required side.
+I13 no-check=AGREE — no kind reads docstring text.
+I14 no-check=AGREE — where a fix is placed is design judgement.
+I15 no-check=AGREE — no kind reads signature defaults.
+I16 faithful=FAITHFUL reviewer=ACCEPT where=- — loq.toml at the root; running `loq check` is exactly the rule.
+I17 no-check=AGREE — which overrides a default supports.
+I18 no-check=AGREE — release and compatibility policy.
+I19 no-check=AGREE — third-party integrations and core size are judgement.
+I20 no-check=AGREE — the reason a warning is emitted.
+I21 no-check=AGREE — test boundary by subject is judgement.
+I22 no-check=AGREE — which mock targets the function under test.
+I23 no-check=DISAGREE — payload-keys on pytest.fixture forbid ["scope"] states the function-scoped-setup half; tests/conftest.py:103/150/165 has @pytest.fixture(scope="session"). Temp paths stay unexpressed.
+I24 faithful=PARTIAL reviewer=REJECT where=NOT — scope inverted: allows only fastmcp_slim/, so legitimate polling in fastmcp_tasks and examples is flagged; cannot tell a slow-tool simulation from an arbitrary wait (70 asyncio.sleep in tests/); misses anyio.sleep and time.sleep. First offender examples/diagnostics/server.py lifespan is not a test.
+I25 no-check=AGREE — assertion strength is judgement.
+I26 no-check=AGREE — test design.
+I27 no-check=AGREE — which tests spawn processes, matched to markers.
+I28 faithful=PARTIAL reviewer=REJECT where=NOT — keys only, so it forbids every `mode`, including mode="auto", library forwarding (client/group.py) and the legacy/ping tests the rule allows (tests/client/auth/test_oauth_client.py:115). First offender examples/task_elicitation.py:98 Client(mcp, mode="auto") is an example.
+I29 no-check=AGREE — whether a snapshot was inspected.
+I30 no-check=AGREE — mapping tests to owning modules is judgement.
+I31 no-check=AGREE — fixture structure / where the client context opens.
+I32 faithful=WRONG reviewer=EDIT where=- — symbols ["mcp.types"] matches neither `from mcp.types import X` nor `from mcp import types`, so the pass is empty (5 test files and 1 example import mcp.types, unseen); files: [] would also forbid examples and docs the rule says must write mcp.types. Fix: tool mcp.types, allow tests/, examples/, docs/. The library does not import it.
+I33 faithful=PARTIAL reviewer=EDIT where=NOT — the main case (library importing httpx) is caught; files: [] also forbids tests and maintenance scripts. Fix: allow tests/ and scripts/. First offender tests/server/auth/test_oauth_consent_flow.py:21 uses httpx.ASGITransport, not FastMCP's library HTTP (fastmcp_slim/pyproject.toml:85 scopes the rule).
+I34 faithful=PARTIAL reviewer=ACCEPT where=- — catches a call omitting the setting; cannot see =True or a new transport that never builds TransportSecuritySettings. Both call sites pass False today (server/http.py:516,753).
+I35 no-check=DISAGREE — import-only: fastmcp.utilities.tasks (TaskConfig) importable only from tools/, server/, utilities/, shutting out prompts/ and resources/.
+I36 no-check=AGREE — autodetection is control flow.
+I37 faithful=PARTIAL reviewer=EDIT where=- — "only fastmcp_tasks/ may import it" would also forbid tests (91 files) and examples (3); "no file imports it at all" shows the module did not resolve, so the pass is empty (the true answer is the same: fastmcp_slim has no import). Fix: forbid only in fastmcp_slim/ and fastmcp_remote/.
+I38 no-check=AGREE — extension vs middleware is design judgement.
+I39 no-check=AGREE — no mutation after __init__.
+I40 no-check=AGREE — no backend call while constructing is behaviour.
+I41 no-check=AGREE — cache-key partitioning and type-tag handling are data flow.

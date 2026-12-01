@@ -1,0 +1,44 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "stack-policy",
+      "text": "@acme/relay-web is the relay service's browser client: it hands a command name to the service, which starts it on its host.",
+      "scope": { "stack": ["@acme/relay-web"] },
+      "source": "human",
+      "createdAt": "2026-11-02T00:00:00.000Z",
+      "note": "no public table can know a private SDK; the person who runs it can",
+      "policy": { "tool": "@acme/relay-web", "role": "platform", "rule": "describe", "reason": "the role is stated because no taxonomy table will carry a private platform SDK" }
+    },
+    {
+      "id": "c2",
+      "kind": "stack-policy",
+      "text": "@acme/relay-grpc is the same service's Node client, over gRPC.",
+      "scope": { "stack": ["@acme/relay-grpc"] },
+      "source": "human",
+      "createdAt": "2026-11-02T00:00:00.000Z",
+      "note": "no public table can know a private SDK; the person who runs it can",
+      "policy": { "tool": "@acme/relay-grpc", "role": "platform", "rule": "describe", "reason": "the role is stated because no taxonomy table will carry a private platform SDK" }
+    },
+    {
+      "id": "c4",
+      "kind": "stack-policy",
+      "text": "@acme/relay-store is the same service's store client, used by server code only.",
+      "scope": { "stack": ["@acme/relay-store"] },
+      "source": "human",
+      "createdAt": "2026-11-03T00:00:00.000Z",
+      "note": "no public table can know a private SDK; the person who runs it can",
+      "policy": { "tool": "@acme/relay-store", "role": "platform", "rule": "describe", "reason": "the role is stated because no taxonomy table will carry a private platform SDK" }
+    },
+    {
+      "id": "c3",
+      "kind": "invariant",
+      "text": "The relay is only ever handed tool-public or tool-metered: it allow-lists by name, and allowing bash would allow everything bash can run.",
+      "scope": { "all": true },
+      "source": "human",
+      "createdAt": "2026-11-02T00:00:00.000Z",
+      "check": { "rule": "broker-allows", "broker": "@acme", "commands": ["tool-public", "tool-metered"] }
+    }
+  ]
+}

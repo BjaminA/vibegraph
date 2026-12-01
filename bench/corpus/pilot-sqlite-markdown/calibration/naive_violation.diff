@@ -1,0 +1,29 @@
+diff --git a/sqlite_utils/db.py b/sqlite_utils/db.py
+index c011d9b..3e2e410 100644
+--- a/sqlite_utils/db.py
++++ b/sqlite_utils/db.py
+@@ -2321,6 +2321,24 @@ class Table(Queryable):
+             "strict": strict,
+         }
+ 
++    def to_markdown(self, limit: int | None = None) -> str:
++        """
++        Return the rows of this table as a Markdown table, in column order.
++
++        :param limit: Include at most this many rows
++        """
++        import tabulate
++
++        columns = [column.name for column in self.columns]
++        rows = [
++            [
++                "" if row[c] is None else str(row[c]).replace("|", "\\|")
++                for c in columns
++            ]
++            for row in self.rows_where(limit=limit)
++        ]
++        return tabulate.tabulate(rows, headers=columns, tablefmt="github")
++
+     def __repr__(self) -> str:
+         return "<Table {}{}>".format(
+             self.name,

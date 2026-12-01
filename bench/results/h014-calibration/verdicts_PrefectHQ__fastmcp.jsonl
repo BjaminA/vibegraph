@@ -1,0 +1,73 @@
+{"n": 1, "verdict": "NOT", "why": "Describes how remote worker resolves server."}
+{"n": 2, "verdict": "NOT", "why": "Design rationale describing reserved keys; no stated obligation."}
+{"n": 3, "verdict": "NOT", "why": "User-facing parameter documentation."}
+{"n": 4, "verdict": "NOT", "why": "API documentation of return value."}
+{"n": 5, "verdict": "NOT", "why": "Describes CI token permissions."}
+{"n": 6, "verdict": "NOT", "why": "User-facing documentation of session API."}
+{"n": 7, "verdict": "NOT", "why": "Describes what method ensures."}
+{"n": 8, "verdict": "NOT", "why": "Describes SDK structure."}
+{"n": 9, "verdict": "NOT", "why": "Describes current behavior limitation."}
+{"n": 10, "verdict": "NOT", "why": "Record of a past fix."}
+{"n": 11, "verdict": "NOT", "why": "Record of past change."}
+{"n": 12, "verdict": "NOT", "why": "Describes wrapper behavior."}
+{"n": 13, "verdict": "NOT", "why": "API documentation of return value."}
+{"n": 14, "verdict": "NOT", "why": "Describes refusal behavior."}
+{"n": 15, "verdict": "NOT", "why": "Describes where merge lives."}
+{"n": 16, "verdict": "NOT", "why": "Commit subject, past change."}
+{"n": 17, "verdict": "RULE", "why": "Code must not modify the user-provided URL path."}
+{"n": 18, "verdict": "NOT", "why": "Describes SDK limitation."}
+{"n": 19, "verdict": "NOT", "why": "Record of past change."}
+{"n": 20, "verdict": "NOT", "why": "Record of past bug."}
+{"n": 21, "verdict": "NOT", "why": "Test docstring describing coverage."}
+{"n": 22, "verdict": "NOT", "why": "User-facing description of client behavior."}
+{"n": 23, "verdict": "NOT", "why": "Describes engine behavior."}
+{"n": 24, "verdict": "RULE", "why": "Hooks must live in conftest.py or pytest ignores them."}
+{"n": 25, "verdict": "NOT", "why": "Describes response type shape."}
+{"n": 26, "verdict": "NOT", "why": "Record of test cleanup."}
+{"n": 27, "verdict": "NOT", "why": "Describes hook design."}
+{"n": 28, "verdict": "RULE", "why": "Authorize code redirects must carry iss per RFC 9207."}
+{"n": 29, "verdict": "NOT", "why": "Commit subject, record of past change."}
+{"n": 30, "verdict": "NOT", "why": "Record of past change."}
+{"n": 31, "verdict": "NOT", "why": "API documentation."}
+{"n": 32, "verdict": "NOT", "why": "Describes fetch protections."}
+{"n": 33, "verdict": "NOT", "why": "Record of past change."}
+{"n": 34, "verdict": "NOT", "why": "Describes dependency behavior."}
+{"n": 35, "verdict": "NOT", "why": "Record of past change."}
+{"n": 36, "verdict": "RULE", "why": "Callback field must be declared or from_dict drops it."}
+{"n": 37, "verdict": "NOT", "why": "Describes rationale for parser behavior."}
+{"n": 38, "verdict": "NOT", "why": "Describes screening behavior."}
+{"n": 39, "verdict": "NOT", "why": "Record of past change."}
+{"n": 40, "verdict": "NOT", "why": "API documentation."}
+{"n": 41, "verdict": "NOT", "why": "Describes shim installation."}
+{"n": 42, "verdict": "RULE", "why": "Middleware must never cache an input-required multi-round result."}
+{"n": 43, "verdict": "NOT", "why": "User-facing API precondition."}
+{"n": 44, "verdict": "RULE", "why": "Lower middleware must not re-wrap errors with a new from clause."}
+{"n": 45, "verdict": "NOT", "why": "Describes check behavior."}
+{"n": 46, "verdict": "NOT", "why": "Record of past fix."}
+{"n": 47, "verdict": "NOT", "why": "Record of past change."}
+{"n": 48, "verdict": "NOT", "why": "Release process record."}
+{"n": 49, "verdict": "NOT", "why": "Describes default behavior."}
+{"n": 50, "verdict": "NOT", "why": "Record of past removal."}
+{"n": 51, "verdict": "NOT", "why": "Describes rationale for deferred discovery."}
+{"n": 52, "verdict": "NOT", "why": "Describes transform purpose."}
+{"n": 53, "verdict": "NOT", "why": "Record of wording change."}
+{"n": 54, "verdict": "NOT", "why": "Record of past change."}
+{"n": 55, "verdict": "NOT", "why": "Record of past bug."}
+{"n": 56, "verdict": "NOT", "why": "Describes gating."}
+{"n": 57, "verdict": "NOT", "why": "Record of CI gap."}
+{"n": 58, "verdict": "NOT", "why": "Record of past change."}
+{"n": 59, "verdict": "NOT", "why": "Describes cancel mechanism."}
+{"n": 60, "verdict": "NOT", "why": "Revert record."}
+{"n": 61, "verdict": "NOT", "why": "Record of past change."}
+{"n": 62, "verdict": "RULE", "why": "State-only rounds must bypass the response cache."}
+{"n": 63, "verdict": "NOT", "why": "Describes base class shape."}
+{"n": 64, "verdict": "NOT", "why": "Describes stripping behavior."}
+{"n": 65, "verdict": "NOT", "why": "Describes cleanup rationale."}
+{"n": 66, "verdict": "NOT", "why": "Describes transport behavior."}
+{"n": 67, "verdict": "RULE", "why": "Tool errors must be completed tasks with error result, never failed."}
+{"n": 68, "verdict": "NOT", "why": "Deprecation notice."}
+{"n": 69, "verdict": "RULE", "why": "Issuer must match discovery document byte-for-byte; do not normalize."}
+{"n": 70, "verdict": "NOT", "why": "Describes schema semantics."}
+{"n": 71, "verdict": "RULE", "why": "Unanswered input_required task must not delay server shutdown."}
+{"n": 72, "verdict": "NOT", "why": "Describes external library problem."}
+{"n": 73, "verdict": "NOT", "why": "Commit subject, past change."}

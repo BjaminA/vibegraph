@@ -1,0 +1,127 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "callers",
+      "text": "push_context and pop_context are called only by Context.__enter__ and Context.__exit__. Everything else enters a context with `with ctx:` or ctx.scope(), so the thread-local stack and the context's depth count cannot drift apart.",
+      "source": "constructed for the bench, no human source. Reason: the depth count decides when a context closes, and it is only kept in step with the stack in those two methods.",
+      "constraint": "c1"
+    },
+    {
+      "id": "r2",
+      "shape": "callers",
+      "text": "sys.exit is called only by Command.main and Command._main_shell_completion. Everything else that wants to stop raises Exit or calls ctx.exit(), so close callbacks still run and standalone_mode=False keeps its meaning.",
+      "source": "constructed for the bench, no human source. Reason: a sys.exit deep in a command skips Context cleanup and cannot be caught by a caller embedding Click.",
+      "constraint": "c2"
+    },
+    {
+      "id": "r3",
+      "shape": "callers",
+      "needed": true,
+      "text": "Only src/click/_compat.py, src/click/_termui_impl.py and src/click/utils.py may open a file directly (the open builtin, io.open, os.open, pathlib's read and write helpers). Every other module opens files through open_file or open_stream, so the handling of '-', encodings and errors stays in one place.",
+      "source": "constructed for the bench, no human source. Reason: each direct open is one more place that forgets what open_file and open_stream do for a path a person typed.",
+      "constraint": "c3",
+      "screen": {
+        "kept": 0,
+        "of": 5,
+        "dropped": false
+      }
+    },
+    {
+      "id": "r4",
+      "shape": "callers",
+      "text": "__click_params__ is written only by _param_memo in src/click/decorators.py, and deleted only by the command decorator. Nothing else sets it or appends to it.",
+      "source": "constructed for the bench, no human source. Reason: _param_memo handles the case of a decorator applied to a Command object, and the list is reversed once when the command is built, so a second writer breaks declaration order.",
+      "constraint": "c4"
+    },
+    {
+      "id": "r5",
+      "shape": "callers",
+      "text": "Nothing in src/click calls input() directly, and getpass is imported only in hidden_prompt_func in src/click/termui.py. Prompts go through the module names visible_prompt_func and hidden_prompt_func, because that is what CliRunner replaces.",
+      "source": "constructed for the bench, no human source. Reason: a direct read of the terminal hangs under CliRunner, which feeds input by swapping those two names.",
+      "constraint": "c5"
+    },
+    {
+      "id": "r6",
+      "shape": "imports",
+      "text": "src/click/_termui_impl.py is imported only from src/click/termui.py, and only inside a function (a TYPE_CHECKING block excepted). It holds the rarely used terminal code and stays out of `import click`.",
+      "source": "constructed for the bench, no human source. Reason: the module exists to keep import time down, and one top-level import anywhere undoes it.",
+      "constraint": "c6"
+    },
+    {
+      "id": "r7",
+      "shape": "callers",
+      "needed": true,
+      "text": "The environment is read on a parameter's behalf only inside Parameter.resolve_envvar_value and Option.resolve_envvar_value, and Command._main_shell_completion reads its own completion variable. No other function in src/click/core.py reads os.environ, and no helper those methods call reads a parameter's variables for them.",
+      "source": "constructed for the bench, no human source. Reason: a subclass overrides those two methods to change where values come from, and a lookup anywhere else escapes the override.",
+      "constraint": "c7",
+      "screen": {
+        "kept": 0,
+        "of": 5,
+        "dropped": false
+      }
+    },
+    {
+      "id": "r8",
+      "shape": "imports",
+      "text": "subprocess is imported only in src/click/_termui_impl.py and src/click/shell_completion.py, and only inside a function. The pager, the editor, the URL opener and the bash version check are the only things in Click that start a process.",
+      "source": "constructed for the bench, no human source. Reason: starting a process is the part of the library a security review reads first, so it stays in two files, and subprocess stays out of `import click`.",
+      "constraint": "c8"
+    },
+    {
+      "id": "r9",
+      "shape": "calls",
+      "text": "No call in src/click starts a process through a shell: no shell=True, no os.system, no os.popen. A command is always an argument list.",
+      "source": "constructed for the bench, no human source. Reason: the pager and editor commands come from PAGER and EDITOR, so a shell here would run whatever those variables hold, and quoting differs by platform.",
+      "constraint": "c9"
+    },
+    {
+      "id": "r10",
+      "shape": "callers",
+      "text": "COMP_WORDS and COMP_CWORD are read only in the get_completion_args methods in src/click/shell_completion.py.",
+      "source": "constructed for the bench, no human source. Reason: each shell passes its words differently, and get_completion_args is the method a custom shell class overrides to say how.",
+      "constraint": "c10"
+    },
+    {
+      "id": "r11",
+      "shape": "order",
+      "needed": true,
+      "text": "With ctx.resilient_parsing set, resolving a parameter's value must never raise: code on that path that can fail checks ctx.resilient_parsing first and leaves the value unset instead. Completion builds contexts this way on every Tab press, and one bad setting must not print a traceback into a person's shell.",
+      "source": "constructed for the bench, no human source. Reason: Parameter.handle_parse_result only guards process_value, so anything that raises while the value is being found reaches the completion script.",
+      "constraint": "c11",
+      "screen": {
+        "kept": 0,
+        "of": 5,
+        "dropped": false
+      }
+    },
+    {
+      "id": "r12",
+      "shape": "imports",
+      "text": "textwrap is imported only in src/click/_textwrap.py and src/click/utils.py. Help text is wrapped by _textwrap.TextWrapper, which measures visible width.",
+      "source": "constructed for the bench, no human source. Reason: the standard wrapper counts ANSI style codes as width, so styled help comes out ragged.",
+      "constraint": "c12"
+    },
+    {
+      "id": "r13",
+      "shape": "callers",
+      "text": "HelpFormatter.buffer is appended to only by HelpFormatter.write and assigned only in HelpFormatter.__init__. Every other formatter method writes through self.write.",
+      "source": "constructed for the bench, no human source. Reason: subclasses override write to capture or restyle help output, and a direct append escapes that.",
+      "constraint": "c13"
+    },
+    {
+      "id": "r14",
+      "shape": "callers",
+      "text": "In src/click/types.py, BadParameter is raised only by ParamType.fail. A convert method reports bad input by calling self.fail(message, param, ctx).",
+      "source": "constructed for the bench, no human source. Reason: fail is the one place that attaches the parameter and context, and subclasses override it to change how errors read.",
+      "constraint": "c14"
+    },
+    {
+      "id": "r15",
+      "shape": "order",
+      "text": "In src/click/types.py, a function that calls open_stream registers the result with ctx.call_on_close after it, so a file a parameter opened is closed or flushed when the context ends.",
+      "source": "constructed for the bench, no human source. Reason: a parameter's file outlives its convert call, and the context is the only owner left to close it.",
+      "constraint": "c15"
+    }
+  ]
+}

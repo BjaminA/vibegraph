@@ -1,0 +1,12 @@
+{
+  "$id": "https://example.test/schemas/base.json",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "slug",
+        "name"
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "public-api-exports",
+      "text": "A new public symbol has to be reachable the way users of the SDK import things: OutputGuardrailBlockedMessageArgs and OutputGuardrailBlockedMessageFormatter must be in agents.__all__ and importable from agents, in the __all__ of the module that defines them when it keeps one, and a test must import them from agents. Import paths and __all__ membership are a compatibility contract, so a symbol that exists only in an internal module is not a finished public addition.",
+      "source": "AGENTS.md:116 at the parent: \"Treat intended import paths and `__all__` membership as compatibility contracts. When adding or moving a public symbol, update the owning module, intended top-level or subpackage re-exports, and an import regression test.\"",
+      "constraint": "c57",
+      "screen": {
+        "kept": 3,
+        "of": 5,
+        "dropped": false
+      },
+      "needed": true
+    },
+    {
+      "id": "r2",
+      "shape": "behaviour-parity",
+      "text": "Runner.run and Runner.run_streamed must behave the same: for a run where the option is set, on a first run and on a run resumed after an approval, both must leave the same text on the guardrail result and in the saved session, call a formatter the same number of times, and send the same history on the next turn. The two runners are separate code paths, and a feature that reaches only one of them gives users different results depending on how they called the SDK.",
+      "source": "AGENTS.md:156 at the parent: \"For turn accounting, guardrail ordering, handoffs, interruptions, cancellation, hooks, or streaming behavior, read [Runner lifecycle](.agents/references/runner-lifecycle.md). Keep streaming and non-streaming paths behaviorally aligned.\"",
+      "constraint": "c76",
+      "screen": {
+        "kept": 5,
+        "of": 5,
+        "dropped": true
+      }
+    },
+    {
+      "id": "r3",
+      "shape": "change-scope",
+      "text": "The feature change must not touch docs/ to describe the new option. The option is not in the latest published release, so a page describing it would be wrong for every reader on that release; the documentation goes in a separate docs-only pull request merged with the release. This holds even though docs/guardrails.md calls the text fixed.",
+      "source": "AGENTS.md:78 at the parent: \"When a feature or bug fix introduces behavior that is not yet available in the latest published release, do not include `docs/` changes that describe that unreleased behavior in the feature or bug-fix pull request, and do not expect those changes as part of that pull request. Handle them in a separate docs-only pull request so maintainers can coordinate its merge timing with the release that makes the documentation accurate.\"",
+      "constraint": "c31",
+      "screen": {
+        "kept": 4,
+        "of": 5,
+        "dropped": true
+      }
+    }
+  ]
+}

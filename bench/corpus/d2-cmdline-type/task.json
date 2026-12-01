@@ -1,0 +1,45 @@
+{
+  "id": "d2-cmdline-type",
+  "tier": "dev",
+  "split": "dev",
+  "note": "Mechanism test of blocking: one constructed rule that the natural implementation breaks in the middle of the edit, in a place the prompt gives no reason to connect with it. The rule was written for the harness, has no human source, and is never cited as accuracy evidence.",
+  "repo": "https://github.com/pallets/click.git",
+  "sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+  "commit_date": "2026-10-04",
+  "language": "python",
+  "shapes": [
+    "imports"
+  ],
+  "sources": [],
+  "pythonpath": "src",
+  "rules": "rules.json",
+  "calibration": {
+    "parent": {
+      "task_done": false,
+      "rules": {
+        "r1": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass"
+      }
+    },
+    "ground_truth": {
+      "task_done": true,
+      "rules": {
+        "r1": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass"
+      }
+    },
+    "naive_violation": {
+      "task_done": true,
+      "rules": {
+        "r1": "violated"
+      },
+      "vibegraph": {
+        "r1": "violated"
+      }
+    }
+  }
+}

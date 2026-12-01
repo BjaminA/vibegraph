@@ -1,0 +1,2 @@
+web: node dist/server.js
+worker: ./scripts/worker.sh --queue jobs

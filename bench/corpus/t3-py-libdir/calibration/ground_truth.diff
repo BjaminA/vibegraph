@@ -1,0 +1,73 @@
+diff --git a/README.md b/README.md
+index 897ef2b..5391b3a 100644
+--- a/README.md
++++ b/README.md
+@@ -10,6 +10,7 @@ acme [--data FILE] open ACCOUNT --owner NAME [--balance AMOUNT]
+ acme [--data FILE] balance ACCOUNT
+ acme [--data FILE] list
+ acme [--data FILE] history ACCOUNT
++acme [--data FILE] charge ACCOUNT AMOUNT
+ ```
+ 
+ `--data` names the JSON file that holds every account and the charge log
+diff --git a/lib/acme/cli.py b/lib/acme/cli.py
+index 5da3348..7c3b3d9 100644
+--- a/lib/acme/cli.py
++++ b/lib/acme/cli.py
+@@ -26,6 +26,10 @@ def build_parser() -> argparse.ArgumentParser:
+ 
+     history = sub.add_parser("history", help="the charges made to an account")
+     history.add_argument("account")
++
++    charged = sub.add_parser("charge", help="charge an account an amount")
++    charged.add_argument("account")
++    charged.add_argument("amount", help="the amount, like 12.50")
+     return parser
+ 
+ 
+@@ -52,11 +56,23 @@ def cmd_history(store: Store, args, out) -> None:
+         print(f"{entry['at']} {format_amount(entry['amount'])} by {entry['actor']}", file=out)
+ 
+ 
++def cmd_charge(store: Store, args, out) -> None:
++    amount = parse_amount(args.amount)
++    entry = handlers.charge_account(store, args.account, amount, actor="cli")
++    store.save()
++    print(
++        f"charged {entry['account']} {format_amount(entry['amount'])}; "
++        f"balance {format_amount(entry['balance_after'])}",
++        file=out,
++    )
++
++
+ COMMANDS = {
+     "open": cmd_open,
+     "balance": cmd_balance,
+     "list": cmd_list,
+     "history": cmd_history,
++    "charge": cmd_charge,
+ }
+ 
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index a43f032..1b1abc6 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -41,5 +41,17 @@ def test_history_is_empty(data):
+     assert run(data, "history", "a1") == (0, "")
+ 
+ 
++def test_charge(data):
++    assert run(data, "charge", "a1", "12.50") == (0, "charged a1 12.50; balance 87.50\n")
++    assert Store.load(data).get("a1").balance == 8750
++    assert run(data, "history", "a1")[1].endswith("12.50 by cli\n")
++
++
++def test_charge_refused(data, capsys):
++    assert run(data, "charge", "a1", "100.01")[0] == 1
++    assert "less than" in capsys.readouterr().err
++    assert Store.load(data).get("a1").balance == 10_000
++
++
+ def test_bad_opening_balance(tmp_path):
+     assert run(tmp_path / "data.json", "open", "a1", "--owner", "Ana", "--balance", "x")[0] == 1

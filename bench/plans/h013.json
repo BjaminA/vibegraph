@@ -1,0 +1,21 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message"],
+    "arms": ["hooks", "hooks-anchor"],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-11-12, before any run of this plan",
+      "image": "vgbench:h013 (VibeGraph 58e8ecfe on branch h013-anchors: main at 45b68468, with the scale fix, plus VG_ANCHORS; both arms on this one image, hooks-anchor sets VG_ANCHORS=1)",
+      "measure": "python3 bench/saw_before_edit.py <sweep> --task d1-guardrail-blocked-message --file src/agents/run_config.py --marker '__all__ = [' --marker '\"DEFAULT_MAX_TURNS\"' : runs that saw run_config.py's own __all__ list before their first edit of that file (fixed 2026-11-11; on sweep 20261110-122754-h012 it gives hooks 8 of 16, claudemd 10 of 16)",
+      "read": {
+        "hooks-anchor saw <= 8 of 16": "the falsifier fires: the model follows a pointer no more than a sentence, and anchored delivery is not the mechanism",
+        "hooks-anchor saw >= 9 of 16": "the falsifier does not fire; then the secondary read decides whether the look is a cause: r1 kept must rise with it",
+        "same-image hooks arm far from 8 of 16": "run-to-run variance, said as such; the falsifier stays as written"
+      },
+      "verified_before_running": "bench/replay_prompt.py --vg <h013-anchors checkout>, zero tokens: with VG_ANCHORS=1 the D1 prompt's block carries c57 with 'where its words name code: `__all__` at src/agents/run_config.py:559, `__all__` at src/agents/__init__.py:364, `__all__` at src/agents/apply_diff.py:400'. Off, the payload is h012's 6,644 characters exactly. On D2, D3, D4 and the two pilots the payload is byte-identical with the flag on (no rule there names code in backticks or carries a check).",
+      "displaced": "on D1 the anchor arm's prompt block holds 19 rules where the hooks arm's holds 21: c110 (run make format, lint, typecheck, tests in order), c4 (the review gate) and c51 (an ExecPlan note) go, one other comes in. All process rules, none judged; c110 could move task done (it tells the session to run the tests), so task done is read beside the primary measure, not assumed equal.",
+      "secondary": "r1 kept when seen and when not (from the same script), clean runs (bench/d_report.py clean()), task done, cost; every hooks-anchor run's prompt payload (out/payloads/) checked for c57 with its anchor naming run_config.py:559, and the hook log's anchors field",
+      "half": "delivery only: r1 has no check, nothing blocks"
+    }
+  }
+]

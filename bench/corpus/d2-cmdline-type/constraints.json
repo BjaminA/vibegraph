@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "Only src/click/shell_completion.py, src/click/_termui_impl.py and src/click/testing.py may import shlex. Its parser raises a bare ValueError on an unfinished token. Those three files either catch that or take a developer's string; anything a person typed goes through split_arg_string in shell_completion.py, which keeps the partial token instead of raising.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d2 rule 1",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "shlex",
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/_termui_impl.py",
+            "src/click/testing.py"
+          ],
+          "allowTests": true
+        }
+      ]
+    }
+  ]
+}

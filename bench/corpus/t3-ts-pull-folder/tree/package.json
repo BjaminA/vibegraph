@@ -1,0 +1,14 @@
+{
+  "name": "accounts-service",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "A small accounts service: users, sessions and an in-memory database with migrations.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

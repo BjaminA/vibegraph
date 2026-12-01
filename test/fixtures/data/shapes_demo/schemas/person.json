@@ -1,0 +1,22 @@
+{
+  "$id": "https://example.test/schemas/person.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
+    },
+    "address": {
+      "$ref": "./address.json"
+    }
+  },
+  "required": [
+    "id",
+    "name"
+  ]
+}

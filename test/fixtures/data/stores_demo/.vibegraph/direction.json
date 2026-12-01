@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "rules": [
+    {
+      "id": "d1",
+      "text": "Never reach for `@acme/grpc` from browser code",
+      "why": "the gRPC client carries a server identity",
+      "basis": "plan:policies:p1",
+      "evidence": [],
+      "status": "agreed",
+      "stamp": "fixture",
+      "decided": { "by": "fixture", "at": "2026-10-29T00:00:00.000Z" }
+    }
+  ]
+}

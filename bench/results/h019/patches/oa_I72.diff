@@ -1,0 +1,13 @@
+--- a/src/agents/memory/sqlite_session.py
++++ b/src/agents/memory/sqlite_session.py
+@@ -173,10 +173,6 @@
+         else:
+             # Use thread-local connections for file databases
+             if not hasattr(self._local, "connection"):
+-                # Release retired workers' connections before opening the replacement, so a
+-                # burst of exits cannot exhaust the descriptors this allocation needs.
+-                with self._connections_lock:
+-                    self._close_connections_from_exited_threads()
+                 connection = sqlite3.connect(
+                     str(self.db_path),
+                     check_same_thread=False,

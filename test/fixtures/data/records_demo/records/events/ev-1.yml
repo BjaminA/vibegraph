@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../schema/event.schema.json
+org: acme
+level: info
+note: Event 1 private text

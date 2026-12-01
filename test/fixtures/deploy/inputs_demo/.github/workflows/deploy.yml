@@ -1,0 +1,30 @@
+name: deploy
+on: push
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remote deploy
+        uses: example-org/remote-exec@v3
+        with:
+          host: deploy.example.test
+          script: |
+            cd /srv/app
+            ./scripts/migrate.sh
+            systemctl restart app
+      - name: Announce
+        uses: example-org/announce@v1
+        with:
+          command: Deploy the app to production now.
+          message: |
+            The deploy finished.
+      - name: Publish with the tool's own CLI
+        uses: example-org/cli-action@v2
+        with:
+          command: deploy --env production
+      - name: Retry the smoke test
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 5
+          command: curl -fsS https://deploy.example.test/health

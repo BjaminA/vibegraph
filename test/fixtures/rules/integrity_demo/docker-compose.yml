@@ -1,0 +1,5 @@
+services:
+  api:
+    image: demo
+    environment:
+      - API_URL=http://localhost:8000

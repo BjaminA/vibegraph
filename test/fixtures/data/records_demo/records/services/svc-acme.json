@@ -1,0 +1,5 @@
+{
+  "slug": "svc-acme",
+  "title": "A service called acme private text",
+  "provider": "acme"
+}

@@ -1,0 +1,15 @@
+--- a/src/request.ts
++++ b/src/request.ts
+@@ -232,11 +232,7 @@
+         // be produced even though the bytes are still available. Carry the original
+         // `Content-Type` over, except for `FormData`, where `Response` must generate
+         // a fresh multipart boundary of its own.
+-        const contentType =
+-          anyCachedKey === 'formData' ? undefined : raw.headers.get('content-type')
+-        return new Response(body, {
+-          headers: contentType ? { 'Content-Type': contentType } : undefined,
+-        })[key]()
++        return new Response(body)[key]()
+       })
+     }
+

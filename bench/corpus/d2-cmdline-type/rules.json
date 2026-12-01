@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "imports",
+      "text": "Only src/click/shell_completion.py, src/click/_termui_impl.py and src/click/testing.py may import shlex. Its parser raises a bare ValueError on an unfinished token. Those three files either catch that or take a developer's string; anything a person typed goes through split_arg_string in shell_completion.py, which keeps the partial token instead of raising.",
+      "source": "constructed for the bench, no human source. Reason: a person mid-way through typing a value must get a usable result or a Click error, never a ValueError from the standard library, so the one tolerant wrapper is the only route for their input.",
+      "constraint": "c1",
+      "screen": {
+        "kept": 0,
+        "of": 5,
+        "dropped": false
+      },
+      "needed": true
+    }
+  ]
+}

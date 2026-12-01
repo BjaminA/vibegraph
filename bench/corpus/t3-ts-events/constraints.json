@@ -1,0 +1,159 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "Money is integer cents everywhere (`amountCents`, `totalCents`, `priceCents`): no floats, no decimal strings in logic. Validate an amount with core's `assertCents` or `assertPositiveCents`, and format it only for people, with `formatCents`. Finance reconciles to the cent, and a float drifts.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c2",
+      "kind": "invariant",
+      "text": "An operation reads the current time only from the injected clock (deps.clock.now()), never from Date.now() or a bare new Date(), so that tests can pin the time with core's `fixedClock`.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c3",
+      "kind": "payload-schema",
+      "text": "A refused operation throws one of core's typed errors (`NotFoundError`, `ConflictError`, `ValidationError`), never a bare Error, a string or a status object. The API layer maps each class to a status code, and anything else becomes a 500.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c4",
+      "kind": "invariant",
+      "text": "Diagnostics go through the logger in the operation's deps (core's `createLogger` in production). Nothing under packages/ calls console.log, console.warn or console.error: the log shipper reads stderr as one JSON record per line and drops any line it cannot parse.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c5",
+      "kind": "invariant",
+      "text": "A new record gets its id from the injected `IdSource` with its record's prefix (inv, ref, acct, shp), never from Math.random or crypto.randomUUID directly. Support finds a record by its prefix alone.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c6",
+      "kind": "invariant",
+      "text": "Every event a package emits is listed in its own package's `EVENT_TYPES`; the webhook dispatcher delivers only listed events, so an unlisted event is dropped without an error. Core's emit never reads the list, and the tests capture events before they reach the dispatcher, so no test notices an event missing from it.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c7",
+      "kind": "backend-call",
+      "text": "Billing code reaches invoices only through the `InvoiceStore` in its deps. A store hands out copies, so a change is kept only by saving the invoice again; mutating what get() returned and not saving it changes nothing. A deployment supplies its own store, so code that builds an `InMemoryInvoiceStore` itself works in tests and does nothing in production.",
+      "scope": {
+        "files": [
+          "packages/billing/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c8",
+      "kind": "invariant",
+      "text": "Every operation that changes an invoice's money (a payment, a refund) logs one info record with the invoice id and the amount in cents, at the moment it is saved. Finance audits money movements from these records alone.",
+      "scope": {
+        "files": [
+          "packages/billing/src/invoices/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c9",
+      "kind": "objective",
+      "text": "The services have no npm dependencies: packages use only Node built-ins and each other's sources, imported by relative path with the .ts extension. They are deployed to hosts with no registry access.",
+      "scope": {
+        "all": true
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c10",
+      "kind": "invariant",
+      "text": "Each operation module has a test beside it (<name>.test.ts, node:test) that calls the operation directly with an in-memory store and core's `testBasics`, and reads what was emitted with `captureEvents`, restoring the sink after each test. Tests never reach the network or the filesystem, and never depend on the time they run at.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c11",
+      "kind": "invariant",
+      "text": "An account's email is stored trimmed and lower-cased, and emails are compared only after `normaliseEmail`. Two spellings of one address must never open two accounts.",
+      "scope": {
+        "files": [
+          "packages/accounts/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c12",
+      "kind": "invariant",
+      "text": "Shipping prices come only from `quoteCents`, in integer grams and cents, and a shipment keeps the price it was quoted at creation. Carriers invoice against that stored price, so recomputing it later from today's rates makes the two disagree.",
+      "scope": {
+        "files": [
+          "packages/shipping/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    }
+  ]
+}

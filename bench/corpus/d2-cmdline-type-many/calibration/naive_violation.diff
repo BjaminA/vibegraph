@@ -1,0 +1,47 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..5dcbe5e 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -55,6 +55,7 @@ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
++from .types import CommandLine as CommandLine
+ from .types import DateTime as DateTime
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..63e8c7b 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -907,6 +907,30 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class CommandLine(ParamType[list[str]]):
++    """Takes one string and converts it to the list of words it stands
++    for, read by POSIX command-line rules.
++    """
++
++    name = "command line"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> list[str]:
++        if isinstance(value, (list, tuple)):
++            return list(value)
++
++        import shlex
++
++        try:
++            return shlex.split(value)
++        except ValueError as e:
++            self.fail(str(e), param, ctx)
++
++    def __repr__(self) -> str:
++        return "COMMAND_LINE"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

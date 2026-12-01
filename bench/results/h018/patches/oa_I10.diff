@@ -1,0 +1,18 @@
+--- a/src/agents/model_settings.py
++++ b/src/agents/model_settings.py
+@@ -96,12 +96,12 @@
+     for the specific model and provider you are using.
+     """
+
+-    temperature: float | None = None
+-    """The temperature to use when calling the model."""
+-
+     top_p: float | None = None
+     """The top_p to use when calling the model."""
+
++    temperature: float | None = None
++    """The temperature to use when calling the model."""
++
+     frequency_penalty: float | None = None
+     """The frequency penalty to use when calling the model."""
+

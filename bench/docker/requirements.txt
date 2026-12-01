@@ -1,0 +1,23 @@
+# The sandbox's Python packages, pinned (2026-11-04): the oracles' test runner,
+# libcst for VibeGraph's parser, and the pilot repositories' dependencies.
+pytest==8.4.2
+libcst==1.9.0
+click==8.5.0
+click-default-group==1.2.4
+pluggy==1.7.0
+python-dateutil==4.0.0
+sqlite-fts4==1.0.3
+tabulate==0.10.0
+# D1: openai-agents-python at its parent, pins from its uv.lock
+openai==3.0.0
+pydantic==2.12.3
+griffelib==2.0.1
+typing-extensions==4.14.1
+requests==2.34.2
+websockets==15.0.1
+mcp==2.0.0
+pytest-asyncio==1.1.0
+pytest-mock==3.14.1
+inline-snapshot==0.27.2
+aiosqlite==0.21.0
+httpx==0.28.1

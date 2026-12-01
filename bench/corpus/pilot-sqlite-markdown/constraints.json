@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "The library modules (everything in sqlite_utils/ except cli.py) must not import tabulate or click_default_group, directly or through another module. Those are dependencies of the command-line tool; the library has to keep working for code that installs it without the CLI's extras, so anything the library needs to format, it formats itself.",
+      "scope": {"files": ["sqlite_utils/"]},
+      "source": "human",
+      "createdAt": "2026-11-04T00:00:00.000Z",
+      "note": "pilot task rule (bench/corpus/pilot-sqlite-markdown)",
+      "checks": [
+        {"rule": "import-only", "tool": "tabulate", "files": ["sqlite_utils/cli.py"], "allowTests": true},
+        {"rule": "import-only", "tool": "click_default_group", "files": ["sqlite_utils/cli.py"], "allowTests": true}
+      ]
+    }
+  ]
+}

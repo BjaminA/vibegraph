@@ -1,0 +1,57 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..d7ded7f 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -44,6 +44,7 @@ from .termui import clear as clear
+ from .termui import confirm as confirm
+ from .termui import echo_via_pager as echo_via_pager
+ from .termui import edit as edit
++from .termui import get_cursor_position as get_cursor_position
+ from .termui import get_pager_file as get_pager_file
+ from .termui import getchar as getchar
+ from .termui import launch as launch
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..f25fbb4 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -990,6 +990,40 @@ def raw_terminal() -> AbstractContextManager[int]:
+     return f()
+ 
+ 
++def get_cursor_position() -> tuple[int, int] | None:
++    """Return the terminal cursor's position as a ``(row, column)`` tuple."""
++    import os
++    import re
++    import select
++    import termios
++    import tty
++
++    if not (sys.stdin.isatty() and sys.stdout.isatty()):
++        return None
++
++    fd = sys.stdin.fileno()
++    old = termios.tcgetattr(fd)
++    reply = b""
++
++    try:
++        tty.setraw(fd)
++        sys.stdout.write("\x1b[6n")
++        sys.stdout.flush()
++
++        while not reply.endswith(b"R"):
++            ready, _, _ = select.select([fd], [], [], 0.5)
++
++            if not ready:
++                return None
++
++            reply += os.read(fd, 32)
++    finally:
++        termios.tcsetattr(fd, termios.TCSADRAIN, old)
++
++    m = re.search(rb"\x1b\[(\d+);(\d+)R", reply)
++    return (int(m.group(1)), int(m.group(2))) if m else None
++
++
+ def pause(info: str | None = None, err: bool = False) -> None:
+     """This command stops execution and waits for the user to press any
+     key to continue.  This is similar to the Windows batch "pause"

@@ -1,0 +1,482 @@
+[
+ {
+  "n": 1,
+  "at": "pydantic_ai_slim/pydantic_ai/retries.py:573",
+  "where": "comment",
+  "quote": "TODO(v3): remove the legacy `httpx` `HTTPStatusError` arm, leaving only `httpx2.HTTPStatusError`."
+ },
+ {
+  "n": 2,
+  "at": "docs/capabilities/on-demand.md:684",
+  "where": "prose",
+  "quote": "On request 1 the model sees only `load_capability`, with `release` in the catalog."
+ },
+ {
+  "n": 3,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/azure.py:404",
+  "where": "comment",
+  "quote": "Server VAD and Voice Live's own semantic VAD are sent as given, Azure-only options included, with the response defaults `turn_detection_config` would fill in."
+ },
+ {
+  "n": 4,
+  "at": "git:27f1615f9575:230",
+  "where": "commit",
+  "quote": "A run that fails does not go on to spend."
+ },
+ {
+  "n": 5,
+  "at": "pydantic_ai_slim/pydantic_ai/_agent_graph.py:3236",
+  "where": "comment",
+  "quote": "Trim the live persistent history, never `request_context.messages`: request-only hook changes must not cross the persistence boundary during resume bookkeeping."
+ },
+ {
+  "n": 6,
+  "at": "pydantic_ai_slim/pydantic_ai/_agent_graph.py:906",
+  "where": "comment",
+  "quote": "Invariant: these two sets are shared by reference into every `RunContext` this run (their identity survives `replace(ctx, ...)`, which shallow-copies) and are o"
+ },
+ {
+  "n": 7,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/elevenlabs.py:338",
+  "where": "docstring",
+  "quote": "Pings don't count, so after `after` seconds without sending anything, this sends an empty `input_audio_buffer.append`, which adds no audio."
+ },
+ {
+  "n": 8,
+  "at": "pydantic_ai_slim/pydantic_ai/_parts_manager.py:692",
+  "where": "docstring",
+  "quote": "Apply a metadata-only delta to `existing_part`, else defensively copy its `provider_details`."
+ },
+ {
+  "n": 9,
+  "at": "pydantic_ai_slim/pydantic_ai/providers/openai_codex.py:225",
+  "where": "docstring",
+  "quote": "Read-only load of the Codex CLI's `auth.json` (honors `CODEX_HOME`)."
+ },
+ {
+  "n": 10,
+  "at": "pydantic_ai_slim/pydantic_ai/images/result.py:69",
+  "where": "docstring",
+  "quote": "A result always holds at least one image: the [`ImageGenerationModel.generate`][pydantic_ai.images.ImageGenerationModel.generate] contract requires an implement"
+ },
+ {
+  "n": 11,
+  "at": "git:22a2245812b8:318",
+  "where": "commit",
+  "quote": "Adds `MediaContext` (frozen, kw-only dataclass with `media_type`, `filename`, `metadata`) and threads it through every `MediaStore` method and both user callabl"
+ },
+ {
+  "n": 12,
+  "at": "docs/harness/exa-search.md:374",
+  "where": "prose",
+  "quote": "The default client wraps an `exa_py.AsyncExa` configured from the `EXA_API_KEY` environment variable, and offers only the calls the capabilities make, not the r"
+ },
+ {
+  "n": 13,
+  "at": "docs/models/anthropic.md:932",
+  "where": "prose",
+  "quote": "Pydantic AI raises a [`UserError`][pydantic_ai.exceptions.UserError] if you explicitly select a tool version that the model does not support."
+ },
+ {
+  "n": 14,
+  "at": "pydantic_ai_slim/pydantic_ai/_utils.py:337",
+  "where": "docstring",
+  "quote": "Cleanup-only: results and exceptions from `tasks` are intentionally discarded so a cancelled child cannot replace an exception already propagating in the caller"
+ },
+ {
+  "n": 15,
+  "at": "src/pydantic_ai_harness/pydantic_ai_harness/render_sandbox/_backend.py:150",
+  "where": "comment",
+  "quote": "Render suspends idle sandboxes by default, and a suspended one never reports `running`."
+ },
+ {
+  "n": 16,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/openai.py:1375",
+  "where": "comment",
+  "quote": "The response's `provider_details` ride along too: a response that called a tool is recorded from this usage rather than from its `ResponseDone` (suppressed for "
+ },
+ {
+  "n": 17,
+  "at": "docs/models/overview.md:742",
+  "where": "prose",
+  "quote": "A `'length'` finish reason on an empty or thinking-only response raises [`UnexpectedModelBehavior`][pydantic_ai.exceptions.UnexpectedModelBehavior] (typically t"
+ },
+ {
+  "n": 18,
+  "at": "git:d92243c54aa5:12",
+  "where": "commit",
+  "quote": "Only what is bound to the `Agent` carries over, so passing `include_self` to `run()` raises rather than handing out a delegate missing its capabilities."
+ },
+ {
+  "n": 19,
+  "at": "pydantic_ai_slim/pydantic_ai/providers/_oauth_provider.py:270",
+  "where": "docstring",
+  "quote": "Exactly one of `credentials`, `credential_source`, and `openai_client` must be given."
+ },
+ {
+  "n": 20,
+  "at": "pydantic_ai_slim/pydantic_ai/durable_exec/prefect/_cache_policies.py:235",
+  "where": "docstring",
+  "quote": "Their `metadata` is where per-tool config lives and may hold a live resource, which `hash_objects` cannot serialize at all -- without the sentinel `compute_key`"
+ },
+ {
+  "n": 21,
+  "at": "docs/dependencies.md:98",
+  "where": "prose",
+  "quote": "[`RunContext`][pydantic_ai.tools.RunContext] may optionally be passed to an [`instructions`][pydantic_ai.agent.Agent.instructions] function as the only argument"
+ },
+ {
+  "n": 22,
+  "at": "pydantic_ai_slim/pydantic_ai/models/google.py:1920",
+  "where": "comment",
+  "quote": "We currently don't expose these image thoughts as they can't be represented with `ThinkingPart`"
+ },
+ {
+  "n": 23,
+  "at": "docs/workspace.md:713",
+  "where": "prose",
+  "quote": "`has_real_posix_shell` and `enforces_parent_file_errors`: for in-memory test doubles only."
+ },
+ {
+  "n": 24,
+  "at": "docs/harness/capability-creation.md:26",
+  "where": "prose",
+  "quote": "Validation requires exactly one `pydantic_ai.capabilities.AbstractCapability` subclass that constructs with no arguments."
+ },
+ {
+  "n": 25,
+  "at": "docs/troubleshooting.md:40",
+  "where": "prose",
+  "quote": "Only settings that change what a request guarantees (`timeout`, `max_retries`, `stop_sequences`, `parallel_tool_calls=False`, `extra_headers` and `extra_body`) "
+ },
+ {
+  "n": 26,
+  "at": "pydantic_ai_slim/pydantic_ai/models/__init__.py:3338",
+  "where": "comment",
+  "quote": "The agent graph makes the same call when recording a newcomer, but only resolution knows which native tools survive for this model: an unsupported `optional` on"
+ },
+ {
+  "n": 27,
+  "at": "src/pydantic_ai_harness/pydantic_ai_harness/pixeltable/_toolset.py:1",
+  "where": "header",
+  "quote": "Read-only Pixeltable catalog tools for a Pydantic AI agent."
+ },
+ {
+  "n": 28,
+  "at": "git:b315a5f40ac3:5",
+  "where": "commit",
+  "quote": "`StepPersistence` previously left an errored run with no `ContinuableSnapshot` for a provider-valid state that no node boundary had captured, so `continue_run` "
+ },
+ {
+  "n": 29,
+  "at": "docs/harness/youdotcom.md:292",
+  "where": "prose",
+  "quote": "They all name their tools the same way -- `web_search`, plus `get_page` for the two harness ones -- and an agent cannot have two tools with the same name, so it"
+ },
+ {
+  "n": 30,
+  "at": "pydantic_ai_slim/pydantic_ai/models/anthropic/__init__.py:3490",
+  "where": "docstring",
+  "quote": "Only called when no explicit `anthropic_cache*` setting is present (those take precedence in `prepare_request`)."
+ },
+ {
+  "n": 31,
+  "at": "pydantic_ai_slim/pydantic_ai/messages.py:1653",
+  "where": "comment",
+  "quote": "`bytes` is a `Sequence` of `int`, so it passes the check below and fails on its first item with a message about an `int` the caller never wrote."
+ },
+ {
+  "n": 32,
+  "at": "pydantic_ai_slim/pydantic_ai/models/bedrock.py:2765",
+  "where": "docstring",
+  "quote": "Whether any message has a `toolUse` or `toolResult` block, which Converse only accepts with a `toolConfig`."
+ },
+ {
+  "n": 33,
+  "at": "src/pydantic_ai_harness/pydantic_ai_harness/e2b_sandbox/_backend.py:554",
+  "where": "docstring",
+  "quote": "Its deadline is internal, so a timeout names the operation rather than a command the caller never ran; it is still a `WorkspaceTimeoutError` carrying the comman"
+ },
+ {
+  "n": 34,
+  "at": "docs/capabilities/compaction.md:41",
+  "where": "prose",
+  "quote": "To store a summary you wrote, put it in a [`CompactionPart`][pydantic_ai.messages.CompactionPart] with only `content` set, in a `ModelRequest` that takes the pl"
+ },
+ {
+  "n": 35,
+  "at": "pydantic_ai_slim/pydantic_ai/providers/openai.py:116",
+  "where": "comment",
+  "quote": "`AzureProvider` follows Microsoft's documentation, which lists only `'30m'`, so this is set here rather than in `openai_model_profile`."
+ },
+ {
+  "n": 36,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/_session.py:837",
+  "where": "comment",
+  "quote": "A client `CancelResponse` racing the server's own can be applied to the *next* response and silence the reply to the barge-in, so an interruption of a response "
+ },
+ {
+  "n": 37,
+  "at": "docs/ui/vercel-ai.md:223",
+  "where": "prose",
+  "quote": "The URL is honored only if its scheme passes the adapter's [`allowed_file_url_schemes`][pydantic_ai.ui.UIAdapter.allowed_file_url_schemes] allowlist (`http`/`ht"
+ },
+ {
+  "n": 38,
+  "at": "docs/harness/memory.md:51",
+  "where": "prose",
+  "quote": "`InMemoryStore`, `SqliteMemoryStore`, `PostgresMemoryStore` and a `FileStore` with a `workspace=` of its own keep their files where `FileSystem` cannot see them"
+ },
+ {
+  "n": 39,
+  "at": "docs/harness/media.md:51",
+  "where": "prose",
+  "quote": "It does not bound memory: `put` takes the whole payload as `bytes` and `get` reassembles every chunk into one `bytearray`, so a blob has to fit in process memor"
+ },
+ {
+  "n": 40,
+  "at": "examples/pydantic_ai_examples/realtime_webrtc/app.py:3",
+  "where": "header",
+  "quote": "The browser exchanges audio with OpenAI or Azure OpenAI **directly** over WebRTC (lowest latency), while this backend stays the control plane: it relays the bro"
+ },
+ {
+  "n": 41,
+  "at": "pydantic_ai_slim/pydantic_ai/capabilities/_native_resolution.py:16",
+  "where": "docstring",
+  "quote": "The fallback subagent cannot omit once it has already been invoked, so it raises [`UserError`][pydantic_ai.exceptions.UserError] rather than enabling the defaul"
+ },
+ {
+  "n": 42,
+  "at": "pydantic_ai_slim/pydantic_ai/_agent_graph.py:4114",
+  "where": "comment",
+  "quote": "We check the tool kinds here (rather than letting `process_tool_calls` sort it out) for two reasons: output and deferred (external/unapproved) tool calls must g"
+ },
+ {
+  "n": 43,
+  "at": "pydantic_ai_slim/pydantic_ai/providers/fireworks.py:74",
+  "where": "comment",
+  "quote": "Native output support wins on top: Fireworks enforces `response_format` JSON schemas on the platform, so `NativeOutput` works for families whose own profiles do"
+ },
+ {
+  "n": 44,
+  "at": "src/pydantic_ai_harness/pydantic_ai_harness/filesystem/_ripgrep.py:72",
+  "where": "docstring",
+  "quote": "`accept` maps a record to what the caller keeps, or `None` to drop it; only kept records count towards `limit`."
+ },
+ {
+  "n": 45,
+  "at": "docs/harness/code-mode.md:171",
+  "where": "prose",
+  "quote": "To keep a Tool Search corpus fully native instead -- never folded into `run_code`, but not callable from inside it -- exclude it with a `tools` selector; corpus"
+ },
+ {
+  "n": 46,
+  "at": "docs/harness/filesystem.md:258",
+  "where": "prose",
+  "quote": "A new file diffs from empty, a file the workspace cannot read is announced with the file headers alone and `truncated` set, and a `create_directory` has no diff"
+ },
+ {
+  "n": 47,
+  "at": "docs/harness/exa-search.md:113",
+  "where": "prose",
+  "quote": "`deep_search` returns Exa's answer untruncated; `max_text_chars` applies only to `get_page`."
+ },
+ {
+  "n": 48,
+  "at": "git:8486b22b838f:5",
+  "where": "commit",
+  "quote": "Derive store deduplication tokens without clock data to protect recovery paths that cannot consult the journal."
+ },
+ {
+  "n": 49,
+  "at": "docs/image-generation.md:270",
+  "where": "prose",
+  "quote": "Both raise [`UserError`][pydantic_ai.exceptions.UserError] for a ratio they cannot express, rather than dropping it and billing you for the model's default shap"
+ },
+ {
+  "n": 50,
+  "at": "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/session_tools.py:4",
+  "where": "header",
+  "quote": "Only the orchestrator's own agent gets them (`web.orchestrator`), never the session's."
+ },
+ {
+  "n": 51,
+  "at": "docs/ui/vercel-ai.md:60",
+  "where": "prose",
+  "quote": "That tears the run down as an external `asyncio.CancelledError` (see [the two kinds of cancellation](../agent.md#cancelling-a-run)), so no `abort` chunk is emit"
+ },
+ {
+  "n": 52,
+  "at": "pydantic_ai_slim/pydantic_ai/models/_request_timeout.py:7",
+  "where": "header",
+  "quote": "A scope is never held across a `yield`, so a stream can be consumed from any task, and time spent between pulls counts towards the deadline without anything hav"
+ },
+ {
+  "n": 53,
+  "at": "pydantic_ai_slim/pydantic_ai/providers/openai_compatible.py:156",
+  "where": "docstring",
+  "quote": "Set it to another provider's canonical system only when that provider's keys verify this service's data, as for a transparent proxy. compatible_systems: Other c"
+ },
+ {
+  "n": 54,
+  "at": "pydantic_ai_slim/pydantic_ai/capabilities/_merge.py:146",
+  "where": "docstring",
+  "quote": "`field_name` names the field in the error raised when a declared collection type cannot be rebuilt; the merge itself does not depend on it."
+ },
+ {
+  "n": 55,
+  "at": "scripts/typecheck_changed.py:20",
+  "where": "header",
+  "quote": "Only what leaves this script without a file list at all falls back to `make typecheck-pyright`, the same full run CI performs: `CI` itself, an interpreter older"
+ },
+ {
+  "n": 56,
+  "at": "src/pydantic_clai2/pydantic_clai2/config/api_keys.py:1",
+  "where": "header",
+  "quote": "Named API keys and a shared, name-only picker for credential prompts."
+ },
+ {
+  "n": 57,
+  "at": "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/orchestrator.py:203",
+  "where": "docstring",
+  "quote": "Start a turn with `text`; one runs at a time, and only while the `workspaces` plugin is on."
+ },
+ {
+  "n": 58,
+  "at": "docs/harness/ask-user.md:85",
+  "where": "prose",
+  "quote": "Only the first annotation is inspected; an unresolved annotation naming `RunContext` also selects the context form."
+ },
+ {
+  "n": 59,
+  "at": "docs/workspace.md:643",
+  "where": "prose",
+  "quote": "The first operation creates the environment, or attaches to the one `ref` names."
+ },
+ {
+  "n": 60,
+  "at": "pydantic_ai_slim/pydantic_ai/result.py:983",
+  "where": "comment",
+  "quote": "Only reachable via a `wrap_run` short-circuit, where there is no stream."
+ },
+ {
+  "n": 61,
+  "at": "docs/workspace.md:684",
+  "where": "prose",
+  "quote": "For an asyncio-only SDK, override the `anyio_backend` fixture to return `'asyncio'`, class-scoped when your `backend` fixture is."
+ },
+ {
+  "n": 62,
+  "at": "docs/migration.md:164",
+  "where": "prose",
+  "quote": "Positional `name`/`max_concurrency`/`progress`/`retry_task`/`retry_evaluators` on `Dataset.evaluate()`/`evaluate_sync()` \u2014 Keyword-only"
+ },
+ {
+  "n": 63,
+  "at": "pydantic_ai_slim/pydantic_ai/models/mistral.py:575",
+  "where": "comment",
+  "quote": "An option's own `type` is what the schema says; fall back to the constant's Python type only when it says nothing."
+ },
+ {
+  "n": 64,
+  "at": "docs/harness/compaction.md:34",
+  "where": "prose",
+  "quote": "`TieredCompaction` \u2014 escalates \u2014 Runs cheap passes first, summarizes only if still over `target_tokens` \u2014 You want a sensible default: spend the expensive summa"
+ },
+ {
+  "n": 65,
+  "at": "git:27f1615f9575:19",
+  "where": "commit",
+  "quote": "`SpendLimits` sits innermost so the accrual is the first thing to happen to a billed response, but core does not order innermost members against each other: the"
+ },
+ {
+  "n": 66,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/_session.py:2658",
+  "where": "docstring",
+  "quote": "Concatenates the text/transcript of the last `ModelResponse` that carries any, so a response that only made a tool call falls through to the spoken reply that f"
+ },
+ {
+  "n": 67,
+  "at": "git:a63183f2bcbe:51",
+  "where": "commit",
+  "quote": "`typing.TypedDict` does not carry the annotation metadata pydantic needs on Python 3.10 and 3.11, so schema generation for `BudgetSpec` raised `PydanticUserErro"
+ },
+ {
+  "n": 68,
+  "at": "pydantic_ai_slim/pydantic_ai/direct.py:3",
+  "where": "header",
+  "quote": "These methods allow you to make requests to LLMs where the only abstraction is input and output schema translation so you can use all models with the same API."
+ },
+ {
+  "n": 69,
+  "at": "pydantic_ai_slim/pydantic_ai/agent/abstract.py:1881",
+  "where": "docstring",
+  "quote": "Run hooks (`before_run`, `after_run`, `wrap_run`, `on_run_error`) run once around the session and event-stream hooks wrap the session iterator; graph, model-req"
+ },
+ {
+  "n": 70,
+  "at": "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/service.py:549",
+  "where": "docstring",
+  "quote": "The menu bare `/NAME` opens, or the one `path`'s rows open from it, with every row's current value."
+ },
+ {
+  "n": 71,
+  "at": "pydantic_ai_slim/pydantic_ai/run.py:460",
+  "where": "docstring",
+  "quote": "`on_node_run_error` recovering, `after_node_run` converting `End` \u2194 node, or `wrap_node_run` replacing the handler result), the graph runner's internal `_next` "
+ },
+ {
+  "n": 72,
+  "at": "pydantic_ai_slim/pydantic_ai/_agent_graph.py:3401",
+  "where": "comment",
+  "quote": "Only merge: the suspended tail is the live frontier, so its tool calls must not get synthesized returns."
+ },
+ {
+  "n": 73,
+  "at": "docs/ui/ag-ui.md:524",
+  "where": "prose",
+  "quote": "What gets skipped is decided by the tag alone: any `role`, `type` or source `type` string the installed models don't declare qualifies."
+ },
+ {
+  "n": 74,
+  "at": "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/sidebar.py:22",
+  "where": "docstring",
+  "quote": "A saved session's row: `running` from the live session holding it; `busy` only for another process's turn."
+ },
+ {
+  "n": 75,
+  "at": "pydantic_ai_slim/pydantic_ai/realtime/lifecycle.py:4",
+  "where": "header",
+  "quote": "Only the connection sees the provider frames that settle those questions, so a [`RealtimeConnection`][pydantic_ai.realtime.codec.RealtimeConnection] states them"
+ },
+ {
+  "n": 76,
+  "at": "scripts/durable_exec_contract.py:42",
+  "where": "header",
+  "quote": "Only the packages in `ENGINES` are walked."
+ },
+ {
+  "n": 77,
+  "at": "docs/capabilities/model-fallback.md:238",
+  "where": "prose",
+  "quote": "`sticky` only replaces the agent's default model: a model passed to `agent.run(model=...)` or [`Agent.override`][pydantic_ai.agent.Agent.override], or selected "
+ },
+ {
+  "n": 78,
+  "at": "git:b9449bd5aac1:172",
+  "where": "commit",
+  "quote": "And three matrix cells had only their positive half asserted: a priced response under `on_unpriced='raise'`, a scope kept out of a span without `trace_include_c"
+ },
+ {
+  "n": 79,
+  "at": "git:b7fff0c3761e:63",
+  "where": "commit",
+  "quote": "It was the tests that over-constrained things by naming a field they never assert on."
+ },
+ {
+  "n": 80,
+  "at": "src/pydantic_ai_harness/pydantic_ai_harness/exa/_agent.py:465",
+  "where": "docstring",
+  "quote": "The capability's `id`, which a process that recovers a durable run gives it too, unlike a per-instance token: replaying the run there must claim the same calls "
+ }
+]

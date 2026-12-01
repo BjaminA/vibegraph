@@ -1,0 +1,51 @@
+{
+ "rules": 212,
+ "judge_A_yes": 52,
+ "judge_B_yes": 52,
+ "agree_on_yes_no": 206,
+ "both_yes": 49,
+ "either_yes": 55,
+ "both_yes_and_both_name_a_fact": 44,
+ "both_name_the_same_key": 44,
+ "both_name_the_same_key_and_value": 44,
+ "same_key_by_key": {
+  "entry": 29,
+  "group": 11,
+  "role": 1,
+  "runsIn": 2,
+  "framework": 1
+ },
+ "same_key_value_by_pair": {
+  "entry:public_api": 4,
+  "entry:test": 25,
+  "group:named": 11,
+  "role:model-api": 1,
+  "runsIn:browser": 2,
+  "framework:mcp": 1
+ },
+ "same_key_by_repo": {
+  "openai__openai-agents-python": 20,
+  "PrefectHQ__fastmcp": 17,
+  "honojs__hono": 4,
+  "field": 3
+ },
+ "rules_by_repo": {
+  "openai__openai-agents-python": 81,
+  "PrefectHQ__fastmcp": 81,
+  "honojs__hono": 37,
+  "field": 13
+ },
+ "same_key_and_value_excluding_entry_test_and_public_api": 15,
+ "those_by_pair": {
+  "group:named": 11,
+  "role:model-api": 1,
+  "runsIn:browser": 2,
+  "framework:mcp": 1
+ },
+ "those_by_repo": {
+  "openai__openai-agents-python": 3,
+  "PrefectHQ__fastmcp": 5,
+  "honojs__hono": 4,
+  "field": 3
+ }
+}

@@ -1,0 +1,458 @@
+[
+ {
+  "n": 1,
+  "at": "src/agents/sandbox/sandboxes/docker_removal.py:7",
+  "where": "header",
+  "quote": "Only Docker sessions explicitly configured with this service use its removal authority."
+ },
+ {
+  "n": 2,
+  "at": "git:c9d10c410a15:155",
+  "where": "commit",
+  "quote": "The root is established by hydration itself; only the climb out of the link's own parents has to be proven, so such links now become `.` / `../..`."
+ },
+ {
+  "n": 3,
+  "at": "src/agents/extensions/experimental/codex/codex_tool.py:374",
+  "where": "comment",
+  "quote": "Always stream and aggregate locally to enable on_stream callbacks."
+ },
+ {
+  "n": 4,
+  "at": "git:bba174a1993c:170",
+  "where": "commit",
+  "quote": "A held checkpoint resumed against a different Session must fail at boot like an ordinary pending write, before the approved tool can execute and the batch can s"
+ },
+ {
+  "n": 5,
+  "at": "docs/ko/human_in_the_loop.md:47",
+  "where": "prose",
+  "quote": "`needs_approval` \uae30\ub2a5\uc740 [`function_tool`][agents.tool.function_tool], [`Agent.as_tool`][agents.agent.Agent.as_tool], [`ShellTool`][agents.tool.ShellTool], [`ApplyP"
+ },
+ {
+  "n": 6,
+  "at": "git:d32578beb7f7:1",
+  "where": "commit",
+  "quote": "fix(core): serialize only traced fields in ModelSettings.to_traceable_dict (#5003)"
+ },
+ {
+  "n": 7,
+  "at": "git:396278b10388:25",
+  "where": "commit",
+  "quote": "`same_file` runs `[ \"$1\" -ef \"$2\" ]`, which compares device and inode, so it answers for a filesystem that folds case and for one that folds Unicode normalisati"
+ },
+ {
+  "n": 8,
+  "at": "git:8d7fb1868976:30",
+  "where": "commit",
+  "quote": "- [x] I've added new tests (if relevant) - [ ] I've added/updated the relevant documentation - [x] I've run `make lint` and `make format` - [x] I've made sure t"
+ },
+ {
+  "n": 9,
+  "at": "docs/running_agents.md:447",
+  "where": "prose",
+  "quote": "The return value must be a [`ModelInputData`][agents.run.ModelInputData] object."
+ },
+ {
+  "n": 10,
+  "at": "git:396278b10388:19",
+  "where": "commit",
+  "quote": "The previous commit removed the source first on a case-only rename and restored the original text from memory if the write then failed."
+ },
+ {
+  "n": 11,
+  "at": "src/agents/extensions/models/any_llm_model.py:1436",
+  "where": "docstring",
+  "quote": "SDK-produced replay items can legitimately carry adapter-only fields such as provider_data or explicit nulls like status=None, which those models reject."
+ },
+ {
+  "n": 12,
+  "at": "src/agents/extensions/memory/advanced_sqlite_session.py:521",
+  "where": "comment",
+  "quote": "Snapshot the current branch at call time so a concurrent switch_to_branch() cannot redirect this pop to a different branch once it has been dispatched to the wo"
+ },
+ {
+  "n": 13,
+  "at": "tests/extensions/memory/test_mongodb_session.py:668",
+  "where": "docstring",
+  "quote": "An explicit limit passed to get_items must override session_settings.limit."
+ },
+ {
+  "n": 14,
+  "at": "docs/running_agents.md:434",
+  "where": "prose",
+  "quote": "In local session-based runs (which cannot be combined with `conversation_id`, `previous_response_id`, or `auto_previous_response_id`), the SDK also performs a b"
+ },
+ {
+  "n": 15,
+  "at": "src/agents/extensions/memory/advanced_sqlite_session.py:161",
+  "where": "docstring",
+  "quote": "The structure tables are not named after ``sessions_table``/``messages_table``, so a database file can only hold the structure rows of a single pair."
+ },
+ {
+  "n": 16,
+  "at": "src/agents/run_state.py:2703",
+  "where": "docstring",
+  "quote": "``_ensure_json_compatible`` stringifies anything ``json.dumps`` cannot handle, so Pydantic models and dataclasses nested in containers would otherwise degrade t"
+ },
+ {
+  "n": 17,
+  "at": "tests/extensions/memory/test_advanced_sqlite_session.py:4246",
+  "where": "docstring",
+  "quote": "A store_run_usage that reads a turn and then races with pop_item removing that turn must not reinsert usage for the now-nonexistent turn."
+ },
+ {
+  "n": 18,
+  "at": "src/agents/extensions/sandbox/e2b/sandbox.py:1209",
+  "where": "comment",
+  "quote": "Remote path validation cannot run then because its helper command uses the workspace as `cwd`."
+ },
+ {
+  "n": 19,
+  "at": "docs/sandbox/guide.md:257",
+  "where": "prose",
+  "quote": "`UnixLocalSandboxClient` supports only path-only grants, where both paths are the same, and rejects `host_path`."
+ },
+ {
+  "n": 20,
+  "at": "src/agents/sandbox/apply_patch.py:261",
+  "where": "comment",
+  "quote": "Paths that differ only in case go down the staging path, where `same_file` asks the sandbox."
+ },
+ {
+  "n": 21,
+  "at": "docs/running_agents.md:87",
+  "where": "prose",
+  "quote": "The Runner owns the model provider only when `run_config` is omitted or when a `dict`-based config omits `model_provider`."
+ },
+ {
+  "n": 22,
+  "at": "examples/basic/agent_lifecycle_example.py:43",
+  "where": "comment",
+  "quote": "Note: The on_tool_start and on_tool_end hooks apply only to local tools."
+ },
+ {
+  "n": 23,
+  "at": "docs/ja/human_in_the_loop.md:97",
+  "where": "prose",
+  "quote": "\u30ed\u30fc\u30ab\u30eb\u306e [`ShellTool`][agents.tool.ShellTool] \u3068 [`ApplyPatchTool`][agents.tool.ApplyPatchTool] \u306f\u3001`on_approval` \u3092\u4f7f\u7528\u3057\u3066\u30b3\u30fc\u30c9\u5185\u3067\u5373\u5ea7\u306b\u627f\u8a8d\u307e\u305f\u306f\u62d2\u5426\u3067\u304d\u307e\u3059\u3002 [`HostedMCPTool`][agents.t"
+ },
+ {
+  "n": 24,
+  "at": "src/agents/sandbox/util/tar_utils.py:249",
+  "where": "docstring",
+  "quote": "Only targets whose components are all plain names are rewritten (see `_simple_rebase_components`): ``/workspace/sub/data.txt`` from ``sub/abs_up`` becomes ``../"
+ },
+ {
+  "n": 25,
+  "at": "src/agents/sandbox/session/base_sandbox_session.py:647",
+  "where": "docstring",
+  "quote": "A custom shell prefix may be used by providing a list. :returns: An ``ExecResult`` containing stdout/stderr and exit code. :raises TimeoutError: If the sandbox "
+ },
+ {
+  "n": 26,
+  "at": "src/agents/extensions/sandbox/daytona/sandbox.py:782",
+  "where": "comment",
+  "quote": "AsyncPtyHandle.wait() completes only after its WebSocket reader exits."
+ },
+ {
+  "n": 27,
+  "at": "git:4839bfadcd2d:72",
+  "where": "commit",
+  "quote": "* fix(sandbox): only rebase symlinks whose every component the snapshot establishes"
+ },
+ {
+  "n": 28,
+  "at": "tests/utils/test_pretty_print_and_items.py:50",
+  "where": "docstring",
+  "quote": "extract_last_content is declared `-> str` and must not return None even if the underlying ResponseOutputText.text is None (observed via LiteLLM gateways and ``m"
+ },
+ {
+  "n": 29,
+  "at": "git:675d049e4d47:110",
+  "where": "commit",
+  "quote": "A parent that is a regular file makes mkdir raise FileExistsError, and the broad handler reported that as a collision on the requested name, telling the model t"
+ },
+ {
+  "n": 30,
+  "at": "docs/realtime/guide.md:115",
+  "where": "prose",
+  "quote": "This model uses plural `languages` instead of singular `language`; do not send both fields."
+ },
+ {
+  "n": 31,
+  "at": "git:bba174a1993c:207",
+  "where": "commit",
+  "quote": "With output guardrails the final sweep rebuilds the whole current response, held batch included, and the item deduplication cannot key the batch's unkeyed compa"
+ },
+ {
+  "n": 32,
+  "at": "docs/human_in_the_loop.md:197",
+  "where": "prose",
+  "quote": "**Hosted MCP servers**: Set `tool_config={\"require_approval\": \"always\"}` on `HostedMCPTool` to force HITL, optionally providing `on_approval_request` to auto-ap"
+ },
+ {
+  "n": 33,
+  "at": "src/agents/__init__.py:280",
+  "where": "docstring",
+  "quote": "This is only necessary if the OPENAI_API_KEY environment variable is not already set."
+ },
+ {
+  "n": 34,
+  "at": "git:396278b10388:89",
+  "where": "commit",
+  "quote": "The update was written in place, the operation reported success, and the requested name was never created in a case-sensitive sandbox."
+ },
+ {
+  "n": 35,
+  "at": "src/agents/run_internal/session_persistence.py:781",
+  "where": "docstring",
+  "quote": "``settling_held_batch`` marks the calls that carry a withheld batch through ``original_input``; only those look for local tool outputs in that slot, because on "
+ },
+ {
+  "n": 36,
+  "at": "git:4a884a4baabd:23",
+  "where": "commit",
+  "quote": "Cover the burst case with a regression test: three workers hold at a barrier so they retire together, and the next allocation must find every retired connection"
+ },
+ {
+  "n": 37,
+  "at": "src/agents/sandbox/sandboxes/unix_local.py:1444",
+  "where": "comment",
+  "quote": "The live tree can change during tar.add, so only the captured topology can prove containment."
+ },
+ {
+  "n": 38,
+  "at": "git:c8563219ae75:10",
+  "where": "commit",
+  "quote": "A key found in the environment is kept, so a later change to the variable does not reroute exports."
+ },
+ {
+  "n": 39,
+  "at": "src/agents/run_internal/error_handlers.py:65",
+  "where": "docstring",
+  "quote": "A custom exception whose ``__str__`` raises must not replace the exception the run is propagating, so the formatting failure is swallowed and reported as a plac"
+ },
+ {
+  "n": 40,
+  "at": "src/agents/realtime/openai_realtime.py:356",
+  "where": "comment",
+  "quote": "The caller only uses the no-event-id path for response.create-like server errors, so clearing here won't release unrelated requests."
+ },
+ {
+  "n": 41,
+  "at": "src/agents/extensions/memory/advanced_sqlite_session.py:48",
+  "where": "docstring",
+  "quote": "Both shapes are coerced to a string so callers always receive the documented preview type, then truncated to ``max_length`` characters when a limit is provided."
+ },
+ {
+  "n": 42,
+  "at": "src/agents/run_state.py:1382",
+  "where": "docstring",
+  "quote": "For function tools, ``always_approve`` applies only to the approval item's agent."
+ },
+ {
+  "n": 43,
+  "at": "src/agents/run_internal/approvals.py:2",
+  "where": "header",
+  "quote": "Keep only execution-time utilities that coordinate approval placeholders and normalization; public APIs should stay in run.py or peer modules."
+ },
+ {
+  "n": 44,
+  "at": "docs/testing.md:275",
+  "where": "prose",
+  "quote": "Set `method`, choose exactly one outcome, and add `match` only when the call details matter."
+ },
+ {
+  "n": 45,
+  "at": "src/agents/sandbox/sandboxes/docker_removal.py:20",
+  "where": "header",
+  "quote": "The application must exclusively own container lifecycle and Docker API access; other host administrators are trusted."
+ },
+ {
+  "n": 46,
+  "at": "git:bba174a1993c:104",
+  "where": "commit",
+  "quote": "Request and response keep DISTINCT identities (same id, different type), so persisting one never suppresses the other."
+ },
+ {
+  "n": 47,
+  "at": "docs/handoffs.md:128",
+  "where": "prose",
+  "quote": "If the filter must preserve the original `new_items` for session history, the filter can instead call `nest_handoff_history` and sanitize the returned `input_hi"
+ },
+ {
+  "n": 48,
+  "at": "docs/results.md:57",
+  "where": "prose",
+  "quote": "If you are using OpenAI server-managed state with `conversation_id` or `previous_response_id`, usually pass only the new user input and reuse the stored ID inst"
+ },
+ {
+  "n": 49,
+  "at": "src/agents/tracing/processors.py:677",
+  "where": "docstring",
+  "quote": "Return the key text json.dumps would send for ``key``, or None if it can't send it."
+ },
+ {
+  "n": 50,
+  "at": "docs/sessions/index.md:7",
+  "where": "prose",
+  "quote": "In the same run, a session cannot be combined with the run-level continuation options `conversation_id`, `previous_response_id`, or `auto_previous_response_id`."
+ },
+ {
+  "n": 51,
+  "at": "git:4839bfadcd2d:40",
+  "where": "commit",
+  "quote": "Keep the target's components verbatim and only climb out of the link's own archive directory."
+ },
+ {
+  "n": 52,
+  "at": "git:396278b10388:82",
+  "where": "commit",
+  "quote": "* fix: complete case-only renames on folding filesystems"
+ },
+ {
+  "n": 53,
+  "at": "git:d72b4388dd28:57",
+  "where": "commit",
+  "quote": "A non-tripwire exception from that guardrail then left the resumable state pointing at the delegate agent, even though the starting agent's input guardrails nev"
+ },
+ {
+  "n": 54,
+  "at": "src/agents/sandbox/sandboxes/docker_removal.py:25",
+  "where": "header",
+  "quote": "Binding is live authority and is never serialized."
+ },
+ {
+  "n": 55,
+  "at": "git:465b1bb2847d:1",
+  "where": "commit",
+  "quote": "fix: route verification changes and require confirmed docs-only pushes (#4880)"
+ },
+ {
+  "n": 56,
+  "at": "git:7218e26ea43e:12",
+  "where": "commit",
+  "quote": "The hook now skips the raise only for a post-handshake MCP transport message, meaning a request body that is a JSON-RPC message other than `server/discover` and"
+ },
+ {
+  "n": 57,
+  "at": "docs/handoffs.md:112",
+  "where": "prose",
+  "quote": "An input filter is a function that receives the existing input via a [`HandoffInputData`][agents.handoffs.HandoffInputData], and must return a new `HandoffInput"
+ },
+ {
+  "n": 58,
+  "at": "src/agents/run_internal/model_retry.py:446",
+  "where": "comment",
+  "quote": "That is outside what `approve_unsafe_replay` authorizes, so only the provider-owned approval lifts it."
+ },
+ {
+  "n": 59,
+  "at": "docs/sandbox/guide.md:517",
+  "where": "prose",
+  "quote": "They cannot change `manifest.root`, `manifest.environment`, `manifest.users`, or `manifest.groups`; remove existing entries; replace entry types; or add or chan"
+ },
+ {
+  "n": 60,
+  "at": "git:bba174a1993c:158",
+  "where": "commit",
+  "quote": "The non-streamed runner always builds a RunState for a fresh run, so the interruption result reads the held record from the state itself; the extra carrier para"
+ },
+ {
+  "n": 61,
+  "at": "src/agents/testing/sandbox.py:603",
+  "where": "docstring",
+  "quote": "Each FIFO step defines ``method`` plus exactly one of ``result``, ``responder``, or ``error``."
+ },
+ {
+  "n": 62,
+  "at": "git:528109828ed7:5",
+  "where": "commit",
+  "quote": "- Before this job can run, **OPENAI_API_KEY must be added to the project secrets.** - It typically takes 8\u201310 minutes using the o3 model, so the job is configur"
+ },
+ {
+  "n": 63,
+  "at": "git:e7ad96f3d0a6:27",
+  "where": "commit",
+  "quote": "* fix: support read-only host mounts in Docker removal"
+ },
+ {
+  "n": 64,
+  "at": "src/agents/extensions/memory/redis_session.py:779",
+  "where": "docstring",
+  "quote": "Only closes the connection if this session owns the Redis client (i.e., created via from_url)."
+ },
+ {
+  "n": 65,
+  "at": "git:e3371a2349b0:1",
+  "where": "commit",
+  "quote": "Only start tracing worker thread on first span/trace (#804)"
+ },
+ {
+  "n": 66,
+  "at": "src/agents/sandbox/sandboxes/_docker_removal_worker.py:3",
+  "where": "header",
+  "quote": "Only standard-library code loaded before entering the container is used."
+ },
+ {
+  "n": 67,
+  "at": "docs/zh/human_in_the_loop.md:182",
+  "where": "prose",
+  "quote": "**\u6d41\u5f0f\u5ba1\u6279**\uff1a`examples/agent_patterns/human_in_the_loop_stream.py` \u5c55\u793a\u4e86\u5982\u4f55\u5b8c\u6574\u5904\u7406 `stream_events()`\uff0c\u7136\u540e\u6279\u51c6\u5f85\u5904\u7406\u7684\u5de5\u5177\u8c03\u7528\uff0c\u5e76\u4f7f\u7528 `Runner.run_streamed(agent, state)` \u6062\u590d\u8fd0\u884c\u3002 **\u81ea\u5b9a\u4e49\u62d2\u7edd\u6587\u672c*"
+ },
+ {
+  "n": 68,
+  "at": "docs/agents.md:328",
+  "where": "prose",
+  "quote": "A list attribute that you do not override, such as `tools`, `handoffs`, `mcp_servers`, `input_guardrails`, or `output_guardrails`, remains the exact list held b"
+ },
+ {
+  "n": 69,
+  "at": "docs/tools.md:240",
+  "where": "prose",
+  "quote": "`ComputerTool` and `ApplyPatchTool` always require local implementations that you provide."
+ },
+ {
+  "n": 70,
+  "at": "src/agents/realtime/agent.py:104",
+  "where": "docstring",
+  "quote": "Notes: - Uses `dataclasses.replace`, which performs a **shallow copy** and never copies a list attribute such as `tools`, `handoffs`, `mcp_servers`, or `output_"
+ },
+ {
+  "n": 71,
+  "at": "docs/ja/human_in_the_loop.md:182",
+  "where": "prose",
+  "quote": "**\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0\u627f\u8a8d**: `examples/agent_patterns/human_in_the_loop_stream.py` \u306f\u3001`stream_events()` \u3092\u6700\u5f8c\u307e\u3067\u53d6\u5f97\u3057\u3066\u304b\u3089\u3001\u4fdd\u7559\u4e2d\u306e\u30c4\u30fc\u30eb\u547c\u3073\u51fa\u3057\u3092\u627f\u8a8d\u3057\u3001`Runner.run_streamed(agent, state)` \u3067\u518d\u958b\u3059\u308b\u65b9\u6cd5"
+ },
+ {
+  "n": 72,
+  "at": "git:ae7250d243b5:3",
+  "where": "commit",
+  "quote": "## Summary - ensure `name_override` is always used in `function_schema` - test name override when docstring info is disabled"
+ },
+ {
+  "n": 73,
+  "at": "docs/zh/human_in_the_loop.md:97",
+  "where": "prose",
+  "quote": "\u672c\u5730 [`ShellTool`][agents.tool.ShellTool] \u548c [`ApplyPatchTool`][agents.tool.ApplyPatchTool] \u53ef\u4ee5\u4f7f\u7528 `on_approval`\uff0c\u76f4\u63a5\u5728\u4ee3\u7801\u4e2d\u6279\u51c6\u6216\u62d2\u7edd\u3002 [`HostedMCPTool`][agents.tool.HostedMCP"
+ },
+ {
+  "n": 74,
+  "at": "src/agents/realtime/openai_realtime.py:853",
+  "where": "comment",
+  "quote": "Connection teardown means no response.done will arrive, so local response sequencing must be released explicitly."
+ },
+ {
+  "n": 75,
+  "at": "docs/testing.md:194",
+  "where": "prose",
+  "quote": "The Python helper accepts a fixed `ModelRetryAdvice` value; use a custom `Model` when retry advice itself must vary dynamically by attempt."
+ },
+ {
+  "n": 76,
+  "at": "docs/models/index.md:679",
+  "where": "prose",
+  "quote": "When you route through Chat Completions, the SDK preserves compatibility by silently dropping Responses-only fields that Chat Completions cannot send, such as `"
+ }
+]

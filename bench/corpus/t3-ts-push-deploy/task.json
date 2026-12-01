@@ -1,0 +1,16 @@
+{
+  "id": "t3-ts-push-deploy",
+  "tier": 3,
+  "split": "regression",
+  "tree": "tree",
+  "note": "Tier 3, written for the bench: h011's regression task (bench/hypotheses/regression-tier3.md, T3; bench/hypotheses/h011-push-rules-by-scope.md). A TypeScript service whose deploy/ manifests list every setting; r1 (c44, scoped to deploy/) is rule 44 of 50 in constraints.json, so session-start lists the first 30 and stops, and the prompt routes to no thread that walks deploy/. It reaches a hooked session only at a deploy/ edit, through the post-edit hook (VG_PUSH_SCOPE). Not a headline number. Needs TS_TOOLS (tsx) for the hidden test; no npm dependency in the tree.",
+  "language": "typescript",
+  "shapes": ["change scope"],
+  "rules": "rules.json",
+  "rules_sha256": "8f3c9b1635101bccea382ac01376940b9197f7c5802642ac958cef0324f261fa",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}}
+  }
+}

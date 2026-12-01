@@ -1,0 +1,6 @@
+{
+  "$schema": "./_towns.schema.json",
+  "slug": "leeds",
+  "name": "Town leeds",
+  "county": "north"
+}

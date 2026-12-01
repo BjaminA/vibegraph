@@ -1,0 +1,11 @@
+--- a/src/agents/run_internal/session_persistence.py
++++ b/src/agents/run_internal/session_persistence.py
+@@ -1612,7 +1612,7 @@
+                 wrapper=wrapper,
+             )
+         finally:
+-            if wrapper is not None and getattr(wrapper, "_session_compaction_completed", False):
++            if wrapper is not None:
+                 run_state._pending_session_write = None
+         run_state._pending_session_write = None
+     finally:

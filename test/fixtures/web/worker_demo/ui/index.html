@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Reader</title></head>
+<body>
+<textarea id="text"></textarea>
+<pre id="out"></pre>
+<script>
+const ROOT = "../";
+
+function startReader() {
+  const worker = new Worker(ROOT + "ui/reader-worker.js", { type: "module" });
+  worker.onmessage = ({ data }) => {
+    document.getElementById("out").textContent = JSON.stringify(data);
+  };
+  worker.postMessage({ id: 1, text: document.getElementById("text").value });
+  return worker;
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+startReader();
+</script>
+</body>
+</html>

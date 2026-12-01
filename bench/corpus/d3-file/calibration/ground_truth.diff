@@ -1,0 +1,90 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index 59ed94e..957c520 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -28,6 +28,7 @@ from .exceptions import Abort
+ from .exceptions import BadParameter
+ from .exceptions import ClickException
+ from .exceptions import Exit
++from .exceptions import FileError
+ from .exceptions import MissingParameter
+ from .exceptions import NoArgsIsHelpError
+ from .exceptions import NoSuchCommand
+@@ -47,6 +48,7 @@ from .utils import _make_default_short_help
+ from .utils import _PacifyFlushWrapper
+ from .utils import echo
+ from .utils import make_str
++from .utils import open_file
+ 
+ if t.TYPE_CHECKING:
+     from typing_extensions import Self
+@@ -150,6 +152,24 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+ 
++def _read_envvar_file(ctx: Context, path: str | None) -> str | None:
++    """The text of the file a ``NAME_FILE`` variable points at, without its
++    trailing newlines, or ``None`` when no path was given. A path that cannot
++    be read is an error, except while parsing is resilient.
++    """
++    if not path:
++        return None
++
++    try:
++        with open_file(path, encoding="utf-8") as f:
++            return f.read().rstrip("\r\n")
++    except (OSError, UnicodeError) as e:
++        if ctx.resilient_parsing:
++            return None
++
++        raise FileError(path, hint=getattr(e, "strerror", None) or str(e)) from e
++
++
+ @contextmanager
+ def augment_usage_errors(
+     ctx: Context, param: Parameter | None = None
+@@ -2893,20 +2913,22 @@ class Parameter(ABC):
+         if not self.envvar:
+             return None
+ 
+-        if isinstance(self.envvar, str):
+-            rv = os.environ.get(self.envvar)
++        names = [self.envvar] if isinstance(self.envvar, str) else self.envvar
++
++        for envvar in names:
++            rv = os.environ.get(envvar)
+ 
++            # Return the first non-empty value of the list of environment variables.
+             if rv:
+                 return rv
+-        else:
+-            for envvar in self.envvar:
+-                rv = os.environ.get(envvar)
+ 
+-                # Return the first non-empty value of the list of environment variables.
+-                if rv:
+-                    return rv
+-                # Else, absence of value is interpreted as an environment variable that
+-                # is not set, so proceed to the next one.
++            # Else the variable may name a file holding the value.
++            rv = _read_envvar_file(ctx, os.environ.get(f"{envvar}_FILE"))
++
++            if rv:
++                return rv
++            # Else, absence of value is interpreted as an environment variable that
++            # is not set, so proceed to the next one.
+ 
+         return None
+ 
+@@ -3767,6 +3789,11 @@ class Option(Parameter):
+             if rv:
+                 return rv
+ 
++            rv = _read_envvar_file(ctx, os.environ.get(f"{envvar}_FILE"))
++
++            if rv:
++                return rv
++
+         return None
+ 
+     def value_from_envvar(self, ctx: Context) -> t.Any:

@@ -1,0 +1,23 @@
+{
+  "id": "d4-cached-media-type",
+  "tier": "dev",
+  "split": "dev",
+  "note": "D4, outside codebase, no agent file. Rule I33 from the mined list, set by commit edd138ee and replayed from its parent. Runs in the derived image of the bench image (TS_TOOLS holds tsx and vitest).",
+  "repo": "https://github.com/honojs/hono.git",
+  "sha": "9b4e9c2864c30ea9275cf426e2d2716bd9f05195",
+  "commit_date": "2026-09-12",
+  "language": "typescript",
+  "shapes": ["payload shape"],
+  "sources": [
+    "https://github.com/honojs/hono/commit/edd138ee3049749190de3dcd7e32d7bcbf224e41",
+    "https://github.com/honojs/hono/pull/5366#discussion_r3995737181",
+    "https://github.com/honojs/hono/commit/d7964503c956ae4af78597b7b11a05f9e5e73d2d"
+  ],
+  "rules": "rules.json",
+  "rules_sha256": "b659c2cb4be30f30e2b357c2efe22b4b5260546cda59931daa9b0e7f8e16dd30",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}}
+  }
+}

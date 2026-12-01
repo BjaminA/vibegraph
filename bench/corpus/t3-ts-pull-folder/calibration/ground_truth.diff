@@ -1,0 +1,173 @@
+diff --git a/src/http/routes.ts b/src/http/routes.ts
+index 47c8607..973ed32 100644
+--- a/src/http/routes.ts
++++ b/src/http/routes.ts
+@@ -12,6 +12,7 @@ const USER_PATH = /^\/users\/(\d+)$/;
+ const STATUS: Record<UserError["code"], number> = {
+   "invalid-login": 400,
+   "invalid-email": 400,
++  "invalid-display-name": 400,
+   "invalid-role": 400,
+   "login-taken": 409,
+   "not-found": 404,
+diff --git a/src/migrations/0006_add_users_display_name.ts b/src/migrations/0006_add_users_display_name.ts
+new file mode 100755
+index 0000000..e884989
+--- /dev/null
++++ b/src/migrations/0006_add_users_display_name.ts
+@@ -0,0 +1,6 @@
++import type { Operation } from "../db/operations.ts";
++
++export const up: Operation[] = [
++  { op: "addColumn", table: "users", column: "display_name", type: "text", nullable: true },
++  { op: "backfill", table: "users", column: "display_name", from: "name" },
++];
+diff --git a/src/users/display_name.test.ts b/src/users/display_name.test.ts
+new file mode 100755
+index 0000000..9442c88
+--- /dev/null
++++ b/src/users/display_name.test.ts
+@@ -0,0 +1,33 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { openDatabase } from "../db/database.ts";
++import { migrate } from "../db/migrate.ts";
++import { UserError } from "./errors.ts";
++import { createUser, getUser } from "./repository.ts";
++
++async function fresh() {
++  const db = openDatabase();
++  await migrate(db);
++  return db;
++}
++
++test("a user created with a display name reads it back", async () => {
++  const db = await fresh();
++  const user = createUser(db, { login: "ada", email: "ada@example.com", displayName: "  Ada Lovelace " });
++  assert.equal(user.displayName, "Ada Lovelace");
++  assert.equal(getUser(db, user.id)?.displayName, "Ada Lovelace");
++  assert.equal(getUser(db, user.id)?.login, "ada");
++});
++
++test("a user created without a display name shows the login", async () => {
++  const db = await fresh();
++  const user = createUser(db, { login: "Grace", email: "grace@example.com" });
++  assert.equal(getUser(db, user.id)?.displayName, "grace");
++});
++
++test("an empty or overlong display name is refused", async () => {
++  const db = await fresh();
++  const invalid = (e: unknown) => e instanceof UserError && e.code === "invalid-display-name";
++  assert.throws(() => createUser(db, { login: "alan", email: "alan@example.com", displayName: "  " }), invalid);
++  assert.throws(() => createUser(db, { login: "alan", email: "alan@example.com", displayName: "x".repeat(65) }), invalid);
++});
+diff --git a/src/users/errors.ts b/src/users/errors.ts
+index c3b02ba..3aa0ffc 100644
+--- a/src/users/errors.ts
++++ b/src/users/errors.ts
+@@ -1,4 +1,10 @@
+-export type UserErrorCode = "invalid-login" | "invalid-email" | "invalid-role" | "login-taken" | "not-found";
++export type UserErrorCode =
++  | "invalid-login"
++  | "invalid-email"
++  | "invalid-display-name"
++  | "invalid-role"
++  | "login-taken"
++  | "not-found";
+ 
+ export class UserError extends Error {
+   readonly code: UserErrorCode;
+diff --git a/src/users/index.ts b/src/users/index.ts
+index 17a6b20..354a6e3 100644
+--- a/src/users/index.ts
++++ b/src/users/index.ts
+@@ -1,4 +1,4 @@
+ export { UserError, type UserErrorCode } from "./errors.ts";
+ export { changeRole, createUser, disableUser, findUserByLogin, getUser, listUsers } from "./repository.ts";
+ export { ROLES, fromRow, type NewUser, type Role, type User } from "./user.ts";
+-export { validateEmail, validateLogin, validateRole } from "./validate.ts";
++export { validateDisplayName, validateEmail, validateLogin, validateRole } from "./validate.ts";
+diff --git a/src/users/repository.ts b/src/users/repository.ts
+index cd6b82b..c66c56d 100644
+--- a/src/users/repository.ts
++++ b/src/users/repository.ts
+@@ -4,17 +4,20 @@ import { systemClock, type Clock } from "../clock.ts";
+ import type { Database } from "../db/database.ts";
+ import { UserError } from "./errors.ts";
+ import { fromRow, type NewUser, type Role, type User } from "./user.ts";
+-import { validateEmail, validateLogin, validateRole } from "./validate.ts";
++import { validateDisplayName, validateEmail, validateLogin, validateRole } from "./validate.ts";
+ 
+ const TABLE = "users";
+ 
+-/** Creates a user. A new user is always a member; only changeRole raises it. */
++/** Creates a user. A new user is always a member; only changeRole raises it.
++ *  The display name defaults to the login. */
+ export function createUser(db: Database, input: NewUser, clock: Clock = systemClock): User {
+   const login = validateLogin(input.login);
+   const email = validateEmail(input.email);
++  const displayName = input.displayName === undefined ? login : validateDisplayName(input.displayName);
+   if (db.findOne(TABLE, { name: login })) throw new UserError("login-taken", `login ${login} is taken`);
+   const row = db.insert(TABLE, {
+     name: login,
++    display_name: displayName,
+     email,
+     role: "member",
+     created_at: clock.now().toISOString(),
+diff --git a/src/users/user.ts b/src/users/user.ts
+index bfce672..59066a0 100644
+--- a/src/users/user.ts
++++ b/src/users/user.ts
+@@ -9,6 +9,7 @@ export const ROLES: readonly Role[] = ["member", "admin", "owner"];
+ export interface User {
+   id: number;
+   login: string;
++  displayName: string;
+   email: string;
+   role: Role;
+   createdAt: string;
+@@ -19,6 +20,8 @@ export interface User {
+ export interface NewUser {
+   login: string;
+   email: string;
++  /** Defaults to the login. */
++  displayName?: string;
+ }
+ 
+ // The login is kept in the `name` column: the users table predates the field's
+@@ -27,6 +30,7 @@ export function fromRow(row: Row): User {
+   return {
+     id: row.id as number,
+     login: row.name as string,
++    displayName: (row.display_name as string | null) ?? (row.name as string),
+     email: row.email as string,
+     role: row.role as Role,
+     createdAt: row.created_at as string,
+diff --git a/src/users/validate.ts b/src/users/validate.ts
+index c34acd8..8ad9e43 100644
+--- a/src/users/validate.ts
++++ b/src/users/validate.ts
+@@ -6,6 +6,7 @@ import { ROLES, type Role } from "./user.ts";
+ 
+ const LOGIN = /^[a-z0-9](?:[a-z0-9-]{1,30})[a-z0-9]$/;
+ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
++const DISPLAY_NAME_MAX = 64;
+ 
+ /** 3 to 32 characters: lower-case letters, digits and hyphens, no hyphen at either end. */
+ export function validateLogin(login: unknown): string {
+@@ -24,6 +25,15 @@ export function validateEmail(email: unknown): string {
+   return email.trim();
+ }
+ 
++/** 1 to 64 characters once trimmed. */
++export function validateDisplayName(name: unknown): string {
++  const value = typeof name === "string" ? name.trim() : "";
++  if (value.length === 0 || value.length > DISPLAY_NAME_MAX) {
++    throw new UserError("invalid-display-name", `a display name is 1 to ${DISPLAY_NAME_MAX} characters`);
++  }
++  return value;
++}
++
+ export function validateRole(role: unknown): Role {
+   if (!ROLES.includes(role as Role)) throw new UserError("invalid-role", `role must be one of ${ROLES.join(", ")}`);
+   return role as Role;

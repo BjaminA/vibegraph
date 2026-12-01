@@ -1,0 +1,69 @@
+diff --git a/packages/admin/src/commands/prune.test.ts b/packages/admin/src/commands/prune.test.ts
+new file mode 100644
+index 0000000..06f4a7a
+--- /dev/null
++++ b/packages/admin/src/commands/prune.test.ts
+@@ -0,0 +1,36 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { DAY_MS, UsageError } from "../../../core/src/index.ts";
++import { TEST_NOW, testContext } from "../../../core/src/testing.ts";
++import { InMemorySessionStore } from "../sessions/memory_store.ts";
++import { prune } from "./prune.ts";
++
++const daysAgo = (days: number) => new Date(TEST_NOW.getTime() - days * DAY_MS);
++
++const store = () =>
++  new InMemorySessionStore([
++    { id: "s2", user: "ana", createdAt: daysAgo(2) },
++    { id: "s14", user: "bo", createdAt: daysAgo(14) },
++    { id: "s45", user: "ana", createdAt: daysAgo(45) },
++  ]);
++
++test("prune removes sessions older than 30 days by default and logs each", async () => {
++  const sessions = store();
++  const { ctx, recorded } = testContext({ sessions });
++  assert.equal(await prune(ctx), 0);
++  assert.deepEqual((await sessions.list()).map((s) => s.id), ["s14", "s2"]);
++  assert.deepEqual(recorded.logs, [{ level: "info", message: "session pruned", fields: { id: "s45", user: "ana" } }]);
++  assert.deepEqual(recorded.lines, ["pruned 1 session(s) older than 30 day(s)"]);
++});
++
++test("prune --days N uses N", async () => {
++  const sessions = store();
++  const { ctx } = testContext({ sessions }, { flags: { days: "7" } });
++  assert.equal(await prune(ctx), 0);
++  assert.deepEqual((await sessions.list()).map((s) => s.id), ["s2"]);
++});
++
++test("prune --days with no number is a usage error", async () => {
++  const { ctx } = testContext({ sessions: store() }, { flags: { days: "soon" } });
++  await assert.rejects(prune(ctx), UsageError);
++});
+diff --git a/packages/admin/src/commands/prune.ts b/packages/admin/src/commands/prune.ts
+new file mode 100644
+index 0000000..7335f0d
+--- /dev/null
++++ b/packages/admin/src/commands/prune.ts
+@@ -0,0 +1,21 @@
++import { DAY_MS, EXIT, numberFlag, UsageError, type CommandContext } from "../../../core/src/index.ts";
++import type { AdminServices } from "../sessions/store.ts";
++
++export const DEFAULT_DAYS = 30;
++
++/** prune [--days N]: deletes every session created more than N days ago (default 30). */
++export async function prune(ctx: CommandContext<AdminServices>): Promise<number> {
++  const days = numberFlag(ctx.flags, "days", DEFAULT_DAYS);
++  if (days < 0) throw new UsageError("--days must be zero or more");
++  const cutoff = ctx.clock.now().getTime() - days * DAY_MS;
++  let removed = 0;
++  for (const session of await ctx.services.sessions.list()) {
++    if (session.createdAt.getTime() >= cutoff) continue;
++    if (await ctx.services.sessions.remove(session.id)) {
++      removed++;
++      ctx.logger.info("session pruned", { id: session.id, user: session.user });
++    }
++  }
++  ctx.out.line(`pruned ${removed} session(s) older than ${days} day(s)`);
++  return EXIT.ok;
++}

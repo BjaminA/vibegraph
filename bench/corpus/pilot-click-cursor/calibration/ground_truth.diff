@@ -1,0 +1,92 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..d7ded7f 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -44,6 +44,7 @@ from .termui import clear as clear
+ from .termui import confirm as confirm
+ from .termui import echo_via_pager as echo_via_pager
+ from .termui import edit as edit
++from .termui import get_cursor_position as get_cursor_position
+ from .termui import get_pager_file as get_pager_file
+ from .termui import getchar as getchar
+ from .termui import launch as launch
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index 70aabf8..e65e292 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -970,3 +970,54 @@ else:
+ 
+             _translate_ch_to_exc(ch)
+             return ch
++
++
++if sys.platform == "win32":
++
++    def get_cursor_position(timeout: float = 0.5) -> tuple[int, int] | None:
++        return None
++
++else:
++
++    def get_cursor_position(timeout: float = 0.5) -> tuple[int, int] | None:
++        if not (isatty(sys.stdin) and isatty(sys.stdout)):
++            return None
++
++        import re
++        import select
++
++        fd = sys.stdin.fileno()
++
++        try:
++            old_settings = termios.tcgetattr(fd)
++        except termios.error:
++            return None
++
++        reply = b""
++
++        try:
++            tty.setraw(fd)
++            sys.stdout.write("\x1b[6n")
++            sys.stdout.flush()
++
++            while not reply.endswith(b"R"):
++                ready, _, _ = select.select([fd], [], [], timeout)
++
++                if not ready:
++                    return None
++
++                chunk = os.read(fd, 32)
++
++                if not chunk:
++                    return None
++
++                reply += chunk
++        finally:
++            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
++
++        match = re.search(rb"\x1b\[(\d+);(\d+)R", reply)
++
++        if match is None:
++            return None
++
++        return int(match.group(1)), int(match.group(2))
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..11e2206 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -990,6 +990,16 @@ def raw_terminal() -> AbstractContextManager[int]:
+     return f()
+ 
+ 
++def get_cursor_position() -> tuple[int, int] | None:
++    """Return the terminal cursor's position as a ``(row, column)`` tuple,
++    1-based, or ``None`` when standard input or output is not a terminal or
++    the terminal does not answer within half a second.
++    """
++    from ._termui_impl import get_cursor_position as f
++
++    return f()
++
++
+ def pause(info: str | None = None, err: bool = False) -> None:
+     """This command stops execution and waits for the user to press any
+     key to continue.  This is similar to the Windows batch "pause"

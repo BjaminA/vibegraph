@@ -1,0 +1,8 @@
+{
+  "slug": "job-2",
+  "title": "Role 2",
+  "status": "open",
+  "employer": {
+    "ref": "globex"
+  }
+}

@@ -1,0 +1,162 @@
+[
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I10",
+  "rule": "Public constructor parameter and dataclass field order is a positional compatibility contract: new optional fields are appended at the end; a reorder needs a compatibility layer and regression tests.",
+  "enforced_by": "test (`tests/test_released_api_contract.py` against `tests/fixtures/released_api_contract.json`; CI prospective-release-contract job)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_released_api_contract.py",
+  "governs": "exported classes and dataclasses in `src/agents/`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I11",
+  "rule": "Import paths and `__all__` membership are compatibility contracts: adding or moving a public symbol updates the owning module, the intended re-exports and an import regression test.",
+  "enforced_by": "test (`tests/test_released_api_contract.py`; prospective-release-contract job)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_released_api_contract.py",
+  "governs": "`src/agents/__init__.py` and subpackage `__init__` files"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I51",
+  "rule": "Before raising an `on_stream` backlog overflow for an agent tool, the producer yields once so a ready callback can catch up.",
+  "enforced_by": "test (likely: `tests/test_agent_as_tool.py` uses `on_stream_max_pending_events`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_agent_as_tool.py",
+  "governs": "`src/agents/agent.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I54",
+  "rule": "Handoff filters preserve and filter `input_items` so chained filters (for example after `nest_handoff_history`) neither drop nor re-introduce tool items.",
+  "enforced_by": "test (likely: `tests/test_extension_filters.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_extension_filters.py",
+  "governs": "`handoff_filters.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I57",
+  "rule": "`AdvancedSQLiteSession.clear_session()` deletes structure and usage metadata rows explicitly, because SQLite does not enforce `ON DELETE CASCADE` without `PRAGMA foreign_keys=ON`.",
+  "enforced_by": "test (likely: `tests/extensions/memory/test_advanced_sqlite_session.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/extensions/memory/test_advanced_sqlite_session.py",
+  "governs": "`advanced_sqlite_session.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I63",
+  "rule": "The macOS local sandbox profile, shared by ordinary and PTY execution, denies Launch Services (`lsopen`) so sandboxed commands cannot start applications outside the sandbox.",
+  "enforced_by": "test (`tests/sandbox/test_runtime.py`, added by `125efa0`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/sandbox/test_runtime.py",
+  "governs": "`sandbox/sandboxes/unix_local.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I65",
+  "rule": "An `apply_patch` case-only rename never loses the file on a case-folding filesystem, and a failed write restores the original text.",
+  "enforced_by": "test (`tests/sandbox/test_apply_patch.py` and others, added by `71306bf`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/sandbox/test_apply_patch.py",
+  "governs": "`sandbox/apply_patch.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I66",
+  "rule": "A workspace snapshot written by `persist_workspace()` is restorable by `hydrate_workspace()`'s strict extractor (hardlinks stored as regular files, FIFOs and devices dropped, absolute in-workspace symlinks rebased), and restore preserves symlink targets.",
+  "enforced_by": "test (`tests/sandbox/test_unix_local.py`, `test_docker.py`, `test_tar_utils.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/sandbox/test_unix_local.py",
+  "governs": "sandbox persist and hydrate paths"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I67",
+  "rule": "`apply_patch` Add File (`create_file`) refuses a destination that already exists instead of overwriting it.",
+  "enforced_by": "test (`tests/sandbox/test_unix_local_create.py` and others)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/sandbox/test_unix_local_create.py",
+  "governs": "sandbox `apply_patch` create path"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I68",
+  "rule": "After a cancelled or failed compaction replacement, the pending Session write settles only on a confirmed replacement; otherwise the checkpoint is kept and reconciled, and an acknowledged batch is never re-appended.",
+  "enforced_by": "test (`tests/test_run_impl_resume_paths.py`, added by `802cc03`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_run_impl_resume_paths.py",
+  "governs": "`session_persistence.py`, `openai_responses_compaction_session.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I69",
+  "rule": "After a handoff executes, run state (current agent, current step) and the transition event are published before the fallible session append, so a failed append leaves a correctly resumable state.",
+  "enforced_by": "test (`tests/test_run_impl_resume_paths.py`, added by `cd437f0`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_run_impl_resume_paths.py",
+  "governs": "`run_internal/run_loop.py`, `run.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I70",
+  "rule": "Popping from an encrypted session authenticates the item before deleting it; a wrong key, corruption or expiry never destroys history.",
+  "enforced_by": "test (`tests/extensions/memory/test_encrypt_session.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/extensions/memory/test_encrypt_session.py",
+  "governs": "`encrypt_session.py`, `sqlite_session.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I71",
+  "rule": "The `MCPServerManager` worker tells an external cancel of its task from a `CancelledError` a server raised, and never swallows the external cancel.",
+  "enforced_by": "test (`tests/mcp/test_mcp_server_manager.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/mcp/test_mcp_server_manager.py",
+  "governs": "`src/agents/mcp/manager.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I72",
+  "rule": "`SQLiteSession` closes tracked per-thread connections whose owning worker thread has exited, so a loop-per-turn application does not leak file descriptors.",
+  "enforced_by": "test (`tests/memory/test_session.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/memory/test_session.py",
+  "governs": "`src/agents/memory/sqlite_session.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I73",
+  "rule": "A transient 5xx on a post-handshake Streamable HTTP message never tears down the shared MCP transport; a handshake 5xx still fails the connection.",
+  "enforced_by": "test (`tests/mcp/test_mcp_v2_http.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/mcp/test_mcp_v2_http.py",
+  "governs": "`src/agents/mcp/server.py`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I74",
+  "rule": "Nested agent-tool state is restored against the agent tool's own agent, the root its references were serialised relative to.",
+  "enforced_by": "test (`tests/test_run_state.py`, added by `ad93f54`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_run_state.py",
+  "governs": "`src/agents/run_state.py`"
+ }
+]

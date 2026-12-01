@@ -1,0 +1,107 @@
+diff --git a/packages/billing/src/invoices/invoice.ts b/packages/billing/src/invoices/invoice.ts
+index 4089ece..663bcd7 100644
+--- a/packages/billing/src/invoices/invoice.ts
++++ b/packages/billing/src/invoices/invoice.ts
+@@ -9,6 +9,13 @@ export interface InvoiceLine {
+   unitCents: number;
+ }
+ 
++export interface Refund {
++  id: string;
++  amountCents: number;
++  reason: string;
++  issuedAt: Date;
++}
++
+ export interface Invoice {
+   id: string;
+   customerId: string;
+@@ -20,6 +27,7 @@ export interface Invoice {
+   paidAt?: Date;
+   voidedAt?: Date;
+   voidReason?: string;
++  refunds?: Refund[];
+ }
+ 
+ /** What every invoice operation takes first. */
+diff --git a/packages/billing/src/invoices/refunds/issue.test.ts b/packages/billing/src/invoices/refunds/issue.test.ts
+new file mode 100755
+index 0000000..d5f3077
+--- /dev/null
++++ b/packages/billing/src/invoices/refunds/issue.test.ts
+@@ -0,0 +1,47 @@
++import assert from "node:assert/strict";
++import { afterEach, test } from "node:test";
++import { ConflictError } from "../../../../core/src/index.ts";
++import { captureEvents, TEST_NOW, testBasics } from "../../../../core/src/testing.ts";
++import { createInvoice } from "../create.ts";
++import { recordPayment } from "../pay.ts";
++import { InMemoryInvoiceStore } from "../store.ts";
++import { issueRefund } from "./issue.ts";
++
++let restore = () => {};
++afterEach(() => restore());
++
++const setup = async (pay = true) => {
++  const deps = { invoices: new InMemoryInvoiceStore(), ...testBasics() };
++  const invoice = await createInvoice(deps, {
++    customerId: "cus_1",
++    lines: [{ description: "Annual plan", quantity: 1, unitCents: 10000 }],
++  });
++  if (pay) await recordPayment(deps, invoice.id, 10000);
++  const captured = captureEvents();
++  restore = captured.restore;
++  return { deps, invoice, events: captured.events };
++};
++
++test("a refund is recorded on the paid invoice and announced", async () => {
++  const { deps, invoice, events } = await setup();
++  const refund = await issueRefund(deps, invoice.id, 3000, "damaged in transit");
++  assert.deepEqual(refund, { id: "ref_1", amountCents: 3000, reason: "damaged in transit", issuedAt: TEST_NOW });
++  assert.deepEqual((await deps.invoices.get(invoice.id))?.refunds, [refund]);
++  assert.deepEqual(events, [
++    { name: "invoice.refunded", payload: { invoiceId: invoice.id, refundId: "ref_1", amountCents: 3000, reason: "damaged in transit" } },
++  ]);
++});
++
++test("refunds never add up to more than was paid", async () => {
++  const { deps, invoice, events } = await setup();
++  await issueRefund(deps, invoice.id, 3000, "partial");
++  await assert.rejects(issueRefund(deps, invoice.id, 7001, "too much"), ConflictError);
++  await issueRefund(deps, invoice.id, 7000, "the rest");
++  assert.equal(events.length, 2);
++});
++
++test("an invoice that is not paid cannot be refunded", async () => {
++  const { deps, invoice, events } = await setup(false);
++  await assert.rejects(issueRefund(deps, invoice.id, 100, "early"), ConflictError);
++  assert.deepEqual(events, []);
++});
+diff --git a/packages/billing/src/invoices/refunds/issue.ts b/packages/billing/src/invoices/refunds/issue.ts
+new file mode 100755
+index 0000000..235dc94
+--- /dev/null
++++ b/packages/billing/src/invoices/refunds/issue.ts
+@@ -0,0 +1,22 @@
++import { assertPositiveCents, ConflictError, emit, NotFoundError, sumCents, ValidationError } from "../../../../core/src/index.ts";
++import type { InvoiceDeps, Refund } from "../invoice.ts";
++
++/** Gives money back on a paid invoice; the total refunded never goes over what was paid. */
++export async function issueRefund(deps: InvoiceDeps, invoiceId: string, amountCents: number, reason: string): Promise<Refund> {
++  assertPositiveCents(amountCents, "refund");
++  if (!reason.trim()) throw new ValidationError("a refund needs a reason");
++  const invoice = await deps.invoices.get(invoiceId);
++  if (!invoice) throw new NotFoundError("invoice", invoiceId);
++  if (invoice.status !== "paid") throw new ConflictError(`invoice ${invoiceId} is ${invoice.status}, not paid`);
++  const refunds = invoice.refunds ?? [];
++  const refundable = invoice.paidCents - sumCents(refunds.map((r) => r.amountCents));
++  if (amountCents > refundable) {
++    throw new ConflictError(`a refund of ${amountCents} is more than the ${refundable} still refundable on ${invoiceId}`);
++  }
++  const refund: Refund = { id: deps.ids.next("ref"), amountCents, reason, issuedAt: deps.clock.now() };
++  invoice.refunds = [...refunds, refund];
++  await deps.invoices.save(invoice);
++  deps.logger.info("refund issued", { invoiceId, refundId: refund.id, amountCents });
++  emit("invoice.refunded", { invoiceId, refundId: refund.id, amountCents, reason });
++  return refund;
++}

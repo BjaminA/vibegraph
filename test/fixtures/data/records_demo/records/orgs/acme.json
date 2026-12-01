@@ -1,0 +1,10 @@
+{
+  "$schema": "../schema/org.schema.json",
+  "slug": "acme",
+  "name": "Org number 1 private text",
+  "kind": "company",
+  "services": [
+    "svc-acme",
+    "svc-globex"
+  ]
+}

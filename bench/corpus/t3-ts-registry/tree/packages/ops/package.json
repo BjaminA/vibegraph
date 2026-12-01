@@ -1,0 +1,7 @@
+{
+  "name": "@toolbox/ops",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Operations: health checks and worker draining."
+}

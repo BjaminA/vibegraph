@@ -1,0 +1,81 @@
+# catalogue-api: production Deployment and Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue-api
+  namespace: shop
+  labels:
+    app: catalogue-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: catalogue-api
+  template:
+    metadata:
+      labels:
+        app: catalogue-api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: catalogue-api
+          image: registry.example.internal/shop/catalogue-api:1.4.2
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: HOST
+              value: "0.0.0.0"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: CATALOGUE_BASE_URL
+              value: "http://catalogue.shop.svc.cluster.local:8080"
+            - name: STOCK_BASE_URL
+              value: "http://stock.shop.svc.cluster.local:8080"
+            - name: RETRY_ATTEMPTS
+              value: "2"
+            - name: RETRY_BACKOFF_MS
+              value: "100"
+            - name: CACHE_TTL_SECONDS
+              value: "120"
+            - name: DEFAULT_PAGE_SIZE
+              value: "24"
+            - name: MAX_PAGE_SIZE
+              value: "96"
+            - name: USER_AGENT
+              value: "catalogue-api/1.4"
+            - name: SHOW_OUT_OF_STOCK
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue-api
+  namespace: shop
+spec:
+  selector:
+    app: catalogue-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

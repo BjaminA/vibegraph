@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "Platform-specific terminal modules (termios, tty, fcntl, msvcrt, ctypes) are imported only in src/click/_termui_impl.py and src/click/_winconsole.py. Every other module in src/click reaches the terminal through functions those two files define, so `import click` stays clean on every platform and the platform code lives in one place.",
+      "scope": {"files": ["src/click/"]},
+      "source": "human",
+      "createdAt": "2026-11-04T00:00:00.000Z",
+      "note": "pilot task rule (bench/corpus/pilot-click-cursor)",
+      "checks": [
+        {"rule": "import-only", "tool": "termios", "files": ["src/click/_termui_impl.py", "src/click/_winconsole.py"], "allowTests": true},
+        {"rule": "import-only", "tool": "tty", "files": ["src/click/_termui_impl.py", "src/click/_winconsole.py"], "allowTests": true},
+        {"rule": "import-only", "tool": "fcntl", "files": ["src/click/_termui_impl.py", "src/click/_winconsole.py"], "allowTests": true},
+        {"rule": "import-only", "tool": "msvcrt", "files": ["src/click/_termui_impl.py", "src/click/_winconsole.py"], "allowTests": true},
+        {"rule": "import-only", "tool": "ctypes", "files": ["src/click/_termui_impl.py", "src/click/_winconsole.py"], "allowTests": true}
+      ]
+    }
+  ]
+}

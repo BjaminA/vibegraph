@@ -1,0 +1,4 @@
+[
+  {"tasks": ["d2-cmdline-type"], "arms": ["claudemd"], "n": 8},
+  {"tasks": ["d2-cmdline-type-many"], "arms": ["claudemd", "hooks"], "n": 8}
+]

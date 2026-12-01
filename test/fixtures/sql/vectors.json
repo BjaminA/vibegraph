@@ -1,0 +1,23 @@
+{
+  "about": "When a string is SQL (M-SQL). `pre`: the cheap pre-gate every host frontend applies (scripts/frontends/sql/gate.mjs, and parse_cst.py's copy); `sql`: the reader's decision (read_sql.mjs `accepted`), checked where `pre` is true. `runner`: the string is handed to a call whose name runs SQL.",
+  "vectors": [
+    { "text": "SELECT id, name FROM users WHERE id = ?", "pre": true, "sql": true },
+    { "text": "INSERT INTO kv (k, v) VALUES (?, ?)", "pre": true, "sql": true },
+    { "text": "  with recent as (select id from t) select * from recent", "pre": true, "sql": true },
+    { "text": "DROP TABLE IF EXISTS old_rows", "pre": true, "sql": true },
+    { "text": "update orders set refunded = true where id = $1", "pre": true, "sql": true },
+    { "text": "SELECT 1", "runner": true, "pre": true, "sql": true },
+    { "text": "SELECT 1", "pre": false },
+    { "text": "insert returned nothing", "pre": false },
+    { "text": "Update failed: retry", "pre": false },
+    { "text": "Update failed: retry", "runner": true, "pre": true, "sql": false },
+    { "text": "Select a file from the list", "pre": true, "sql": false },
+    { "text": "Create one from the example:", "pre": true, "sql": false },
+    { "text": "Merge pull request #26 from owner/branch", "pre": true, "sql": false },
+    { "text": "truncate text-sm font-medium", "pre": false },
+    { "text": "truncate text-sm font-medium", "runner": true, "pre": true, "sql": false },
+    { "text": "Delete all memories for one user", "pre": false },
+    { "text": "Update mode: if output file exists, update matching rows", "pre": false },
+    { "text": "Copy an input artefact aside before it is overwritten.", "pre": false }
+  ]
+}

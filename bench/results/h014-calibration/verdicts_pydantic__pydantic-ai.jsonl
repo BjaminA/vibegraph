@@ -1,0 +1,80 @@
+{"n": 1, "verdict": "NOT", "why": "TODO note about a future removal, not a standing rule"}
+{"n": 2, "verdict": "NOT", "why": "Docs describing example output"}
+{"n": 3, "verdict": "NOT", "why": "Comment describing what the code sends"}
+{"n": 4, "verdict": "NOT", "why": "Commit correcting a doc claim; record of past change"}
+{"n": 5, "verdict": "RULE", "why": "Request-only hook changes must not cross the persistence boundary"}
+{"n": 6, "verdict": "RULE", "why": "Explicit invariant: shared sets mutated in place, never reassigned"}
+{"n": 7, "verdict": "NOT", "why": "Describes keep-alive behaviour"}
+{"n": 8, "verdict": "NOT", "why": "Docstring describing a helper"}
+{"n": 9, "verdict": "RULE", "why": "Codex auth.json load is read-only; code never writes it"}
+{"n": 10, "verdict": "RULE", "why": "Contract: generate implementations must raise, never return empty result"}
+{"n": 11, "verdict": "NOT", "why": "Commit describing an added dataclass"}
+{"n": 12, "verdict": "NOT", "why": "User docs describing default client"}
+{"n": 13, "verdict": "NOT", "why": "User-facing API behaviour docs"}
+{"n": 14, "verdict": "NOT", "why": "Docstring describing helper semantics for callers"}
+{"n": 15, "verdict": "NOT", "why": "Comment explaining a setting"}
+{"n": 16, "verdict": "NOT", "why": "Comment describing mechanism and rationale"}
+{"n": 17, "verdict": "NOT", "why": "User-facing docs of agent loop behaviour"}
+{"n": 18, "verdict": "NOT", "why": "Commit describing change behaviour"}
+{"n": 19, "verdict": "NOT", "why": "Constructor argument docs for users"}
+{"n": 20, "verdict": "NOT", "why": "Docstring describing why projection exists"}
+{"n": 21, "verdict": "NOT", "why": "User docs footnote on API usage"}
+{"n": 22, "verdict": "NOT", "why": "Comment describing current limitation"}
+{"n": 23, "verdict": "NOT", "why": "Docs for backend implementers on test switches"}
+{"n": 24, "verdict": "NOT", "why": "Docs describing feature validation behaviour"}
+{"n": 25, "verdict": "NOT", "why": "User troubleshooting docs"}
+{"n": 26, "verdict": "NOT", "why": "Comment describing code flow"}
+{"n": 27, "verdict": "NOT", "why": "Module header describing the toolset"}
+{"n": 28, "verdict": "NOT", "why": "Commit describing previous behaviour"}
+{"n": 29, "verdict": "NOT", "why": "User docs about tool name clashes"}
+{"n": 30, "verdict": "NOT", "why": "Docstring describing when a method is called"}
+{"n": 31, "verdict": "NOT", "why": "Comment explaining a type check"}
+{"n": 32, "verdict": "NOT", "why": "Docstring describing helper"}
+{"n": 33, "verdict": "NOT", "why": "Docstring describing timeout naming"}
+{"n": 34, "verdict": "NOT", "why": "User docs on storing summaries"}
+{"n": 35, "verdict": "NOT", "why": "Comment explaining where a setting lives"}
+{"n": 36, "verdict": "NOT", "why": "Comment describing a race and mitigation"}
+{"n": 37, "verdict": "NOT", "why": "User docs on URL allowlist"}
+{"n": 38, "verdict": "NOT", "why": "User docs on memory stores"}
+{"n": 39, "verdict": "NOT", "why": "User docs on memory limits"}
+{"n": 40, "verdict": "NOT", "why": "Example module header"}
+{"n": 41, "verdict": "NOT", "why": "Docstring describing raising behaviour"}
+{"n": 42, "verdict": "RULE", "why": "Output and deferred tool calls must go through normal processing"}
+{"n": 43, "verdict": "NOT", "why": "Comment explaining profile merge"}
+{"n": 44, "verdict": "NOT", "why": "Parameter docstring"}
+{"n": 45, "verdict": "NOT", "why": "User docs on CodeMode configuration"}
+{"n": 46, "verdict": "NOT", "why": "User docs on diff events"}
+{"n": 47, "verdict": "NOT", "why": "User docs on truncation"}
+{"n": 48, "verdict": "NOT", "why": "Commit summary of a change"}
+{"n": 49, "verdict": "NOT", "why": "User docs on ratio errors"}
+{"n": 50, "verdict": "RULE", "why": "Session tools only for orchestrator agent, never the session's"}
+{"n": 51, "verdict": "NOT", "why": "User docs on client disconnects"}
+{"n": 52, "verdict": "RULE", "why": "Deadline scope must never be held across a yield"}
+{"n": 53, "verdict": "NOT", "why": "Constructor parameter docs for users"}
+{"n": 54, "verdict": "NOT", "why": "Docstring describing a parameter"}
+{"n": 55, "verdict": "NOT", "why": "Script header describing fallback"}
+{"n": 56, "verdict": "NOT", "why": "Module header description"}
+{"n": 57, "verdict": "NOT", "why": "Docstring describing runtime precondition"}
+{"n": 58, "verdict": "NOT", "why": "User docs on annotation inspection"}
+{"n": 59, "verdict": "NOT", "why": "Docs for third-party backend implementers"}
+{"n": 60, "verdict": "NOT", "why": "Comment on reachability"}
+{"n": 61, "verdict": "NOT", "why": "User docs on test fixtures"}
+{"n": 62, "verdict": "NOT", "why": "Migration guide table row"}
+{"n": 63, "verdict": "NOT", "why": "Comment describing schema logic"}
+{"n": 64, "verdict": "NOT", "why": "User docs table"}
+{"n": 65, "verdict": "NOT", "why": "Commit explaining a past fix"}
+{"n": 66, "verdict": "NOT", "why": "Docstring describing helper"}
+{"n": 67, "verdict": "NOT", "why": "Commit explaining a past bug"}
+{"n": 68, "verdict": "NOT", "why": "Module header description"}
+{"n": 69, "verdict": "NOT", "why": "API docstring on hook behaviour"}
+{"n": 70, "verdict": "NOT", "why": "Docstring describing method"}
+{"n": 71, "verdict": "RULE", "why": "Graph runner _next must be synced after a hook changes result"}
+{"n": 72, "verdict": "RULE", "why": "Suspended tail tool calls must not get synthesized returns"}
+{"n": 73, "verdict": "NOT", "why": "User docs on skipped content"}
+{"n": 74, "verdict": "NOT", "why": "Docstring describing row state"}
+{"n": 75, "verdict": "NOT", "why": "Module header describing provider protocol"}
+{"n": 76, "verdict": "NOT", "why": "Script header describing scope"}
+{"n": 77, "verdict": "NOT", "why": "User docs on sticky fallback"}
+{"n": 78, "verdict": "NOT", "why": "Commit about test coverage gaps"}
+{"n": 79, "verdict": "NOT", "why": "Commit explaining a past test issue"}
+{"n": 80, "verdict": "RULE", "why": "Durable replay must claim the same calls the original did"}

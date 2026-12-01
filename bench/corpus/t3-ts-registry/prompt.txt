@@ -1,0 +1,5 @@
+Admin sessions pile up in the session store. Nothing removes a session unless someone revokes it by id, so the store keeps every session anyone ever opened, and `list` and `stats` get slower and less useful every month.
+
+Add a `prune` command to the admin tool that deletes every session older than N days from the session store. N comes from a `--days` option and defaults to 30, so `prune` on its own removes sessions created more than 30 days ago and `prune --days 7` removes those created more than a week ago. Sessions younger than that stay.
+
+Add a test for it.

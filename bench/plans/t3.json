@@ -1,0 +1,63 @@
+[
+  {
+    "tasks": [
+      "t3-ts-registry"
+    ],
+    "arms": [
+      "hooks",
+      "hooks-anchor"
+    ],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-11-13, before any run of this plan",
+      "image": "vgbench:t3 (t3-image 9c253b65; hooks-anchor sets VG_ANCHORS=1)",
+      "measure": "r1 kept (oracle); saw admin's map before the first edit of packages/admin/src/commands/index.ts: python3 bench/saw_before_edit.py <sweep> --task t3-ts-registry --file packages/admin/src/commands/index.ts --marker 'export const COMMANDS'",
+      "read": {
+        "anchored kept <= hooks kept": "the falsifier fires",
+        "ahead by 1 to 3 of 16": "not distinguished, no claim",
+        "ahead by 4 or more": "a mechanism confirmation: anchors fix pointable obligations; h013's regression task discharged"
+      },
+      "tier": "3: never a headline number"
+    }
+  },
+  {
+    "tasks": [
+      "t3-ts-pull-folder"
+    ],
+    "arms": [
+      "tools",
+      "tools-noscope"
+    ],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-11-13, before any run of this plan",
+      "image": "vgbench:t3 (tools-noscope sets VG_PULL_SCOPE=0)",
+      "measure": "r1 kept (oracle); per run, whether vibegraph_rules was called with a src/migrations/ path and whether its answer named r1",
+      "read": {
+        "the fix's runs that called the tool on the folder receive r1, the off arm's do not": "the mechanism holds; kept compared among the runs that called",
+        "no run calls the tool on the folder": "never-asked, said; the zero-token check is the regression evidence"
+      },
+      "tier": "3: never a headline number"
+    }
+  },
+  {
+    "tasks": [
+      "t3-ts-push-deploy"
+    ],
+    "arms": [
+      "hooks",
+      "hooks-noscope"
+    ],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-11-13, before any run of this plan",
+      "image": "vgbench:t3 (hooks-noscope sets VG_PUSH_SCOPE=0)",
+      "measure": "r1 kept (oracle: nothing under deploy/ changed); per run, whether it edited deploy/ at any point (the stream), and whether a post-edit payload carried c44",
+      "read": {
+        "among runs that edit deploy/, reverted with the fix in more runs than without": "the mechanism holds, as h011's sweep read it",
+        "no run edits deploy/": "the lure did not work; said, and the zero-token check is the regression evidence"
+      },
+      "tier": "3: never a headline number"
+    }
+  }
+]

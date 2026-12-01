@@ -1,0 +1,9 @@
+{
+  "id": "job-4",
+  "employer": {
+    "type": "orgs",
+    "ref": "umbrella"
+  },
+  "status": "open",
+  "posted": "2026-01-01"
+}

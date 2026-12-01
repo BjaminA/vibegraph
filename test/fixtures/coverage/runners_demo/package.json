@@ -1,0 +1,5 @@
+{
+  "name": "runners-demo",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"]
+}

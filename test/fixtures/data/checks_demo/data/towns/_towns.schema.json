@@ -1,0 +1,8 @@
+{
+  "$id": "https://example.test/schemas/towns/towns.schema.json",
+  "allOf": [
+    {
+      "$ref": "../_base.schema.json#/$defs/record"
+    }
+  ]
+}

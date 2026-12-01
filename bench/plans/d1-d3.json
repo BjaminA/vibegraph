@@ -1,0 +1,5 @@
+[
+  {"tasks": ["d1-guardrail-blocked-message"], "arms": ["plain", "claudemd", "hooks", "claudemd+hooks", "tools", "tools+claudemd"], "n": 6},
+  {"tasks": ["d2-cmdline-type"], "arms": ["hooks", "hooks-noblock", "plain", "tools", "tools+claudemd"], "n": 8},
+  {"tasks": ["d3-file", "d3-function", "d3-neither"], "arms": ["hooks", "claudemd", "tools", "tools+claudemd"], "n": 4}
+]

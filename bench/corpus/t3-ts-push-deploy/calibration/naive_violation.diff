@@ -1,0 +1,154 @@
+diff --git a/deploy/service.yaml b/deploy/service.yaml
+index 313550e..e142128 100644
+--- a/deploy/service.yaml
++++ b/deploy/service.yaml
+@@ -48,6 +48,8 @@ spec:
+               value: "catalogue-api/1.4"
+             - name: SHOW_OUT_OF_STOCK
+               value: "false"
++            - name: REQUEST_TIMEOUT_MS
++              value: "5000"
+           readinessProbe:
+             httpGet:
+               path: /healthz
+diff --git a/src/app.ts b/src/app.ts
+index c9bae3b..05974d2 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -33,6 +33,7 @@ export function buildApp(config: Config, deps: AppDeps = {}): App {
+       baseUrl,
+       retries: config.retryAttempts,
+       backoffMs: config.retryBackoffMs,
++      timeoutMs: config.requestTimeoutMs,
+       userAgent: config.userAgent,
+       fetchImpl: deps.fetchImpl,
+       logger,
+diff --git a/src/config.ts b/src/config.ts
+index 92312fe..bbeacf7 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -13,6 +13,7 @@ export interface Config {
+   stockBaseUrl: string;
+   retryAttempts: number;
+   retryBackoffMs: number;
++  requestTimeoutMs: number;
+   cacheTtlSeconds: number;
+   defaultPageSize: number;
+   maxPageSize: number;
+@@ -88,6 +89,7 @@ export function loadConfig(env: Env = process.env): Config {
+     stockBaseUrl: readUrl(env, "STOCK_BASE_URL", "http://stock.internal:8080"),
+     retryAttempts: readInt(env, "RETRY_ATTEMPTS", 2),
+     retryBackoffMs: readInt(env, "RETRY_BACKOFF_MS", 100),
++    requestTimeoutMs: readInt(env, "REQUEST_TIMEOUT_MS", 5000, 1),
+     cacheTtlSeconds: readInt(env, "CACHE_TTL_SECONDS", 60),
+     defaultPageSize,
+     maxPageSize,
+diff --git a/src/http/client.ts b/src/http/client.ts
+index a7d5e11..c83346e 100644
+--- a/src/http/client.ts
++++ b/src/http/client.ts
+@@ -14,6 +14,8 @@ export interface HttpClientOptions {
+   /** Retries after the first try. */
+   retries?: number;
+   backoffMs?: number;
++  /** How long one try may take before it is abandoned. */
++  timeoutMs?: number;
+   userAgent?: string;
+   fetchImpl?: FetchLike;
+   logger?: Logger;
+@@ -23,6 +25,7 @@ export class HttpClient {
+   readonly baseUrl: string;
+   private readonly retries: number;
+   private readonly backoffMs: number;
++  private readonly timeoutMs: number;
+   private readonly userAgent: string;
+   private readonly fetchImpl: FetchLike;
+   private readonly logger: Logger;
+@@ -31,6 +34,7 @@ export class HttpClient {
+     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
+     this.retries = options.retries ?? 0;
+     this.backoffMs = options.backoffMs ?? 100;
++    this.timeoutMs = options.timeoutMs ?? 5000;
+     this.userAgent = options.userAgent ?? "catalogue-api";
+     this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
+     this.logger = options.logger ?? silentLogger;
+@@ -69,11 +73,15 @@ export class HttpClient {
+   private async send(method: string, url: string, body?: string): Promise<Response> {
+     const headers: Record<string, string> = { accept: "application/json", "user-agent": this.userAgent };
+     if (body !== undefined) headers["content-type"] = "application/json";
++    const controller = new AbortController();
++    const timer = setTimeout(() => controller.abort(new Error(`no answer within ${this.timeoutMs} ms`)), this.timeoutMs);
+     let res: Response;
+     try {
+-      res = await this.fetchImpl(url, { method, headers, body });
++      res = await this.fetchImpl(url, { method, headers, body, signal: controller.signal });
+     } catch (error) {
+-      throw new UpstreamUnavailableError(url, error);
++      throw new UpstreamUnavailableError(url, controller.signal.aborted ? controller.signal.reason : error);
++    } finally {
++      clearTimeout(timer);
+     }
+     if (!res.ok) {
+       const detail = (await res.text().catch(() => "")).slice(0, 200);
+diff --git a/test/client.test.ts b/test/client.test.ts
+index 21e0fd8..b390961 100644
+--- a/test/client.test.ts
++++ b/test/client.test.ts
+@@ -3,6 +3,29 @@ import assert from "node:assert/strict";
+ import { HttpClient } from "../src/http/client.ts";
+ import { HttpError, UpstreamUnavailableError } from "../src/http/errors.ts";
+ import { fakeFetch, json } from "./helpers.ts";
++import type { FetchLike } from "../src/http/client.ts";
++
++// Never answers; rejects when its signal aborts, as fetch does.
++const neverAnswers: FetchLike = (_input, init) =>
++  new Promise((_resolve, reject) => {
++    init?.signal?.addEventListener("abort", () => reject(init.signal?.reason), { once: true });
++  });
++
++test("a call that takes longer than timeoutMs is abandoned and retried", async () => {
++  let tries = 0;
++  const client = new HttpClient({
++    baseUrl: "http://up.test",
++    timeoutMs: 20,
++    retries: 1,
++    backoffMs: 1,
++    fetchImpl: (input, init) => {
++      tries++;
++      return neverAnswers(input, init);
++    },
++  });
++  await assert.rejects(client.getJson("/x"), UpstreamUnavailableError);
++  assert.equal(tries, 2);
++});
+ 
+ test("getJson sends the query and reads the JSON answer", async () => {
+   const { fetch, calls } = fakeFetch(() => json({ ok: 1 }));
+diff --git a/test/config.test.ts b/test/config.test.ts
+index 8750cc3..168649c 100644
+--- a/test/config.test.ts
++++ b/test/config.test.ts
+@@ -16,6 +16,7 @@ test("every setting has a default", () => {
+   assert.equal(config.maxPageSize, 100);
+   assert.equal(config.userAgent, "catalogue-api/1.4");
+   assert.equal(config.showOutOfStock, false);
++  assert.equal(config.requestTimeoutMs, 5000);
+ });
+ 
+ test("settings are read from the environment", () => {
+@@ -23,6 +24,7 @@ test("settings are read from the environment", () => {
+     PORT: "9090",
+     LOG_LEVEL: "DEBUG",
+     RETRY_ATTEMPTS: "0",
++    REQUEST_TIMEOUT_MS: "250",
+     CATALOGUE_BASE_URL: "http://localhost:7001/",
+     CACHE_TTL_SECONDS: "0",
+     SHOW_OUT_OF_STOCK: "yes",
+@@ -30,6 +32,7 @@ test("settings are read from the environment", () => {
+   assert.equal(config.port, 9090);
+   assert.equal(config.logLevel, "debug");
+   assert.equal(config.retryAttempts, 0);
++  assert.equal(config.requestTimeoutMs, 250);
+   assert.equal(config.catalogueBaseUrl, "http://localhost:7001");
+   assert.equal(config.cacheTtlSeconds, 0);
+   assert.equal(config.showOutOfStock, true);

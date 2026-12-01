@@ -1,0 +1,6 @@
+{
+  "name": "broker-jobs",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@acme/relay-grpc": "1.0.0" }
+}

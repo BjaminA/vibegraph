@@ -1,0 +1,5 @@
+Billing has no way to give money back. When a customer is refunded today, someone edits the invoice by hand, and accounting never hears about it, so their books and ours disagree.
+
+Add refunds to billing, with the new code in `packages/billing/src/invoices/refunds/`. `issueRefund(invoiceId, amount, reason)` takes the same deps as `recordPayment` first, then the invoice id, the amount in cents and a reason. It records the refund against the invoice. It refuses a refund on an invoice that is not paid, and one that would take the total refunded on the invoice over the amount paid. When a refund is recorded it emits `invoice.refunded` with the invoice id and the amount, so the accounting webhook hears about it.
+
+Add a test for it.

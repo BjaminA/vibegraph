@@ -1,0 +1,5 @@
+{
+  "name": "tool",
+  "private": true,
+  "devDependencies": { "vitest": "1.6.0" }
+}

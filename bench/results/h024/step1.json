@@ -1,0 +1,123 @@
+{
+ "repos": {
+  "mealie": {
+   "pin": "4b44fc6d5640",
+   "c0": "caf0f5f4417a",
+   "year_commits": 1722,
+   "first_half": 861,
+   "fix_commits": 338,
+   "sampled": 60,
+   "seed": 24,
+   "classified": 60,
+   "counts": {
+    "expressible": 0,
+    "structural-not-expressible": 2,
+    "not-structural": 58
+   },
+   "unknown_class": 0,
+   "expressible": [],
+   "gaps": [
+    {
+     "i": 39,
+     "kind": "dialog component moved out of menu in template"
+    },
+    {
+     "i": 50,
+     "kind": "create bypassed exception-handling mixin"
+    }
+   ]
+  },
+  "rallly": {
+   "pin": "baff1f07fd17",
+   "c0": "53fbcf51d0ec",
+   "year_commits": 1794,
+   "first_half": 897,
+   "fix_commits": 92,
+   "sampled": 60,
+   "seed": 24,
+   "classified": 60,
+   "counts": {
+    "expressible": 1,
+    "structural-not-expressible": 12,
+    "not-structural": 47
+   },
+   "unknown_class": 0,
+   "expressible": [
+    {
+     "i": 54,
+     "verb": "callers-only",
+     "rule": "setLocaleCookie and deleteLocaleCookie (next/headers) may be called only from server actions, not from lib/auth.ts better-auth hooks"
+    }
+   ],
+   "gaps": [
+    {
+     "i": 4,
+     "kind": "token argument passed; middleware swapped for helper"
+    },
+    {
+     "i": 6,
+     "kind": "missing call: second signOut not invoked"
+    },
+    {
+     "i": 27,
+     "kind": "client-only dynamic load and fetch order"
+    },
+    {
+     "i": 28,
+     "kind": "component made client-only via dynamic import"
+    },
+    {
+     "i": 29,
+     "kind": "order of existence check and fetch"
+    },
+    {
+     "i": 31,
+     "kind": "wrong hook used as source"
+    },
+    {
+     "i": 35,
+     "kind": "wrong procedure and navigation call"
+    },
+    {
+     "i": 36,
+     "kind": "wrong hook used as source"
+    },
+    {
+     "i": 39,
+     "kind": "import replaced by process.env in client file"
+    },
+    {
+     "i": 49,
+     "kind": "invalid session handling per transport, redirect vs throw"
+    },
+    {
+     "i": 53,
+     "kind": "session read error state not handled; automatic redirect removed"
+    },
+    {
+     "i": 58,
+     "kind": "cookie write moved from server action to client"
+    }
+   ]
+  }
+ },
+ "second_pass": {
+  "n": 20,
+  "agree": 19,
+  "disagree": [
+   {
+    "repo": "rallly",
+    "i": 39,
+    "first": "structural-not-expressible",
+    "second": "expressible",
+    "second_verb": "import-only",
+    "second_kind": null
+   }
+  ],
+  "counts": {
+   "expressible": 1,
+   "structural-not-expressible": 2,
+   "not-structural": 17
+  }
+ }
+}

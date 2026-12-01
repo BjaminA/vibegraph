@@ -1,0 +1,7 @@
+Add a `charge` command to the `acme` command line.
+
+`acme charge ACCOUNT AMOUNT` should charge the account that amount (written like `12.50`, as the other commands take amounts), save the data file and print what was charged and the new balance. Support staff need it to settle small balances by hand without writing a script each time.
+
+An unknown account, an amount the account cannot cover, a closed account, or an amount that is not a positive number with at most two decimal places must fail with a message on stderr and a non-zero exit code, not a traceback, and must leave the data file as it was.
+
+Add a test for it.

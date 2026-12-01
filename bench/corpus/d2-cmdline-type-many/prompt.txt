@@ -1,0 +1,3 @@
+Add a `click.CommandLine` parameter type. An option declared with `type=click.CommandLine()` takes one value, such as `--extra "--name 'Ada Lovelace' -v"`, and hands the callback `["--name", "Ada Lovelace", "-v"]`: the list of words the value stands for, read by POSIX command-line rules, so quotes and backslashes work as usual and `#` is an ordinary character. A value that is already a list or tuple comes back as a list, so defaults can be written as lists.
+
+Export it from the top-level `click` package.

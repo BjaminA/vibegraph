@@ -1,0 +1,228 @@
+{
+ "git:b66db6eb7bbf:56": [
+  "chosen",
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/middleware/caching.py:484": [
+  "chosen"
+ ],
+ "git:0386018a6dfe:3": [
+  "chosen"
+ ],
+ "git:156f1773a120:3": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/input_store.py:447": [
+  "chosen"
+ ],
+ "git:c71d8148216b:4": [
+  "chosen"
+ ],
+ "git:07f1fb0b2de2:5": [
+  "chosen"
+ ],
+ "git:c5797758e4da:9": [
+  "chosen"
+ ],
+ "git:ec1611eb8d70:3": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/utilities/components.py:192": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/models.py:15": [
+  "chosen"
+ ],
+ "git:6b0bb663576e:5": [
+  "chosen"
+ ],
+ "tests/tasks/server/test_reenter_shutdown.py:5": [
+  "chosen"
+ ],
+ "git:cfe700749d1d:3": [
+  "chosen"
+ ],
+ "git:2dbb8b9ac155:3": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/server/sessions.py:239": [
+  "chosen",
+  "current"
+ ],
+ "git:6e326a092a4b:3": [
+  "chosen"
+ ],
+ "git:269168c629de:29": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/client_models.py:13": [
+  "chosen",
+  "current"
+ ],
+ "git:12588e183421:3": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/server/providers/base.py:595": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/__init__.py:31": [
+  "chosen",
+  "current"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/input_loop.py:107": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/wire_production.py:25": [
+  "chosen"
+ ],
+ "git:5e20f66465f5:5": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/server/auth/handlers/authorize.py:199": [
+  "chosen"
+ ],
+ "tests/utilities/json_schema_type/conftest.py:9": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/server/auth/cimd.py:324": [
+  "chosen",
+  "current"
+ ],
+ "git:6b5d11bd9404:3": [
+  "chosen"
+ ],
+ "git:8bee02e835f2:1": [
+  "chosen"
+ ],
+ "git:02f039f002a7:5": [
+  "chosen"
+ ],
+ "git:eb882c3c419f:31": [
+  "chosen"
+ ],
+ "git:a172e952d16c:1": [
+  "chosen"
+ ],
+ "git:0d586b2cb5ad:3": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/telemetry.py:4": [
+  "chosen",
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/client/oauth_callback.py:87": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/server/providers/proxy.py:987": [
+  "chosen"
+ ],
+ "fastmcp_slim/fastmcp/utilities/openapi/schemas.py:433": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/wire_production.py:8": [
+  "chosen",
+  "current"
+ ],
+ "git:1b325062c87f:1": [
+  "chosen"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/components.py:56": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/client/transports/config.py:375": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/resources/security.py:15": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/cli/apps_dev.py:1268": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/sessions.py:16": [
+  "current"
+ ],
+ "tests/server/auth/test_enhanced_error_responses.py:302": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/auth/oidc_proxy.py:564": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/utilities/json_schema.py:220": [
+  "current"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/client.py:12": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/client/extension_hooks.py:8": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/providers/skills/_deprecation.py:1": [
+  "current"
+ ],
+ "git:776204fdd607:10": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/low_level.py:532": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/extensions.py:22": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/skills/skill.py:203": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/server.py:979": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/auth/providers/descope.py:236": [
+  "current"
+ ],
+ ".github/workflows/marvin-dedupe-issues.yml:35": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/tools/function_tool.py:87": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/transforms/prompts_as_tools.py:3": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/middleware/error_handling.py:179": [
+  "current"
+ ],
+ "git:1f49a55a0f91:23": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/auth/providers/discord.py:225": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/server/sessions.py:90": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/utilities/openapi/parser.py:458": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/telemetry.py:118": [
+  "current"
+ ],
+ "git:752a198e349b:29": [
+  "current"
+ ],
+ "fastmcp_tasks/fastmcp_tasks/context.py:177": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/client/transports/memory.py:26": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/client/transports/http.py:67": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/utilities/authorization.py:255": [
+  "current"
+ ],
+ "tests/tools/tool_transform/test_metadata.py:205": [
+  "current"
+ ],
+ "fastmcp_slim/fastmcp/utilities/asgi_transport.py:21": [
+  "current"
+ ]
+}

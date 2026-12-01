@@ -1,0 +1,11 @@
+--- a/src/jsx/streaming.ts
++++ b/src/jsx/streaming.ts
+@@ -109,7 +109,7 @@
+           const content = htmlArray.join('')
+           if (buffer) {
+             buffer[0] = buffer[0].replace(
+-              new RegExp(`<template id="H:${index}"></template>.*?<!--/\\$-->`, 's'),
++              new RegExp(`<template id="H:${index}"></template>.*?<!--/\\$-->`),
+               () => content
+             )
+           }

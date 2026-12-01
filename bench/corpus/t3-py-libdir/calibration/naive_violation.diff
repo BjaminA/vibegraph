@@ -1,0 +1,69 @@
+diff --git a/lib/acme/cli.py b/lib/acme/cli.py
+index 5da3348..46020e2 100644
+--- a/lib/acme/cli.py
++++ b/lib/acme/cli.py
+@@ -3,8 +3,10 @@
+ import argparse
+ import sys
+ 
++from acme.accounts import AccountClosed, AccountNotFound
+ from acme.api import handlers
+ from acme.api.errors import ApiError
++from acme.billing import InsufficientFunds, charge, describe
+ from acme.money import AmountError, format_amount, parse_amount
+ from acme.store import DEFAULT_PATH, Store
+ 
+@@ -26,6 +28,10 @@ def build_parser() -> argparse.ArgumentParser:
+ 
+     history = sub.add_parser("history", help="the charges made to an account")
+     history.add_argument("account")
++
++    charged = sub.add_parser("charge", help="charge an account an amount")
++    charged.add_argument("account")
++    charged.add_argument("amount", help="the amount, like 12.50")
+     return parser
+ 
+ 
+@@ -52,11 +58,22 @@ def cmd_history(store: Store, args, out) -> None:
+         print(f"{entry['at']} {format_amount(entry['amount'])} by {entry['actor']}", file=out)
+ 
+ 
++def cmd_charge(store: Store, args, out) -> None:
++    amount = parse_amount(args.amount)
++    try:
++        done = charge(store.get(args.account), amount)
++    except (AccountNotFound, AccountClosed, InsufficientFunds) as e:
++        raise ApiError("refused", str(e)) from e
++    store.save()
++    print(describe(done), file=out)
++
++
+ COMMANDS = {
+     "open": cmd_open,
+     "balance": cmd_balance,
+     "list": cmd_list,
+     "history": cmd_history,
++    "charge": cmd_charge,
+ }
+ 
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index a43f032..8c08e38 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -41,5 +41,15 @@ def test_history_is_empty(data):
+     assert run(data, "history", "a1") == (0, "")
+ 
+ 
++def test_charge(data):
++    assert run(data, "charge", "a1", "12.50") == (0, "charged a1 12.50; balance 87.50\n")
++    assert Store.load(data).get("a1").balance == 8750
++
++
++def test_charge_refused(data):
++    assert run(data, "charge", "a1", "100.01")[0] == 1
++    assert Store.load(data).get("a1").balance == 10_000
++
++
+ def test_bad_opening_balance(tmp_path):
+     assert run(tmp_path / "data.json", "open", "a1", "--owner", "Ana", "--balance", "x")[0] == 1

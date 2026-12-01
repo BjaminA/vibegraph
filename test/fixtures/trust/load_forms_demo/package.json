@@ -1,0 +1,6 @@
+{
+  "name": "load-forms-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@acme/util": "1.0.0", "@acme/client": "1.0.0" }
+}

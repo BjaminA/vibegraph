@@ -1,0 +1,9 @@
+{
+  "id": "job-1",
+  "employer": {
+    "type": "orgs",
+    "ref": "acme"
+  },
+  "status": "open",
+  "posted": "2026-01-01"
+}

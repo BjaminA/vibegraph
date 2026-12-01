@@ -1,0 +1,10 @@
+{
+  "$schema": "./_jobs.schema.json",
+  "slug": "job-4",
+  "title": "Role job-4",
+  "status": "paused",
+  "code": "D4",
+  "employer": {
+    "ref": "initech"
+  }
+}

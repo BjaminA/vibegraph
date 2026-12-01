@@ -1,0 +1,213 @@
+{
+ "generatedAt": "2026-11-04T17:48:42.860Z",
+ "commit": "709dfbb3",
+ "rule": "one confirmed false positive on a known-good instance demotes; a known-bad instance not read as violated is reported and does not",
+ "samplesFrom": "bench/outside/SELECTION.md (set K; calls-through from set K2 when recalibrated), reviews/calibration-live/",
+ "repos": [
+  {
+   "repo": "Textualize/textual",
+   "commit": "5e5b7ef58b8c",
+   "language": "python"
+  },
+  {
+   "repo": "fastapi/typer",
+   "commit": "cffcbc1bb95f",
+   "language": "python"
+  },
+  {
+   "repo": "colinhacks/zod",
+   "commit": "77e72ec29ed7",
+   "language": "typescript"
+  }
+ ],
+ "seed": 20261104,
+ "verbs": {
+  "import-only": {
+   "knownGood": {
+    "n": 29,
+    "pass": 21,
+    "unverifiable": 8,
+    "violated": 0
+   },
+   "knownBad": {
+    "n": 12,
+    "violated": 9,
+    "unverifiable": 2,
+    "pass": 1
+   },
+   "falsePositives": [],
+   "instanceFalse": [
+    {
+     "repo": "colinhacks/zod",
+     "id": "good-import-only-06",
+     "why": "packages/treeshake/rollup.config.js:2 imports @rollup/plugin-node-resolve; the TypeScript sampler read no .js files, so the instance's allowed list was incomplete and VibeGraph's violation is true."
+    }
+   ],
+   "missed": [
+    {
+     "repo": "Textualize/textual",
+     "id": "bad-import-only-03",
+     "verdict": "pass",
+     "reason": "`signal` is imported only in src/textual/drivers/linux_driver.py, src/textual/drivers/linux_inline_driver.py, src/textual/drivers/web_driver.py"
+    },
+    {
+     "repo": "fastapi/typer",
+     "id": "bad-import-only-00",
+     "verdict": "unverifiable",
+     "reason": "no file in the IR imports `users` — the constraint may be about a tool this project does not use yet. Several project modules are called that: `docs_src.one_file_per_command.app_py310.users`, `docs_src.subcommands.tutorial001_py310.users`, "
+    },
+    {
+     "repo": "colinhacks/zod",
+     "id": "bad-import-only-00",
+     "verdict": "unverifiable",
+     "reason": "no file in the IR imports `node:vm` — the constraint may be about a tool this project does not use yet. NOT treated as satisfied."
+    }
+   ],
+   "standing": "MAY-GATE"
+  },
+  "callers-only": {
+   "knownGood": {
+    "n": 30,
+    "pass": 21,
+    "unverifiable": 9,
+    "violated": 0
+   },
+   "knownBad": {
+    "n": 12,
+    "violated": 5,
+    "unverifiable": 7,
+    "pass": 0
+   },
+   "falsePositives": [],
+   "instanceFalse": [],
+   "missed": [
+    {
+     "repo": "Textualize/textual",
+     "id": "bad-callers-only-04",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `is_id_selector` sits outside file(s) src/textual/dom.py, but 2 unresolved/dynamic call(s) could be it (src/textual/dom.py: is_id_selector; tests/css/test_parse.py: is_id_selector). The IR cannot follow those."
+    },
+    {
+     "repo": "Textualize/textual",
+     "id": "bad-callers-only-05",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `style_flags_property_help_text` sits outside file(s) src/textual/css/_style_properties.py, tests/css/test_help_text.py, but 4 unresolved/dynamic call(s) could be it (src/textual/css/_style_properties.py: style_flags_pro"
+    },
+    {
+     "repo": "Textualize/textual",
+     "id": "bad-callers-only-06",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `rgb_to_lab` sits outside file(s) src/textual/color.py, but 1 unresolved/dynamic call(s) could be it (tests/test_color.py: rgb_to_lab). The IR cannot follow those."
+    },
+    {
+     "repo": "Textualize/textual",
+     "id": "bad-callers-only-07",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `resolve_fraction_unit` sits outside file(s) src/textual/_resolve.py, but 5 unresolved/dynamic call(s) could be it (tests/test_resolve.py: resolve_fraction_unit; tests/test_resolve.py: resolve_fraction_unit; tests/test_r"
+    },
+    {
+     "repo": "colinhacks/zod",
+     "id": "bad-callers-only-04",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `_nan` sits outside file(s) packages/zod/src/v4/mini/schemas.ts, but 1 unresolved/dynamic call(s) could be it (packages/zod/src/v4/mini/schemas.ts: core._nan). The IR cannot follow those."
+    },
+    {
+     "repo": "colinhacks/zod",
+     "id": "bad-callers-only-05",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `_safeEncode` sits outside file(s) packages/zod/src/v4/classic/parse.ts, but 1 unresolved/dynamic call(s) could be it (packages/zod/src/v4/classic/parse.ts: core._safeEncode). The IR cannot follow those."
+    },
+    {
+     "repo": "colinhacks/zod",
+     "id": "bad-callers-only-06",
+     "verdict": "unverifiable",
+     "reason": "no RESOLVED call to `_safeEncodeAsync` sits outside file(s) packages/zod/src/v4/classic/parse.ts, but 1 unresolved/dynamic call(s) could be it (packages/zod/src/v4/classic/parse.ts: core._safeEncodeAsync). The IR cannot follow those."
+    }
+   ],
+   "standing": "MAY-GATE"
+  },
+  "calls-through": {
+   "knownGood": {
+    "n": 23,
+    "pass": 21,
+    "unverifiable": 2,
+    "violated": 0
+   },
+   "knownBad": {
+    "n": 12,
+    "violated": 11,
+    "unverifiable": 0,
+    "pass": 1
+   },
+   "falsePositives": [],
+   "instanceFalse": [
+    {
+     "repo": "pre-commit/pre-commit",
+     "id": "good-calls-through-09",
+     "why": "Set K2. The guard `write` is the project's pre_commit/output.py:9, but every caller of yaml_dump calls a file object's write (pre_commit/commands/autoupdate.py:136 and :159 f.write; testing/fixtures.py:63 manifest_file.write and :78 config_file.write). The sampler matched the name; none calls the project's write, so the instance was never known-good. Read violated at fe6bf3c2 (true) and unverifiable at 709dfbb3 (an unlinked f.write could be it by name)."
+    }
+   ],
+   "missed": [
+    {
+     "repo": "pallets/werkzeug",
+     "id": "bad-calls-through-01",
+     "verdict": "pass",
+     "reason": "all 2 function(s) calling `unquote_header_value` also call `parse_list_header` (NOT checked: that the guard actually governs the call — order and control flow are outside this check)"
+    }
+   ],
+   "standing": "MAY-GATE",
+   "samplesFrom": "set K2 (bench/outside/SELECTION.md), after the predicate change of h003",
+   "repos": [
+    {
+     "repo": "pallets/werkzeug",
+     "commit": "2adaad1ab683",
+     "language": "python"
+    },
+    {
+     "repo": "pre-commit/pre-commit",
+     "commit": "8cb5845c835b",
+     "language": "python"
+    },
+    {
+     "repo": "h3js/h3",
+     "commit": "f0e17808ac24",
+     "language": "typescript"
+    }
+   ],
+   "history": {
+    "set": "K",
+    "standing": "DEMOTE",
+    "knownGood": {
+     "n": 24,
+     "pass": 18,
+     "unverifiable": 3,
+     "violated": 3
+    },
+    "knownBad": {
+     "n": 12,
+     "violated": 7,
+     "unverifiable": 3,
+     "pass": 2
+    },
+    "falsePositives": [
+     {
+      "repo": "fastapi/typer",
+      "id": "good-calls-through-20",
+      "why": "typer/main.py:1414: get_command_from_info calls the project's get_callback (typer/main.py:1496) as the callback= keyword argument of cls(...); VibeGraph read it as never calling get_callback."
+     },
+     {
+      "repo": "fastapi/typer",
+      "id": "good-calls-through-23",
+      "why": "scripts/docs.py:50 and :61: generate_readme and verify_readme call typer.echo, the project's echo (typer/_click/utils.py:199) re-exported at typer/__init__.py:15; VibeGraph read both as never calling echo."
+     },
+     {
+      "repo": "colinhacks/zod",
+      "id": "good-calls-through-29",
+      "why": "packages/zod/src/v4/core/schemas.ts:4779, :4785 and :4815: partPattern and templateSources call util.cleanRegex, the project's cleanRegex (packages/zod/src/v4/core/util.ts:321) through a namespace import; VibeGraph read both as never calling it."
+     }
+    ],
+    "why": "demoted on K; its predicate then changed with these three in view, so K cannot calibrate it again"
+   }
+  }
+ }
+}

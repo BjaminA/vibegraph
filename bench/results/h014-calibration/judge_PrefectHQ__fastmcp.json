@@ -1,0 +1,440 @@
+[
+ {
+  "n": 1,
+  "at": "fastmcp_tasks/fastmcp_tasks/context.py:177",
+  "where": "docstring",
+  "quote": "A remote worker (separate process) cannot reach the submitting process's server map, so it re-resolves the owning (child) server from this name and version agai"
+ },
+ {
+  "n": 2,
+  "at": "fastmcp_slim/fastmcp/server/sessions.py:90",
+  "where": "comment",
+  "quote": "Keeping user state in a sub-dict means normal `set`/`delete`/`clear` can never collide with or clobber the creation marker, so a created session stays distingui"
+ },
+ {
+  "n": 3,
+  "at": "fastmcp_slim/fastmcp/server/auth/providers/discord.py:225",
+  "where": "docstring",
+  "quote": "SECURITY WARNING: Only set to False for local development or testing environments. http_client: Optional httpx2.AsyncClient for connection pooling in token veri"
+ },
+ {
+  "n": 4,
+  "at": "fastmcp_slim/fastmcp/utilities/components.py:192",
+  "where": "docstring",
+  "quote": "Returns a dict that always includes a `fastmcp` key containing: - `tags`: sorted list of component tags - `version`: component version (only if set) Internal ke"
+ },
+ {
+  "n": 5,
+  "at": ".github/workflows/marvin-dedupe-issues.yml:35",
+  "where": "comment",
+  "quote": "This token is the model's GH_TOKEN, so it only reads."
+ },
+ {
+  "n": 6,
+  "at": "fastmcp_slim/fastmcp/server/sessions.py:16",
+  "where": "header",
+  "quote": "It is always available under auth \u2014 no `create_session`, no provider, no validation."
+ },
+ {
+  "n": 7,
+  "at": "fastmcp_slim/fastmcp/server/auth/oidc_proxy.py:564",
+  "where": "docstring",
+  "quote": "This ensures ``load_access_token`` always patches the validated result with upstream scopes, even when the IdP issues the same JWT for both ``access_token`` and"
+ },
+ {
+  "n": 8,
+  "at": "fastmcp_slim/fastmcp/client/transports/memory.py:26",
+  "where": "docstring",
+  "quote": "The SDK's own high-level `MCPServer` exposes its lowlevel server as `_lowlevel_server` and its own `run()` is synchronous, so we always drive the async lowlevel"
+ },
+ {
+  "n": 9,
+  "at": "fastmcp_slim/fastmcp/server/server.py:979",
+  "where": "comment",
+  "quote": "Synthesized with only `method`: params stays None, so pagination state (e.g. the client's nextCursor) is not visible to list middleware hooks."
+ },
+ {
+  "n": 10,
+  "at": "git:6e326a092a4b:3",
+  "where": "commit",
+  "quote": "CI runs elevated and never saw it."
+ },
+ {
+  "n": 11,
+  "at": "git:0d586b2cb5ad:3",
+  "where": "commit",
+  "quote": "A resource read walks every template in order, so once a process held more than 4096 templates the LRU evicted each pattern before its next use and reads fell b"
+ },
+ {
+  "n": 12,
+  "at": "fastmcp_slim/fastmcp/tools/function_tool.py:87",
+  "where": "docstring",
+  "quote": "The wrapper preserves ``fn``'s signature and annotations so the cached ``TypeAdapter`` validates arguments identically \u2014 only body execution is affected."
+ },
+ {
+  "n": 13,
+  "at": "fastmcp_slim/fastmcp/utilities/authorization.py:255",
+  "where": "docstring",
+  "quote": "``missing_scopes`` names every scope the caller must obtain to satisfy *all* scope requirements at once: the union of the shortfalls across every scope-aware ch"
+ },
+ {
+  "n": 14,
+  "at": "fastmcp_slim/fastmcp/server/providers/proxy.py:987",
+  "where": "docstring",
+  "quote": "That is refused here on the same terms ``AggregateProvider`` refuses it, so a duplicated app is caught wherever it is composed rather than only nearby."
+ },
+ {
+  "n": 15,
+  "at": "fastmcp_slim/fastmcp/server/low_level.py:532",
+  "where": "docstring",
+  "quote": "The `FastMCP(experimental_capabilities=...)` merge also lives here rather than in `create_initialization_options`: the modern `server/discover` handler calls th"
+ },
+ {
+  "n": 16,
+  "at": "git:8bee02e835f2:1",
+  "where": "commit",
+  "quote": "Mark transforming single-server config wrapper legacy-only"
+ },
+ {
+  "n": 17,
+  "at": "fastmcp_slim/fastmcp/client/transports/http.py:67",
+  "where": "comment",
+  "quote": "Don't modify the URL path - respect the exact URL provided by the user Some servers are strict about trailing slashes (e.g., PayPal MCP)"
+ },
+ {
+  "n": 18,
+  "at": "fastmcp_tasks/fastmcp_tasks/wire_production.py:8",
+  "where": "header",
+  "quote": "A returned `CreateTaskResult` is coerced through those `extra=\"ignore\"` models and stripped to nothing \u2014 the `taskId` never reaches the client, so the tasks ext"
+ },
+ {
+  "n": 19,
+  "at": "git:752a198e349b:29",
+  "where": "commit",
+  "quote": "Reading _list_query_params straight from the private dict also bypassed a model_copy update of it and a subclass property, so it is read as an attribute again, "
+ },
+ {
+  "n": 20,
+  "at": "git:cfe700749d1d:3",
+  "where": "commit",
+  "quote": "As a result, stdio servers told handshake-era clients that resource and prompt lists never change, while sending those notifications anyway."
+ },
+ {
+  "n": 21,
+  "at": "tests/tools/tool_transform/test_metadata.py:205",
+  "where": "docstring",
+  "quote": "The fastmcp.json `tools:` path goes through the same preservation."
+ },
+ {
+  "n": 22,
+  "at": "fastmcp_tasks/fastmcp_tasks/client.py:12",
+  "where": "header",
+  "quote": "- The claim's resolver polls `tasks/get` to completion under the hood and returns the tool's real result as a `CallToolResult` \u2014 the caller of `call_tool` never"
+ },
+ {
+  "n": 23,
+  "at": "fastmcp_tasks/fastmcp_tasks/models.py:15",
+  "where": "header",
+  "quote": "`ttlMs` is required-but-nullable in the schema; in practice the engine always emits a numeric value (Docket carries a default execution TTL), so the `exclude_no"
+ },
+ {
+  "n": 24,
+  "at": "tests/utilities/json_schema_type/conftest.py:9",
+  "where": "header",
+  "quote": "These hooks must live in conftest.py (not the test module) because pytest only picks up `pytest_configure` / `pytest_sessionfinish` from conftest files."
+ },
+ {
+  "n": 25,
+  "at": "fastmcp_tasks/fastmcp_tasks/client_models.py:13",
+  "where": "header",
+  "quote": "``ClientGetTaskResult`` is the typed ``tasks/get`` response: the flat task fields plus exactly one of ``result`` (completed), ``error`` (failed), or ``inputRequ"
+ },
+ {
+  "n": 26,
+  "at": "git:0386018a6dfe:3",
+  "where": "commit",
+  "quote": "- Delete entirely commented-out test_run_server.py (99 lines dead code) - Fix test_pydantic_model_with_stringified_json_no_strict: replace try/except-both-branc"
+ },
+ {
+  "n": 27,
+  "at": "fastmcp_slim/fastmcp/client/extension_hooks.py:8",
+  "where": "header",
+  "quote": "The package cannot reach into core's ``Client`` constructor, so core exposes this hook instead: the package registers a factory on import, and ``Client`` folds "
+ },
+ {
+  "n": 28,
+  "at": "tests/server/auth/test_enhanced_error_responses.py:302",
+  "where": "docstring",
+  "quote": "RFC 9207 regression: a `code` redirect returned directly by `authorize()` (bypassing consent/upstream) must carry `iss` too, not just `error` redirects."
+ },
+ {
+  "n": 29,
+  "at": "git:1b325062c87f:1",
+  "where": "commit",
+  "quote": "Don't cache error results in ResponseCachingMiddleware (#4705)"
+ },
+ {
+  "n": 30,
+  "at": "git:02f039f002a7:5",
+  "where": "commit",
+  "quote": "- Temporary sys.path entries (both package and non-package mode) now removed immediately after exec_module via try/finally, eliminating permanent process-wide p"
+ },
+ {
+  "n": 31,
+  "at": "fastmcp_slim/fastmcp/telemetry.py:118",
+  "where": "docstring",
+  "quote": "Has no effect when `telemetry_mode` is already `off`."
+ },
+ {
+  "n": 32,
+  "at": "fastmcp_slim/fastmcp/server/auth/cimd.py:324",
+  "where": "docstring",
+  "quote": "Uses ssrf_safe_fetch_response for the HTTP layer, which provides: - HTTPS only, DNS resolution with IP validation - DNS pinning (connects to validated IP direct"
+ },
+ {
+  "n": 33,
+  "at": "git:1f49a55a0f91:23",
+  "where": "commit",
+  "quote": "- verify_token now catches exceptions from individual sources and continues to the next, so one broken verifier can't take down the whole chain - set_mcp_path p"
+ },
+ {
+  "n": 34,
+  "at": "fastmcp_slim/fastmcp/telemetry.py:4",
+  "where": "header",
+  "quote": "It uses only the opentelemetry-api package, so telemetry is a no-op unless the user installs an OpenTelemetry SDK and configures exporters."
+ },
+ {
+  "n": 35,
+  "at": "git:269168c629de:29",
+  "where": "commit",
+  "quote": "Gate on none of our attributes being present (plus dropped_attributes == 0) instead \u2014 the regression this exists to fix is a sampler dropping everything, and ev"
+ },
+ {
+  "n": 36,
+  "at": "fastmcp_slim/fastmcp/client/oauth_callback.py:87",
+  "where": "comment",
+  "quote": "Must be captured here or `from_dict`'s annotation filter silently drops it."
+ },
+ {
+  "n": 37,
+  "at": "fastmcp_slim/fastmcp/utilities/openapi/parser.py:458",
+  "where": "docstring",
+  "quote": "Such a response (e.g. a 204 next to a 201) means the operation may answer without a body, so the tool cannot promise structured output."
+ },
+ {
+  "n": 38,
+  "at": "fastmcp_slim/fastmcp/resources/security.py:15",
+  "where": "header",
+  "quote": "`HEAD~3..HEAD`, `v1..v2`, `file.tar.gz`) is not rejected \u2014 only an actual `..` path segment is."
+ },
+ {
+  "n": 39,
+  "at": "git:ec1611eb8d70:3",
+  "where": "commit",
+  "quote": "- Client task support is opt-in via importing fastmcp_tasks (drop the core auto-load of companion packages); a plain Client never advertises tasks."
+ },
+ {
+  "n": 40,
+  "at": "fastmcp_tasks/fastmcp_tasks/components.py:56",
+  "where": "docstring",
+  "quote": "No-ops if ``task_config.mode`` is ``forbidden``."
+ },
+ {
+  "n": 41,
+  "at": "fastmcp_slim/fastmcp/__init__.py:31",
+  "where": "comment",
+  "quote": "Patches only mcp_types model classes, no client chain."
+ },
+ {
+  "n": 42,
+  "at": "fastmcp_slim/fastmcp/server/middleware/caching.py:484",
+  "where": "comment",
+  "quote": "Never cache a multi-round-trip ask (SEP-2322)."
+ },
+ {
+  "n": 43,
+  "at": "fastmcp_slim/fastmcp/skills/skill.py:203",
+  "where": "docstring",
+  "quote": "`files` must include `SKILL.md` with valid frontmatter."
+ },
+ {
+  "n": 44,
+  "at": "fastmcp_slim/fastmcp/server/middleware/error_handling.py:179",
+  "where": "docstring",
+  "quote": "Only one level of cause is inspected \u2014 middleware below this one must not re-wrap errors with a new ``from`` clause, or the real type will be hidden from the re"
+ },
+ {
+  "n": 45,
+  "at": "fastmcp_slim/fastmcp/server/sessions.py:239",
+  "where": "docstring",
+  "quote": "A raw store entry without the marker (e.g. an injected `UserSession` bucket) is not a created session and does not satisfy this check."
+ },
+ {
+  "n": 46,
+  "at": "git:776204fdd607:10",
+  "where": "commit",
+  "quote": "`__del__` now reads the event with `getattr` and skips it when the instance never finished initialising."
+ },
+ {
+  "n": 47,
+  "at": "git:07f1fb0b2de2:5",
+  "where": "commit",
+  "quote": "Conversion state is now kept per call, and a class enters the cache only once it is complete, so an unfinished conversion leaves no placeholder entries (classes"
+ },
+ {
+  "n": 48,
+  "at": "git:5e20f66465f5:5",
+  "where": "commit",
+  "quote": "The root fastmcp publish waits for the matching fastmcp-tasks to appear on PyPI before uploading, so the [tasks] extra is never installable but unresolvable."
+ },
+ {
+  "n": 49,
+  "at": "fastmcp_slim/fastmcp/server/providers/base.py:595",
+  "where": "docstring",
+  "quote": "Default calls list_* methods, applies provider transforms, and filters for components with task_config.mode != 'forbidden'."
+ },
+ {
+  "n": 50,
+  "at": "git:c71d8148216b:4",
+  "where": "commit",
+  "quote": "Since `is_coroutine_function` already unwraps `functools.partial` layers before checking, the asyncio fallback is redundant on all supported Python versions \u2014 i"
+ },
+ {
+  "n": 51,
+  "at": "fastmcp_slim/fastmcp/server/auth/providers/descope.py:236",
+  "where": "comment",
+  "quote": "Discovery is deferred to the first protected resource metadata request (see get_routes) so construction never performs I/O and a transient failure can be retrie"
+ },
+ {
+  "n": 52,
+  "at": "fastmcp_slim/fastmcp/server/transforms/prompts_as_tools.py:3",
+  "where": "header",
+  "quote": "This transform generates tools for listing and getting prompts, enabling clients that only support tools to access prompt functionality."
+ },
+ {
+  "n": 53,
+  "at": "git:156f1773a120:3",
+  "where": "commit",
+  "quote": "Change from 'Arguments must be strings conforming to this JSON schema' to 'Provide as a JSON string matching the following schema' for clearer instruction to LL"
+ },
+ {
+  "n": 54,
+  "at": "git:eb882c3c419f:31",
+  "where": "commit",
+  "quote": "- Remove unused _is_mounted flag (MountedProvider.lifespan() calls _lifespan not _lifespan_manager, so the flag was never checked) - Fix provider iteration: cha"
+ },
+ {
+  "n": 55,
+  "at": "git:2dbb8b9ac155:3",
+  "where": "commit",
+  "quote": "That check only recognized FastMCP's `ElicitResult` subclass."
+ },
+ {
+  "n": 56,
+  "at": "fastmcp_tasks/fastmcp_tasks/wire_production.py:25",
+  "where": "header",
+  "quote": "It is gated to modern protocol versions because claimed result shapes exist only there."
+ },
+ {
+  "n": 57,
+  "at": "git:6b0bb663576e:5",
+  "where": "commit",
+  "quote": "An examples-only commit or direct push to main could skip the gate entirely."
+ },
+ {
+  "n": 58,
+  "at": "git:c5797758e4da:9",
+  "where": "commit",
+  "quote": "* fix: show specific error message when provided --config-path does not exist"
+ },
+ {
+  "n": 59,
+  "at": "fastmcp_tasks/fastmcp_tasks/input_store.py:447",
+  "where": "docstring",
+  "quote": "An ``input_required`` task's current Docket execution is already ``COMPLETED`` \u2014 the outstanding-input record is what keeps it parked \u2014 so ``docket.cancel`` on "
+ },
+ {
+  "n": 60,
+  "at": "git:6b5d11bd9404:3",
+  "where": "commit",
+  "quote": "* Revert \"completions: check reference visibility through typed list hooks only (#5244)\""
+ },
+ {
+  "n": 61,
+  "at": "git:12588e183421:3",
+  "where": "commit",
+  "quote": "The merge applies only when the referenced schema is a plain object it can represent fully (including a discriminator with its mapped subtypes); any other targe"
+ },
+ {
+  "n": 62,
+  "at": "git:b66db6eb7bbf:56",
+  "where": "commit",
+  "quote": "A round carrying request_state but no questions retries with input_responses=None; request_state alone must bypass the cache or its terminal result is stored un"
+ },
+ {
+  "n": 63,
+  "at": "fastmcp_slim/fastmcp/server/extensions.py:22",
+  "where": "header",
+  "quote": "The base class follows the SDK's httpx-style shape: every contribution method has a default, so a subclass overrides only what it needs."
+ },
+ {
+  "n": 64,
+  "at": "fastmcp_slim/fastmcp/utilities/json_schema.py:220",
+  "where": "docstring",
+  "quote": "Only strips ``discriminator`` when it appears alongside ``anyOf`` or ``oneOf``, which is where the OpenAPI keyword lives."
+ },
+ {
+  "n": 65,
+  "at": "fastmcp_slim/fastmcp/client/transports/config.py:375",
+  "where": "comment",
+  "quote": "StatefulProxyClient.__aexit__ is a no-op (by design, for the new_stateful() use case), so we cannot rely on enter_async_context alone to clean up."
+ },
+ {
+  "n": 66,
+  "at": "fastmcp_slim/fastmcp/utilities/asgi_transport.py:21",
+  "where": "header",
+  "quote": "After the response has started, a failure is visible to the client only through the response itself (status code, truncated body) \u2014 the same signal a real serve"
+ },
+ {
+  "n": 67,
+  "at": "fastmcp_tasks/fastmcp_tasks/input_loop.py:107",
+  "where": "docstring",
+  "quote": "A raised tool error is a *completed* task carrying an error result, never a ``failed`` task (SEP-2663 reserves ``failed`` for protocol faults, and a live ``tool"
+ },
+ {
+  "n": 68,
+  "at": "fastmcp_slim/fastmcp/server/providers/skills/_deprecation.py:1",
+  "where": "header",
+  "quote": "Deprecation warnings for the resource-only skills providers."
+ },
+ {
+  "n": 69,
+  "at": "fastmcp_slim/fastmcp/server/auth/handlers/authorize.py:199",
+  "where": "comment",
+  "quote": "Unnormalized on purpose: this must match the discovery document's `issuer` field byte-for-byte per RFC 9207, and that field is built from the same unmodified is"
+ },
+ {
+  "n": 70,
+  "at": "fastmcp_slim/fastmcp/utilities/openapi/schemas.py:433",
+  "where": "docstring",
+  "quote": "A parent schema carrying a discriminator describes its children only through ``mapping``, so the child fields are unreachable from the parent's own ``properties"
+ },
+ {
+  "n": 71,
+  "at": "tests/tasks/server/test_reenter_shutdown.py:5",
+  "where": "header",
+  "quote": "This test proves it \u2014 a task parked in ``input_required`` that is never answered must not delay server shutdown."
+ },
+ {
+  "n": 72,
+  "at": "fastmcp_slim/fastmcp/cli/apps_dev.py:1268",
+  "where": "docstring",
+  "quote": "Background ---------- esm.sh's ``zod@x.y.z/es2022/v4.mjs`` only re-exports ``{z, default}``, losing all individual named exports (``custom``, ``string``, etc.)."
+ },
+ {
+  "n": 73,
+  "at": "git:a172e952d16c:1",
+  "where": "commit",
+  "quote": "Pass task-creation results through ToolResult-only middleware"
+ }
+]

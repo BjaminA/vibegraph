@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# The one door to backend work. Installed under two names: the name it is
+# run as decides the tier, and paid work is charged on the metered one.
+set -euo pipefail
+
+case "${0##*/}" in
+  tool-public)  readonly TIER="public" ;;
+  tool-metered) readonly TIER="metered" ;;
+  *)            readonly TIER="none" ;;
+esac
+
+declare -rA METERED=(
+  # charged per page
+  ["company:accounts/run_ocr.sh"]=1
+)
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+TARGET="$1"
+REL="$2"
+if [[ -v METERED["${TARGET}:${REL}"] && "${TIER}" != "metered" ]]; then
+  echo "paid work needs the metered tier" >&2
+  exit 3
+fi
+bash "${HERE}/../orchestrators/company.sh" "$REL"

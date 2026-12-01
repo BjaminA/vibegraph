@@ -1,0 +1,1275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibegraph.dev/schemas/ir/2.0.json",
+  "title": "VibeGraph IR",
+  "description": "Intermediate representation emitted by scripts/parse_cst.py for a single Python source file. Pins the existing { version, nodes, edges, symbolIndex } shape and per-construct discriminated fields. See PLAN.md §1.1.\n\nv1.1 adds optional `modulePath` on root + optional `targetFile` and `qualifiedTarget` on edges (cross-file references, emitted by scripts/cross_file_link.py in project mode) + optional `callTarget` on assignment nodes.\n\nv1.2 (M8.2 — pulled forward from M9.1) adds optional `decorators: string[]` on FunctionDefNode and ClassDefNode (decorator source text, used by discover_entry_points.py for Flask/FastAPI route detection and M9's semantic icon system).\n\nv1.3 (M9.1) adds optional `effectKind` enum (db|http|fs|subprocess|log) on CallNode + AssignmentNode (when valueKind=='call') for the M9 icon system + thread external-effects panel, and `isAsync` boolean on FunctionDefNode (always present) for the async function variant.\n\nv1.4 (M17.1) adds optional `viaLocal` on reference edges — set when a method call's receiver is a local variable rather than an imported module (e.g. `parser.add_subparsers()` where `parser = argparse.ArgumentParser(...)` three lines up). The edge's `target` then points at the receiver's assignment node (same file); `qualifiedTarget` carries the fully resolved external/project symbol (e.g. `argparse:ArgumentParser.add_subparsers`); `viaLocal` records the receiver name for display.\n\nv1.5 (M17.2) extends the `NodeType` enum with four control-flow container kinds — `try_stmt`, `except_handler`, `finally_block`, `while_loop` — so the thread renderer can group call sites by their enclosing control-flow construct. Statements inside a `try` / `except` / `finally` / `while` arm have their `parentId` pointing at the container, not the enclosing function. This is a non-additive enum extension: consumers that switch on `node.type` may encounter unknown values. Per-arm shape: try_stmt has no extras; except_handler carries `exceptType: string | null`; finally_block has no extras; while_loop carries `condition: string` (mirroring IfStmt). All v1.0 → v1.4 IRs still validate. v1.5 IRs validate as long as consumers tolerate the four new enum members.\n\nAdditions through v1.4 are field-additive and backwards-compatible — v1.0 / v1.1 / v1.2 / v1.3 IRs still validate. v1.5 is enum-additive: structurally backwards-compatible (no required field changes), but consumers must accept the four new NodeType values to render M17.2 IRs.\n\nv2.0 (M-LANG1, PLAN-M-LANG.md) is the MAJOR bump for multi-language frontends: a `language` discriminator (python|bash|jsts|cpp), REQUIRED when version=='2.0', optional (server-stamped, like `filePath`) on earlier versions. At 2.0 the Python-flavoured fields — `decorators`, `isAsync`, `returns` semantics, `docstring`, `annotation`, the `fstring` ValueKind, the `'x as y'` import-name convention, dotted `modulePath` — are LANGUAGE-OPTIONAL: a frontend emits them only where its language has the concept (absence is honest, never faked). `modulePath` is generalised to a language-defined module identity (Python: dotted path; other languages may use project-relative file paths). The NodeId grammar is unchanged. parse_cst.py continues to emit 1.5; only new-language frontends emit 2.0. All v1.x IRs still validate.\n\nM-CMD.1 adds optional `degraded` on the root: a partial parse now says so IN the IR. Field-additive; every prior IR still validates.",
+  "type": "object",
+  "required": [
+    "version",
+    "nodes",
+    "edges",
+    "symbolIndex"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "version": {
+      "description": "IR schema version. v1.0 = M1 baseline; v1.1 = M4a (cross-file refs); v1.2 = M8.2 (decorators on FunctionDef/ClassDef); v1.3 = M9.1 (effectKind on call/assignment, isAsync on FunctionDef); v1.4 = M17.1 (viaLocal on reference edges for local-variable receivers); v1.5 = M17.2 (control-flow container nodes: try_stmt, except_handler, finally_block, while_loop — parentId-shifts children inside their arms); v2.0 = M-LANG1 (multi-language major: `language` discriminator required, Python-flavoured fields become language-optional).",
+      "enum": [
+        "1.0",
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "1.5",
+        "2.0"
+      ]
+    },
+    "language": {
+      "description": "Source-language discriminator (M-LANG1). REQUIRED when version=='2.0' (emitted by the language frontend); on v1.x IRs it is optional and stamped by the server (like `filePath`) — absence means python.",
+      "enum": [
+        "python",
+        "bash",
+        "jsts",
+        "cpp",
+        "rust",
+        "sql"
+      ]
+    },
+    "modulePath": {
+      "description": "Language-defined module identity relative to project root. Python: dotted path (e.g. 'main', 'pkg.sub.mod' — __init__.py collapses to the package name). Other language frontends may use project-relative file paths (e.g. 'lib/common.sh'). Present only in project mode; absent in single-file mode.",
+      "type": "string"
+    },
+    "filePath": {
+      "description": "Optional source path attached by the server when emitting an AstPayload. Not produced by the bare parser.",
+      "type": "string"
+    },
+    "programSignals": {
+      "description": "2026-10-01, JS/TS only, present only when non-empty: what the file DOES when loaded that says it is a program rather than a library — `await` (a top-level await), `listen` (a `.listen(…)` call), `argv` (a read of process.argv) — in code that runs at load, including the body of a top-level function the file calls at load (one hop). discover_jsts seeds an entry point on it.",
+      "type": "array",
+      "items": { "enum": ["await", "listen", "argv"] }
+    },
+    "directive": {
+      "description": "2026-10-28, JS/TS only, present only when the file says one: its \"use client\" or \"use server\" directive (a string statement before any other statement). Where a file runs starts here (src/server/runs_in.ts); a directive inside a function is not recorded.",
+      "enum": ["use client", "use server"]
+    },
+    "envReads": {
+      "description": "2026-09-28 — the environment variables this file reads BY NAME, present only when there is at least one (field-additive: a file that reads none is byte-identical to before). A member access or subscript is not a call, so no node carries `process.env.X` / `os.environ['X']`; the frontend records it here. Forms: `member` (process.env.X, import.meta.env.X), `index` (process.env['X'], os.environ['X']), `destructure` (const {X} = process.env), `call` (os.environ.get('X'), os.getenv('X')), `inherited` (bash: an UPPERCASE variable expanded and never assigned in the file). A name built at runtime is not a name and is never recorded. Consumed by src/shared/env_surface.ts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "line", "form"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "line": { "type": "integer", "minimum": 1 },
+          "form": { "enum": ["member", "index", "destructure", "call", "inherited"] },
+          "fallback": { "enum": ["value", "empty", "throws"], "description": "2026-10-17 — what an UNSET value becomes at this read, when the expression says: `value` a non-empty default (`?? 'x'`, `.get('X', 'x')`, `${X:-x}`), `empty` an empty one or an optional chain (quietly empty or undefined), `throws` it fails at the read (`os.environ['X']`, a method on the bare read, `${X:?}`). Absent: used bare." },
+          "use": { "enum": ["split", "exit-silent", "exit-loud"], "description": "2026-10-17 — what the code does with it, when the expression says: `split` into a list; under a negated `if` whose body returns / continues / breaks (`exit-silent`) or throws / exits the process (`exit-loud`)." },
+          "default": { "type": "string", "maxLength": 120, "description": "2026-10-23, field-additive: the default's own value when it is a literal (`|| '0.0.0.0'`, `getenv('PORT', '8080')`, `${HOST:-localhost}`): what the code runs with when nothing sets the variable. Read by src/shared/bindings.ts. A computed default is not recorded." },
+          "via": { "enum": ["alias", "helper"], "description": "2026-11-04, field-additive: how the read reached the environment when not written on it directly: `alias` through a name the file binds once to it (`const env = process.env`, `env = os.environ`), `helper` through a function the file defines that reads the environment by its parameter (`need('X')`)." },
+          "helper": { "type": "string", "description": "2026-11-04: with `via: helper`, the helper's name." }
+        }
+      }
+    },
+    "envComputed": {
+      "description": "2026-11-04, field-additive, present only when there is one: environment reads whose NAME is computed at run time (`process.env[key]`, `env[name]`, a helper called with a variable), so no name can be recorded. Said so that an absent name list is never read as 'reads no configuration' (src/shared/env_surface.ts).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "form"],
+        "additionalProperties": false,
+        "properties": {
+          "line": { "type": "integer", "minimum": 1 },
+          "form": { "enum": ["index", "call"] },
+          "via": { "enum": ["alias", "helper"] },
+          "helper": { "type": "string" }
+        }
+      }
+    },
+    "embedded": {
+      "description": "2026-10-22 (RC2, field-additive) — present ONLY on a page read as its inline scripts (scripts/frontends/inline_scripts.mjs): the host kind and each script's lines. Everything outside the scripts was blanked before the parse with line breaks kept, so every node's line is its line in the page. A page is read, never edited.",
+      "type": "object",
+      "required": ["host", "scripts"],
+      "additionalProperties": false,
+      "properties": {
+        "host": { "enum": ["html"] },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["line", "endLine"],
+            "additionalProperties": false,
+            "properties": {
+              "line": { "type": "integer", "minimum": 1 },
+              "endLine": { "type": "integer", "minimum": 1 },
+              "type": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "degraded": {
+      "description": "M-CMD.1 — present ONLY when the frontend could not read part of this file and dropped it. The IR is still emitted (a partial map beats no map) but it is INCOMPLETE, and a consumer must be able to learn that from the IR itself rather than from a separate error map it may never see. Absence means nothing was dropped. Field-additive; emitted by the four tree-sitter frontends, which count ERROR and MISSING nodes as they walk. libcst either parses a file or raises, so Python emits no IR at all for a file it cannot read and never carries this field.",
+      "type": "object",
+      "required": [
+        "dropped",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dropped": {
+          "description": "How many constructs the parser could not read.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "description": "The sentence a human or a model reads.",
+          "type": "string"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Edge"
+      }
+    },
+    "symbolIndex": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Symbol"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "2.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "language"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "NodeId": {
+      "description": "Structural-path ID. Always starts with 'module'. Subsequent segments are either '<name>.<kind>' (import|import_from|assign|fn|class|call) or '<kind>@<n>' for nameless statements (for|if|return|raise|call|try|except|finally|while). Slashes separate parents from children. Never contains line numbers.",
+      "type": "string",
+      "pattern": "^module(/[^/]+)*$"
+    },
+    "Line": {
+      "description": "1-indexed source line number.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "Col": {
+      "description": "0-indexed source column number.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "Position": {
+      "description": "Source range. Lines are 1-indexed; columns are 0-indexed. parse_cst.py always emits numeric values for every field.",
+      "type": "object",
+      "required": [
+        "line",
+        "endLine",
+        "col",
+        "endCol"
+      ],
+      "properties": {
+        "line": {
+          "$ref": "#/$defs/Line"
+        },
+        "endLine": {
+          "$ref": "#/$defs/Line"
+        },
+        "col": {
+          "$ref": "#/$defs/Col"
+        },
+        "endCol": {
+          "$ref": "#/$defs/Col"
+        }
+      }
+    },
+    "NodeType": {
+      "description": "Closed enum of structural node kinds emitted by parse_cst.py. Adding a kind is a schema change. v1.5 (M17.2) added try_stmt / except_handler / finally_block / while_loop as control-flow container kinds — statements inside their arms have `parentId` pointing at the container, not the enclosing function. M-COMP added `comprehension`, a fifth container kind on the same terms: a comprehension IS a loop, and without a container the N+1 verdict depended on whether the author wrote `[f(x) for x in xs]` or the spelled-out for-loop. A file emitting it stamps version 1.5, like the other containers. M-SKILLS.3 added `interface_def` (JS/TS only, so a file emitting it already stamps 2.0): a node is also the ADDRESS an edit is sent to, and a TypeScript `interface` had none — a work-run packet escalated with \"the interface declaration is unreachable through the CST edit\", failed, and cost its arm the task, while `src/` alone held 374 equally unreachable interfaces. It carries no thread value and the extractor never walks it. Type aliases (`type X = …`) are the same class and deliberately NOT emitted yet — 100 in `src/`, none in any fixture, and not the measured failure.",
+      "type": "string",
+      "enum": [
+        "import",
+        "import_from",
+        "assignment",
+        "function_def",
+        "class_def",
+        "for_loop",
+        "if_stmt",
+        "return_stmt",
+        "raise_stmt",
+        "call",
+        "try_stmt",
+        "except_handler",
+        "finally_block",
+        "while_loop",
+        "comprehension",
+        "interface_def"
+      ]
+    },
+    "EdgeType": {
+      "description": "Closed enum of edge kinds. 'contains' is emitted automatically by _emit() for parent-child relationships; 'reference' is emitted at call sites and inheritance; 'data' is emitted on iterable->for_loop flow; 'control' is reserved for branch flow (not currently emitted but reserved by protocol.ts).",
+      "type": "string",
+      "enum": [
+        "contains",
+        "data",
+        "reference",
+        "control"
+      ]
+    },
+    "EffectKind": {
+      "description": "v1.3+: classifies an external-system call. String-match heuristic per PLAN-v2.md §2.1; false positives expected (the icon system is for scanning, not correctness claims).",
+      "type": "string",
+      "enum": [
+        "db",
+        "http",
+        "fs",
+        "subprocess",
+        "log"
+      ]
+    },
+    "EffectOp": {
+      "description": "2026-10-29: what a file effect does: reads, writes (creates, changes, renames) or deletes. 2026-11-01 (M-SQL): a database effect too, from the SQL it runs (SELECT reads; INSERT, UPDATE and DDL write; DELETE, TRUNCATE and DROP delete)",
+      "enum": ["read", "write", "delete"]
+    },
+    "SqlFacts": {
+      "description": "2026-11-01 (M-SQL), field-additive: the SQL a node holds, dissected by scripts/frontends/sql/read_sql.mjs. On a .sql file's statement node, the statement itself; on a host language's call or assignment, the text it is handed (`text`, `arg`, `form`, `holes`, from the host frontend). `statements` is absent when the text could not be read (`unread` says why).",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "the SQL text as the host spells it (whole, not cut at 80)" },
+        "arg": { "type": "integer", "minimum": 0, "description": "which argument of the call holds it" },
+        "on": { "type": "string", "description": "the call in the chain that holds it, when it is not this node's own call: `db.prepare(\"…\").all()` holds it on `db.prepare`" },
+        "form": { "enum": ["literal", "fstring", "format", "percent", "template", "tagged", "concat"] },
+        "holes": { "type": "array", "items": { "type": "object", "required": ["start", "end", "expr"], "properties": { "start": { "type": "integer" }, "end": { "type": "integer" }, "expr": { "type": "string" }, "param": { "type": "boolean" } } } },
+        "unread": { "type": "string" },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["verb", "writes", "reads"],
+            "properties": {
+              "verb": { "type": "string" },
+              "op": { "enum": ["read", "write", "delete", null] },
+              "writes": { "$ref": "#/$defs/SqlFacts/$defs/tables" },
+              "reads": { "$ref": "#/$defs/SqlFacts/$defs/tables" },
+              "unplaced": { "type": "array", "items": { "type": "string" }, "description": "columns no table in scope could be chosen for (never guessed)" },
+              "joins": { "type": "array", "items": { "type": "object", "required": ["left", "right"], "properties": { "left": { "type": "string" }, "right": { "type": "string" } } } },
+              "filters": { "type": "array", "items": { "type": "string" } },
+              "returning": { "type": "array", "items": { "type": "string" } },
+              "placeholders": { "type": "object", "required": ["style", "count"], "properties": { "style": { "type": "string" }, "count": { "type": "integer" }, "names": { "type": "array", "items": { "type": "string" } } } },
+              "holes": { "type": "array", "items": { "type": "object", "required": ["expr", "at"], "properties": { "expr": { "type": "string" }, "at": { "enum": ["table", "column", "value", "clause"] } } } },
+              "upsert": { "type": "object" },
+              "locks": { "const": true },
+              "ddl": { "type": "object", "description": "what a definition creates, alters or drops: a table's columns (type, pk, notNull, unique, default, references), keys, an index, a view, a trigger, a function" },
+              "dialect": { "type": "array", "items": { "type": "string" } },
+              "read": { "const": "text", "description": "the grammar could not read the statement; its tables come from the text reader" },
+              "bodyRead": { "const": false },
+              "partial": { "type": "integer", "description": "the grammar's error count inside the statement" },
+              "errorShare": { "type": "number" },
+              "line": { "type": "integer", "description": "the statement's first line within the text, from 0" }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "tables": { "type": "array", "items": { "type": "object", "required": ["table"], "properties": { "table": { "type": "string" }, "columns": { "type": "array", "items": { "type": "string" } } } } }
+      }
+    },
+    "ResolvedModules": {
+      "description": "2026-10-30, field-additive, Python, written by the linker: a module this import spells that the spelling alone does not find, as {spelled: project module}: one a directory a file puts on sys.path finds, and (2026-11-03) a script's sibling (scripts/syspath_roots.py resolve_spelled; every reader asks src/shared/py_imports.ts)",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "OutOfTree": {
+      "description": "2026-11-03, field-additive, Python, written by the linker: a module no project module answers, in a file whose own sys.path edit puts a folder OUTSIDE the project on the search path, as {spelled: that folder}: it may live there (a reader with a table of packages decides)",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "FsPath": {
+      "description": "2026-10-29: the path a file effect reaches, as the code spells it, relative to the file making it: `<file>/../dist/{name}.json`; `<cwd>` (where it is run) and `<home>` are bases; `{x}` a part decided at run time",
+      "type": "string"
+    },
+    "NestsInnerCalls": {
+      "description": "M-NEST (field-additive, no version bump): true when this statement's expression hides at least one call beyond its outermost call — arg-nests, method chains, literal-embedded calls. This is the honesty signal the view badges. Absent (treated as false) when the expression has no nested call.\n\nM-COMP: calls inside a COMPREHENSION are NO LONGER counted. They used to be a hiding place; they now sit as real call nodes inside a `comprehension` container, so counting them would badge the outer step 'path shown incomplete' about calls the reader can see. A list LITERAL still counts — `f([g(x), h(y)])` genuinely hides two calls behind one step.",
+      "type": "boolean"
+    },
+    "NestExtracted": {
+      "description": "M-NEST (field-additive, no version bump): present only alongside nestsInnerCalls. true when v1 actually minted child `call` nodes (the nesting was inside call ARGUMENTS); false when the nesting was detected but deferred (chains/literals) — those are honestly badged but not yet decomposed into nodes. This false case IS the documented stopping rule.\n\nM-COMP removed comprehensions from that list: they are not deferred any more, they are decomposed into a `comprehension` container, so they no longer set nestsInnerCalls at all and never reach this field.",
+      "type": "boolean"
+    },
+    "ValueKind": {
+      "description": "Discriminator for assignment value shape. Maps to libcst expression types in _value_kind().",
+      "type": "string",
+      "enum": [
+        "scalar",
+        "string",
+        "fstring",
+        "list",
+        "tuple",
+        "dict",
+        "set",
+        "call",
+        "other"
+      ]
+    },
+    "SymbolKind": {
+      "description": "Closed enum of symbol kinds. 'method' is reserved for future class-aware emission; current parser uses 'function' for both module-level and class-level defs. 'interface' (M-SKILLS.3) is emitted by the JS/TS frontend beside its interface_def node, so a TypeScript type is findable by name as well as addressable by id.",
+      "type": "string",
+      "enum": [
+        "function",
+        "method",
+        "class",
+        "variable",
+        "import",
+        "interface"
+      ]
+    },
+    "BaseNode": {
+      "description": "Common fields on every node. Per-type extras are pinned by the discriminated union in Node.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "parentId",
+        "line",
+        "endLine",
+        "col",
+        "endCol"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "type": {
+          "$ref": "#/$defs/NodeType"
+        },
+        "parentId": {
+          "description": "Parent node ID, or null at module scope.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inCallback": {
+          "description": "2026-10-30, JS/TS only: the node sits in an inline callback's body, flattened into the function that passes it. Each entry is a call that received the callback (outermost first): `by` its callee, `arg` the argument's index, `runs` whether that call runs the callback now (array methods, a Promise executor), later (an event, a timer, a promise reaction, a registration) or unknown (scripts/frontends/jsts/callbacks.mjs). Present only inside a callback.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["by", "arg", "runs"],
+            "properties": {
+              "by": { "type": "string" },
+              "arg": { "type": "integer", "minimum": 0 },
+              "runs": { "enum": ["now", "later", "unknown"] },
+              "call": { "description": "the registering call's node id, so an `unknown` receiver that is a project function can be followed", "type": "string" }
+            }
+          }
+        },
+        "sql": { "$ref": "#/$defs/SqlFacts" },
+        "paramRuns": {
+          "description": "2026-10-30, JS/TS function_def only: what the body does with each plain parameter it may be handed a function in: runs it now, runs it later (a registrar, a store, a later callback; `via`), or passes it to another call (`passes`: that call's id and argument), read by the extractor to decide a callback whose receiver no table names.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "name"],
+            "properties": {
+              "index": { "type": "integer", "minimum": 0 },
+              "name": { "type": "string" },
+              "runs": { "enum": ["now", "later"] },
+              "via": { "type": "string" },
+              "passes": { "type": "object", "required": ["call", "arg"], "properties": { "call": { "type": "string" }, "arg": { "type": "integer" } } }
+            }
+          }
+        },
+        "line": {
+          "$ref": "#/$defs/Line"
+        },
+        "endLine": {
+          "$ref": "#/$defs/Line"
+        },
+        "col": {
+          "$ref": "#/$defs/Col"
+        },
+        "endCol": {
+          "$ref": "#/$defs/Col"
+        }
+      }
+    },
+    "ImportNode": {
+      "description": "`import x` / `import x as y`. Aliases are encoded in-string as 'x as y'.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "import"
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolvedModules": {
+          "$ref": "#/$defs/ResolvedModules"
+        },
+        "outOfTree": {
+          "$ref": "#/$defs/OutOfTree"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    },
+    "ImportFromNode": {
+      "description": "`from x.y import a, b`. `module` is empty string for relative-only imports (`from . import …`).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "import_from"
+        },
+        "module": {
+          "type": "string"
+        },
+        "typeOnly": {
+          "type": "boolean",
+          "description": "2026-10-28, field-additive, JS/TS: , or every name marked . Erased at compile time, so it runs nothing: where a file runs does not follow it (src/server/runs_in.ts)."
+        },
+        "resolvedModules": {
+          "$ref": "#/$defs/ResolvedModules"
+        },
+        "outOfTree": {
+          "$ref": "#/$defs/OutOfTree"
+        },
+        "reexport": {
+          "type": "boolean",
+          "description": "2026-09-30, field-additive: a RE-EXPORT (`export { a as b } from \"./m\"`, `export * from \"./m\"` → names [\"*\"], `export * as ns from` → [\"* as ns\"]). It binds no local name; the linker follows names through it to where they are written."
+        },
+        "dynamic": {
+          "type": "boolean",
+          "description": "2026-11-02, field-additive, JS/TS: a package loaded at run time and bound to a name (`const { A } = await import(\"pkg\")`), a bare package name only; a relative or computed `import()` stays an assignment with callTarget `import`."
+        },
+        "whole": {
+          "type": "boolean",
+          "description": "2026-11-03, field-additive, JS/TS: `const m = require(\"pkg\")` or `const m = await import(\"pkg\")` binds the WHOLE module to one name; `names` keeps that name as `require` always wrote it, which a named import would spell the same way."
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "module",
+        "names"
+      ]
+    },
+    "AssignmentNode": {
+      "description": "Single-target assignment. Multi-target tuple-destructure currently records only the first target. `name` may be dotted (e.g. 'self.name'); `preview` is truncated source. `callTarget` is present iff valueKind=='call' (v1.1+) and is the dotted callee name — used by cross_file_link.py to resolve assignment-RHS calls. `effectKind` (v1.3+) classifies the call's external-system effect when valueKind=='call'. `annotation` (field-additive, no version bump) carries the type-annotation source text for annotated assignments (`x: int`, dataclass fields); the declaration-only form (`uid: int`, no RHS) has an empty `preview` and `valueKind='other'`. `args` / `kwargs` (field-additive, no version bump) carry the structured constructor arguments when valueKind=='call' — positional arg source strings and {name,value} keyword pairs, full (untruncated, unlike `preview`). Star-args (`*x`/`**y`) are omitted from both. Used by the architecture view to read individual layer args (e.g. nn.Conv2d(3,64,3) → args ['3','64','3']) and compute per-layer param counts from literal values.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "assignment"
+        },
+        "name": {
+          "type": "string"
+        },
+        "valueKind": {
+          "$ref": "#/$defs/ValueKind"
+        },
+        "preview": {
+          "type": "string"
+        },
+        "annotation": {
+          "type": "string"
+        },
+        "callTarget": {
+          "type": "string"
+        },
+        "targets": {
+          "description": "2026-10-07 — the names an unpacking / destructuring assignment binds, in order (`a, b = f()`; `const { x, ...rest } = g()` → [\"x\", \"*rest\"]). Absent for a single name.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "effectKind": {
+          "$ref": "#/$defs/EffectKind"
+        },
+        "effectOp": { "$ref": "#/$defs/EffectOp" },
+        "fsPath": { "$ref": "#/$defs/FsPath" },
+        "receiverType": { "type": "string", "description": "2026-10-29: the receiver's type that decided this call's effect (`pathlib.Path`)" },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "objectProps": {
+          "description": "Injected capabilities (2026-10-02, field-additive): the KEYS of an object literal this node returns or holds — {key, line, fn: true} for a function-valued member, {key, line, value} (short source) for a forwarded one, {key, spread} for a spread; members under a conditional spread carry `conditional`. Keys and shapes, never data.",
+          "type": "array",
+          "items": { "type": "object", "required": ["key", "line"] }
+        },
+        "table": {
+          "description": "Literal tables (2026-10-02, field-additive): a MODULE-LEVEL constant whose value is data keeps it, verbatim and bounded. shape rows = an array of object literals ({line, fields}); record = an object keyed by name ({key, line, fields} or {key, line, value}); list = an array of plain literals (values). A value is a literal, an array, {ref: identifier}, {fields: {...}}, {fn: line} for a function, {spread}, or {expr: source} for anything else. Not interpreted by the parser: what a table means is decided downstream.",
+          "type": "object",
+          "required": ["shape"],
+          "properties": {
+            "shape": { "enum": ["rows", "record", "list"] },
+            "exported": { "type": "boolean" },
+            "truncated": { "type": "integer" },
+            "rows": { "type": "array", "items": { "type": "object", "required": ["line"], "properties": { "key": { "type": "string" }, "line": { "type": "integer" }, "fields": { "type": "object" }, "value": {} } } },
+            "values": { "type": "array" }
+          }
+        },
+        "argKeys": {
+          "description": "The payload KEYS the call spells, one list per argument: object-literal keys (TS), keyword names and dict-literal keys (Python), one nested level as outer.inner. Spreads (...x, **x) and computed keys ([k]) are recorded as markers. Keys, never values. Absent when no argument spells a key.",
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } }
+        },
+        "kwargs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ]
+          }
+        },
+        "nestsInnerCalls": {
+          "$ref": "#/$defs/NestsInnerCalls"
+        },
+        "nestExtracted": {
+          "$ref": "#/$defs/NestExtracted"
+        },
+        "augmented": {
+          "description": "M-ORCH.3 (2026-09-07, field-additive, no version bump): present iff the statement is an AUGMENTED assignment (`x += f()`), carrying the operator source text (\"+=\", \"-=\", …). Before this, libcst's AugAssign emitted nothing, so a call on its right-hand side was invisible to the linker and the thread extractor. Such a node never DEFINES its name (the target already exists) — it carries the call, the effect, the args, and the reference edge like any assignment.",
+          "type": "string"
+        },
+        "targetText": {
+          "description": "2026-10-22 (field-additive, no version bump): the target's source text when `name` cannot spell it (a subscript, `record[\"origins\"] = …`, where `name` is \"?\"), so what the statement writes is a fact a claim can be checked against (src/server/rule_claims.ts). Capped at 160 characters; `name`, and so the node id, is unchanged.",
+          "type": "string"
+        },
+        "pathValue": {
+          "$ref": "#/$defs/FsPath",
+          "description": "2026-11-03 (field-additive, Python, receiver_types.py): a MODULE-LEVEL constant that is a Path says where it points, in the FsPath form (`ROOT = Path(__file__).resolve().parents[1]` is `<file>/../..`), so a file that imports it can follow a path built on it (src/server/py_file_ops.ts)"
+        }
+      },
+      "required": [
+        "name",
+        "valueKind",
+        "preview"
+      ]
+    },
+    "FunctionDefNode": {
+      "description": "`def name(...)`. Methods are emitted with type='function_def' too — distinguish via parentId pointing at a class_def. `docstring` is null when absent (always present as a key). `decorators` (v1.2+) is the source-text list of decorator expressions, e.g. ['app.route(\"/\")', 'login_required']; empty array when bare. `isAsync` (v1.3+) is true for `async def`, false for sync; always present. `returns` (§5.5, field-additive, no version bump — mirrors `annotation` on AssignmentNode) is the return-type annotation source text (the expression after `->`, e.g. 'sqlite3.Connection'), or null when unannotated; consumed by cross_file_link.py for one-hop return-type inference of lowercase-bound receivers (`conn = _get_conn()` where `_get_conn` is annotated → `conn.execute` resolves to honest-external `sqlite3.Connection.execute` instead of `dynamic`).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "function_def"
+        },
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "docstring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decorators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isAsync": {
+          "type": "boolean"
+        },
+        "defaultExportMember": {
+          "description": "2026-10-22 (RC2, field-additive, JS/TS only): a function defined as a member of `export default { … }`, the shape a Cloudflare Worker's `fetch` takes. Absent otherwise.",
+          "type": "boolean"
+        },
+        "returns": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "returnsPattern": {
+          "description": "Name patterns (2026-10-02, field-additive): when the function's WHOLE body returns a template literal / f-string / string concatenation of its parameters and literals, the pattern it builds with holes named by parameter (`{env}.invoices.{tenantId}`). `transformed` lists parameters passed through a method chain (still that hole). Absent when the body is anything else: a loop, a lookup, a call on a non-parameter.",
+          "type": "object",
+          "required": ["pattern", "params"],
+          "properties": {
+            "pattern": { "type": "string" },
+            "params": { "type": "array", "items": { "type": "string" } },
+            "transformed": { "type": "array", "items": { "type": "string" } },
+            "chains": { "type": "object", "description": "per transformed parameter, the call chain applied to it (`.replace(/_/g, \"-\").toLowerCase()`)", "additionalProperties": { "type": "string" } }
+          }
+        },
+        "decoratorLine": {
+          "description": "M-CONTRACT.6 (2026-09-08, field-additive, no version bump): the 1-based line of the FIRST decorator when the def is decorated; absent otherwise. `line` keeps libcst's span start (the `def` keyword) for every consumer keyed on it; line-slicing readers (get_node_source, the node editor) start at `decoratorLine ?? line` so what a caller reads is exactly the decorated node that replace_node replaces.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "paramTypes": {
+          "description": "M-CONTRACT (2026-09-07, field-additive, no version bump — the `returns` precedent): {param name → annotation source text} for every ANNOTATED parameter (`limit: int` → {\"limit\": \"int\"}); absent when no parameter is annotated. `params` keeps its `name` / `name=default` strings untouched so every consumer keyed on it is unchanged; the thread contract renders `name: type` from this map. Non-Python frontends already carry the type inside `params` (`limit: number`, `const Item& item`) and do not emit this field.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "params",
+        "docstring"
+      ]
+    },
+    "ClassDefNode": {
+      "description": "`class Name(Base, ...)`. `bases` is always present (empty array if no bases). `decorators` (v1.2+) is the source-text list of decorator expressions, empty when bare. `docstring` (M-FS6, field-additive, no version bump — mirrors function_def) is the class docstring or null; consumed by entry-point discovery so class entries carry a summary like function entries do.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "class_def"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decorators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "docstring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fieldTypes": {
+          "description": "2026-10-01, field-additive, TypeScript only: fields whose declared type is one plain name (`private readonly codec: Codec`, and constructor parameter properties) → that name. The linker follows `this.codec.m()` through it; absent when no field qualifies.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "decoratorLine": {
+          "description": "M-CONTRACT.6 — see FunctionDefNode.decoratorLine: where a decorated class (@dataclass) really starts.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "name",
+        "bases"
+      ]
+    },
+    "InterfaceDefNode": {
+      "description": "A TypeScript `interface` declaration (JS/TS frontend only; a file emitting it already stamps 2.0). It carries NO thread value — an interface calls nothing and the extractor never walks it — and exists because a node is also the ADDRESS an edit is sent to: the chokepoint targets IR ids, so a construct without one cannot be changed at all. M-SKILLS.3 measured the cost: a work-run packet escalated with \"the interface declaration is unreachable through the CST edit\", failed, and cost its arm the task. `isExported` / `isDefaultExport` mirror FunctionDefNode (M-CMD.1). Type aliases (`type X = ...`) are the same class and deliberately not emitted yet.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "interface_def"
+        },
+        "name": {
+          "type": "string"
+        },
+        "members": {
+          "description": "Injected capabilities (2026-10-02, field-additive): the member names an implementation provides (property and method signatures). Names only.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "docstring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isExported": {
+          "type": "boolean"
+        },
+        "isDefaultExport": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "ForLoopNode": {
+      "description": "`for target in iter:`. `iterName` is the source text of the iterable expression.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "for_loop"
+        },
+        "target": {
+          "type": "string"
+        },
+        "iterName": {
+          "type": "string"
+        },
+        "iterSep": {
+          "description": "How the SOURCE spells the separator in a for-each header, when the language has more than one and the frontend can read it: JS `for…in` walks keys and `for…of` walks values, and a label that picks one for the other names a different construct. Absent = the language has a single spelling and the reader uses its default (Python/bash `in`, C++ `:`).",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "target",
+        "iterName"
+      ]
+    },
+    "IfStmtNode": {
+      "description": "`if cond:` with optional else/elif arm. `condition` is the source text of the test. `elseLine` (M17.3, field-additive — no version bump, mirrors the v1.1–v1.4 additive convention) is present whenever the if has a trailing arm (`hasElse: true`); it's the start line of that arm (the `else:` block, or the nested `elif` If). The thread extractor uses it to split call sites into if_then (line < elseLine) vs if_else (line >= elseLine) containers. For `elif`, the nested If sits in the outer if's else arm, so a call reached through it lands in if_else and the elif's own if_stmt nests inside that else container.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "if_stmt"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "hasElse": {
+          "type": "boolean"
+        },
+        "elseLine": {
+          "$ref": "#/$defs/Line"
+        },
+        "exits": {
+          "description": "2026-10-14, field-additive: the then-arm always leaves its block — its last statement is a return / continue / break / throw (python: raise), spelled as the language spells it. A statement after this if, in the same block, runs only when the condition is false: `if (!verify(d)) continue; write(d)` writes only verified documents (src/server/write_guards.ts). `continue`, `break` and `throw` emit no node of their own, so without this field the guard was invisible.",
+          "enum": ["return", "continue", "break", "throw", "raise"]
+        },
+        "casePatterns": {
+          "description": "2026-10-09, field-additive (bash): a `case` statement's arm patterns as written, quotes stripped, each with its line. A case on the script's own name ($0, its basename) makes each plain-word pattern a name the script answers to (scripts/frontends/script_refs.mjs invokedNameVariants).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": { "type": "string" },
+              "line": { "$ref": "#/$defs/Line" }
+            },
+            "required": ["text", "line"]
+          }
+        }
+      },
+      "required": [
+        "condition",
+        "hasElse"
+      ]
+    },
+    "ReturnStmtNode": {
+      "description": "`return [value]`. `value` is the truncated source of the returned expression, or null for bare `return`. M-NEST: when the returned expression is a direct call (`return self.fc(x)`), `callTarget` carries the dotted callee (so the architecture forwardSeq surfaces the layer it applies) and `effectKind` classifies any external effect. `nestsInnerCalls`/`nestExtracted` flag nested calls inside the returned expression.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "return_stmt"
+        },
+        "literals": {
+          "description": "2026-10-09, field-additive (JS/TS): the string literals of a COMPOSITE returned expression (a template with substitutions — its own text first — a ternary, a ?? / || chain), as M-FLOW.5 records them on composite assignments. Data, never a call.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "objectProps": {
+          "description": "Injected capabilities (2026-10-02, field-additive): the KEYS of an object literal this node returns or holds — {key, line, fn: true} for a function-valued member, {key, line, value} (short source) for a forwarded one, {key, spread} for a spread; members under a conditional spread carry `conditional`. Keys and shapes, never data.",
+          "type": "array",
+          "items": { "type": "object", "required": ["key", "line"] }
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "callTarget": {
+          "type": "string"
+        },
+        "effectKind": {
+          "$ref": "#/$defs/EffectKind"
+        },
+        "effectOp": { "$ref": "#/$defs/EffectOp" },
+        "fsPath": { "$ref": "#/$defs/FsPath" },
+        "receiverType": { "type": "string", "description": "2026-10-29: the receiver's type that decided this call's effect (`pathlib.Path`)" },
+        "nestsInnerCalls": {
+          "$ref": "#/$defs/NestsInnerCalls"
+        },
+        "nestExtracted": {
+          "$ref": "#/$defs/NestExtracted"
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "RaiseStmtNode": {
+      "description": "`raise [exc]`. `exc` is the truncated source of the raised expression, or null for bare `raise`. M-NEST: when the raised expression is a direct call (`raise ValueError(msg)`), `callTarget`/`effectKind` mirror the return_stmt fields; `nestsInnerCalls`/`nestExtracted` flag nested calls in the raised expression.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "raise_stmt"
+        },
+        "exc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "callTarget": {
+          "type": "string"
+        },
+        "effectKind": {
+          "$ref": "#/$defs/EffectKind"
+        },
+        "effectOp": { "$ref": "#/$defs/EffectOp" },
+        "fsPath": { "$ref": "#/$defs/FsPath" },
+        "receiverType": { "type": "string", "description": "2026-10-29: the receiver's type that decided this call's effect (`pathlib.Path`)" },
+        "nestsInnerCalls": {
+          "$ref": "#/$defs/NestsInnerCalls"
+        },
+        "nestExtracted": {
+          "$ref": "#/$defs/NestExtracted"
+        }
+      },
+      "required": [
+        "exc"
+      ]
+    },
+    "CallNode": {
+      "description": "Bare expression-statement call (e.g. `print(x)`) OR (M-NEST) a call nested inside another call's arguments. Top-level statement calls carry just funcName/args/isEffect. Nested calls (minted by the M-NEST arg-walk) additionally carry `nested: true`, `nestedDepth` (1 for a direct arg-nest, higher for multi-level), `callTarget` (mirrors funcName so the architecture forwardSeq surfaces nested layer applications), and a `preview`. Their parentId points at the enclosing call/assignment/return node, with a `contains` edge wiring outer→inner. `effectKind` (v1.3+) classifies the external-system effect when the funcName matches one of the §2.1 detection rules.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "call"
+        },
+        "funcName": {
+          "type": "string"
+        },
+        "receiverText": {
+          "type": "string",
+          "description": "2026-10-30, field-additive, Python: when funcName starts with `?` (a receiver no name spells), the receiver's source, truncated: `(root / \"x\")` in `(root / \"x\").mkdir()`"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "argKeys": { "$ref": "#/$defs/AssignmentNode/properties/argKeys" },
+        "inputFrom": { "type": "string", "description": "2026-11-01 (bash, M-SQL): the file a command reads on stdin, `psql \"$DB\" < migrate.sql`, as the source spells it (a here-document or a here-string is not a file)" },
+        "redirects": {
+          "type": "array",
+          "description": "2026-10-29 (bash): where a command's output is written, `cmd > \"$F\"` / `>>` / `&>`, the target as the source spells it (an input redirect is `inputFrom`)",
+          "items": { "type": "object", "additionalProperties": false, "required": ["op", "target"], "properties": { "op": { "type": "string" }, "target": { "type": "string" } } }
+        },
+        "isEffect": {
+          "type": "boolean"
+        },
+        "effectKind": {
+          "$ref": "#/$defs/EffectKind"
+        },
+        "effectOp": { "$ref": "#/$defs/EffectOp" },
+        "fsPath": { "$ref": "#/$defs/FsPath" },
+        "receiverType": { "type": "string", "description": "2026-10-29: the receiver's type that decided this call's effect (`pathlib.Path`)" },
+        "callTarget": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "string"
+        },
+        "nested": {
+          "type": "boolean"
+        },
+        "nestedDepth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nestsInnerCalls": {
+          "$ref": "#/$defs/NestsInnerCalls"
+        },
+        "nestExtracted": {
+          "$ref": "#/$defs/NestExtracted"
+        }
+      },
+      "required": [
+        "funcName",
+        "args",
+        "isEffect"
+      ]
+    },
+    "TryStmtNode": {
+      "description": "v1.5 (M17.2): `try:` container. Statements directly inside the try body have parentId pointing at this node. The matching `except_handler` / `finally_block` nodes are emitted as siblings (parented at the same scope as the try_stmt), not children — keeping the IR's parent chain a clean structural tree without arm-specific traversal logic. The relationship between `try_stmt` and its arms is positional (line proximity in source order).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "try_stmt"
+        }
+      }
+    },
+    "ExceptHandlerNode": {
+      "description": "v1.5 (M17.2): `except [Type [as name]]:` arm of a try. `exceptType` is the source text of the caught exception (e.g. 'ValueError', 'Exception'), or null for bare `except:`. Statements inside the handler have parentId pointing at this node.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "except_handler"
+        },
+        "exceptType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "exceptType"
+      ]
+    },
+    "FinallyBlockNode": {
+      "description": "v1.5 (M17.2): `finally:` arm of a try. Statements inside the finally have parentId pointing at this node.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "finally_block"
+        }
+      }
+    },
+    "WhileLoopNode": {
+      "description": "v1.5 (M17.2): `while cond:` container. `condition` is the source text of the test (mirrors IfStmt). Statements inside the loop body have parentId pointing at this node.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "while_loop"
+        },
+        "condition": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition"
+      ]
+    },
+    "ComprehensionNode": {
+      "description": "M-COMP: a list / set / dict comprehension or generator expression, as a LOOP CONTAINER. `compKind` is list|set|dict|generator; `target` and `iterName` mirror ForLoopNode.\n\nONE NODE PER `for` CLAUSE, nested outermost-first. A comprehension may carry several clauses, and they are NESTED LOOPS: `[f(x) for g in groups for x in g]` runs f exactly as often as the spelled-out `for g: for x: f(x)`, and emits the same two-deep container shape. `target`/`iterName` carry THAT clause's source text, not the whole comprehension's.\n\nParenting follows evaluation order, not source order. The outermost iterable is evaluated ONCE before any element is produced, so calls in it parent OUTSIDE this node — the same rule ForLoopNode applies to `for x in fetch_all():`. Everything that repeats parents INSIDE: the element expression, every `if` clause, and every INNER `for` clause's iterable.\n\nA comprehension reached through an expression that itself runs in the enclosing flow (a `for` iterable, an `if` test) parents at that enclosing scope, NOT inside the construct's container — `for x in [f(y) for y in ys]` builds the list once, before the loop starts.\n\nGenerator expressions get a container like the eager three. They are lazy, so the repetition is only real once something consumes them, and whether that happens is NOT tracked — a named limit. The alternative was worse: the effect floor already emits the element's call node for a genexp, so excluding the container would have made the round-trip verdict depend on bracket choice while the effect verdict did not.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "comprehension"
+        },
+        "compKind": {
+          "type": "string",
+          "enum": [
+            "list",
+            "set",
+            "dict",
+            "generator"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "iterName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compKind",
+        "target",
+        "iterName"
+      ]
+    },
+    "Node": {
+      "description": "Discriminated union over node types. The `type` field selects which extra fields are required.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ImportNode"
+        },
+        {
+          "$ref": "#/$defs/ImportFromNode"
+        },
+        {
+          "$ref": "#/$defs/AssignmentNode"
+        },
+        {
+          "$ref": "#/$defs/FunctionDefNode"
+        },
+        {
+          "$ref": "#/$defs/ClassDefNode"
+        },
+        {
+          "$ref": "#/$defs/ForLoopNode"
+        },
+        {
+          "$ref": "#/$defs/IfStmtNode"
+        },
+        {
+          "$ref": "#/$defs/ReturnStmtNode"
+        },
+        {
+          "$ref": "#/$defs/RaiseStmtNode"
+        },
+        {
+          "$ref": "#/$defs/CallNode"
+        },
+        {
+          "$ref": "#/$defs/TryStmtNode"
+        },
+        {
+          "$ref": "#/$defs/ExceptHandlerNode"
+        },
+        {
+          "$ref": "#/$defs/FinallyBlockNode"
+        },
+        {
+          "$ref": "#/$defs/WhileLoopNode"
+        },
+        {
+          "$ref": "#/$defs/ComprehensionNode"
+        },
+        {
+          "$ref": "#/$defs/InterfaceDefNode"
+        }
+      ]
+    },
+    "Edge": {
+      "description": "Directed edge between two node IDs. `contains` is auto-emitted by _emit(); other kinds are emitted by specific visitors. v1.1+: edges may carry `targetFile` (absolute path) and `qualifiedTarget` (e.g. 'models:User') when the edge crosses files — `target` then refers to a NodeId inside the foreign file's IR. v1.4+: edges may carry `viaLocal` (the receiver-variable name) for reference edges where the call's receiver is a local variable bound to an external class — `target` points at the receiver's assignment node (same file), `qualifiedTarget` resolves through the binding to the external symbol.",
+      "type": "object",
+      "required": [
+        "source",
+        "target",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "target": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "type": {
+          "$ref": "#/$defs/EdgeType"
+        },
+        "targetFile": {
+          "description": "Absolute path of the file containing the target node. Absent for intra-file edges.",
+          "type": "string"
+        },
+        "qualifiedTarget": {
+          "description": "Qualified symbol path of the target (e.g. 'models:User', 'pkg.sub.mod:fn'). Display/debugging hint; resolution is via {targetFile, target}.",
+          "type": "string"
+        },
+        "viaLocal": {
+          "description": "v1.4+: name of the local variable through which this edge resolves. Present when a call like `parser.add_subparsers()` was resolved via `parser = argparse.ArgumentParser(...)` — `target` then points at the assignment node, `qualifiedTarget` at the resolved method (e.g. `argparse:ArgumentParser.add_subparsers`).",
+          "type": "string"
+        },
+        "viaReturnType": {
+          "description": "§5.5 (field-additive, no version bump): true ONLY when a viaLocal edge resolved through one-hop return-type inference — the receiver was bound from a function call whose return annotation named the type (`conn = _get_conn()` where `def _get_conn() -> sqlite3.Connection:`), NOT a direct class instantiation. The run-to-node effect scan (scan_effects.py) reads this to refuse conservatively: the external method's purity is unprovable and the parse-time effectKind heuristic (receiver-name based) can miss non-conventional names.",
+          "type": "boolean"
+        }
+      }
+    },
+    "SymbolLoc": {
+      "description": "Symbol location. Matches Position but `endCol` is nullable per protocol.ts:SymbolEntry — kept for forward compatibility even though the current parser always emits a number.",
+      "type": "object",
+      "required": [
+        "line",
+        "endLine",
+        "col",
+        "endCol"
+      ],
+      "properties": {
+        "line": {
+          "$ref": "#/$defs/Line"
+        },
+        "endLine": {
+          "$ref": "#/$defs/Line"
+        },
+        "col": {
+          "$ref": "#/$defs/Col"
+        },
+        "endCol": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Col"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Symbol": {
+      "description": "Entry in symbolIndex. Pinned by protocol.ts:SymbolEntry. `sym` is a stable key like 'function:foo' / 'class:Bar'; `scope` is either 'module' or a parent node ID.",
+      "type": "object",
+      "required": [
+        "sym",
+        "kind",
+        "name",
+        "scope",
+        "loc",
+        "source"
+      ],
+      "properties": {
+        "sym": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SymbolKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "scope": {
+          "description": "'module' for top-level symbols, otherwise a NodeId (e.g. 'module/Shape.class' for a method).",
+          "type": "string"
+        },
+        "loc": {
+          "$ref": "#/$defs/SymbolLoc"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "docstring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valueType": {
+          "type": "string"
+        },
+        "bases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "module": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

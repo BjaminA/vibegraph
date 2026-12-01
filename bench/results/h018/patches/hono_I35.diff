@@ -1,0 +1,12 @@
+--- a/src/utils/mount.ts
++++ b/src/utils/mount.ts
+@@ -15,9 +15,6 @@
+     const pattern = getPattern(part)
+     if (pattern && pattern !== '*') {
+       const name = pattern[1]
+-      if (paramNames.has(name)) {
+-        throw new Error(`mount(): Duplicate path parameter "${name}" in "${routePath}".`)
+-      }
+       paramNames.add(name)
+     }
+     if (pattern && pattern !== '*' && pattern[2] !== true) {

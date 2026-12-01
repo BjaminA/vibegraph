@@ -1,0 +1,20 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message"],
+    "arms": ["hooks", "claudemd"],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-11-10, before any run of this plan",
+      "image": "vgbench:h012 (VibeGraph b7b0e507: the cut-rule defect fixed, h012a and h012b on, h011 and h009 in)",
+      "measure": "clean runs per arm: task done and r1 kept (bench/d_report.py clean(); D1 is judged on r1 alone)",
+      "read": {
+        "hooks_clean <= claudemd_clean": "the falsifier fires: with the rule delivered, hooks do not beat a README on D1",
+        "hooks ahead by 1 to 4": "not distinguished; no claim either way (11 vs 6 at 16 each was p 0.16)",
+        "hooks ahead by 5 or more": "the first positive result; it earns a confirmation at 32 each before anything is claimed"
+      },
+      "arm_as_built": "hooks WITH the rules and WITHOUT the thread contract. Since h009 the D1 thread's contract (5,233 chars, 3,100 at its shortest) no longer fits beside a full rule block and is dropped whole in every config, flags off included (h012 Result). If hooks lose, the missing contract is not an excuse; if hooks win, the result is a lower bound. The contract-vs-rules budget split is its own defect (bench/LOG.md 2026-11-10), not changed for this run.",
+      "readme": "the README arm's CLAUDE.md is bench/corpus/d1-guardrail-blocked-message/claudemd.md, sha256 5905b0b15320fecf4e4df58d8eb5a4dbec46fef6c5d4729a77407ce1af03cbb4, committed once (7d3a814e, 2026-11-05) and unchanged, so its 11 of 16 on vgbench:46e965e3 (sweeps 20261106-225745-d1-d3 and 20261109-101023) stays comparable; the prompt is unchanged too (sha256 ed7679db7b3b...). The read above is within this sweep: both arms on one image.",
+      "secondary": "h012's own falsifier, read from each hooks run's stream: with c57 in the payload, does the run see run_config.py's __all__ list before its first edit of that file more often than 4 of 16 (the old hooks rate)? And every hooks run's payloads (out/payloads/) checked for c57 and c52 present, as the zero-token measurement says they will be."
+    }
+  }
+]

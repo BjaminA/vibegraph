@@ -1,0 +1,8 @@
+{
+  "$schema": "_tags.schema.json",
+  "tags": [
+    "a",
+    "b"
+  ],
+  "version": 1
+}

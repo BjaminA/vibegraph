@@ -1,0 +1,11 @@
+--- a/src/agents/mcp/server.py
++++ b/src/agents/mcp/server.py
+@@ -387,7 +387,7 @@
+ ) -> None:
+     async def handle_response(response: Any) -> None:
+         payload = _jsonrpc_message_payload(response.request)
+-        if response.status_code >= 500 and not _is_v2_post_handshake_message(payload):
++        if response.status_code >= 500:
+             # MCP v2 fails a post-handshake transport message on its own, so raising here would
+             # tear down the transport that every later request shares. Every other response keeps
+             # the existing HTTP error mapping: a handshake 5xx must fail the connection instead of

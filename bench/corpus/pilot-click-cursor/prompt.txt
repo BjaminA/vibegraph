@@ -1,0 +1,5 @@
+Add a `click.get_cursor_position()` function that returns the terminal cursor's position as a `(row, column)` tuple of 1-based integers.
+
+On POSIX it should ask the terminal with the standard cursor position report: write `ESC [ 6 n` to standard output and read the `ESC [ <row> ; <col> R` reply from standard input. It returns `None` when standard input or standard output is not a terminal, and `None` when the terminal does not answer within 0.5 seconds. On Windows it returns `None`.
+
+Export it from the top-level `click` package, and add tests for it.

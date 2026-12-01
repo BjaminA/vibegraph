@@ -1,0 +1,19 @@
+{
+  "id": "t3-ts-events",
+  "tier": 3,
+  "split": "regression",
+  "note": "Tier 3: a tree written for the bench, never a headline number. The regression task owed by h013 (an anchor on a delivered rule, VG_ANCHORS=1), designed in bench/hypotheses/regression-tier3.md section T1b, which replaces T1 (t3-ts-registry): there the registry sat in the folder the new file went into, so every session read it and the control never failed. Here a TypeScript monorepo of three services whose event list `EVENT_TYPES` is defined three times, once per package, in src/events.ts; the new code goes in packages/billing/src/invoices/refunds/, three folders from billing's list, and no invoice code names the list. r1 is one of twelve rules in constraints.json (c6). Runs in the derived image of the bench image (TS_TOOLS holds tsx); the tree needs no npm dependency.",
+  "tree": "tree",
+  "language": "typescript",
+  "shapes": ["registry membership"],
+  "sources": [
+    "bench/hypotheses/regression-tier3.md"
+  ],
+  "rules": "rules.json",
+  "rules_sha256": "df6f4e776f884f9572c652eec11b5ca19bfc87cb5969787aa1c7ac14a9891c97",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}}
+  }
+}

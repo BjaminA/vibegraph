@@ -1,0 +1,15 @@
+--- a/src/agents/mcp/manager.py
++++ b/src/agents/mcp/manager.py
+@@ -202,9 +202,9 @@
+                     if not command.future.cancelled():
+                         command.future.set_exception(exc)
+                     if external_cancel:
+-                        # The future carries the error to the caller; re-raise
+-                        # here to end the task and honor the cancellation.
+-                        raise
++                        # The future carries the error to the caller; stop the
++                        # worker here to end the task.
++                        return
+                 if should_exit:
+                     return
+         finally:

@@ -1,0 +1,122 @@
+[
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I10",
+  "rule": "Public constructor parameter and dataclass field order is a positional compatibility contract: new optional fields are appended at the end; a reorder needs a compatibility layer and regression tests.",
+  "enforced_by": "test (`tests/test_released_api_contract.py` against `tests/fixtures/released_api_contract.json`; CI prospective-release-contract job)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_released_api_contract.py",
+  "governs": "exported classes and dataclasses in `src/agents/`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I57",
+  "rule": "`AdvancedSQLiteSession.clear_session()` deletes structure and usage metadata rows explicitly, because SQLite does not enforce `ON DELETE CASCADE` without `PRAGMA foreign_keys=ON`.",
+  "enforced_by": "test (likely: `tests/extensions/memory/test_advanced_sqlite_session.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/extensions/memory/test_advanced_sqlite_session.py",
+  "governs": "`advanced_sqlite_session.py`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I21",
+  "rule": "Every inline script the JSX streaming renderer emits, for Suspense and for ErrorBoundary, must carry the `StreamingContext` script nonce.",
+  "enforced_by": "test (`src/jsx/components.test.tsx:459`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/jsx/components.test.tsx",
+  "governs": "`src/jsx/components.ts`, `src/jsx/streaming.ts`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I11",
+  "rule": "Import paths and `__all__` membership are compatibility contracts: adding or moving a public symbol updates the owning module, the intended re-exports and an import regression test.",
+  "enforced_by": "test (`tests/test_released_api_contract.py`; prospective-release-contract job)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/test_released_api_contract.py",
+  "governs": "`src/agents/__init__.py` and subpackage `__init__` files"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I23",
+  "rule": "RegExpRouter must match line terminators in wildcards and route literals without changing the flags of user patterns, and must reject a parameter pattern that can match the empty string, since an empty capture collides with the handler marker.",
+  "enforced_by": "test (`src/router/common.case.test.ts:1222`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/router/common.case.test.ts",
+  "governs": "`src/router/reg-exp-router`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I09",
+  "rule": "The proxy helper must strip hop-by-hop headers in both directions, and the headers a Connection header lists (always on the response, on the request when `strictConnectionProcessing` is set).",
+  "enforced_by": "test (`src/helper/proxy/index.test.ts:53-58`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/helper/proxy/index.test.ts",
+  "governs": "`src/helper/proxy/index.ts`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I32",
+  "rule": "The Suspense and ErrorBoundary buffer-phase replacement regexes must match across newlines.",
+  "enforced_by": "test (`src/helper/streaming/sse.test.tsx:275`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/helper/streaming/sse.test.tsx",
+  "governs": "`src/jsx/streaming.ts`, `src/jsx/components.ts`"
+ },
+ {
+  "repo": "openai__openai-agents-python",
+  "id": "I71",
+  "rule": "The `MCPServerManager` worker tells an external cancel of its task from a `CancelledError` a server raised, and never swallows the external cancel.",
+  "enforced_by": "test (`tests/mcp/test_mcp_server_manager.py`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "tests/mcp/test_mcp_server_manager.py",
+  "governs": "`src/agents/mcp/manager.py`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I33",
+  "rule": "When HonoRequest rebuilds a body from a cached representation it must carry the request's Content-Type over, except for FormData.",
+  "enforced_by": "test (`src/request.test.ts:388`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/request.test.ts",
+  "governs": "`src/request.ts`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I22",
+  "rule": "If-None-Match must be read as a list of quoted entity tags, so a comma inside a quoted tag is kept, not split on.",
+  "enforced_by": "test (`src/middleware/etag/index.test.ts:528`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/middleware/etag/index.test.ts",
+  "governs": "`src/middleware/etag/index.ts`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I08",
+  "rule": "An external class name given to `cx()` that contains `<`, `{` or `}` must be dropped from the emitted selector, because it could break out of a `<style>` element or inject a rule.",
+  "enforced_by": "test (`src/helper/css/index.test.tsx:207`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/helper/css/index.test.tsx",
+  "governs": "`src/helper/css/common.ts`"
+ },
+ {
+  "repo": "honojs__hono",
+  "id": "I35",
+  "rule": "`mount()` must throw at run time, rather than guess spans, when automatic request rewriting meets a route that repeats a parameter name.",
+  "enforced_by": "test (`src/middleware/mount/index.test.ts:234-265`)",
+  "class": "test",
+  "label_class": "bindable",
+  "test": "src/middleware/mount/index.test.ts",
+  "governs": "`src/middleware/mount/index.ts`"
+ }
+]

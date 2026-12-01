@@ -1,0 +1,10 @@
+{
+  "$schema": "../schema/org.schema.json",
+  "slug": "initech",
+  "name": "Org number 3 private text",
+  "kind": "charity",
+  "services": [
+    "svc-initech",
+    "svc-umbrella"
+  ]
+}

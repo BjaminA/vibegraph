@@ -1,0 +1,3 @@
+[
+  { "name": "mcp-http", "pid": 4242, "pm2_env": { "status": "online", "pm_exec_path": "/srv/app/mcp/build/http.js", "pm_cwd": "/home/deploy", "pm_uptime": 1000000000000 } }
+]

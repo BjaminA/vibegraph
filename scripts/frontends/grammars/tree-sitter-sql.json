@@ -1,0 +1,9 @@
+{
+  "grammar": "@derekstride/tree-sitter-sql",
+  "version": "0.3.11",
+  "integrity": "sha512-YRtTXVWK4n7/3BUGchhGcW/IF1u2ldR2fd0t3Uw7ymbGXcRfiG3v1T6N43jQKXz2LwN+Nx+Ab96T0HtusBVH9g==",
+  "license": "MIT",
+  "cli": "tree-sitter-cli@0.26.13",
+  "sha256": "9b93a15dc3eade66df4347731f2687b939daf987c8382660d6118e863604ab09",
+  "bytes": 2440500
+}

@@ -1,0 +1,120 @@
+/* VibeGraph 2D depth language — see PLAN.md Aesthetic Appendix §"Depth (2D)".
+   Three primitives, all CSS-only:
+     1. Hover-lift  — motion is the depth cue (Rauno).
+     2. Selection outline — the clicked node gains an animated ring; nothing
+        else changes (2026-09-24, replaced the attention-fade).
+     3. Panel shadow — one --shadow-panel token for floating UI only.
+   Node "glow" halos are aesthetic, not elevation — handled per-node-kind. */
+
+/* ── 1. Hover-lift ────────────────────────────────────────────────────────
+   React Flow positions nodes via transform on .react-flow__node, so we must
+   apply the hover transform to the inner div (same target as vg-node-enter,
+   `.react-flow__node > *`) to avoid fighting the position transform. */
+.react-flow__node > * {
+  transition:
+    transform var(--motion-hover-dur) var(--motion-hover-ease),
+    filter   var(--motion-hover-dur) var(--motion-hover-ease);
+  will-change: transform;
+}
+/* 2026-10-28: a map card showing its whole name on hover (ArchNode's
+   data-arch-label-full) is raised over its neighbours: each node is its own
+   stacking context, so the overlay's own z-index cannot do it. */
+.react-flow__node:has([data-arch-label-full]) { z-index: 1001 !important; }
+.react-flow__node:hover > * {
+  transform: translateY(var(--hover-lift-y)) scale(var(--hover-lift-scale));
+}
+
+/* ── 2. Selection: an outline, not a fade ────────────────────────────────
+   2026-09-24 (Ben): selecting a node used to fade every other node to 35%
+   and every edge to 18% — you lost the picture to find the thing. Now the
+   whole map stays lit and the SELECTED node gains a ring: it draws in with
+   the node-enter motion, then breathes while it stays selected. The loop is
+   bounded by the selection (it stops the moment you deselect) — the same
+   state-bounded exception the relink dot and the boot screen take.
+   Pure CSS on React Flow's own `.selected`: every canvas (architecture map,
+   thread view, system view, diagram) gets it with no JS. The ring sits on
+   the node WRAPPER, so the inner card's hover-lift never moves it. */
+.react-flow__node.selected::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 18px;
+  border: 2px solid var(--accent-thread);
+  pointer-events: none;
+  z-index: -1;
+  animation:
+    vg-select-in var(--motion-node-enter-dur) var(--motion-node-enter-ease) both,
+    vg-select-breathe 1600ms ease-in-out var(--motion-node-enter-dur) infinite;
+}
+@keyframes vg-select-in {
+  from { opacity: 0; transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes vg-select-breathe {
+  0%, 100% { box-shadow: 0 0 6px  color-mix(in oklab, var(--accent-thread) 30%, transparent); }
+  50%      { box-shadow: 0 0 20px color-mix(in oklab, var(--accent-thread) 65%, transparent); }
+}
+
+/* ── 3. NodeActionStrip hover-reveal ─────────────────────────────────────
+   Bug #2 in the post-M7 cleanup pass: the four-button action strip was
+   always at full opacity and crowded the right edge of dense nodes
+   (especially call nodes like `models.DateTimeField(...)` where the
+   visible text was already being ellipsis-clipped). Linear/Obsidian
+   precedent — secondary actions appear on hover, vanish at rest.
+   Idle:   strip is invisible and non-interactive.
+   Reveal: parent .react-flow__node hover, parent .selected (so a click
+           reveals + locks), or focus-within (so keyboard tabbing works). */
+[data-action-strip] {
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity var(--motion-hover-dur) var(--motion-hover-ease),
+    transform var(--motion-hover-dur) var(--motion-hover-ease);
+  pointer-events: none;
+}
+.react-flow__node:hover [data-action-strip],
+.react-flow__node.selected [data-action-strip],
+[data-action-strip]:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ── M-GF3.6 — roadmap rows read as clickable ───────────────────────────
+   The row → overview affordance was invisible (Ben's sitting): give rows a
+   hover wash + the chevron brightens, so "this opens something" is felt
+   before it's clicked. */
+.vg-roadmap-row {
+  transition: background var(--motion-hover-dur) var(--motion-hover-ease);
+}
+.vg-roadmap-row:hover {
+  background: color-mix(in oklab, var(--proposed-accent) 8%, transparent);
+}
+.vg-roadmap-row .vg-roadmap-row-chevron {
+  opacity: 0.35;
+  transition: opacity var(--motion-hover-dur) var(--motion-hover-ease);
+}
+.vg-roadmap-row:hover .vg-roadmap-row-chevron {
+  opacity: 0.9;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────
+   Hard fall-through, matching motion.css. Hover-lift becomes a snap; the
+   fade still fires but instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node > * {
+    transition: none !important;
+  }
+  /* A still ring: the selection is shown, nothing moves. */
+  .react-flow__node.selected::after {
+    animation: none;
+    box-shadow: 0 0 12px color-mix(in oklab, var(--accent-thread) 45%, transparent);
+  }
+  .react-flow__node:hover > * {
+    transform: none !important;
+  }
+  [data-action-strip] {
+    transition: none !important;
+    transform: none !important;
+  }
+}

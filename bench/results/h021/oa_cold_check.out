@@ -1,0 +1,2 @@
+no stated rules in .vibegraph/constraints.json — a rule states what the code cannot reveal; its checkable half is what this verifies
+NOTHING WAS CHECKED — this is not a pass, and `check` is not a gate here until a stated rule has a checkable half (`constraints add --check …`) → exit 3

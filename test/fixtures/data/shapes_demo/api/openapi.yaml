@@ -1,0 +1,14 @@
+openapi: 3.0.3
+info:
+  title: Shop
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        sku: {type: string}
+        title: {type: string}
+        price: {type: number}
+        category: {type: string}

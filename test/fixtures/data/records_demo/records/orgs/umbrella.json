@@ -1,0 +1,10 @@
+{
+  "$schema": "../schema/org.schema.json",
+  "slug": "umbrella",
+  "name": "Org number 4 private text",
+  "kind": "company",
+  "services": [
+    "svc-umbrella",
+    "svc-hooli"
+  ]
+}

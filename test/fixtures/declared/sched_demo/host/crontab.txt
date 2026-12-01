@@ -1,0 +1,7 @@
+# a saved `crontab -l`, as `vibegraph host --from host/` reads it
+SHELL=/bin/bash
+API_KEY=not-a-real-key-123
+PYTHONPATH=/srv/sched/lib
+0 2 * * 1-5 cd /srv/sched && flock -n /tmp/nightly.lock env OMP_NUM_THREADS=1 nice -n 10 ./venv/bin/python jobs/nightly.py --dry-run >> logs/nightly.log 2>&1
+*/15 9-16 * * 1-5 /srv/sched/ops/feed.sh > /dev/null 2>&1
+30 6 * * * cd /srv/sched && python3 /opt/elsewhere/tool.py

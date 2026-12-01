@@ -1,0 +1,51 @@
+{
+  "name": "@benallott/vibegraph",
+  "version": "0.59.0",
+  "description": "VibeGraph: the visualisation (vibegraph view) and the commands that crystallise what VibeGraph derives from a codebase (thread contracts, stack facts, a dependency-ordered plan) and what its operators stated (constraints with their reasons, stack policies) into files a plain Claude reads before it edits, plus a checker that verifies the stated rules against the code. Zero tokens.",
+  "license": "Apache-2.0",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "vibegraph": "dist/cli.mjs",
+    "vgk": "dist/cli.mjs",
+    "vibegraph-knowledge": "dist/cli.mjs"
+  },
+  "scripts": {
+    "prepublishOnly": "node prepublish.mjs"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "vendor/",
+    "requirements.txt",
+    "README.md",
+    "INSTALL.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BjaminA/vibegraph.git",
+    "directory": "packages/knowledge"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "codebase",
+    "constraints",
+    "static-analysis",
+    "ir",
+    "agent-context"
+  ],
+  "dependencies": {
+    "web-tree-sitter": "^0.26.13"
+  },
+  "author": "Ben Allott"
+}

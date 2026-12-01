@@ -1,0 +1,19 @@
+{
+  "name": "commerce",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "The commerce services: billing, accounts and shipping, with the core they share.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "billing": "tsx packages/billing/src/main.ts",
+    "accounts": "tsx packages/accounts/src/main.ts",
+    "shipping": "tsx packages/shipping/src/main.ts",
+    "test": "tsx --test \"packages/**/*.test.ts\""
+  }
+}

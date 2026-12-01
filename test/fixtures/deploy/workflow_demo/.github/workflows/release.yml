@@ -1,0 +1,43 @@
+name: release
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -eu
+          npm ci
+          npm run build -- --sha "${{ github.sha }}"
+          curl -fsS https://status.example.test/ping
+      - name: Release
+        run: ./scripts/release.sh "${{ github.ref_name }}"
+      - name: Notes
+        run: |
+          notes() {
+            echo "notes for $1"
+          }
+          notes v1
+  windows:
+    runs-on: windows-latest
+    steps:
+      - run: Write-Output "hello"
+      - shell: bash
+        run: echo from bash
+  matrix:
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: ${{ matrix.cmd }} --check
+      - run: notes v2
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup
+      - name: Ship
+        uses: appleboy/ssh-action@v1
+        with:
+          host: deploy.example.test
+          script: |
+            cd /srv/app
+            ./scripts/release.sh "${{ github.ref_name }}"

@@ -1,0 +1,14 @@
+[
+  {
+    "role": "lead",
+    "level": 0
+  },
+  {
+    "role": "member",
+    "level": 1
+  },
+  {
+    "role": "guest",
+    "level": 2
+  }
+]

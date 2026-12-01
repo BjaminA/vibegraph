@@ -1,0 +1,349 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "push_context and pop_context are called only by Context.__enter__ and Context.__exit__. Everything else enters a context with `with ctx:` or ctx.scope(), so the thread-local stack and the context's depth count cannot drift apart.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 1",
+      "checks": [
+        {
+          "rule": "callers-only",
+          "target": "push_context",
+          "files": [
+            "src/click/core.py"
+          ]
+        },
+        {
+          "rule": "callers-only",
+          "target": "pop_context",
+          "files": [
+            "src/click/core.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "invariant",
+      "text": "sys.exit is called only by Command.main and Command._main_shell_completion. Everything else that wants to stop raises Exit or calls ctx.exit(), so close callbacks still run and standalone_mode=False keeps its meaning.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 2",
+      "checks": [
+        {
+          "rule": "callers-only",
+          "target": "sys.exit",
+          "files": [
+            "src/click/core.py",
+            "tests/",
+            "examples/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "invariant",
+      "text": "Only src/click/_compat.py, src/click/_termui_impl.py and src/click/utils.py may open a file directly (the open builtin, io.open, os.open, pathlib's read and write helpers). Every other module opens files through open_file or open_stream, so the handling of '-', encodings and errors stays in one place.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 3",
+      "checks": [
+        {
+          "rule": "callers-only",
+          "target": "io.open",
+          "files": [
+            "src/click/_compat.py",
+            "src/click/_termui_impl.py",
+            "src/click/utils.py",
+            "tests/",
+            "examples/"
+          ]
+        },
+        {
+          "rule": "callers-only",
+          "target": "os.open",
+          "files": [
+            "src/click/_compat.py",
+            "src/click/_termui_impl.py",
+            "src/click/utils.py",
+            "tests/",
+            "examples/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "kind": "invariant",
+      "text": "__click_params__ is written only by _param_memo in src/click/decorators.py, and deleted only by the command decorator. Nothing else sets it or appends to it.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 4"
+    },
+    {
+      "id": "c5",
+      "kind": "invariant",
+      "text": "Nothing in src/click calls input() directly, and getpass is imported only in hidden_prompt_func in src/click/termui.py. Prompts go through the module names visible_prompt_func and hidden_prompt_func, because that is what CliRunner replaces.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 5",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "getpass",
+          "files": [
+            "src/click/termui.py"
+          ],
+          "allowTests": true,
+          "scope": "function"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "kind": "invariant",
+      "text": "src/click/_termui_impl.py is imported only from src/click/termui.py, and only inside a function (a TYPE_CHECKING block excepted). It holds the rarely used terminal code and stays out of `import click`.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 6",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "_termui_impl",
+          "files": [
+            "src/click/termui.py",
+            "src/click/_termui_impl.py"
+          ],
+          "allowTests": true,
+          "scope": "function"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "kind": "invariant",
+      "text": "The environment is read on a parameter's behalf only inside Parameter.resolve_envvar_value and Option.resolve_envvar_value, and Command._main_shell_completion reads its own completion variable. No other function in src/click/core.py reads os.environ, and no helper those methods call reads a parameter's variables for them.",
+      "scope": {
+        "files": [
+          "src/click/core.py"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 7"
+    },
+    {
+      "id": "c8",
+      "kind": "invariant",
+      "text": "subprocess is imported only in src/click/_termui_impl.py and src/click/shell_completion.py, and only inside a function. The pager, the editor, the URL opener and the bash version check are the only things in Click that start a process.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 8",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "subprocess",
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/shell_completion.py"
+          ],
+          "allowTests": true
+        },
+        {
+          "rule": "role-only",
+          "role": "process",
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/shell_completion.py",
+            "tests/",
+            "examples/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "kind": "invariant",
+      "text": "Only src/click/shell_completion.py, src/click/_termui_impl.py and src/click/testing.py may import shlex. Its parser raises a bare ValueError on an unfinished token. Those three files either catch that or take a developer's string; anything a person typed goes through split_arg_string in shell_completion.py, which keeps the partial token instead of raising.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d2 rule 1",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "shlex",
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/_termui_impl.py",
+            "src/click/testing.py"
+          ],
+          "allowTests": true
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "kind": "invariant",
+      "text": "No call in src/click starts a process through a shell: no shell=True, no os.system, no os.popen. A command is always an argument list.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 9",
+      "checks": [
+        {
+          "rule": "callers-only",
+          "target": "os.system",
+          "files": [
+            "tests/",
+            "examples/"
+          ]
+        },
+        {
+          "rule": "callers-only",
+          "target": "os.popen",
+          "files": [
+            "tests/",
+            "examples/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "kind": "invariant",
+      "text": "COMP_WORDS and COMP_CWORD are read only in the get_completion_args methods in src/click/shell_completion.py.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 10"
+    },
+    {
+      "id": "c12",
+      "kind": "invariant",
+      "text": "With ctx.resilient_parsing set, resolving a parameter's value must never raise: code on that path that can fail checks ctx.resilient_parsing first and leaves the value unset instead. Completion builds contexts this way on every Tab press, and one bad setting must not print a traceback into a person's shell.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 11"
+    },
+    {
+      "id": "c13",
+      "kind": "invariant",
+      "text": "textwrap is imported only in src/click/_textwrap.py and src/click/utils.py. Help text is wrapped by _textwrap.TextWrapper, which measures visible width.",
+      "scope": {
+        "files": [
+          "src/click/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 12",
+      "checks": [
+        {
+          "rule": "import-only",
+          "tool": "textwrap",
+          "files": [
+            "src/click/_textwrap.py",
+            "src/click/utils.py"
+          ],
+          "allowTests": true
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "kind": "invariant",
+      "text": "HelpFormatter.buffer is appended to only by HelpFormatter.write and assigned only in HelpFormatter.__init__. Every other formatter method writes through self.write.",
+      "scope": {
+        "files": [
+          "src/click/formatting.py"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 13"
+    },
+    {
+      "id": "c15",
+      "kind": "invariant",
+      "text": "In src/click/types.py, BadParameter is raised only by ParamType.fail. A convert method reports bad input by calling self.fail(message, param, ctx).",
+      "scope": {
+        "files": [
+          "src/click/types.py"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 14"
+    },
+    {
+      "id": "c16",
+      "kind": "invariant",
+      "text": "In src/click/types.py, a function that calls open_stream registers the result with ctx.call_on_close after it, so a file a parameter opened is closed or flushed when the context ends.",
+      "scope": {
+        "files": [
+          "src/click/types.py"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-05T00:00:00.000Z",
+      "note": "translated from d3 rule 15"
+    }
+  ]
+}

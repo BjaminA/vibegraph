@@ -1,0 +1,15 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: example.invalid
+          script: |
+            cd /srv/app/web
+            pm2 startOrReload ecosystem.config.js --only web
+            pm2 start ecosystem.jobs.config.js --only jobs-watch

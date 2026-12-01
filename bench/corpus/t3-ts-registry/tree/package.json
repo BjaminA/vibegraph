@@ -1,0 +1,19 @@
+{
+  "name": "toolbox",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Command-line tools for running the service: core, admin and ops.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "core": "tsx packages/core/src/bin.ts",
+    "admin": "tsx packages/admin/src/bin.ts",
+    "ops": "tsx packages/ops/src/bin.ts",
+    "test": "tsx --test packages/*/src/*/*.test.ts"
+  }
+}

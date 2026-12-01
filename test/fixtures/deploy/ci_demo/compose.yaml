@@ -1,0 +1,22 @@
+x-base: &base
+  image: node:20
+  networks: [front]
+  environment:
+    LOG_LEVEL: info
+
+services:
+  web:
+    <<: *base
+    ports: ["80:3000"]
+    command: ["node", "server.js"]
+    environment:
+      - DATABASE_URL=postgres://db:5432/app
+      - SESSION_SECRET
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    ports:
+      - target: 5432
+        published: 15432

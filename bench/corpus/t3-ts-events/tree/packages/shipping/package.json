@@ -1,0 +1,7 @@
+{
+  "name": "@commerce/shipping",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Rate quotes and shipments."
+}

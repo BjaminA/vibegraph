@@ -1,0 +1,463 @@
+diff --git a/docs/guardrails.md b/docs/guardrails.md
+index 5ae8485628901318faf24305836d7c372519106d..a2761ee9086053f6f28c3b7938032a553ebe6653 100644
+--- a/docs/guardrails.md
++++ b/docs/guardrails.md
+@@ -53,7 +53,7 @@ Output guardrails run in 3 steps:
+ 
+ An output tripwire and an exception raised by the guardrail function have different session behavior. A tripwire rejects the candidate final output. When a tripwire fires, the runner asks the configured session to persist already-completed tool call and tool output items, together with any reasoning context required to replay those calls, while excluding the rejected candidate final output. The runner applies this tripwire rule to both streaming and non-streaming runs. When the guardrail function raises an exception instead of returning a tripwire result, the runner treats the verdict as unknown and asks the configured session to persist the completed final-turn items before surfacing the guardrail exception. If that session write also fails, the session write error takes precedence. Streaming runs use the same persistence ordering as non-streaming runs and raise the terminal exception from `stream_events()`. An immediate [`RunResultStreaming.cancel()`][agents.result.RunResultStreaming.cancel] call while the output guardrail is running cancels the in-flight guardrail and does not start a final-turn session write.
+ 
+-Terminal function-tool output needs additional handling because the tool has already run before the agent-level output guardrail checks the value. When [`Agent.tool_use_behavior`][agents.agent.Agent.tool_use_behavior] makes that tool result the final output and an output tripwire rejects it, the SDK retains a replay-valid function call/output pair only when it can rebuild the pair from validated fields. The retained `function_call_output` payload is replaced with the fixed text `"Output withheld by an output guardrail."`; the original tool-output payload is not retained in the session, `RunState`, streamed result state, or sandbox memory input. The SDK does retain validated function-call metadata required for replay, including the function arguments, so that metadata can contain data that also appeared in the rejected output. Current-response [`OutputGuardrailResult`][agents.guardrail.OutputGuardrailResult] objects also replace `agent_output` with the fixed text and clear `output_info`. Current-response [`ToolOutputGuardrailResult`][agents.tool_guardrails.ToolOutputGuardrailResult] objects preserve the allow/reject behavior type but replace payload-bearing `output_info` and rejection messages with the same text. Earlier accepted turns and guardrail results remain unchanged. If the response contains reasoning or another shape that the SDK cannot sanitize safely, the SDK discards the complete current-response suffix instead of retaining the rejected output payload. A guardrail function that raises an exception has not returned a rejection verdict, so the completed terminal-tool turn follows the exception persistence behavior described above.
++Terminal function-tool output needs additional handling because the tool has already run before the agent-level output guardrail checks the value. When [`Agent.tool_use_behavior`][agents.agent.Agent.tool_use_behavior] makes that tool result the final output and an output tripwire rejects it, the SDK retains a replay-valid function call/output pair only when it can rebuild the pair from validated fields. The retained `function_call_output` payload is replaced with the text `"Output withheld by an output guardrail."`, or the text chosen with [`RunConfig.output_guardrail_blocked_message`][agents.run.RunConfig.output_guardrail_blocked_message]; the original tool-output payload is not retained in the session, `RunState`, streamed result state, or sandbox memory input. The SDK does retain validated function-call metadata required for replay, including the function arguments, so that metadata can contain data that also appeared in the rejected output. Current-response [`OutputGuardrailResult`][agents.guardrail.OutputGuardrailResult] objects also replace `agent_output` with the fixed text and clear `output_info`. Current-response [`ToolOutputGuardrailResult`][agents.tool_guardrails.ToolOutputGuardrailResult] objects preserve the allow/reject behavior type but replace payload-bearing `output_info` and rejection messages with the same text. Earlier accepted turns and guardrail results remain unchanged. If the response contains reasoning or another shape that the SDK cannot sanitize safely, the SDK discards the complete current-response suffix instead of retaining the rejected output payload. A guardrail function that raises an exception has not returned a rejection verdict, so the completed terminal-tool turn follows the exception persistence behavior described above.
+ 
+ ## Tool guardrails
+ 
+diff --git a/docs/running_agents.md b/docs/running_agents.md
+index 273e0617bbc2b41a68aa59f0aa9ca6d21d5fc0db..4d00cc0bf34feba1946d08d5c955f88e56069364 100644
+--- a/docs/running_agents.md
++++ b/docs/running_agents.md
+@@ -160,6 +160,7 @@ Use `RunConfig` to override behavior for a single run without changing each agen
+ -   [`tool_not_found_behavior`][agents.run.RunConfig.tool_not_found_behavior]: Configure how the runner handles model-emitted function tool calls whose tool name does not match any function tool available to the current agent. The default raises `ModelBehaviorError`; opt in to return a model-visible error output instead.
+ -   [`tool_name_collision_policy`][agents.run.RunConfig.tool_name_collision_policy]: Configure how the runner handles unnamespaced function-tool and handoff names that collide. The default, `"warn"`, logs an actionable warning and exposes only the current dispatch winner; `"error"` raises `UserError` before the model is called. Strict validation for namespaced and deferred-loading tools is unchanged.
+ -   [`tool_error_formatter`][agents.run.RunConfig.tool_error_formatter]: Customize model-visible tool error messages, such as approval rejections and opt-in tool-not-found outputs.
++-   [`output_guardrail_blocked_message`][agents.run.RunConfig.output_guardrail_blocked_message]: Customize the placeholder kept for a terminal tool output that an output guardrail rejected.
+ 
+ Nested handoffs are available as an opt-in beta. Enable ordered transcript compaction by passing `RunConfig(nest_handoff_history=True)` or set `handoff(..., nest_handoff_history=True)` to turn it on for a specific handoff. The built-in mapper places generated assistant summary segments around lossless message items instead of collapsing the whole transcript into one message. If you prefer to keep the raw transcript (the default), leave the flag unset or provide a `handoff_input_filter` (or `handoff_history_mapper`) that forwards the conversation exactly as you need. To change the wrapper text used in generated summary segments without writing a custom mapper, call [`set_conversation_history_wrappers`][agents.handoffs.set_conversation_history_wrappers] (and [`reset_conversation_history_wrappers`][agents.handoffs.reset_conversation_history_wrappers] to restore the defaults).
+ 
+diff --git a/src/agents/run.py b/src/agents/run.py
+index 9d6621e66c704e120869a32267d3e9ccdd0dd1b3..bdd25feea812ebc48cec382b9c176849dcd709a1 100644
+--- a/src/agents/run.py
++++ b/src/agents/run.py
+@@ -82,12 +82,14 @@ from .run_internal.agent_runner_helpers import (
+ )
+ from .run_internal.approvals import approvals_from_step
+ from .run_internal.blocked_output import (
++    OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
+     _blocked_output_failure_items,
+     _BlockedOutputOwnerStarts,
+     _current_response_boundary,
+     _final_turn_items_for_persistence,
+     _has_output_guardrails,
+     _is_terminal_tool_output_response,
++    _resolve_output_guardrail_blocked_message,
+     _retained_items_for_blocked_response,
+     _sanitize_blocked_output_guardrail_results,
+     _should_defer_interrupted_session_items,
+@@ -1262,12 +1264,30 @@ class AgentRunner:
+                                         (),
+                                         blocked_output_owner_starts,
+                                     )
++                                    blocked_message = _resolve_output_guardrail_blocked_message(
++                                        exc,
++                                        agent=current_agent,
++                                        run_config=run_config,
++                                        context_wrapper=context_wrapper,
++                                    )
++                                    if blocked_message != OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT:
++                                        sanitized_results = (
++                                            _sanitize_blocked_output_guardrail_results(
++                                                sanitized_results,
++                                                exc,
++                                                blocked_message,
++                                            )
++                                        )
++                                        output_guardrail_results[output_guardrail_result_start:] = (
++                                            sanitized_results
++                                        )
+                                     retained_items = _retained_items_for_blocked_response(
+                                         turn_session_items,
+                                         turn_result.model_response,
+                                         run_state,
+                                         current_processed_response,
+                                         owner_starts=blocked_output_owner_starts,
++                                        blocked_message=blocked_message,
+                                     )
+                                     list.extend(session_items, retained_items)
+                                     try:
+@@ -1865,8 +1885,7 @@ class AgentRunner:
+                                 ):
+                                     raise
+                                 sanitized_results = _sanitize_blocked_output_guardrail_results(
+-                                    output_guardrail_results[output_guardrail_result_start:],
+-                                    exc,
++                                    output_guardrail_results[output_guardrail_result_start:], exc
+                                 )
+                                 output_guardrail_results[output_guardrail_result_start:] = (
+                                     sanitized_results
+@@ -1876,12 +1895,28 @@ class AgentRunner:
+                                     (),
+                                     blocked_output_owner_starts,
+                                 )
++                                blocked_message = _resolve_output_guardrail_blocked_message(
++                                    exc,
++                                    agent=current_agent,
++                                    run_config=run_config,
++                                    context_wrapper=context_wrapper,
++                                )
++                                if blocked_message != OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT:
++                                    sanitized_results = _sanitize_blocked_output_guardrail_results(
++                                        sanitized_results,
++                                        exc,
++                                        blocked_message,
++                                    )
++                                    output_guardrail_results[output_guardrail_result_start:] = (
++                                        sanitized_results
++                                    )
+                                 retained_items = _retained_items_for_blocked_response(
+                                     turn_session_items,
+                                     turn_result.model_response,
+                                     run_state,
+                                     turn_result.processed_response,
+                                     owner_starts=blocked_output_owner_starts,
++                                    blocked_message=blocked_message,
+                                 )
+                                 list.extend(session_items, retained_items)
+                                 try:
+diff --git a/src/agents/run_config.py b/src/agents/run_config.py
+index cf28ec5cf8f8f5624481ee4207eb69c42c628b34..f57d46c6f111e24d34ef38e06230b666bcc40643 100644
+--- a/src/agents/run_config.py
++++ b/src/agents/run_config.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import inspect
+ import os
+ from collections.abc import Callable
+ from dataclasses import dataclass, field
+@@ -104,6 +105,33 @@ class ToolErrorFormatterArgs(Generic[TContext]):
+ ToolErrorFormatter = Callable[[ToolErrorFormatterArgs[Any]], MaybeAwaitable[str | None]]
+ 
+ 
++@dataclass
++class OutputGuardrailBlockedMessageArgs(Generic[TContext]):
++    """Data passed to output guardrail blocked-message formatters."""
++
++    default_message: str
++    """The SDK default data-free placeholder."""
++
++    guardrail_name: str
++    """The name of the output guardrail that triggered the tripwire."""
++
++    agent: Agent[Any]
++    """The agent whose final output was rejected."""
++
++    run_context: RunContextWrapper[TContext]
++    """The active run context wrapper."""
++
++
++# Keep this formatter synchronous. It runs after a terminal tool output is rejected but before
++# every replay and persistence owner is rebuilt with the data-free replacement. Awaiting
++# application code at that boundary can leave the rejected output reachable through cancellation
++# traceback locals or partially sanitized state. Async support therefore requires a redesign of
++# the redaction boundary, not merely awaiting the formatter result here.
++OutputGuardrailBlockedMessageFormatter = Callable[
++    [OutputGuardrailBlockedMessageArgs[Any]], str | None
++]
++
++
+ @dataclass
+ class ToolExecutionConfig:
+     """Grouped SDK-side execution settings for local tool calls."""
+@@ -458,6 +486,15 @@ class RunConfig:
+     Existing strict validation for namespaced and deferred-loading tools is unchanged.
+     """
+ 
++    output_guardrail_blocked_message: str | OutputGuardrailBlockedMessageFormatter | None = None
++    """Customize the data-free placeholder retained for terminal tool output rejected by an
++    output guardrail.
++
++    Pass a non-empty string or a synchronous formatter that receives safe run metadata. Returning
++    ``None`` or an invalid value, or raising from the formatter, uses the SDK default. The rejected
++    output and guardrail ``output_info`` are never passed to the formatter.
++    """
++
+     if TYPE_CHECKING:
+ 
+         def __init__(
+@@ -486,11 +523,26 @@ class RunConfig:
+             tool_execution: ToolExecutionConfig | dict[str, Any] | None = None,
+             tool_not_found_behavior: ToolNotFoundBehavior = "raise_error",
+             tool_name_collision_policy: ToolNameCollisionPolicy = "warn",
++            output_guardrail_blocked_message: (
++                str | OutputGuardrailBlockedMessageFormatter | None
++            ) = None,
+         ) -> None: ...
+ 
+     def __post_init__(self) -> None:
+         if self.tool_name_collision_policy not in ("warn", "error"):
+             raise ValueError("tool_name_collision_policy must be either 'warn' or 'error'")
++        blocked_message = self.output_guardrail_blocked_message
++        if type(blocked_message) is str:
++            if not blocked_message:
++                raise ValueError("output_guardrail_blocked_message must be non-empty")
++        elif isinstance(blocked_message, str):
++            raise TypeError(
++                "output_guardrail_blocked_message must be a built-in string, callable, or None"
++            )
++        elif blocked_message is not None and not callable(blocked_message):
++            raise TypeError("output_guardrail_blocked_message must be a string, callable, or None")
++        elif inspect.iscoroutinefunction(blocked_message):
++            raise TypeError("output_guardrail_blocked_message formatter must be synchronous")
+         if self.model_settings is not None:
+             self.model_settings = _coerce_model_settings(
+                 self.model_settings,
+@@ -562,6 +614,8 @@ __all__ = [
+     "CallModelData",
+     "CallModelInputFilter",
+     "ModelInputData",
++    "OutputGuardrailBlockedMessageArgs",
++    "OutputGuardrailBlockedMessageFormatter",
+     "ReasoningItemIdPolicy",
+     "RunConfig",
+     "RunOptions",
+diff --git a/src/agents/run_internal/blocked_output.py b/src/agents/run_internal/blocked_output.py
+index bb1da4ffaa1bc265ba528f4c545e1e03664a313e..667871f331a196ba05b79633d38e3f278cd8a0d0 100644
+--- a/src/agents/run_internal/blocked_output.py
++++ b/src/agents/run_internal/blocked_output.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import dataclasses as _dc
++import inspect
+ from collections.abc import Sequence
+ from typing import Any, TypeVar, cast
+ 
+@@ -22,7 +23,12 @@ from ..guardrail import GuardrailFunctionOutput, OutputGuardrailResult
+ from ..items import ModelResponse, RunItem, ToolCallItem, ToolCallOutputItem
+ from ..memory import Session
+ from ..result import RunResultStreaming
+-from ..run_config import RunConfig
++from ..run_config import (
++    OutputGuardrailBlockedMessageArgs,
++    OutputGuardrailBlockedMessageFormatter,
++    RunConfig,
++)
++from ..run_context import RunContextWrapper
+ from ..run_state import RunState
+ from ..tool_guardrails import (
+     ToolGuardrailFunctionOutput,
+@@ -158,6 +164,7 @@ _SIDE_EFFECT_ITEM_TYPES = frozenset({"tool_call_item", "tool_call_output_item"})
+ def _sanitize_blocked_output_guardrail_results(
+     results: Sequence[OutputGuardrailResult],
+     tripwire: OutputGuardrailTripwireTriggered,
++    blocked_message: str = OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
+ ) -> list[OutputGuardrailResult]:
+     """Build data-free guardrail results and detach the tripwire from raw output."""
+     sanitized_by_id: dict[int, OutputGuardrailResult] = {}
+@@ -168,7 +175,7 @@ def _sanitize_blocked_output_guardrail_results(
+             return existing
+         sanitized = OutputGuardrailResult(
+             guardrail=result.guardrail,
+-            agent_output=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
++            agent_output=blocked_message,
+             agent=result.agent,
+             output=GuardrailFunctionOutput(
+                 output_info=None,
+@@ -185,6 +192,44 @@ def _sanitize_blocked_output_guardrail_results(
+     return sanitized_results
+ 
+ 
++def _resolve_output_guardrail_blocked_message(
++    tripwire: OutputGuardrailTripwireTriggered,
++    *,
++    agent: Agent[Any],
++    run_config: RunConfig,
++    context_wrapper: RunContextWrapper[Any],
++) -> str:
++    """Resolve a custom placeholder without suspending the redaction pipeline."""
++    blocked_message = OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT
++    configured = run_config.output_guardrail_blocked_message
++    if configured is None:
++        return blocked_message
++    if type(configured) is str:
++        resolved: Any = configured
++    else:
++        try:
++            formatter = cast(OutputGuardrailBlockedMessageFormatter, configured)
++            resolved = formatter(
++                OutputGuardrailBlockedMessageArgs(
++                    default_message=blocked_message,
++                    guardrail_name=tripwire.guardrail_result.guardrail.get_name(),
++                    agent=agent,
++                    run_context=context_wrapper,
++                )
++            )
++        except BaseException:
++            return blocked_message
++    if inspect.iscoroutine(resolved):
++        try:
++            resolved.close()
++        except BaseException:
++            pass
++        return blocked_message
++    if type(resolved) is not str or not resolved:
++        return blocked_message
++    return resolved
++
++
+ @_dc.dataclass(frozen=True)
+ class _CurrentResponseBoundary:
+     """A current-response suffix proven only by lifecycle position or object identity."""
+@@ -419,6 +464,7 @@ def _is_terminal_tool_output_response(
+ def _prepare_blocked_output_snapshot(
+     boundary: _CurrentResponseBoundary,
+     model_response: ModelResponse | None,
++    blocked_message: str,
+ ) -> _BlockedOutputSnapshot:
+     """Build an allowlist-only function call/output snapshot before changing live state."""
+     current_items = list(boundary.items)
+@@ -448,6 +494,7 @@ def _prepare_blocked_output_snapshot(
+             )
+         elif isinstance(item, ToolCallOutputItem):
+             payload = blocked_function_output_payload(item.raw_item)
++            payload["output"] = blocked_message
+             call_id = cast(str, payload["call_id"])
+             if call_id in outputs_by_id:
+                 raise AgentsException("Cannot sanitize duplicate function outputs.")
+@@ -455,7 +502,7 @@ def _prepare_blocked_output_snapshot(
+             replacements[index] = ToolCallOutputItem(
+                 agent=item.agent,
+                 raw_item=cast(Any, payload),
+-                output=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
++                output=blocked_message,
+                 tool_origin=item.tool_origin,
+                 custom_data=None,
+             )
+@@ -640,6 +687,7 @@ def _sever_blocked_output_replay_graph(cleanup_plan: _BlockedOutputOwnerPlan) ->
+ 
+ def _data_free_tool_output_guardrail_results(
+     results: Sequence[ToolOutputGuardrailResult],
++    blocked_message: str,
+ ) -> tuple[ToolOutputGuardrailResult, ...]:
+     """Rebuild current-turn tool guardrail results without retaining caller output data."""
+     replacements: list[ToolOutputGuardrailResult] = []
+@@ -656,16 +704,16 @@ def _data_free_tool_output_guardrail_results(
+                 return ()
+             if str.__eq__(behavior_type, "allow") is True:
+                 sanitized_output = ToolGuardrailFunctionOutput.allow(
+-                    output_info=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
++                    output_info=blocked_message,
+                 )
+             elif str.__eq__(behavior_type, "reject_content") is True:
+                 sanitized_output = ToolGuardrailFunctionOutput.reject_content(
+-                    message=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
+-                    output_info=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
++                    message=blocked_message,
++                    output_info=blocked_message,
+                 )
+             elif str.__eq__(behavior_type, "raise_exception") is True:
+                 sanitized_output = ToolGuardrailFunctionOutput.raise_exception(
+-                    output_info=OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
++                    output_info=blocked_message,
+                 )
+             else:
+                 return ()
+@@ -688,6 +736,7 @@ def _prepare_blocked_output_owner_plan(
+     streamed_result: RunResultStreaming | None,
+     prefixes: _BlockedOutputOwnerPrefixes,
+     cleanup_plan: _BlockedOutputOwnerPlan,
++    blocked_message: str,
+ ) -> _BlockedOutputOwnerPlan:
+     """Build every owner replacement before applying any of them."""
+     safe_items = list(snapshot.items) if snapshot is not None else []
+@@ -706,7 +755,10 @@ def _prepare_blocked_output_owner_plan(
+         )
+     else:
+         current_results = []
+-    safe_tool_output_guardrail_results = _data_free_tool_output_guardrail_results(current_results)
++    safe_tool_output_guardrail_results = _data_free_tool_output_guardrail_results(
++        current_results,
++        blocked_message,
++    )
+     if streamed_result is not None:
+         public_safe_results = [
+             *prefixes.streamed_tool_output_guardrail_results,
+@@ -793,6 +845,7 @@ def _retained_items_for_blocked_response(
+     processed_response: ProcessedResponse | None = None,
+     streamed_result: RunResultStreaming | None = None,
+     owner_starts: _BlockedOutputOwnerStarts | None = None,
++    blocked_message: str = OUTPUT_GUARDRAIL_BLOCKED_TOOL_OUTPUT,
+ ) -> list[RunItem]:
+     """Return a complete data-free response or discard the entire unsupported suffix."""
+     boundary = _current_response_boundary(items, processed_response, run_state)
+@@ -805,7 +858,11 @@ def _retained_items_for_blocked_response(
+     snapshot: _BlockedOutputSnapshot | None = None
+     try:
+         if boundary.proven:
+-            snapshot = _prepare_blocked_output_snapshot(boundary, model_response)
++            snapshot = _prepare_blocked_output_snapshot(
++                boundary,
++                model_response,
++                blocked_message,
++            )
+     except Exception:
+         snapshot = None
+     except BaseException:
+@@ -820,6 +877,7 @@ def _retained_items_for_blocked_response(
+             streamed_result,
+             prefixes,
+             cleanup_plan,
++            blocked_message,
+         )
+         _apply_blocked_output_owner_plan(owner_plan)
+     except Exception as error:
+diff --git a/tests/test_run_config.py b/tests/test_run_config.py
+index 8c88046af5092550bc499f4c0e616791be972fd4..da01533c15c3922ffb05fb99b2b3432bc769a04b 100644
+--- a/tests/test_run_config.py
++++ b/tests/test_run_config.py
+@@ -17,7 +17,11 @@ from agents import (
+ from agents.model_settings import ModelSettings
+ from agents.models.interface import Model, ModelProvider
+ from agents.run import __all__ as run_exports
+-from agents.run_config import SandboxConcurrencyLimits, SandboxRunConfig
++from agents.run_config import (
++    OutputGuardrailBlockedMessageArgs,
++    SandboxConcurrencyLimits,
++    SandboxRunConfig,
++)
+ from agents.sandbox.manifest import Manifest
+ from agents.sandbox.snapshot import NoopSnapshotSpec
+ from agents.testing import ScriptedModel
+@@ -98,6 +102,43 @@ def test_run_config_preserves_typed_configuration_instances() -> None:
+     assert config.session_settings is session_settings
+ 
+ 
++def test_run_config_accepts_output_guardrail_blocked_message_customizers() -> None:
++    def formatter(_args: OutputGuardrailBlockedMessageArgs[Any]) -> str:
++        return "custom"
++
++    assert RunConfig(
++        output_guardrail_blocked_message="custom"
++    ).output_guardrail_blocked_message == ("custom")
++    assert RunConfig(
++        output_guardrail_blocked_message=formatter
++    ).output_guardrail_blocked_message is (formatter)
++
++
++def test_run_config_rejects_async_output_guardrail_blocked_message_formatter() -> None:
++    async def formatter(_args: OutputGuardrailBlockedMessageArgs[Any]) -> str:
++        return "custom"
++
++    with pytest.raises(
++        TypeError,
++        match="output_guardrail_blocked_message formatter must be synchronous",
++    ):
++        RunConfig(output_guardrail_blocked_message=cast(Any, formatter))
++
++
++class _BlockedMessageStringSubclass(str):
++    def __len__(self) -> int:
++        raise RuntimeError("string-subclass-hook")
++
++
++@pytest.mark.parametrize("value", ["", 123, _BlockedMessageStringSubclass("custom")])
++def test_run_config_rejects_invalid_output_guardrail_blocked_message(value: object) -> None:
++    with pytest.raises(
++        (TypeError, ValueError),
++        match="output_guardrail_blocked_message",
++    ):
++        RunConfig(output_guardrail_blocked_message=cast(Any, value))
++
++
+ def test_run_config_rejects_untrusted_manifest_path_grants() -> None:
+     with pytest.raises(
+         TypeError,

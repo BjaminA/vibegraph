@@ -1,0 +1,47 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+env:
+  REGION: eu-west-2
+defaults:
+  run:
+    shell: bash
+    working-directory: app
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          API_URL: https://api.example.test
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+        run: |
+          npm ci
+          # git diff --exit-code -- docs
+          npm run build
+          git diff --exit-code -- dist
+      - name: Note
+        working-directory: tools
+        run: >-
+          echo built
+          for $REGION
+      - run: echo "PORT=8080" >> "$GITHUB_ENV"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ship over ssh
+        uses: appleboy/ssh-action@v1
+        with:
+          host: deploy.example.test
+          envs: API_URL,RELEASE_TAG
+          script: |
+            export RELEASE_TAG=v1
+            docker run -e API_URL app:latest
+  shared:
+    uses: acme/workflows/.github/workflows/lint.yml@main

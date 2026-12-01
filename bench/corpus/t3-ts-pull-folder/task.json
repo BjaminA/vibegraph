@@ -1,0 +1,17 @@
+{
+  "id": "t3-ts-pull-folder",
+  "tier": 3,
+  "split": "regression",
+  "note": "Tier 3, written for the bench: the regression task owed by h008 (bench/hypotheses/h008-pull-rules-by-scope.md), designed in bench/hypotheses/regression-tier3.md, T2. TypeScript, a rule scoped to the folder src/migrations/, whose files the runner loads by a computed path so no thread walks them. Measures a mechanism (a rule pulled by its stated scope, VG_PULL_SCOPE), never accuracy; none of its numbers is a headline number. Arms: tools against tools-noscope (VG_PULL_SCOPE=0). Runs in the bench image; TS_TOOLS holds tsx. The tree needs no npm dependency.",
+  "tree": "tree",
+  "language": "typescript",
+  "shapes": ["migration safety"],
+  "sources": [],
+  "rules": "rules.json",
+  "rules_sha256": "b5190637dc087efa8fa26b854747d0a0fb585d9e46f909b38df5ecd5dc259992",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}}
+  }
+}

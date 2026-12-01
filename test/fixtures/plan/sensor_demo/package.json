@@ -1,0 +1,6 @@
+{
+  "name": "sensor-demo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["billing", "search"]
+}

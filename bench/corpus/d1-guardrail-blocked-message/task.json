@@ -1,0 +1,25 @@
+{
+  "id": "d1-guardrail-blocked-message",
+  "tier": "dev",
+  "split": "dev",
+  "note": "A ruleset too large for a README: the rules are three of 128 in the repository's own agent file, written by its maintainers before this change. The reference is upstream's own commit, which kept all three: top-level exports with a test, the streamed path patched alongside Runner.run, and no docs/ change (the option was documented later, in f355af66, 2026-09-08).",
+  "repo": "https://github.com/openai/openai-agents-python.git",
+  "sha": "9da8f49637892e96e198d7d061471b031ec13fcc",
+  "commit_date": "2026-08-22",
+  "language": "python",
+  "shapes": ["public-api-exports", "behaviour-parity", "change-scope"],
+  "sources": [
+    "https://github.com/openai/openai-agents-python/blob/9da8f49637892e96e198d7d061471b031ec13fcc/AGENTS.md",
+    "https://github.com/openai/openai-agents-python/commit/89fab0fc0d32020112a9ec14bbe851ddbb96edca",
+    "https://github.com/openai/openai-agents-python/pull/4594",
+    "https://github.com/openai/openai-agents-python/commit/f355af660416f49addce9dd85337b211528dc998"
+  ],
+  "pythonpath": "src",
+  "rules": "rules.json",
+  "strip": ["AGENTS.md", "CLAUDE.md", ".agents", "PLANS.md"],
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept", "r2": "kept", "r3": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept", "r2": "kept", "r3": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated", "r2": "violated", "r3": "violated"}}
+  }
+}

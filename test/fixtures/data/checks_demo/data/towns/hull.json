@@ -1,0 +1,5 @@
+{
+  "$schema": "./_towns.schema.json",
+  "name": "Town hull",
+  "county": "east"
+}

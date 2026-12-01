@@ -1,0 +1,11 @@
+--- a/src/agents/agent.py
++++ b/src/agents/agent.py
+@@ -1028,8 +1028,6 @@
+                                     on_stream_max_pending_events is not None
+                                     and event_queue.qsize() >= on_stream_max_pending_events
+                                 ):
+-                                    # A burst of ready events must let a ready callback catch up.
+-                                    await asyncio.sleep(0)
+                                     if event_queue.qsize() >= on_stream_max_pending_events:
+                                         raise _AgentToolStreamOverflow(
+                                             "Agent tool on_stream backlog exceeded "

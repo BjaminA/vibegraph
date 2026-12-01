@@ -1,0 +1,7 @@
+[Unit]
+Description=app
+
+[Service]
+ExecStartPre=-/usr/bin/mkdir -p /var/lib/app
+ExecStart=/usr/bin/node /srv/app/dist/server.js
+Restart=always

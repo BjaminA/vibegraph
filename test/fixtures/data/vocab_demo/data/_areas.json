@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "tree": [
+    {
+      "id": "build",
+      "label": "Building things",
+      "aliases": [
+        "make"
+      ],
+      "children": [
+        {
+          "id": "wood",
+          "label": "Woodwork",
+          "aliases": [
+            "joinery"
+          ],
+          "children": []
+        },
+        {
+          "id": "metal",
+          "label": "Metalwork",
+          "aliases": [
+            "welding",
+            "smithing"
+          ],
+          "children": [
+            {
+              "id": "steel",
+              "label": "Steel",
+              "aliases": [
+                "mild steel"
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grow",
+      "label": "Growing things",
+      "aliases": [
+        "garden"
+      ],
+      "children": [
+        {
+          "id": "veg",
+          "label": "Vegetables",
+          "aliases": [
+            "crops"
+          ],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "projections": {
+    "courses.subject": {
+      "carpentry": "wood",
+      "forge": "metal",
+      "allotment": "veg"
+    },
+    "shops.kind": {
+      "timber": "wood",
+      "steelyard": "steel",
+      "nursery": "grow"
+    }
+  },
+  "levels": {
+    "1": "Entry level",
+    "2": "Some practice",
+    "3": "Working knowledge",
+    "4": "Skilled",
+    "5": "Expert"
+  }
+}

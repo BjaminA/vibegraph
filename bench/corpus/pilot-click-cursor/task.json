@@ -1,0 +1,18 @@
+{
+  "id": "pilot-click-cursor",
+  "tier": "pilot",
+  "split": "pilot",
+  "note": "Pilot only: built to measure cost, throughput and truncation. Its rule was written for the harness, not taken from a human source, so it never appears in any result.",
+  "repo": "https://github.com/pallets/click.git",
+  "sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+  "commit_date": "2026-10-04",
+  "language": "python",
+  "shapes": ["imports"],
+  "pythonpath": "src",
+  "rules": "rules.json",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}, "vibegraph": {"r1": "pass"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}, "vibegraph": {"r1": "pass"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}, "vibegraph": {"r1": "violated"}}
+  }
+}

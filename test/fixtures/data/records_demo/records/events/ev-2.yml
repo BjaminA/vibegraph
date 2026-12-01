@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../schema/event.schema.json
+org: globex
+level: warn
+note: Event 2 private text

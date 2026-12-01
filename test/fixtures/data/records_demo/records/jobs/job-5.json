@@ -1,0 +1,9 @@
+{
+  "id": "job-5",
+  "employer": {
+    "type": "orgs",
+    "ref": "hooli"
+  },
+  "status": "open",
+  "posted": "2026-01-02"
+}

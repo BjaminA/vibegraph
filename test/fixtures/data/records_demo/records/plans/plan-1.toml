@@ -1,0 +1,4 @@
+owner = "acme"
+start = 2026-01-01
+seats = 2
+summary = "Plan 1 private text"

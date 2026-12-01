@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibegraph.dev/schemas/quality/check_grammar.json",
+  "title": "VibeGraph quality layer: the check grammar",
+  "description": "The verbs a checkable half may use: the M-GRAMMAR verbs in constraint_grammar.ts (callers-only, import-only, calls-through, and payload-keys, added 2026-09-28 in src/server/payload_check.ts) and the five Run 1 forced into existence (guards, not-in-loop, handles-failure, annotated, co-changes; reviews/quality-layer/RUN1.md section 3), and the later ones (layer to generated-by, claim). test:quality-schemas holds CheckRule to the code's own lists. Operand shapes only. Decision procedures are specified in RUN1.md and implemented in Run 3. A malformed check is refused at the boundary, never coerced (constraint_store.ts precedent).",
+  "$defs": {
+    "CheckRule": {
+      "enum": ["callers-only", "import-only", "calls-through", "payload-keys", "layer", "single-writer", "always-with", "id-scheme", "writer-subset", "no-write", "guards", "not-in-loop", "handles-failure", "annotated", "co-changes", "writers-only", "runs-through", "broker-allows", "precedes", "command", "role-only", "env-declared", "append-only", "generated-by", "schema-conforms", "refs-resolve", "unique", "field-writers", "claim"]
+    },
+    "StackRole": {
+      "description": "Mirrors STACK_ROLES in src/shared/stack_taxonomy.ts.",
+      "enum": ["web-framework", "frontend", "http-client", "model-api", "agent-protocol", "platform", "db", "cache", "queue", "device", "tensor", "ml", "scientific", "data", "cloud", "infra", "process", "remote", "test", "build", "utility", "runtime", "unknown"]
+    },
+    "NonEmptyStrings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "CallersOnly": {
+      "type": "object",
+      "required": ["rule", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "callers-only" },
+        "target": { "type": "string", "minLength": 1 },
+        "files": { "$ref": "#/$defs/NonEmptyStrings" },
+        "functions": { "$ref": "#/$defs/NonEmptyStrings" },
+        "allowTests": { "type": "boolean", "description": "2026-10-01: every test file is also an allowed place (src/shared/path_match.ts isTestFile). A files entry may be a folder (trailing /) or a glob." }
+      },
+      "anyOf": [{ "required": ["files"] }, { "required": ["functions"] }, { "required": ["allowTests"] }]
+    },
+    "ImportOnly": {
+      "type": "object",
+      "required": ["rule", "tool", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "import-only" },
+        "tool": { "type": "string", "minLength": 1 },
+        "files": { "$ref": "#/$defs/NonEmptyStrings" },
+        "allowTests": { "type": "boolean", "description": "2026-10-01: every test file may import it too. A files entry may be a folder (trailing /) or a glob." },
+        "runsIn": { "enum": ["browser", "server"], "description": "2026-10-28: only importers that run there are held to the list (runs_in.ts)." },
+        "scope": { "const": "function", "description": "2026-10-30: imported only inside functions: a module-level import is an offender." },
+        "symbols": { "$ref": "#/$defs/NonEmptyStrings", "description": "2026-11-03: only files importing one of these names from the tool are held to the list; a file binding the whole module may use them, so it is unverifiable, never a pass (import_only.ts)." }
+      }
+    },
+    "CallsThrough": {
+      "type": "object",
+      "required": ["rule", "target", "through"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "calls-through" },
+        "target": { "type": "string", "minLength": 1 },
+        "through": { "type": "string", "minLength": 1 }
+      }
+    },
+    "PayloadKeys": {
+      "description": "Every call to target spells the required key paths and none of the forbidden ones, read from the literal arguments at each call site (the IR node's argKeys). A path is `key` or `key.inner`. A key hidden by a spread, a computed key or a non-literal value makes that site unverifiable, never violated. Values are never read.",
+      "type": "object",
+      "required": ["rule", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "payload-keys" },
+        "target": { "type": "string", "minLength": 1 },
+        "require": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[^\\s.]+(\\.[^\\s.]+)?$" } },
+        "forbid": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[^\\s.]+(\\.[^\\s.]+)?$" } }
+      },
+      "anyOf": [{ "required": ["require"] }, { "required": ["forbid"] }]
+    },
+    "Layer": {
+      "description": "2026-10-01 (src/server/arch_checks.ts): the files of a layer (folders with a trailing /, globs or files) may import only what mayImport names: project folders / globs, or package names (`@acme/*` a scope). Standard-library imports are allowed unless allowStdlib is false. Read from the project import graph; a dynamic import of a computed path is not seen. Advice until calibrated.",
+      "type": "object",
+      "required": ["rule", "files", "mayImport"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "layer" },
+        "files": { "$ref": "#/$defs/NonEmptyStrings" },
+        "mayImport": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "allowStdlib": { "type": "boolean" },
+        "siblings": { "type": "boolean", "description": "2026-10-30: false = a file of the layer may not import another of it." },
+        "allowTests": { "type": "boolean", "description": "2026-10-30: the layer's test files may import anything." }
+      }
+    },
+    "SingleWriter": {
+      "description": "2026-10-01 (src/server/arch_checks.ts): only these functions (by) or files may call the store's write functions for a zone / document family, read from each call's literal arguments. A write whose zone or family is computed, outside them, is unverifiable. Advice until calibrated.",
+      "type": "object",
+      "required": ["rule", "writes"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "single-writer" },
+        "writes": { "$ref": "#/$defs/NonEmptyStrings" },
+        "zone": { "type": "string", "minLength": 1 },
+        "families": { "$ref": "#/$defs/NonEmptyStrings" },
+        "by": { "$ref": "#/$defs/NonEmptyStrings" },
+        "files": { "$ref": "#/$defs/NonEmptyStrings" }
+      },
+      "allOf": [{ "anyOf": [{ "required": ["zone"] }, { "required": ["families"] }] }, { "anyOf": [{ "required": ["by"] }, { "required": ["files"] }] }]
+    },
+    "TopoSingleWriter": {
+      "description": "2026-10-02 (src/server/topology_checks.ts): the DECLARED-topology form of single-writer — zone is writable by exactly `writer` (a principal, or role:R = every principal holding R) per the project's topology generators. No `writes`. A stale topology is unverifiable, never a pass.",
+      "type": "object", "required": ["rule", "zone", "writer"], "additionalProperties": false,
+      "properties": { "rule": { "const": "single-writer" }, "zone": { "type": "string", "minLength": 1 }, "writer": { "type": "string", "minLength": 1 } }
+    },
+    "WriterSubset": {
+      "description": "2026-10-02: every principal the declared topology lets write `zone` holds one of `roles`.",
+      "type": "object", "required": ["rule", "zone", "roles"], "additionalProperties": false,
+      "properties": { "rule": { "const": "writer-subset" }, "zone": { "type": "string", "minLength": 1 }, "roles": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "NoWrite": {
+      "description": "2026-10-02: no declared grant lets `principal` write `zone` (directly or through a role it holds).",
+      "type": "object", "required": ["rule", "principal", "zone"], "additionalProperties": false,
+      "properties": { "rule": { "const": "no-write" }, "principal": { "type": "string", "minLength": 1 }, "zone": { "type": "string", "minLength": 1 } }
+    },
+    "AlwaysWith": {
+      "description": "2026-10-01: every path through function target also calls with: a call outside any branch or loop with no return before it (both arms of an if count). An exception thrown before it is not followed. Advice until calibrated.",
+      "type": "object",
+      "required": ["rule", "target", "with"],
+      "additionalProperties": false,
+      "properties": { "rule": { "const": "always-with" }, "target": { "type": "string", "minLength": 1 }, "with": { "type": "string", "minLength": 1 } }
+    },
+    "IdScheme": {
+      "description": "2026-10-01: ids for document family `family` come only from the producers: each write of the family passes a producer's result, directly or through a name bound from it in the same function. An id built inline from the family's name is a violation; an id from a parameter is unverifiable. Advice until calibrated.",
+      "type": "object",
+      "required": ["rule", "family", "producers", "writes"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "id-scheme" },
+        "family": { "type": "string", "minLength": 1 },
+        "producers": { "$ref": "#/$defs/NonEmptyStrings" },
+        "writes": { "$ref": "#/$defs/NonEmptyStrings" },
+        "idArg": { "type": "integer", "description": "0-based; a negative index is refused by the store (isAuthorityCheck)" }
+      }
+    },
+    "Guards": {
+      "description": "RUN1 3.1. Every call to target is governed by a call to guard: the guard sits in an if-test whose arm contains the target call, or precedes it in the same or an enclosing block with no return between. Stricter than calls-through, which stays for co-occurrence.",
+      "type": "object",
+      "required": ["rule", "target", "guard"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "guards" },
+        "target": { "type": "string", "minLength": 1 },
+        "guard": { "type": "string", "minLength": 1 }
+      }
+    },
+    "NotInLoop": {
+      "description": "RUN1 3.2. No call attributed to target (a name) or to a tool with role sits inside a loop container reached by the thread. At least one of target or role. except names project funnels whose bodies are judged on their own.",
+      "type": "object",
+      "required": ["rule"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "not-in-loop" },
+        "target": { "type": "string", "minLength": 1 },
+        "role": { "$ref": "#/$defs/StackRole" },
+        "except": { "$ref": "#/$defs/NonEmptyStrings" }
+      },
+      "anyOf": [{ "required": ["target"] }, { "required": ["role"] }]
+    },
+    "HandlesFailure": {
+      "description": "RUN1 3.3. Every except/catch arm reached by the thread contains a raise, a return, or a call attributed to the log role or a funnel wrapping it.",
+      "type": "object",
+      "required": ["rule", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "handles-failure" },
+        "scope": { "enum": ["thread", "files"], "description": "thread: the arms the thread reaches. files: every arm in the packet edit scope (or a whole tree for calibration)." }
+      }
+    },
+    "Annotated": {
+      "description": "RUN1 3.4. The named parameters carry a type. entry-point: the packet's entry function's parameters. dynamic-receivers: parameters whose receiver calls the thread reports dynamic.",
+      "type": "object",
+      "required": ["rule", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "annotated" },
+        "at": { "enum": ["entry-point", "dynamic-receivers"] }
+      }
+    },
+    "CoChanges": {
+      "description": "RUN1 3.5. If the run's combined delta changes `when`, it must also change `require`. Evaluated over server-collected deltas; a packet reviewed before the requiring packet ran is unverifiable (not-yet), never violated.",
+      "type": "object",
+      "required": ["rule", "when", "require"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "const": "co-changes" },
+        "when": { "$ref": "evidence.json#/$defs/FileOrNodeRef" },
+        "require": { "$ref": "evidence.json#/$defs/FileOrNodeRef" }
+      }
+    },
+    "WritersOnly": {
+      "description": "2026-10-28 (src/server/zone_rules.ts): only these files or functions write a data zone. Advice until calibrated.",
+      "type": "object", "required": ["rule", "zone"], "additionalProperties": false,
+      "properties": { "rule": { "const": "writers-only" }, "zone": { "type": "string", "minLength": 1 }, "files": { "$ref": "#/$defs/NonEmptyStrings" }, "functions": { "$ref": "#/$defs/NonEmptyStrings" }, "allowTests": { "type": "boolean" }, "runsIn": { "enum": ["browser", "server"] } }
+    },
+    "RunsThrough": {
+      "description": "2026-10-28 (src/server/runs_through.ts): the protected scripts run only through the dispatcher.",
+      "type": "object", "required": ["rule", "through"], "additionalProperties": false,
+      "properties": { "rule": { "const": "runs-through" }, "scripts": { "$ref": "#/$defs/NonEmptyStrings" }, "table": { "type": "object", "required": ["file", "name"], "properties": { "file": { "type": "string" }, "name": { "type": "string" } } }, "through": { "type": "string", "minLength": 1 }, "as": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "BrokerAllows": {
+      "description": "2026-11-02 (src/server/broker_allows.ts, M-BROKER): a platform service that starts the command a client hands it is handed only these names; read from the map's broker box. Advice until calibrated.",
+      "type": "object", "required": ["rule", "broker", "commands"], "additionalProperties": false,
+      "properties": { "rule": { "const": "broker-allows" }, "broker": { "type": "string", "minLength": 1 }, "commands": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "Precedes": {
+      "description": "2026-10-30 (src/server/integrity_checks.ts): every file write under the glob comes after a call to before, in the same block or at every call of its function. Advice until calibrated.",
+      "type": "object", "required": ["rule", "before", "writes"], "additionalProperties": false,
+      "properties": { "rule": { "const": "precedes" }, "before": { "type": "string", "minLength": 1 }, "writes": { "type": "string", "minLength": 1 }, "allowTests": { "type": "boolean" } }
+    },
+    "Command": {
+      "description": "2026-10-30 (src/server/command_check.ts): the project's own command exits 0; run at the stop hook or with check --commands, only for a reviewed rule, only when a file it watches changed.",
+      "type": "object", "required": ["rule", "run"], "additionalProperties": false,
+      "properties": { "rule": { "const": "command" }, "run": { "type": "string", "minLength": 1, "description": "one line; its length is held by integrity_checks.ts" }, "when": { "$ref": "#/$defs/NonEmptyStrings" }, "timeout": { "type": "number", "description": "seconds; its bounds are held by integrity_checks.ts" } }
+    },
+    "RoleOnly": {
+      "description": "2026-10-30: only these files use a tool of the role.",
+      "type": "object", "required": ["rule", "role", "files"], "additionalProperties": false,
+      "properties": { "rule": { "const": "role-only" }, "role": { "$ref": "#/$defs/StackRole" }, "files": { "$ref": "#/$defs/NonEmptyStrings" }, "allowTests": { "type": "boolean" } }
+    },
+    "EnvDeclared": {
+      "description": "2026-10-30: every environment variable read is declared, by name, in these files (.env itself is never read).",
+      "type": "object", "required": ["rule", "in"], "additionalProperties": false,
+      "properties": { "rule": { "const": "env-declared" }, "in": { "$ref": "#/$defs/NonEmptyStrings" }, "allowTests": { "type": "boolean" } }
+    },
+    "AppendOnly": {
+      "description": "2026-10-30: these files only grow, read on the working tree's changes against HEAD.",
+      "type": "object", "required": ["rule", "files"], "additionalProperties": false,
+      "properties": { "rule": { "const": "append-only" }, "files": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "GeneratedBy": {
+      "description": "2026-10-30: output written only by its generator, and regenerated when its inputs change.",
+      "type": "object", "required": ["rule", "outputs", "by"], "additionalProperties": false,
+      "properties": { "rule": { "const": "generated-by" }, "outputs": { "type": "string", "minLength": 1 }, "by": { "$ref": "#/$defs/NonEmptyStrings" }, "inputs": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "SchemaConforms": {
+      "description": "2026-10-30 (src/server/data_checks.ts): every record of a data map collection validates against a JSON Schema, the bound one when none is named.",
+      "type": "object", "required": ["rule", "collection"], "additionalProperties": false,
+      "properties": { "rule": { "const": "schema-conforms" }, "collection": { "type": "string", "minLength": 1 }, "schema": { "type": "string", "minLength": 1 } }
+    },
+    "RefsResolve": {
+      "description": "2026-10-30: every value of a field names a record of another collection.",
+      "type": "object", "required": ["rule", "collection", "field", "to"], "additionalProperties": false,
+      "properties": { "rule": { "const": "refs-resolve" }, "collection": { "type": "string", "minLength": 1 }, "field": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 } }
+    },
+    "Unique": {
+      "description": "2026-10-30: no two records of a collection share a field's value.",
+      "type": "object", "required": ["rule", "collection", "field"], "additionalProperties": false,
+      "properties": { "rule": { "const": "unique" }, "collection": { "type": "string", "minLength": 1 }, "field": { "type": "string", "minLength": 1 } }
+    },
+    "FieldWriters": {
+      "description": "2026-10-30: only these files or functions write a field of a collection's records (the code join's key paths).",
+      "type": "object", "required": ["rule", "collection", "field", "by"], "additionalProperties": false,
+      "properties": { "rule": { "const": "field-writers" }, "collection": { "type": "string", "minLength": 1 }, "field": { "type": "string", "minLength": 1 }, "by": { "$ref": "#/$defs/NonEmptyStrings" } }
+    },
+    "Claim": {
+      "description": "2026-10-08 (src/shared/rule_claim_types.ts): what a rule says the code does, decided against the code.",
+      "type": "object", "required": ["rule", "predicate", "subject", "objects"],
+      "properties": { "rule": { "const": "claim" }, "predicate": { "enum": ["runs-only", "writes-only", "imports-only", "never-calls", "reaches"] }, "subject": { "$ref": "#/$defs/NonEmptyStrings" }, "objects": { "type": "array", "items": { "type": "string" } }, "was": { "type": "array", "items": { "type": "string" } }, "wasSubject": { "type": "array", "items": { "type": "string" } } }
+    },
+    "Check": {
+      "oneOf": [
+        { "$ref": "#/$defs/CallersOnly" },
+        { "$ref": "#/$defs/ImportOnly" },
+        { "$ref": "#/$defs/CallsThrough" },
+        { "$ref": "#/$defs/PayloadKeys" },
+        { "$ref": "#/$defs/Layer" },
+        { "$ref": "#/$defs/SingleWriter" },
+        { "$ref": "#/$defs/TopoSingleWriter" },
+        { "$ref": "#/$defs/WriterSubset" },
+        { "$ref": "#/$defs/NoWrite" },
+        { "$ref": "#/$defs/AlwaysWith" },
+        { "$ref": "#/$defs/IdScheme" },
+        { "$ref": "#/$defs/Guards" },
+        { "$ref": "#/$defs/NotInLoop" },
+        { "$ref": "#/$defs/HandlesFailure" },
+        { "$ref": "#/$defs/Annotated" },
+        { "$ref": "#/$defs/CoChanges" },
+        { "$ref": "#/$defs/WritersOnly" },
+        { "$ref": "#/$defs/RunsThrough" },
+        { "$ref": "#/$defs/BrokerAllows" },
+        { "$ref": "#/$defs/Precedes" },
+        { "$ref": "#/$defs/Command" },
+        { "$ref": "#/$defs/RoleOnly" },
+        { "$ref": "#/$defs/EnvDeclared" },
+        { "$ref": "#/$defs/AppendOnly" },
+        { "$ref": "#/$defs/GeneratedBy" },
+        { "$ref": "#/$defs/SchemaConforms" },
+        { "$ref": "#/$defs/RefsResolve" },
+        { "$ref": "#/$defs/Unique" },
+        { "$ref": "#/$defs/FieldWriters" },
+        { "$ref": "#/$defs/Claim" }
+      ]
+    }
+  }
+}

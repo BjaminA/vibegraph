@@ -1,0 +1,242 @@
+{
+ "docs/workspace.md:713": [
+  "chosen"
+ ],
+ "docs/models/anthropic.md:932": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/providers/_oauth_provider.py:270": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/agent/abstract.py:1881": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/images/result.py:69": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/capabilities/_native_resolution.py:16": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/messages.py:1653": [
+  "chosen"
+ ],
+ "docs/harness/capability-creation.md:26": [
+  "chosen"
+ ],
+ "docs/harness/exa-search.md:374": [
+  "chosen"
+ ],
+ "docs/harness/memory.md:51": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/_request_timeout.py:7": [
+  "chosen"
+ ],
+ "src/pydantic_ai_harness/pydantic_ai_harness/e2b_sandbox/_backend.py:554": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_agent_graph.py:4114": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_agent_graph.py:906": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/providers/fireworks.py:74": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/durable_exec/prefect/_cache_policies.py:235": [
+  "chosen"
+ ],
+ "src/pydantic_ai_harness/pydantic_ai_harness/exa/_agent.py:465": [
+  "chosen"
+ ],
+ "src/pydantic_clai2/pydantic_clai2/config/api_keys.py:1": [
+  "chosen"
+ ],
+ "git:27f1615f9575:230": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/_session.py:837": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/elevenlabs.py:338": [
+  "chosen"
+ ],
+ "src/pydantic_ai_harness/pydantic_ai_harness/filesystem/_ripgrep.py:72": [
+  "chosen"
+ ],
+ "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/service.py:549": [
+  "chosen"
+ ],
+ "git:b9449bd5aac1:172": [
+  "chosen"
+ ],
+ "git:d92243c54aa5:12": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_agent_graph.py:3401": [
+  "chosen"
+ ],
+ "docs/capabilities/model-fallback.md:238": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/__init__.py:3338": [
+  "chosen"
+ ],
+ "docs/workspace.md:643": [
+  "chosen"
+ ],
+ "git:b7fff0c3761e:63": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/anthropic/__init__.py:3490": [
+  "chosen"
+ ],
+ "git:27f1615f9575:19": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/azure.py:404": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/providers/openai.py:116": [
+  "chosen"
+ ],
+ "git:8486b22b838f:5": [
+  "chosen"
+ ],
+ "docs/harness/exa-search.md:113": [
+  "chosen"
+ ],
+ "docs/harness/youdotcom.md:292": [
+  "chosen"
+ ],
+ "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/session_tools.py:4": [
+  "chosen"
+ ],
+ "docs/models/overview.md:742": [
+  "chosen"
+ ],
+ "scripts/durable_exec_contract.py:42": [
+  "chosen"
+ ],
+ "pydantic_ai_slim/pydantic_ai/providers/openai_codex.py:225": [
+  "current"
+ ],
+ "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/orchestrator.py:203": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/bedrock.py:2765": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/_session.py:2658": [
+  "current"
+ ],
+ "git:b315a5f40ac3:5": [
+  "current"
+ ],
+ "docs/capabilities/compaction.md:41": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/run.py:460": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/result.py:983": [
+  "current"
+ ],
+ "git:a63183f2bcbe:51": [
+  "current"
+ ],
+ "docs/image-generation.md:270": [
+  "current"
+ ],
+ "docs/harness/code-mode.md:171": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/mistral.py:575": [
+  "current"
+ ],
+ "docs/ui/vercel-ai.md:223": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_agent_graph.py:3236": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/retries.py:573": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/models/google.py:1920": [
+  "current"
+ ],
+ "docs/ui/vercel-ai.md:60": [
+  "current"
+ ],
+ "docs/dependencies.md:98": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/openai.py:1375": [
+  "current"
+ ],
+ "docs/ui/ag-ui.md:524": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/capabilities/_merge.py:146": [
+  "current"
+ ],
+ "docs/harness/media.md:51": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/realtime/lifecycle.py:4": [
+  "current"
+ ],
+ "docs/troubleshooting.md:40": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_parts_manager.py:692": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/providers/openai_compatible.py:156": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/direct.py:3": [
+  "current"
+ ],
+ "docs/harness/filesystem.md:258": [
+  "current"
+ ],
+ "docs/migration.md:164": [
+  "current"
+ ],
+ "docs/capabilities/on-demand.md:684": [
+  "current"
+ ],
+ "src/pydantic_ai_harness/pydantic_ai_harness/render_sandbox/_backend.py:150": [
+  "current"
+ ],
+ "src/pydantic_ai_harness/pydantic_ai_harness/pixeltable/_toolset.py:1": [
+  "current"
+ ],
+ "pydantic_ai_slim/pydantic_ai/_utils.py:337": [
+  "current"
+ ],
+ "docs/harness/compaction.md:34": [
+  "current"
+ ],
+ "examples/pydantic_ai_examples/realtime_webrtc/app.py:3": [
+  "current"
+ ],
+ "src/pydantic_clai2/pydantic_clai2/builtin_plugins/web/sidebar.py:22": [
+  "current"
+ ],
+ "docs/harness/ask-user.md:85": [
+  "current"
+ ],
+ "git:22a2245812b8:318": [
+  "current"
+ ],
+ "scripts/typecheck_changed.py:20": [
+  "current"
+ ],
+ "docs/workspace.md:684": [
+  "current"
+ ]
+}

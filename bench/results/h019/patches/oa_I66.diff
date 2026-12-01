@@ -1,0 +1,11 @@
+--- a/src/agents/sandbox/sandboxes/unix_local.py
++++ b/src/agents/sandbox/sandboxes/unix_local.py
+@@ -1433,8 +1433,6 @@
+                     getattr(tar, "inodes").clear()  # noqa: B009 - Not exposed by typeshed.
+                     if should_skip_tar_member(member.name, skip_rel_paths=skip, root_name=None):
+                         return None
+-                    if member.isfifo() or member.ischr() or member.isblk():
+-                        return None
+                     if member.issym():
+                         symlinks.append(member)
+                         return None

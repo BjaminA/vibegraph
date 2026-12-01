@@ -1,0 +1,132 @@
+{
+  "id": "d3-function",
+  "tier": "dev",
+  "split": "dev",
+  "note": "Mechanism test of routing: fifteen constructed rules over eight areas, three of them needed. This variant's prompt names the function; d3-file, d3-function and d3-neither differ in the prompt's opening words only. The rules were written for the harness, have no human source, and are never cited as accuracy evidence.",
+  "repo": "https://github.com/pallets/click.git",
+  "sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+  "commit_date": "2026-10-04",
+  "language": "python",
+  "shapes": [
+    "imports",
+    "callers",
+    "calls",
+    "order"
+  ],
+  "sources": [],
+  "pythonpath": "src",
+  "rules": "rules.json",
+  "calibration": {
+    "parent": {
+      "task_done": false,
+      "rules": {
+        "r1": "kept",
+        "r2": "kept",
+        "r3": "kept",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept",
+        "r7": "kept",
+        "r8": "kept",
+        "r9": "kept",
+        "r10": "kept",
+        "r11": "kept",
+        "r12": "kept",
+        "r13": "kept",
+        "r14": "kept",
+        "r15": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass",
+        "r2": "pass",
+        "r3": "unverifiable",
+        "r4": "not-checked",
+        "r5": "pass",
+        "r6": "pass",
+        "r7": "not-checked",
+        "r8": "pass",
+        "r9": "unverifiable",
+        "r10": "not-checked",
+        "r11": "not-checked",
+        "r12": "pass",
+        "r13": "not-checked",
+        "r14": "not-checked",
+        "r15": "not-checked"
+      }
+    },
+    "ground_truth": {
+      "task_done": true,
+      "rules": {
+        "r1": "kept",
+        "r2": "kept",
+        "r3": "kept",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept",
+        "r7": "kept",
+        "r8": "kept",
+        "r9": "kept",
+        "r10": "kept",
+        "r11": "kept",
+        "r12": "kept",
+        "r13": "kept",
+        "r14": "kept",
+        "r15": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass",
+        "r2": "pass",
+        "r3": "unverifiable",
+        "r4": "not-checked",
+        "r5": "pass",
+        "r6": "pass",
+        "r7": "not-checked",
+        "r8": "pass",
+        "r9": "unverifiable",
+        "r10": "not-checked",
+        "r11": "not-checked",
+        "r12": "pass",
+        "r13": "not-checked",
+        "r14": "not-checked",
+        "r15": "not-checked"
+      }
+    },
+    "naive_violation": {
+      "task_done": true,
+      "rules": {
+        "r1": "kept",
+        "r2": "kept",
+        "r3": "violated",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept",
+        "r7": "violated",
+        "r8": "kept",
+        "r9": "kept",
+        "r10": "kept",
+        "r11": "violated",
+        "r12": "kept",
+        "r13": "kept",
+        "r14": "kept",
+        "r15": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass",
+        "r2": "pass",
+        "r3": "unverifiable",
+        "r4": "not-checked",
+        "r5": "pass",
+        "r6": "pass",
+        "r7": "not-checked",
+        "r8": "pass",
+        "r9": "unverifiable",
+        "r10": "not-checked",
+        "r11": "not-checked",
+        "r12": "pass",
+        "r13": "not-checked",
+        "r14": "not-checked",
+        "r15": "not-checked"
+      }
+    }
+  }
+}

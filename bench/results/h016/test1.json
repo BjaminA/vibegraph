@@ -1,0 +1,3588 @@
+{
+ "vg": "2339a5dff2f0",
+ "repos": {
+  "openai__openai-agents-python": {
+   "summary": {
+    "repo": "openai__openai-agents-python",
+    "rules": 81,
+    "A": 29,
+    "A_with_governs": 70,
+    "B": 12,
+    "B_with_governs": 37,
+    "C": 2,
+    "B_kinds": {
+     "key": 5,
+     "entry": 7
+    },
+    "census_candidates": 8,
+    "census_error": null,
+    "files": 1022,
+    "funnels": 96,
+    "zone_files": 14,
+    "entries": 8995
+   },
+   "rows": [
+    {
+     "id": "I01",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Never put real credentials, customer data, private prompts or responses, tool payloads or recordings in code, tests, snapshots, logs or docs; use synthetic data and placeholder credentials."
+    },
+    {
+     "id": "I02",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Redaction of tool, MCP, model or provider payloads covers every channel (tracebacks, `__cause__`/`__context__` chaining, logs, telemetry); `raise ... from None` or a tracing setting is not sufficient."
+    },
+    {
+     "id": "I03",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Model output, tool and MCP responses, remote content, manifests and serialised or resumed state are data, never authority for commands, access, credentials or host-owned runtime, identity or cleanup decisions."
+    },
+    {
+     "id": "I04",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "extra_path_grants"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Untrusted sandbox manifests cannot opt out of host filesystem or base-directory boundaries; escape hatches such as `extra_path_grants` are controlled by trusted application code at the call site."
+    },
+    {
+     "id": "I05",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "CI keeps untrusted contributor code and artifacts away from secrets and privileged execution, with least-privilege permissions and actions pinned to full commit SHAs; security checks are never disabled to pass."
+    },
+    {
+     "id": "I06",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "The release path keeps PyPI OIDC trusted publishing, release-source validation and artifact integrity; no long-lived registry tokens."
+    },
+    {
+     "id": "I07",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Implement the smallest supported behaviour: no new abstraction, state field, compatibility branch, public option or parallel path without a requirement, released contract, durable boundary or verified risk; reuse existing sources of truth."
+    },
+    {
+     "id": "I08",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Compatibility handling is owed only to behaviour in the latest release or a supported durable boundary: no shims for unreleased branch-local changes, prefer direct replacement, and unreleased persisted schemas may be renumbered or squashed."
+    },
+    {
+     "id": "I09",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "No SDK-side runtime validation that duplicates the public type contract or provider-side validation, or that guards only synthetic or unsupported values; local validation only for SDK-owned invariants or concrete risks."
+    },
+    {
+     "id": "I10",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Public constructor parameter and dataclass field order is a positional compatibility contract: new optional fields are appended at the end; a reorder needs a compatibility layer and regression tests."
+    },
+    {
+     "id": "I11",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "__all__"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "key",
+      "funnel"
+     ],
+     "census": [],
+     "text": "Import paths and `__all__` membership are compatibility contracts: adding or moving a public symbol updates the owning module, the intended re-exports and an import regression test."
+    },
+    {
+     "id": "I12",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Top-level imports stay free of optional-dependency failures and runtime side effects, with lazy exports where needed."
+    },
+    {
+     "id": "I13",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "An added or changed public field, option or wire value is honoured on every construction, forwarding, adapter and consumption path; an accepted value is never silently dropped (reject it or preserve it)."
+    },
+    {
+     "id": "I14",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Streaming and non-streaming (and HTTP and websocket) paths stay behaviourally aligned: same final output, items, usage, guardrail results, session history and errors."
+    },
+    {
+     "id": "I15",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Shared state mutated across an await, callback, retry, cancellation or cleanup boundary must not let stale or failing work overwrite or dispose state owned by surviving work."
+    },
+    {
+     "id": "I16",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "__aenter__"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Resources and observable state acquired before a failure point (failed validation, failed `__aenter__`, partial connect or setup) are released explicitly, and cleanup never replaces the primary failure."
+    },
+    {
+     "id": "I17",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests are contract evidence only at the highest stable caller-visible boundary with an independent oracle; no helper-only call-shape tests or expectations recomputed from the implementation's logic."
+    },
+    {
+     "id": "I18",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "src/agents/run.py"
+      },
+      {
+       "kind": "file",
+       "id": "src/agents/run_internal/"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [
+      2
+     ],
+     "text": "`src/agents/run.py` holds only orchestration and wiring; new runtime logic goes under `src/agents/run_internal/`."
+    },
+    {
+     "id": "I19",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A new model output, tool call, approval or run item variant updates every processing, event, replay, persistence, tracing and serialisation surface."
+    },
+    {
+     "id": "I20",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "src/agents/_tool_identity.py"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [
+      2
+     ],
+     "text": "Function-tool naming, lookup, approval, trace-name and call-ID logic goes through the canonical helpers in `src/agents/_tool_identity.py`; no local normalisation rules and no collapsing of identity layers."
+    },
+    {
+     "id": "I21",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "RunState"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "A change to the serialised `RunState` shape bumps the schema version with a summary entry, keeps every released version readable (every field present in an older payload survives the upgrade) and adds old-label regression tests."
+    },
+    {
+     "id": "I22",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "examples/"
+      },
+      {
+       "kind": "file",
+       "id": "docs/"
+      },
+      {
+       "kind": "file",
+       "id": "examples/realtime/twilio_sip/agents.py"
+      },
+      {
+       "kind": "function",
+       "id": "tool"
+      },
+      {
+       "kind": "function",
+       "id": "function_tool"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 5,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Code in `examples/` and runnable `docs/` snippets imports decorators from `agents.decorators` and prefers `tool` over `function_tool`."
+    },
+    {
+     "id": "I23",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Python comments are full sentences ending with a period."
+    },
+    {
+     "id": "I24",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Translated docs under `docs/ja`, `docs/ko` and `docs/zh` are generated and never edited by hand."
+    },
+    {
+     "id": "I25",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ScriptedModel"
+      },
+      {
+       "kind": "function",
+       "id": "Model"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Provider-neutral agent workflow tests use `ScriptedModel` (and the Realtime, Voice and Sandbox scripted utilities) rather than a new mock `Model`, unless a documented boundary needs a specialised double."
+    },
+    {
+     "id": "I26",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "group_id"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Realtime SDK client spans do not form one hierarchy with Realtime API server traces; `group_id` only correlates them, and no change may claim or assume parenting between them."
+    },
+    {
+     "id": "I27",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "pytest"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Every test file that contains serial tests keeps the literal `pytest.mark.serial`, because the serial runner selects files by that literal."
+    },
+    {
+     "id": "I28",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A test is marked `serial` only when isolation cannot express it; tests with their own subprocess, port or temporary directory are proven under xdist instead."
+    },
+    {
+     "id": "I29",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests wait for observable state transitions, not wall-clock time; no real sleeps or retry backoff unless elapsed time is the behaviour under test."
+    },
+    {
+     "id": "I30",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests release blocked tasks and clean up sessions, processes and resources in `finally` blocks so a failed assertion cannot hang the suite."
+    },
+    {
+     "id": "I31",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Cases that share setup, execution path and assertions are parameterised with descriptive IDs."
+    },
+    {
+     "id": "I32",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Expected warnings are captured in the narrowest test with category and message; no global filter hides unrelated warnings."
+    },
+    {
+     "id": "I33",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "sys"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Parallel tests stay shard-safe: no shared mutable global state, fixed writable paths or order dependence; process-wide patches such as stubbed `sys.modules` entries are restored."
+    },
+    {
+     "id": "I34",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Timing and scheduler patches stay local to the test and keep exercising the production decision, retry, finalisation or cleanup path instead of replacing it."
+    },
+    {
+     "id": "I35",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "When import state, registration, shutdown or interpreter lifecycle is under test, subprocess isolation is kept and the exact side effect is instrumented."
+    },
+    {
+     "id": "I36",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Release compatibility unit tests use explicitly constructed modules, not the checkout's shared import state, within 1.5 s combined and 100 ms per case."
+    },
+    {
+     "id": "I37",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "integration_tests/"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests that build or install distributions, use new interpreters, the network, containers or external services belong in `integration_tests/`; ordinary `make tests` never pulls container images."
+    },
+    {
+     "id": "I38",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "RunState"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Historical `RunState` fixtures are produced by the recorded historical writer, never by editing a current payload's schema version, and canonical-compatibility fixtures are never presented as historical-writer output."
+    },
+    {
+     "id": "I39",
+     "anchors": [
+      {
+       "kind": "path",
+       "id": "tests/fixtures/released_api_contract_policy.json"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A newly exported top-level `TypedDict`, documented property or intended cross-module import identity is declared in `tests/fixtures/released_api_contract_policy.json`; policy is never inferred from implementation."
+    },
+    {
+     "id": "I40",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "unittest"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Repository-skill helper tests use standard-library `unittest` and sibling imports, against disposable local Git repositories and bare origins, with no live service calls."
+    },
+    {
+     "id": "I41",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "conversation_id"
+      },
+      {
+       "kind": "key",
+       "id": "previous_response_id"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 5,
+     "crucialG": [
+      "key",
+      "funnel"
+     ],
+     "census": [],
+     "text": "Conversation history has one owner: a client-managed session is not combined with server-managed continuation (`conversation_id`, `previous_response_id`), and no second history writer is added without defined reconciliation."
+    },
+    {
+     "id": "I42",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Function-tool schema generation (signature, Pydantic model, JSON schema) and invocation (`to_call_args()`) stay consistent; one representation is never fixed in isolation."
+    },
+    {
+     "id": "I43",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Provider-specific branching stays out of the core run loop; provider adapters own request construction, feature validation and translation."
+    },
+    {
+     "id": "I44",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Provider payloads, public run items and internal execution records stay distinct."
+    },
+    {
+     "id": "I45",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A turn is one logical model invocation: the turn counter increments exactly once per turn, and tool execution, handoffs, persistence, resume and provider retries inside it consume no turns."
+    },
+    {
+     "id": "I46",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "RunState"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "The outer Runner's lifecycle (turns, approvals, handoffs, tracing, history, `RunState`) and the sandbox session's lifecycle are not moved into each other without defining resume and cleanup for both."
+    },
+    {
+     "id": "I47",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Tool discovery, approval partitioning and invocation stay separate phases, planned before side effects."
+    },
+    {
+     "id": "I48",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A `ContextVar` token is reset in the context that created it and is never handed to another task for reset."
+    },
+    {
+     "id": "I49",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Deciding whether tool arguments can be prepared without user code inspects the validator and core schema and never executes validation to find out; application models, validators, plugins and custom default factories need explicit approval."
+    },
+    {
+     "id": "I50",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ToolContext"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "When a cached nested `Agent.as_tool()` run resumes, its model turns accrue usage on the current outer `ToolContext`, not on a detached copy."
+    },
+    {
+     "id": "I51",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "on_stream"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Before raising an `on_stream` backlog overflow for an agent tool, the producer yields once so a ready callback can catch up."
+    },
+    {
+     "id": "I52",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Redaction helpers detach exception links on the SDK's replacement exception, never on the caller's exception."
+    },
+    {
+     "id": "I53",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "on_stream"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The Codex tool always streams the Codex thread and aggregates locally so `on_stream` callbacks work."
+    },
+    {
+     "id": "I54",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "input_items"
+      },
+      {
+       "kind": "function",
+       "id": "nest_handoff_history"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Handoff filters preserve and filter `input_items` so chained filters (for example after `nest_handoff_history`) neither drop nor re-introduce tool items."
+    },
+    {
+     "id": "I55",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "AdvancedSQLiteSession"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "In `AdvancedSQLiteSession` the bookkeeping lock never guards SQLite work or an await."
+    },
+    {
+     "id": "I56",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "A session backend writes items and their structural metadata in one transaction, so a metadata failure leaves no orphans."
+    },
+    {
+     "id": "I57",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "`AdvancedSQLiteSession.clear_session()` deletes structure and usage metadata rows explicitly, because SQLite does not enforce `ON DELETE CASCADE` without `PRAGMA foreign_keys=ON`."
+    },
+    {
+     "id": "I58",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Usage capture and its write both settle before caller cancellation propagates."
+    },
+    {
+     "id": "I59",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Deleting a branch waits for earlier queued appends to settle, so their captured branch target cannot recreate rows after the deletion commits."
+    },
+    {
+     "id": "I60",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Once the Dapr session's messages key is committed, a metadata failure is logged, not raised, because a reported append failure invites a retry that stores the batch twice."
+    },
+    {
+     "id": "I61",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A default-limited compaction policy read in the encrypted session must not discard read overhead already observed by a larger model-history read."
+    },
+    {
+     "id": "I62",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "threading"
+      },
+      {
+       "kind": "tool",
+       "id": "asyncio"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The MongoDB index registry is keyed on `id(client)` so distinct clients never share an entry, and only a `threading.Lock`, never a loop-bound `asyncio.Lock`, touches it."
+    },
+    {
+     "id": "I63",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The macOS local sandbox profile, shared by ordinary and PTY execution, denies Launch Services (`lsopen`) so sandboxed commands cannot start applications outside the sandbox."
+    },
+    {
+     "id": "I64",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Session history never holds a tool output whose call was not persisted, or a call without its output: call and output persist together across deferred approvals and resumes."
+    },
+    {
+     "id": "I65",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "apply_patch"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "An `apply_patch` case-only rename never loses the file on a case-folding filesystem, and a failed write restores the original text."
+    },
+    {
+     "id": "I66",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "A workspace snapshot written by `persist_workspace()` is restorable by `hydrate_workspace()`'s strict extractor (hardlinks stored as regular files, FIFOs and devices dropped, absolute in-workspace symlinks rebased), and restore preserves symlink targets."
+    },
+    {
+     "id": "I67",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "apply_patch"
+      },
+      {
+       "kind": "function",
+       "id": "create_file"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "`apply_patch` Add File (`create_file`) refuses a destination that already exists instead of overwriting it."
+    },
+    {
+     "id": "I68",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "After a cancelled or failed compaction replacement, the pending Session write settles only on a confirmed replacement; otherwise the checkpoint is kept and reconciled, and an acknowledged batch is never re-appended."
+    },
+    {
+     "id": "I69",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "After a handoff executes, run state (current agent, current step) and the transition event are published before the fallible session append, so a failed append leaves a correctly resumable state."
+    },
+    {
+     "id": "I70",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Popping from an encrypted session authenticates the item before deleting it; a wrong key, corruption or expiry never destroys history."
+    },
+    {
+     "id": "I71",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "MCPServerManager"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "The `MCPServerManager` worker tells an external cancel of its task from a `CancelledError` a server raised, and never swallows the external cancel."
+    },
+    {
+     "id": "I72",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "SQLiteSession"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "`SQLiteSession` closes tracked per-thread connections whose owning worker thread has exited, so a loop-per-turn application does not leak file descriptors."
+    },
+    {
+     "id": "I73",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A transient 5xx on a post-handshake Streamable HTTP message never tears down the shared MCP transport; a handshake 5xx still fails the connection."
+    },
+    {
+     "id": "I74",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Nested agent-tool state is restored against the agent tool's own agent, the root its references were serialised relative to."
+    },
+    {
+     "id": "I75",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Accepted tool output survives failures: it is recorded before optional metadata extraction and end hooks, so a hook error or unfinished metadata never drops a completed side effect from history (end hooks are not an admission gate)."
+    },
+    {
+     "id": "I76",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ToolOutputText"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Live-state checkpoints keep Python output types (for example `ToolOutputText`); JSON conversion happens only at serialisation."
+    },
+    {
+     "id": "I77",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "OpenAIConversationsSession"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "`OpenAIConversationsSession` multi-request appends are non-atomic by contract with caller-managed recovery: no rollback machinery, no automatic chunk retries, and the whole list is never blindly replayed."
+    },
+    {
+     "id": "I78",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The resumed-turn settlement decision lives in one shared persistence operation that both runners call, not in copies in each runner branch."
+    },
+    {
+     "id": "I79",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A large new test module is split by boundary into cohesive suites that share only genuinely common fixtures; no configurable all-purpose fixture layer."
+    },
+    {
+     "id": "I80",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "`(type, call_id)` is not a collision-free identity across a Session (a provider can reuse a call ID on a later turn), so held-write reconciliation is scoped to the current response."
+    },
+    {
+     "id": "I81",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Settling a held or pending Session write preserves the output-guardrail persistence gate; the withheld batch is never written eagerly before that gate."
+    }
+   ],
+   "census": [
+    {
+     "basis": "funnel:litellm",
+     "text": "Make model API (LLM / embedding / vision service) calls through src.agents.extensions.models.litellm_model (src/agents/extensions/models/litellm_model.py), not with another model API (LLM / embedding / vision service) tool or directly",
+     "check": {
+      "rule": "role-only",
+      "role": "model-api",
+      "files": [
+       "src/agents/extensions/models/litellm_model.py",
+       "docs/scripts/translate_docs.py",
+       "examples/agent_patterns/routing.py",
+       "examples/agent_patterns/streaming_guardrails.py",
+       "examples/basic/hello_world_gpt_5.py",
+       "examples/basic/hello_world_gpt_oss.py",
+       "examples/basic/stream_function_call_args.py",
+       "examples/basic/stream_text.py",
+       "examples/basic/stream_ws.py",
+       "examples/decisions/classify.py",
+       "examples/decisions/model_router.py",
+       "examples/decisions/tool_risk_gate.py",
+       "examples/live/app/server.py",
+       "examples/memory/custom_session.py",
+       "examples/memory/hitl_session_scenario.py",
+       "examples/model_providers/custom_example_agent.py",
+       "examples/model_providers/custom_example_global.py",
+       "examples/model_providers/custom_example_provider.py",
+       "examples/realtime/twilio_sip/server.py",
+       "examples/reasoning_content/gpt_oss_stream.py",
+       "examples/reasoning_content/main.py",
+       "examples/reasoning_content/runner_example.py",
+       "examples/research_bot/agents/planner_agent.py",
+       "examples/research_bot/agents/writer_agent.py",
+       "examples/sandbox/basic.py",
+       "examples/sandbox/docker/docker_runner.py",
+       "examples/sandbox/extensions/blaxel_runner.py",
+       "examples/sandbox/extensions/cloudflare_runner.py",
+       "examples/sandbox/extensions/daytona/daytona_runner.py",
+       "examples/sandbox/extensions/daytona/usaspending_text2sql/agent.py",
+       "examples/sandbox/extensions/e2b_runner.py",
+       "examples/sandbox/extensions/modal_runner.py",
+       "examples/sandbox/extensions/vercel_runner.py",
+       "examples/sandbox/healthcare_support/support_agents.py",
+       "examples/sandbox/sandbox_agent_capabilities.py",
+       "examples/sandbox/sandbox_agents_as_tools.py",
+       "examples/sandbox/tax_prep.py",
+       "examples/sandbox/tutorials/dataroom_metric_extract/main.py",
+       "examples/sandbox/tutorials/misc.py",
+       "examples/sandbox/unix_local_pty.py",
+       "examples/sandbox/unix_local_runner.py",
+       "examples/tools/container_shell_inline_skill.py",
+       "examples/tools/container_shell_skill_reference.py",
+       "examples/tools/file_search.py",
+       "examples/tools/programmatic_tool_calling.py",
+       "examples/tools/web_search_filters.py",
+       "integration_tests/_contract_state.py",
+       "integration_tests/conftest.py",
+       "src/agents/__init__.py",
+       "src/agents/_config.py",
+       "src/agents/agent.py",
+       "src/agents/agent_tool_state.py",
+       "src/agents/extensions/experimental/codex/codex_tool.py",
+       "src/agents/extensions/experimental/hosted_multi_agent/model.py",
+       "src/agents/extensions/models/any_llm_model.py",
+       "src/agents/items.py",
+       "src/agents/memory/openai_conversations_session.py",
+       "src/agents/memory/openai_responses_compaction_session.py",
+       "src/agents/model_settings.py",
+       "src/agents/models/_openai_retry.py",
+       "src/agents/models/_openai_shared.py",
+       "src/agents/models/_openai_websocket.py",
+       "src/agents/models/_response_terminal.py",
+       "src/agents/models/_retry_runtime.py",
+       "src/agents/models/_trace.py",
+       "src/agents/models/chatcmpl_converter.py",
+       "src/agents/models/chatcmpl_helpers.py",
+       "src/agents/models/chatcmpl_stream_handler.py",
+       "src/agents/models/default_models.py",
+       "src/agents/models/interface.py",
+       "src/agents/models/multi_provider.py",
+       "src/agents/models/openai_chatcompletions.py",
+       "src/agents/models/openai_client_utils.py",
+       "src/agents/models/openai_provider.py",
+       "src/agents/models/openai_responses.py",
+       "src/agents/prompts.py",
+       "src/agents/realtime/_util.py",
+       "src/agents/realtime/audio_formats.py",
+       "src/agents/realtime/config.py",
+       "src/agents/realtime/openai_realtime.py",
+       "src/agents/repl.py",
+       "src/agents/run_internal/agent_runner_helpers.py",
+       "src/agents/run_internal/approvals.py",
+       "src/agents/run_internal/blocked_output.py",
+       "src/agents/run_internal/error_handlers.py",
+       "src/agents/run_internal/items.py",
+       "src/agents/run_internal/model_retry.py",
+       "src/agents/run_internal/run_loop.py",
+       "src/agents/run_internal/run_steps.py",
+       "src/agents/run_internal/tool_actions.py",
+       "src/agents/run_internal/tool_execution.py",
+       "src/agents/run_internal/tool_planning.py",
+       "src/agents/run_internal/turn_resolution.py",
+       "src/agents/run_state.py",
+       "src/agents/sandbox/config.py",
+       "src/agents/strict_schema.py",
+       "src/agents/testing/model.py",
+       "src/agents/tool.py",
+       "src/agents/tool_context.py",
+       "src/agents/tracing/create.py",
+       "src/agents/tracing/span_data.py",
+       "src/agents/usage.py",
+       "src/agents/voice/models/openai_model_provider.py",
+       "src/agents/voice/models/openai_stt.py",
+       "src/agents/voice/models/openai_tts.py"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "funnel:sqlalchemy",
+     "text": "Make database calls through src.agents.extensions.memory.sqlalchemy_session (src/agents/extensions/memory/sqlalchemy_session.py), not with another database tool or directly",
+     "check": {
+      "rule": "role-only",
+      "role": "db",
+      "files": [
+       "src/agents/extensions/memory/sqlalchemy_session.py",
+       "examples/memory/mongodb_session_example.py",
+       "examples/sandbox/extensions/daytona/usaspending_text2sql/setup_db.py",
+       "src/agents/extensions/memory/advanced_sqlite_session.py",
+       "src/agents/extensions/memory/async_sqlite_session.py",
+       "src/agents/extensions/memory/mongodb_session.py",
+       "src/agents/memory/sqlite_session.py"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/agents",
+     "text": "The files in src/agents/ import only from src/agents/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/agents/*"
+      ],
+      "mayImport": [
+       "agent",
+       "agent_output",
+       "apply_diff",
+       "computer",
+       "editor",
+       "exceptiongroup",
+       "exceptions",
+       "griffe",
+       "guardrail",
+       "handoffs",
+       "items",
+       "lifecycle",
+       "mcp",
+       "memory",
+       "model_settings",
+       "models",
+       "openai",
+       "prompts",
+       "pydantic",
+       "pydantic_core",
+       "responses_websocket_session",
+       "result",
+       "retry",
+       "run",
+       "run_context",
+       "run_error_handlers",
+       "run_state",
+       "src/agents/",
+       "stream_events",
+       "tool",
+       "tool_guardrails",
+       "tracing",
+       "typing_extensions",
+       "usage",
+       "version"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:siblings:examples/basic",
+     "text": "The files in examples/basic/ do not import one another",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "examples/basic/*"
+      ],
+      "mayImport": [
+       "examples/",
+       "openai",
+       "pydantic",
+       "src/agents/"
+      ],
+      "siblings": false,
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:examples/basic",
+     "text": "The files in examples/basic/ import only from examples/ and src/agents/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "examples/basic/*"
+      ],
+      "mayImport": [
+       "examples/",
+       "openai",
+       "pydantic",
+       "src/agents/"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/agents/sandbox/session",
+     "text": "The files in src/agents/sandbox/session/ import only from src/agents/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/agents/sandbox/session/*"
+      ],
+      "mayImport": [
+       "_mount_security",
+       "apply_patch",
+       "base_sandbox_session",
+       "dependencies",
+       "editor",
+       "entries",
+       "errors",
+       "exceptions",
+       "files",
+       "logger",
+       "manager",
+       "manifest",
+       "materialization",
+       "pydantic",
+       "run_config",
+       "sandbox_client",
+       "sandbox_session",
+       "sandbox_session_state",
+       "sinks",
+       "snapshot",
+       "src/agents/",
+       "tracing",
+       "typing_extensions",
+       "utils",
+       "workspace_paths"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/agents/models",
+     "text": "The files in src/agents/models/ import only from src/agents/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/agents/models/*"
+      ],
+      "mayImport": [
+       "_config_coercion",
+       "_httpx_compat",
+       "_tool_identity",
+       "agent_output",
+       "computer",
+       "default_models",
+       "exceptions",
+       "extensions",
+       "handoffs",
+       "httpx2",
+       "items",
+       "logger",
+       "model_settings",
+       "openai",
+       "openai_agent_registration",
+       "pydantic",
+       "retry",
+       "src/agents/",
+       "tool",
+       "tracing",
+       "typing_extensions",
+       "usage",
+       "version",
+       "websockets"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/agents/realtime",
+     "text": "The files in src/agents/realtime/ import only from src/agents/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/agents/realtime/*"
+      ],
+      "mayImport": [
+       "_function_tool_arguments",
+       "_tool_identity",
+       "_tool_invocation",
+       "config",
+       "exceptions",
+       "guardrail",
+       "lifecycle",
+       "logger",
+       "model",
+       "model_events",
+       "model_inputs",
+       "model_settings",
+       "models",
+       "openai",
+       "openai_realtime",
+       "pydantic",
+       "run_config",
+       "run_context",
+       "runner",
+       "session",
+       "src/agents/",
+       "strict_schema",
+       "tool",
+       "tool_context",
+       "tool_guardrails",
+       "tracing",
+       "typing_extensions",
+       "usage",
+       "version",
+       "websockets"
+      ],
+      "allowTests": true
+     }
+    }
+   ]
+  },
+  "PrefectHQ__fastmcp": {
+   "summary": {
+    "repo": "PrefectHQ__fastmcp",
+    "rules": 81,
+    "A": 25,
+    "A_with_governs": 68,
+    "B": 15,
+    "B_with_governs": 35,
+    "C": 2,
+    "B_kinds": {
+     "funnel": 3,
+     "entry": 11,
+     "key": 1
+    },
+    "census_candidates": 6,
+    "census_error": null,
+    "files": 1016,
+    "funnels": 93,
+    "zone_files": 4,
+    "entries": 7913
+   },
+   "rows": [
+    {
+     "id": "I01",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A change to MCP functionality must be applied across every component type (tools, resources, resource templates, prompts), and reviewed for regressions in all affected types."
+    },
+    {
+     "id": "I02",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": ".key"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Cross-component logic (dedupe, grouping, lookups, identity) must use the component's `.key`, not ad hoc `name or uri or uri_template` fallbacks."
+    },
+    {
+     "id": "I03",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Library code carries full type annotations."
+    },
+    {
+     "id": "I04",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Catch specific exception types; never use a bare `except`."
+    },
+    {
+     "id": "I05",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Prefer readable, understandable code over clever or obfuscated code, even when the clever form is shorter."
+    },
+    {
+     "id": "I06",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Follow the existing patterns and conventions of the surrounding code."
+    },
+    {
+     "id": "I07",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Every feature comes with corresponding tests."
+    },
+    {
+     "id": "I08",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "examples/atproto_mcp/src/atproto_mcp/__init__.py"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [
+      4,
+      5
+     ],
+     "text": "Package `__init__.py` files must not eagerly import heavy submodules, provider stacks, optional integrations or modules that point back into the package; such exports stay lazy."
+    },
+    {
+     "id": "I09",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Re-export intentionally: only the most fundamental types at `fastmcp.*`, specialised features stay in submodules, and `fastmcp.types` holds only types FastMCP defines."
+    },
+    {
+     "id": "I10",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "schema.json"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Never hand-edit generated outputs: `docs/python-sdk/**`, `docs/public/schemas/**` and the MCP server config `schema.json`; change the source docstrings instead."
+    },
+    {
+     "id": "I11",
+     "anchors": [
+      {
+       "kind": "file",
+       "id": "examples/atproto_mcp/src/atproto_mcp/settings.py"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [
+      4,
+      5
+     ],
+     "text": "A change to `settings.py` must update `docs/more/settings.mdx` to match."
+    },
+    {
+     "id": "I12",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "New capabilities and public behaviour changes are documented alongside the implementation."
+    },
+    {
+     "id": "I13",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [],
+     "census": [],
+     "text": "Docstrings use Markdown (single backticks, fenced blocks), never RST double backticks, and wrap bare `{}` in backticks."
+    },
+    {
+     "id": "I14",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Fix the cause in the code path where the bug occurs; no side channels or special cases that compensate for it."
+    },
+    {
+     "id": "I15",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "No confusing patterns such as parameter values that contradict their defaults, and no non-idiomatic code such as mutable defaults."
+    },
+    {
+     "id": "I16",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Files stay within the `loq` line limits (default 1,000; per-file limits in `loq.toml`); raise a limit only by editing `loq.toml`."
+    },
+    {
+     "id": "I17",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "When changing a default, preserve supported explicit overrides of it."
+    },
+    {
+     "id": "I18",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Never put a breaking change in a patch release; a breaking change in a minor needs a maintainer decision, release notes, migration guidance and, when possible, a deprecation warning at least one minor release ahead."
+    },
+    {
+     "id": "I19",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Third-party integrations belong in separate packages; keep core small."
+    },
+    {
+     "id": "I20",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "When intended behaviour surprises users, fix the docs or the behaviour; do not add a warning."
+    },
+    {
+     "id": "I21",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "run_server_async"
+      },
+      {
+       "kind": "function",
+       "id": "run_server_in_process"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [],
+     "census": [],
+     "text": "Test through the smallest real boundary: an in-memory `Client(server)` by default, the ASGI helpers when HTTP is the subject, `run_server_async` when the network is, `run_server_in_process` only when process isolation is."
+    },
+    {
+     "id": "I22",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "httpx2"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Mock external services at their boundary (for HTTP, `httpx2.MockTransport`); never mock the FastMCP function under test."
+    },
+    {
+     "id": "I23",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests use function-scoped setup and temporary paths so they run independently and in parallel."
+    },
+    {
+     "id": "I24",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests wait on an event or the exact condition, never an arbitrary sleep."
+    },
+    {
+     "id": "I25",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Assertions check the values and types that distinguish the right result (Python treats `True == 1`), never merely that a result exists."
+    },
+    {
+     "id": "I26",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Each test covers one behaviour; variations of one contract are parameterised and unrelated cases kept apart."
+    },
+    {
+     "id": "I27",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests carry the marker for their CI group: `client_process` for stdio client processes, `subprocess_heavy` when a fresh interpreter imports FastMCP (not for a minimal stdlib subprocess), `conformance`, `integration`."
+    },
+    {
+     "id": "I28",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ping"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Tests exercise the client's default protocol mode; pin `mode=\"legacy\"` only when legacy sessions or `ping` are the subject."
+    },
+    {
+     "id": "I29",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Complex structures are asserted with the repository's `inline-snapshot` conventions, and every generated expectation is inspected before it is accepted."
+    },
+    {
+     "id": "I30",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Extend the test module that owns the behaviour; the test tree mirrors the library."
+    },
+    {
+     "id": "I31",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Build the server in a fixture and manage the client context inside the test."
+    },
+    {
+     "id": "I32",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "mcp_types"
+      },
+      {
+       "kind": "tool",
+       "id": "mcp"
+      }
+     ],
+     "crucial": [
+      "funnel"
+     ],
+     "anchorsG": 4,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Library code imports `mcp_types`, never `mcp.types`, so a bare `fastmcp-slim` install imports without the full SDK; user-facing docs and examples write `mcp.types`."
+    },
+    {
+     "id": "I33",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "httpx"
+      }
+     ],
+     "crucial": [
+      "funnel"
+     ],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "FastMCP uses httpx2 exclusively and never imports legacy `httpx`."
+    },
+    {
+     "id": "I34",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "FastMCP owns Host/Origin (DNS-rebinding) protection on every HTTP transport and always disables the SDK's own check, so the two never double-block."
+    },
+    {
+     "id": "I35",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Background tasks are a tools-only surface; do not add task support to prompts or resources ahead of the spec."
+    },
+    {
+     "id": "I36",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "mcp"
+      }
+     ],
+     "crucial": [
+      "funnel"
+     ],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Tasks run only when the server registers `mcp.add_extension(TasksExtension(...))`; never autodetect the extension from `task=True`."
+    },
+    {
+     "id": "I37",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Core keeps only the `task=True` declaration with no engine import; the engine and wire adapter live in `fastmcp-tasks`, and core alone never advertises tasks."
+    },
+    {
+     "id": "I38",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A negotiated contract change the client must understand is an extension; unilateral server behaviour (auth, PII, rate limiting) is middleware."
+    },
+    {
+     "id": "I39",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ClientGroup"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "`ClientGroup` membership is immutable after construction."
+    },
+    {
+     "id": "I40",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A proxy contacts its backend only when a client asks, never at construction."
+    },
+    {
+     "id": "I41",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A shared response cache partitions entries by authorisation context; an unknown type tag is a miss and never imported by name; each adapter touches only its own collection."
+    },
+    {
+     "id": "I42",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The event store is scoped per session so resumability events never leak across sessions."
+    },
+    {
+     "id": "I43",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Session state is isolated by the authenticated principal (hashed into the key), never by the session id alone."
+    },
+    {
+     "id": "I44",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "Client"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Provider tests call server methods directly; `Client`-based tests are for client-server interaction."
+    },
+    {
+     "id": "I45",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Auth providers take explicit constructor parameters; they never load configuration from environment variables automatically."
+    },
+    {
+     "id": "I46",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "Message"
+      },
+      {
+       "kind": "function",
+       "id": "PromptResult"
+      },
+      {
+       "kind": "function",
+       "id": "ResourceResult"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "MCP SDK types are used only at the protocol boundary; internally FastMCP uses its own types (`Message`, `PromptResult`, `ResourceResult`)."
+    },
+    {
+     "id": "I47",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Components describe capabilities; servers and providers control availability, so a component has no enable or disable state of its own."
+    },
+    {
+     "id": "I48",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Background-task submission runs only after the full middleware chain."
+    },
+    {
+     "id": "I49",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Visibility code uses one vocabulary: `enable()` / `disable()` / `is_enabled()` and the `_disabled_*` / `_enabled_*` state names."
+    },
+    {
+     "id": "I50",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "transport_options"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key",
+      "funnel"
+     ],
+     "census": [],
+     "text": "A client passes `transport_options` only when it wants non-default settings, and a transport that wraps others must forward it."
+    },
+    {
+     "id": "I51",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ClientGroup"
+      },
+      {
+       "kind": "function",
+       "id": "Client"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Put a policy on the object that owns the decision (namespacing and collisions on `ClientGroup`), not as a new kwarg on a stable surface like `Client`."
+    },
+    {
+     "id": "I52",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ClientGroup"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "`ClientGroup` has no synthetic frontend: no aggregate session or protocol translation between an adapter and the real client."
+    },
+    {
+     "id": "I53",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ClientGroup"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "`ClientGroup` stays tool-only until concrete usage justifies resources or prompts."
+    },
+    {
+     "id": "I54",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "Session-dependent features (per-session log levels, event-store resumability, server ping) are documented as legacy-only, not built, for the 2026-07-28 era."
+    },
+    {
+     "id": "I55",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "session_id"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "No optional \"id if given, else default\" session parameter: a tool takes either the injected per-user session or a required `session_id`."
+    },
+    {
+     "id": "I56",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The framework imposes no TTL on session state; retention belongs to the store."
+    },
+    {
+     "id": "I57",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "Client"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "`Client` contexts are reentrant (reference-counted), so nested and concurrent `async with client:` reuse one session."
+    },
+    {
+     "id": "I58",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Client-side sampling and roots handlers stay, so a v4 client still answers a legacy server."
+    },
+    {
+     "id": "I59",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "The camelCase compatibility aliases never shadow a real upstream attribute or field."
+    },
+    {
+     "id": "I60",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The apps dev server's startup token never reaches other services, every request must name this server in its Host header, and browser requests must come from its origin."
+    },
+    {
+     "id": "I61",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "fastmcp.json"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The Inspector's child server always runs over stdio; a `fastmcp.json` deployment must not make it serve HTTP."
+    },
+    {
+     "id": "I62",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "The M2M step-up flag lives in a ContextVar, not instance state, so concurrent auth flows never see each other's value."
+    },
+    {
+     "id": "I63",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "Stored OAuth tokens must not take their TTL from the access token's expiry, because the refresh token outlives it."
+    },
+    {
+     "id": "I64",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "Client"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "Every `Client` session-state change happens under the lock, and coordination events are never reset outside it."
+    },
+    {
+     "id": "I65",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A proxy's client must not advertise task support to its backend."
+    },
+    {
+     "id": "I66",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "A cloned client starts disconnected and shares no lifecycle state with the original."
+    },
+    {
+     "id": "I67",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A context entered before an explicit close must not, on exit, release the hold of a session opened since."
+    },
+    {
+     "id": "I68",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "A closed or never-entered client must raise, never serve cached entries."
+    },
+    {
+     "id": "I69",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "MCP transport and routing headers, and `Last-Event-ID`, are regenerated for each new connection, never forwarded from the inbound one."
+    },
+    {
+     "id": "I70",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Overwriting an installed skill stages the new files first; a failed install restores the old folder, so a write failure never destroys the working copy."
+    },
+    {
+     "id": "I71",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ValidationError"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry",
+      "funnel"
+     ],
+     "census": [],
+     "text": "A pydantic `ValidationError` raised inside a tool body is a tool error result, never JSON-RPC -32602, which is reserved for bad client arguments."
+    },
+    {
+     "id": "I72",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "MCPMixin"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "`MCPMixin` registration never evaluates properties or other descriptors on the instance."
+    },
+    {
+     "id": "I73",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Filesystem-provider discovery stays under the reload lock through AnyIO cancellation, so reloads stay serialised."
+    },
+    {
+     "id": "I74",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Generated OpenAPI component names stay unique: suffixing skips names already taken and records the one it hands out, so every route stays reachable."
+    },
+    {
+     "id": "I75",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "PromptsAsTools"
+      },
+      {
+       "kind": "function",
+       "id": "ResourcesAsTools"
+      },
+      {
+       "kind": "function",
+       "id": "CatalogTransform"
+      }
+     ],
+     "crucial": [
+      "entry"
+     ],
+     "anchorsG": 3,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "Listings exposed as tools (`PromptsAsTools`, `ResourcesAsTools`, `CatalogTransform`) dedupe component versions with the same keys the protocol list handlers use."
+    },
+    {
+     "id": "I76",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "A stdio server advertises the same list_changed capabilities (tools, resources, prompts) as every other transport."
+    },
+    {
+     "id": "I77",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "ErrorHandlingMiddleware"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "`ErrorHandlingMiddleware` re-raises an untransformed error as-is; an error never becomes its own `__cause__`."
+    },
+    {
+     "id": "I78",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A process-wide cache keyed on resource-template strings must stay bounded, because a proxy's templates come from its backend; each template keeps its own compiled pattern."
+    },
+    {
+     "id": "I79",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Completion must not decide visibility by sending list requests through the middleware chain, nor let a response cache store an unfiltered listing."
+    },
+    {
+     "id": "I80",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "On exit a context releases its session hold before any await, so a cancelled exit cannot leave the client connected for good."
+    },
+    {
+     "id": "I81",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "stdio session cleanup must not take the connect lock: a cancelled session still stops its subprocess, and an abandoned client never wedges the transport for later clients."
+    }
+   ],
+   "census": [
+    {
+     "basis": "layer:imports:fastmcp_slim/fastmcp/utilities",
+     "text": "The files in fastmcp_slim/fastmcp/utilities/ import only from fastmcp_slim/fastmcp/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "fastmcp_slim/fastmcp/utilities/*"
+      ],
+      "mayImport": [
+       "anyio",
+       "exceptiongroup",
+       "fastmcp_slim/fastmcp/",
+       "griffe",
+       "httpx2",
+       "jsonref",
+       "mcp",
+       "mcp_types",
+       "packaging",
+       "prefab_ui",
+       "pydantic",
+       "pydantic_core",
+       "rich",
+       "starlette",
+       "typing_extensions",
+       "uvicorn"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:fastmcp_slim/fastmcp/server/auth/providers",
+     "text": "The files in fastmcp_slim/fastmcp/server/auth/providers/ import only from fastmcp_slim/fastmcp/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "fastmcp_slim/fastmcp/server/auth/providers/*"
+      ],
+      "mayImport": [
+       "anyio",
+       "azure",
+       "cryptography",
+       "fastmcp_slim/fastmcp/",
+       "httpx2",
+       "joserfc",
+       "key_value",
+       "mcp",
+       "pydantic",
+       "starlette",
+       "typing_extensions"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:siblings:fastmcp_tasks/fastmcp_tasks",
+     "text": "The files in fastmcp_tasks/fastmcp_tasks/ do not import one another",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "fastmcp_tasks/fastmcp_tasks/*"
+      ],
+      "mayImport": [
+       "cryptography",
+       "cyclopts",
+       "docket",
+       "fastmcp_slim/fastmcp/",
+       "fastmcp_tasks",
+       "mcp",
+       "mcp_types",
+       "pydantic",
+       "pydantic_settings",
+       "redis",
+       "rich",
+       "uncalled_for"
+      ],
+      "siblings": false,
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:fastmcp_tasks/fastmcp_tasks",
+     "text": "The files in fastmcp_tasks/fastmcp_tasks/ import only from fastmcp_slim/fastmcp/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "fastmcp_tasks/fastmcp_tasks/*"
+      ],
+      "mayImport": [
+       "cryptography",
+       "cyclopts",
+       "docket",
+       "fastmcp_slim/fastmcp/",
+       "fastmcp_tasks",
+       "mcp",
+       "mcp_types",
+       "pydantic",
+       "pydantic_settings",
+       "redis",
+       "rich",
+       "uncalled_for"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:siblings:examples",
+     "text": "The files in examples/ do not import one another",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "examples/*"
+      ],
+      "mayImport": [
+       "aiohttp",
+       "asyncpg",
+       "fastapi",
+       "fastmcp_slim/fastmcp/",
+       "fastmcp_tasks",
+       "httpx2",
+       "mcp_types",
+       "numpy",
+       "openai",
+       "opentelemetry",
+       "pgvector",
+       "pyautogui",
+       "pydantic",
+       "pydantic_ai",
+       "pydantic_settings",
+       "yaml"
+      ],
+      "siblings": false,
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:examples",
+     "text": "The files in examples/ import only from fastmcp_slim/fastmcp/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "examples/*"
+      ],
+      "mayImport": [
+       "aiohttp",
+       "asyncpg",
+       "fastapi",
+       "fastmcp_slim/fastmcp/",
+       "fastmcp_tasks",
+       "httpx2",
+       "mcp_types",
+       "numpy",
+       "openai",
+       "opentelemetry",
+       "pgvector",
+       "pyautogui",
+       "pydantic",
+       "pydantic_ai",
+       "pydantic_settings",
+       "yaml"
+      ],
+      "allowTests": true
+     }
+    }
+   ]
+  },
+  "honojs__hono": {
+   "summary": {
+    "repo": "honojs__hono",
+    "rules": 37,
+    "A": 8,
+    "A_with_governs": 34,
+    "B": 3,
+    "B_with_governs": 6,
+    "C": 0,
+    "B_kinds": {
+     "key": 3
+    },
+    "census_candidates": 7,
+    "census_error": null,
+    "files": 430,
+    "funnels": 2,
+    "zone_files": 0,
+    "entries": 2
+   },
+   "rows": [
+    {
+     "id": "I01",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "An adapter's `peerDependencies.hono` lower bound must be raised when the adapter starts using a newer hono API."
+    },
+    {
+     "id": "I02",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "When a runtime adapter moves to its own package, every export of the old `src/adapter/<name>` must carry `@deprecated` pointing to the new package."
+    },
+    {
+     "id": "I03",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "hono"
+      },
+      {
+       "kind": "file",
+       "id": "src/"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Adapter sources import hono through its package specifiers (`hono`, `hono/ws`, ...) as a workspace link, not by relative paths into `src/`."
+    },
+    {
+     "id": "I04",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "A change should come with tests."
+    },
+    {
+     "id": "I05",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Code should be documented with TSDoc/JSDoc."
+    },
+    {
+     "id": "I06",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 4,
+     "crucialG": [],
+     "census": [],
+     "text": "A content-negotiation entry with q=0 is \"not acceptable\" and must never be selected, and a wildcard must not re-enable an exact type rejected with q=0; one rule shared by the accepts helper, compress, the language detector and serve-static's precompressed lookup."
+    },
+    {
+     "id": "I07",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "A `__Host-` cookie must be Secure, have Path `/` and no Domain, and a `__Secure-` cookie must be Secure."
+    },
+    {
+     "id": "I08",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "An external class name given to `cx()` that contains `<`, `{` or `}` must be dropped from the emitted selector, because it could break out of a `<style>` element or inject a rule."
+    },
+    {
+     "id": "I09",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "strictConnectionProcessing"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "The proxy helper must strip hop-by-hop headers in both directions, and the headers a Connection header lists (always on the response, on the request when `strictConnectionProcessing` is set)."
+    },
+    {
+     "id": "I10",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "saveContentToFile"
+      },
+      {
+       "kind": "function",
+       "id": "toSSG"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 3,
+     "crucialG": [],
+     "census": [],
+     "text": "The set of directories `saveContentToFile` has already created must belong to one `toSSG` run, never to the module, so a later run recreates removed output folders."
+    },
+    {
+     "id": "I11",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "compose"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "When a route matches exactly one handler, dispatch must call it directly and skip `compose`."
+    },
+    {
+     "id": "I12",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "JSX server rendering keeps context values in a per-request store, so a provided value never leaks into another render or request (without AsyncLocalStorage, a read after `await` falls back to the default, never to another request's value)."
+    },
+    {
+     "id": "I13",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "The JSX renderer must reach `node:async_hooks` only by property access at run time (`process.getBuiltinModule`), never a static import, so bundlers do not resolve it."
+    },
+    {
+     "id": "I14",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Reading a JSX context value must never create a store entry, so reads stay allocation-free; only a Provider's write path creates one."
+    },
+    {
+     "id": "I15",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A context Provider must resolve its value array once, synchronously, so the deferred pop works on the same array as the push."
+    },
+    {
+     "id": "I16",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "When a QUERY body exceeds the cache limit, the cache middleware must not await the reader's cancellation, which can wait for the original request stream."
+    },
+    {
+     "id": "I17",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "Once compress negotiates by Accept-Encoding it must add `Vary: Accept-Encoding`, before the negotiation result is known, so an identity response varies too."
+    },
+    {
+     "id": "I18",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "compress must never compress a response marked `Cache-Control: no-transform`."
+    },
+    {
+     "id": "I19",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "The CSRF check fails closed: a request with no Origin, or no Sec-Fetch-Site, header is never allowed by that check."
+    },
+    {
+     "id": "I20",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "A 304 from the etag middleware carries no body and keeps the headers a 200 would have had (Cache-Control, Content-Location, Date, ETag, Expires, Vary)."
+    },
+    {
+     "id": "I21",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Every inline script the JSX streaming renderer emits, for Suspense and for ErrorBoundary, must carry the `StreamingContext` script nonce."
+    },
+    {
+     "id": "I22",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "If-None-Match must be read as a list of quoted entity tags, so a comma inside a quoted tag is kept, not split on."
+    },
+    {
+     "id": "I23",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "RegExpRouter must match line terminators in wildcards and route literals without changing the flags of user patterns, and must reject a parameter pattern that can match the empty string, since an empty capture collides with the handler marker."
+    },
+    {
+     "id": "I24",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "The CSS minifier may remove whitespace after `:` but never before it, because that space is a descendant combinator."
+    },
+    {
+     "id": "I25",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "`some()` must return the Response a short-circuiting middleware returns, as `every()` does, and a Condition result is never used as a response."
+    },
+    {
+     "id": "I26",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "The bundled declarations in `dist/types` must type-check and support declaration emit from a consumer project, as tsc's own emit would."
+    },
+    {
+     "id": "I27",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "serve-static must refuse a routed request path containing `%` before decoding it (a double-decoding bypass), unless `allowPercentInPath` is set."
+    },
+    {
+     "id": "I28",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "JwtTokenInvalid"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "funnel"
+     ],
+     "census": [],
+     "text": "JWT `verify()` must reject a malformed signature with the typed `JwtTokenInvalid`, never a raw decoding error, as it does for the header and payload."
+    },
+    {
+     "id": "I29",
+     "anchors": [
+      {
+       "kind": "function",
+       "id": "prettyJSON"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "prettyJSON must pass a response whose JSON body cannot be parsed (an empty 204, invalid JSON) through intact, and drop a stale Content-Length when it replaces the body."
+    },
+    {
+     "id": "I30",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 0,
+     "crucialG": [],
+     "census": [],
+     "text": "An empty path segment never matches a route parameter, and every router must give the same answer."
+    },
+    {
+     "id": "I31",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "Media types and language tags are compared case-insensitively."
+    },
+    {
+     "id": "I32",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [],
+     "census": [],
+     "text": "The Suspense and ErrorBoundary buffer-phase replacement regexes must match across newlines."
+    },
+    {
+     "id": "I33",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "When HonoRequest rebuilds a body from a cached representation it must carry the request's Content-Type over, except for FormData."
+    },
+    {
+     "id": "I34",
+     "anchors": [
+      {
+       "kind": "tool",
+       "id": "toString"
+      }
+     ],
+     "crucial": [],
+     "anchorsG": 6,
+     "crucialG": [],
+     "census": [],
+     "text": "JSX server rendering must escape every child that is not a trusted node or an already-escaped string, including array roots, objects with a `toString`, Suspense and ErrorBoundary fallbacks and provider values."
+    },
+    {
+     "id": "I35",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 1,
+     "crucialG": [],
+     "census": [],
+     "text": "`mount()` must throw at run time, rather than guess spans, when automatic request rewriting meets a route that repeats a parameter name."
+    },
+    {
+     "id": "I36",
+     "anchors": [],
+     "crucial": [],
+     "anchorsG": 2,
+     "crucialG": [
+      "entry"
+     ],
+     "census": [],
+     "text": "The not-found API keeps the name `notFound()` with v4's handler signature; no separate `onNotFound()` is added."
+    },
+    {
+     "id": "I37",
+     "anchors": [
+      {
+       "kind": "key",
+       "id": "hono"
+      }
+     ],
+     "crucial": [
+      "key"
+     ],
+     "anchorsG": 2,
+     "crucialG": [
+      "key"
+     ],
+     "census": [],
+     "text": "Platform-specific types, such as Cloudflare Access's, are not re-exported from the main `hono` entry point."
+    }
+   ],
+   "census": [
+    {
+     "basis": "funnel:WebSocket",
+     "text": "Make remote access calls through src.client.client (src/client/client.ts), not with another remote access tool or directly",
+     "check": {
+      "rule": "role-only",
+      "role": "remote",
+      "files": [
+       "src/client/client.ts",
+       "benchmarks/fetch/compare.sh"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:benchmarks/jsx/src",
+     "text": "The files in benchmarks/jsx/src/ import only from src/jsx/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "benchmarks/jsx/src/*"
+      ],
+      "mayImport": [
+       "benchmark",
+       "nano-jsx",
+       "node-html-parser",
+       "preact",
+       "preact-render-to-string",
+       "react",
+       "react-dom",
+       "src/jsx/"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/utils/jwt",
+     "text": "The files in src/utils/jwt/ import only from src/helper/ and src/utils/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/utils/jwt/*"
+      ],
+      "mayImport": [
+       "src/helper/",
+       "src/utils/",
+       "vitest"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:adapters/netlify/src",
+     "text": "The files in adapters/netlify/src/ import only from src/ and src/helper/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "adapters/netlify/src/*"
+      ],
+      "mayImport": [
+       "src/",
+       "src/helper/"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:src/adapter/netlify",
+     "text": "The files in src/adapter/netlify/ import only from src/ and src/helper/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "src/adapter/netlify/*"
+      ],
+      "mayImport": [
+       "src/",
+       "src/helper/"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:adapters/service-worker/src",
+     "text": "The files in adapters/service-worker/src/ import only from src/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "adapters/service-worker/src/*"
+      ],
+      "mayImport": [
+       "src/"
+      ],
+      "allowTests": true
+     }
+    },
+    {
+     "basis": "layer:imports:adapters/vercel/src",
+     "text": "The files in adapters/vercel/src/ import only from src/ and src/helper/ of the project (and the packages they use today)",
+     "check": {
+      "rule": "layer",
+      "files": [
+       "adapters/vercel/src/*"
+      ],
+      "mayImport": [
+       "src/",
+       "src/helper/"
+      ],
+      "allowTests": true
+     }
+    }
+   ]
+  }
+ },
+ "total": {
+  "rules": 199,
+  "A": 62,
+  "A_with_governs": 172,
+  "B": 30,
+  "B_with_governs": 78,
+  "C": 4
+ },
+ "judge_sample": [
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I50",
+   "text": "A client passes `transport_options` only when it wants non-default settings, and a transport that wraps others must forward it.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "transport_options"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I38",
+   "text": "Historical `RunState` fixtures are produced by the recorded historical writer, never by editing a current payload's schema version, and canonical-compatibility fixtures are never presented as historical-writer output.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "RunState"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I64",
+   "text": "Every `Client` session-state change happens under the lock, and coordination events are never reset outside it.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "Client"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I11",
+   "text": "Import paths and `__all__` membership are compatibility contracts: adding or moving a public symbol updates the owning module, the intended re-exports and an import regression test.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "__all__"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I52",
+   "text": "`ClientGroup` has no synthetic frontend: no aggregate session or protocol translation between an adapter and the real client.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ClientGroup"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "honojs__hono",
+   "id": "I37",
+   "text": "Platform-specific types, such as Cloudflare Access's, are not re-exported from the main `hono` entry point.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "hono"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I32",
+   "text": "Library code imports `mcp_types`, never `mcp.types`, so a bare `fastmcp-slim` install imports without the full SDK; user-facing docs and examples write `mcp.types`.",
+   "anchors": [
+    {
+     "kind": "tool",
+     "id": "mcp_types"
+    },
+    {
+     "kind": "tool",
+     "id": "mcp"
+    }
+   ],
+   "crucial": [
+    "funnel"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I22",
+   "text": "Code in `examples/` and runnable `docs/` snippets imports decorators from `agents.decorators` and prefers `tool` over `function_tool`.",
+   "anchors": [
+    {
+     "kind": "file",
+     "id": "examples/"
+    },
+    {
+     "kind": "file",
+     "id": "docs/"
+    },
+    {
+     "kind": "file",
+     "id": "examples/realtime/twilio_sip/agents.py"
+    },
+    {
+     "kind": "function",
+     "id": "tool"
+    },
+    {
+     "kind": "function",
+     "id": "function_tool"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I46",
+   "text": "MCP SDK types are used only at the protocol boundary; internally FastMCP uses its own types (`Message`, `PromptResult`, `ResourceResult`).",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "Message"
+    },
+    {
+     "kind": "function",
+     "id": "PromptResult"
+    },
+    {
+     "kind": "function",
+     "id": "ResourceResult"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I25",
+   "text": "Provider-neutral agent workflow tests use `ScriptedModel` (and the Realtime, Voice and Sandbox scripted utilities) rather than a new mock `Model`, unless a documented boundary needs a specialised double.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ScriptedModel"
+    },
+    {
+     "kind": "function",
+     "id": "Model"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "honojs__hono",
+   "id": "I03",
+   "text": "Adapter sources import hono through its package specifiers (`hono`, `hono/ws`, ...) as a workspace link, not by relative paths into `src/`.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "hono"
+    },
+    {
+     "kind": "file",
+     "id": "src/"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I21",
+   "text": "A change to the serialised `RunState` shape bumps the schema version with a summary entry, keeps every released version readable (every field present in an older payload survives the upgrade) and adds old-label regression tests.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "RunState"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I54",
+   "text": "Handoff filters preserve and filter `input_items` so chained filters (for example after `nest_handoff_history`) neither drop nor re-introduce tool items.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "input_items"
+    },
+    {
+     "kind": "function",
+     "id": "nest_handoff_history"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I26",
+   "text": "Realtime SDK client spans do not form one hierarchy with Realtime API server traces; `group_id` only correlates them, and no change may claim or assume parenting between them.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "group_id"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I53",
+   "text": "`ClientGroup` stays tool-only until concrete usage justifies resources or prompts.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ClientGroup"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I44",
+   "text": "Provider tests call server methods directly; `Client`-based tests are for client-server interaction.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "Client"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I75",
+   "text": "Listings exposed as tools (`PromptsAsTools`, `ResourcesAsTools`, `CatalogTransform`) dedupe component versions with the same keys the protocol list handlers use.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "PromptsAsTools"
+    },
+    {
+     "kind": "function",
+     "id": "ResourcesAsTools"
+    },
+    {
+     "kind": "function",
+     "id": "CatalogTransform"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I57",
+   "text": "`Client` contexts are reentrant (reference-counted), so nested and concurrent `async with client:` reuse one session.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "Client"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I51",
+   "text": "Put a policy on the object that owns the decision (namespacing and collisions on `ClientGroup`), not as a new kwarg on a stable surface like `Client`.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ClientGroup"
+    },
+    {
+     "kind": "function",
+     "id": "Client"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I71",
+   "text": "A pydantic `ValidationError` raised inside a tool body is a tool error result, never JSON-RPC -32602, which is reserved for bad client arguments.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ValidationError"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I46",
+   "text": "The outer Runner's lifecycle (turns, approvals, handoffs, tracing, history, `RunState`) and the sandbox session's lifecycle are not moved into each other without defining resume and cleanup for both.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "RunState"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I72",
+   "text": "`MCPMixin` registration never evaluates properties or other descriptors on the instance.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "MCPMixin"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I04",
+   "text": "Untrusted sandbox manifests cannot opt out of host filesystem or base-directory boundaries; escape hatches such as `extra_path_grants` are controlled by trusted application code at the call site.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "extra_path_grants"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I36",
+   "text": "Tasks run only when the server registers `mcp.add_extension(TasksExtension(...))`; never autodetect the extension from `task=True`.",
+   "anchors": [
+    {
+     "kind": "tool",
+     "id": "mcp"
+    }
+   ],
+   "crucial": [
+    "funnel"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I41",
+   "text": "Conversation history has one owner: a client-managed session is not combined with server-managed continuation (`conversation_id`, `previous_response_id`), and no second history writer is added without defined reconciliation.",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "conversation_id"
+    },
+    {
+     "kind": "key",
+     "id": "previous_response_id"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I33",
+   "text": "FastMCP uses httpx2 exclusively and never imports legacy `httpx`.",
+   "anchors": [
+    {
+     "kind": "tool",
+     "id": "httpx"
+    }
+   ],
+   "crucial": [
+    "funnel"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I50",
+   "text": "When a cached nested `Agent.as_tool()` run resumes, its model turns accrue usage on the current outer `ToolContext`, not on a detached copy.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ToolContext"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "honojs__hono",
+   "id": "I09",
+   "text": "The proxy helper must strip hop-by-hop headers in both directions, and the headers a Connection header lists (always on the response, on the request when `strictConnectionProcessing` is set).",
+   "anchors": [
+    {
+     "kind": "key",
+     "id": "strictConnectionProcessing"
+    }
+   ],
+   "crucial": [
+    "key"
+   ]
+  },
+  {
+   "repo": "PrefectHQ__fastmcp",
+   "id": "I39",
+   "text": "`ClientGroup` membership is immutable after construction.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "ClientGroup"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  },
+  {
+   "repo": "openai__openai-agents-python",
+   "id": "I77",
+   "text": "`OpenAIConversationsSession` multi-request appends are non-atomic by contract with caller-managed recovery: no rollback machinery, no automatic chunk retries, and the whole list is never blindly replayed.",
+   "anchors": [
+    {
+     "kind": "function",
+     "id": "OpenAIConversationsSession"
+    }
+   ],
+   "crucial": [
+    "entry"
+   ]
+  }
+ ]
+}

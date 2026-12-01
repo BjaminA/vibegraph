@@ -1,0 +1,5 @@
+Calls to the catalogue and stock services have no timeout. When either service stops answering, as the stock service did during last week's incident, a request to /v1/products hangs for as long as the upstream holds the connection open, and the shop front end hangs with it.
+
+Add a request timeout setting, `REQUEST_TIMEOUT_MS`, default 5000, read by the config loader like the other settings, and have the HTTP client give up on any upstream call that takes longer than that. A call that times out should fail like any other unreachable upstream, so the retries and the 502 still apply.
+
+Add a test for it.

@@ -1,0 +1,2 @@
+ssh.service      loaded active running OpenBSD Secure Shell server
+postgresql.service loaded active running PostgreSQL RDBMS

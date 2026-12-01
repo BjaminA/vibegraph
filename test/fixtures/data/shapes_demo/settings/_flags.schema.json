@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "beta": {
+      "type": "boolean"
+    },
+    "dark_mode": {
+      "type": "boolean"
+    }
+  }
+}

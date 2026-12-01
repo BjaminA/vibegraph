@@ -1,0 +1,10 @@
+--- a/src/agents/__init__.py
++++ b/src/agents/__init__.py
+@@ -378,7 +378,6 @@
+     "reset_conversation_history_wrappers",
+     "set_conversation_history_wrappers",
+     "Runner",
+-    "apply_diff",
+     "run_demo_loop",
+     "Model",
+     "ModelProvider",

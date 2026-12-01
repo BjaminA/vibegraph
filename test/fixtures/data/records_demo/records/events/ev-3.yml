@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../schema/event.schema.json
+org: initech
+level: debug
+note: Event 3 private text

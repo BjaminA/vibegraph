@@ -1,0 +1,11 @@
+VibeGraph
+Copyright 2026 Ben Allott
+
+Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE.
+
+The releases of `vibegraph-knowledge` on the public npm registry, up to and
+including 0.46.0, remain under the MIT licence they were published with.
+
+Third-party software bundled into the package is listed, with its licence
+texts, in packages/knowledge/THIRD_PARTY_NOTICES.md (written by the build).
+Text from other projects quoted by the bench is listed in bench/THIRD_PARTY.md.

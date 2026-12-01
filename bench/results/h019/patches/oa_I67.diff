@@ -1,0 +1,11 @@
+--- a/src/agents/sandbox/apply_patch.py
++++ b/src/agents/sandbox/apply_patch.py
+@@ -135,7 +135,7 @@
+             # normalize_path(), which resolves leaf symlinks on some backends, so passing
+             # it would ask the backend to create the link target instead of the requested
+             # name and a dangling link would be reported as a successful create.
+-            await self._write_new_text(relative_path, created_text, display_path=display_path)
++            await self._write_text(relative_path, created_text)
+             return ApplyPatchResult(output=f"Created {display_path}")
+
+         raise ApplyPatchDiffError(

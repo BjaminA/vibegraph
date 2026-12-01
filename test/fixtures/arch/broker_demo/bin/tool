@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# The one door to backend work. Installed under two names: the name it is
+# run as decides the tier.
+set -euo pipefail
+
+case "${0##*/}" in
+  tool-public)  readonly TIER="public" ;;
+  tool-metered) readonly TIER="metered" ;;
+  *)            readonly TIER="none" ;;
+esac
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+case "$1" in
+  report) bash "${HERE}/../scripts/report.sh" "$TIER" ;;
+  export) bash "${HERE}/../scripts/export.sh" "$TIER" ;;
+  nightly) bash "${HERE}/../scripts/nightly.sh" "$TIER" ;;
+  rollup) bash "${HERE}/../scripts/rollup.sh" "$TIER" ;;
+  *) echo "not allowed" >&2; exit 2 ;;
+esac

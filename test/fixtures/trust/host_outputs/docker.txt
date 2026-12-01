@@ -1,0 +1,1 @@
+{"Names":"metrics","State":"running","Ports":"0.0.0.0:9100->9100/tcp"}

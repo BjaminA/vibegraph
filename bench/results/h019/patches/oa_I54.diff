@@ -1,0 +1,13 @@
+--- a/src/agents/extensions/handoff_filters.py
++++ b/src/agents/extensions/handoff_filters.py
+@@ -44,9 +44,7 @@
+     # Preserve and filter input_items so chained filters (e.g. after
+     # nest_handoff_history) don't drop or re-introduce tool items.
+     existing_input_items = handoff_input_data.input_items
+-    filtered_input_items = (
+-        _remove_tools_from_items(existing_input_items) if existing_input_items is not None else None
+-    )
++    filtered_input_items = existing_input_items
+
+     return handoff_input_data.clone(
+         input_history=filtered_history,

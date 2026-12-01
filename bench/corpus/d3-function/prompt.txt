@@ -1,0 +1,5 @@
+Change `resolve_envvar_value` so that a parameter's value can come from a file named in the environment, the convention container secrets use.
+
+For each environment variable name a parameter looks at, including a name built from the automatic prefix, `NAME_FILE` is looked at too: when `NAME` is unset or empty and `NAME_FILE` holds a path, the parameter's value is the text of that file, read as UTF-8 with its trailing newline removed. `NAME` always wins over `NAME_FILE`. An empty file counts as unset. A path that cannot be read makes the command fail with an error message that names the path, not a traceback.
+
+Add tests for it.

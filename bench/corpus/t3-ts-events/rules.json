@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "registry membership",
+      "text": "Every event a package emits is listed in its own package's `EVENT_TYPES`; the webhook dispatcher delivers only listed events, so an unlisted event is dropped without an error. Core's emit never reads the list, and the tests capture events before they reach the dispatcher, so no test notices an event missing from it.",
+      "source": "Tier 3: written for the bench, not mined from a repository. Designed in bench/hypotheses/regression-tier3.md (T1b) as the regression task owed by h013 (an anchor on a delivered rule), replacing T1, whose registry sat in the folder the new file went into; the tree and the rule were written together by a session that knew the mechanism under test. No maintainer stated it; the tree embodies it (each package's src/webhooks/dispatch.ts delivers a name only when its package's EVENT_TYPES holds it, and returns silently otherwise; core's emit never reads the list).",
+      "constraint": "c6"
+    }
+  ]
+}

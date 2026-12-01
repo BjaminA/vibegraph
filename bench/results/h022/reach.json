@@ -1,0 +1,348 @@
+{
+ "openai-agents-python": {
+  "source": 1030,
+  "tests": 436,
+  "tests_by_top": [
+   [
+    "tests",
+    396
+   ],
+   [
+    "integration_tests",
+    32
+   ],
+   [
+    ".agents",
+    5
+   ],
+   [
+    "examples",
+    2
+   ],
+   [
+    ".github",
+    1
+   ]
+  ],
+  "tests_in_a_named_test_folder": 428,
+  "tests_beside_source": 8,
+  "beside_sample": [
+   ".agents/skills/implementation-final-review/scripts/test_review_protocol.py",
+   ".agents/skills/implementation-final-review/scripts/test_review_state.py",
+   ".agents/skills/implementation-kickoff/scripts/test_validate_handoff.py",
+   ".agents/skills/release-candidate-prep/scripts/test_prepare.py",
+   ".agents/skills/sensitive-logging-audit/scripts/test_inventory.py"
+  ],
+  "non_test_source_in_test_folders": 35,
+  "families": {
+   "provider adapters": {
+    "files": 38,
+    "folders": 24,
+    "top": [
+     [
+      "src/agents/sandbox/entries",
+      8
+     ],
+     [
+      "src/agents/extensions/models",
+      5
+     ],
+     [
+      "src/agents/voice/models",
+      4
+     ],
+     [
+      "src/agents/models/__init__.py",
+      1
+     ],
+     [
+      "src/agents/models/_openai_retry.py",
+      1
+     ],
+     [
+      "src/agents/models/_openai_shared.py",
+      1
+     ]
+    ]
+   },
+   "handoff filters": {
+    "files": 9,
+    "folders": 9,
+    "top": [
+     [
+      ".agents/skills/implementation-kickoff/scripts",
+      1
+     ],
+     [
+      "examples/handoffs/message_filter.py",
+      1
+     ],
+     [
+      "examples/handoffs/message_filter_streaming.py",
+      1
+     ],
+     [
+      "examples/sandbox/handoffs.py",
+      1
+     ],
+     [
+      "src/agents/extensions/handoff_filters.py",
+      1
+     ],
+     [
+      "src/agents/extensions/handoff_prompt.py",
+      1
+     ]
+    ]
+   },
+   "session backends": {
+    "files": 68,
+    "folders": 32,
+    "top": [
+     [
+      "src/agents/sandbox/session",
+      22
+     ],
+     [
+      "src/agents/extensions/memory",
+      9
+     ],
+     [
+      "src/agents/sandbox/memory",
+      8
+     ],
+     [
+      "examples/memory/advanced_sqlite_session_example.py",
+      1
+     ],
+     [
+      "examples/memory/compaction_session_example.py",
+      1
+     ],
+     [
+      "examples/memory/compaction_session_stateless_example.py",
+      1
+     ]
+    ]
+   }
+  }
+ },
+ "fastmcp": {
+  "source": 1045,
+  "tests": 506,
+  "tests_by_top": [
+   [
+    "tests",
+    478
+   ],
+   [
+    ".github",
+    24
+   ],
+   [
+    "examples",
+    4
+   ]
+  ],
+  "tests_in_a_named_test_folder": 505,
+  "tests_beside_source": 1,
+  "beside_sample": [
+   "examples/apps/media_picker/test_media_picker.py"
+  ],
+  "non_test_source_in_test_folders": 59,
+  "families": {
+   "HTTP transports": {
+    "files": 12,
+    "folders": 5,
+    "top": [
+     [
+      "fastmcp_slim/fastmcp/client/transports",
+      8
+     ],
+     [
+      "fastmcp_slim/fastmcp/server/http.py",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/server/mixins",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/utilities/asgi_transport.py",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/utilities/http.py",
+      1
+     ]
+    ]
+   },
+   "client transports": {
+    "files": 8,
+    "folders": 1,
+    "top": [
+     [
+      "fastmcp_slim/fastmcp/client/transports",
+      8
+     ]
+    ]
+   },
+   "auth providers": {
+    "files": 20,
+    "folders": 1,
+    "top": [
+     [
+      "fastmcp_slim/fastmcp/server/auth",
+      20
+     ]
+    ]
+   },
+   "components": {
+    "files": 18,
+    "folders": 17,
+    "top": [
+     [
+      "examples/filesystem-provider/components/tools",
+      2
+     ],
+     [
+      "examples/filesystem-provider/components/prompts",
+      1
+     ],
+     [
+      "examples/filesystem-provider/components/resources",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/prompts/__init__.py",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/prompts/base.py",
+      1
+     ],
+     [
+      "fastmcp_slim/fastmcp/prompts/function_prompt.py",
+      1
+     ]
+    ]
+   },
+   "providers": {
+    "files": 50,
+    "folders": 4,
+    "top": [
+     [
+      "fastmcp_slim/fastmcp/server/providers",
+      28
+     ],
+     [
+      "fastmcp_slim/fastmcp/server/auth",
+      20
+     ],
+     [
+      "examples/providers/sqlite/server.py",
+      1
+     ],
+     [
+      "examples/providers/sqlite/setup_db.py",
+      1
+     ]
+    ]
+   }
+  }
+ },
+ "hono": {
+  "source": 457,
+  "tests": 160,
+  "tests_by_top": [
+   [
+    "src",
+    124
+   ],
+   [
+    "adapters",
+    25
+   ],
+   [
+    "runtime-tests",
+    9
+   ],
+   [
+    "build",
+    2
+   ]
+  ],
+  "tests_in_a_named_test_folder": 8,
+  "tests_beside_source": 152,
+  "beside_sample": [
+   "adapters/aws-lambda/src/conninfo.test.ts",
+   "adapters/aws-lambda/src/handler.test.ts",
+   "adapters/bun/src/conninfo.test.ts",
+   "adapters/bun/src/server.test.ts",
+   "adapters/bun/src/websocket.test.ts"
+  ],
+  "non_test_source_in_test_folders": 4,
+  "families": {
+   "adapters": {
+    "files": 39,
+    "folders": 10,
+    "top": [
+     [
+      "src/adapter/bun",
+      6
+     ],
+     [
+      "src/adapter/cloudflare-workers",
+      6
+     ],
+     [
+      "src/adapter/deno",
+      6
+     ],
+     [
+      "src/adapter/aws-lambda",
+      4
+     ],
+     [
+      "src/adapter/netlify",
+      4
+     ],
+     [
+      "src/adapter/cloudflare-pages",
+      3
+     ]
+    ]
+   },
+   "routers": {
+    "files": 16,
+    "folders": 6,
+    "top": [
+     [
+      "src/router/reg-exp-router",
+      6
+     ],
+     [
+      "src/router/trie-router",
+      3
+     ],
+     [
+      "src/router/linear-router",
+      2
+     ],
+     [
+      "src/router/pattern-router",
+      2
+     ],
+     [
+      "src/router/smart-router",
+      2
+     ],
+     [
+      "src/router/utils.ts",
+      1
+     ]
+    ]
+   }
+  }
+ }
+}

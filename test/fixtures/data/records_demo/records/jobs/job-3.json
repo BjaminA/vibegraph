@@ -1,0 +1,9 @@
+{
+  "id": "job-3",
+  "employer": {
+    "type": "orgs",
+    "ref": "initech"
+  },
+  "status": "open",
+  "posted": "2026-01-03"
+}

@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "$schema": {},
+    "slug": {},
+    "name": {},
+    "kind": {
+      "enum": [
+        "company",
+        "charity"
+      ]
+    },
+    "services": {}
+  },
+  "required": [
+    "slug",
+    "name",
+    "kind",
+    "founded"
+  ]
+}

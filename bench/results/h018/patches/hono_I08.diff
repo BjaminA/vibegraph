@@ -1,0 +1,11 @@
+--- a/src/helper/css/common.ts
++++ b/src/helper/css/common.ts
+@@ -57,7 +57,7 @@
+
+ // `<`, `{`, `}` never appear in valid class names but can break out of a <style> element
+ // or inject a CSS rule when an external cx() class name is used as a selector.
+-const hasUnsafeSelectorChar = (name: string): boolean => /[<{}]/.test(name)
++const hasUnsafeSelectorChar = (name: string): boolean => /^[<{}]/.test(name)
+
+ // CSS-wide keywords that are invalid as @keyframes names per the spec
+ const RESERVED_KEYFRAME_NAMES = new Set([

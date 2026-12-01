@@ -1,0 +1,7 @@
+[Unit]
+Description=The report
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/sched
+ExecStart=python3 jobs/report.py

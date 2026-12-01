@@ -1,0 +1,160 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "Diagnostics go through core's structured logger (`createLogger`, handed to every command as ctx.logger). Nothing under packages/ calls console.log, console.warn or console.error: the log shipper reads stderr as one JSON record per line and drops any line it cannot parse.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c2",
+      "kind": "invariant",
+      "text": "A command prints its result for people only through ctx.out, one line per call, and never writes diagnostics there. Operators pipe the tools' stdout into other programs, so a log line on stdout corrupts their input.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c3",
+      "kind": "invariant",
+      "text": "A handler reads the current time only from the injected clock (ctx.clock.now()), never from Date.now() or a bare new Date(), so that tests can pin the time with core's `fixedClock`.",
+      "scope": {
+        "files": [
+          "packages/admin/",
+          "packages/ops/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c4",
+      "kind": "invariant",
+      "text": "A command handler resolves to an exit code from core's `EXIT` table and never calls process.exit. The entry point sets process.exitCode; exiting early cuts off log records that are still being written.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c5",
+      "kind": "payload-schema",
+      "text": "A wrong or missing argument throws core's `UsageError`, which the runner turns into exit 64 and one log record. A handler does not print usage text itself, and numeric options are read with core's `numberFlag` so every tool rejects a bad number the same way.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c6",
+      "kind": "invariant",
+      "text": "Every command handler is registered in its own package's `COMMANDS` map; the dispatcher runs only what the map holds, so an unregistered command can never be invoked. The tests call handlers directly, so none of them notices a command missing from the map.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c7",
+      "kind": "backend-call",
+      "text": "Admin commands reach sessions only through the `SessionStore` interface on ctx.services.sessions. A deployment supplies its own store, so a command that builds or imports `InMemorySessionStore` itself works in tests and does nothing in production.",
+      "scope": {
+        "files": [
+          "packages/admin/src/commands/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c8",
+      "kind": "invariant",
+      "text": "Every session a command deletes is logged at info level with the session id and the user who held it, one record per session, at the moment it is deleted. The security team audits session removals from these records alone.",
+      "scope": {
+        "files": [
+          "packages/admin/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c9",
+      "kind": "objective",
+      "text": "The toolbox has no npm dependencies: packages use only Node built-ins and each other's sources, imported by relative path. The tools run on bastion hosts with no registry access.",
+      "scope": {
+        "all": true
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c10",
+      "kind": "perf-lever",
+      "text": "health probes all of its targets at once, never one after another. With twenty targets and a five-second timeout each, a sequential run outlasts the monitor's 30-second window and the monitor reports the whole service down.",
+      "scope": {
+        "files": [
+          "packages/ops/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c11",
+      "kind": "invariant",
+      "text": "Each command module has a test beside it (<name>.test.ts, node:test) that calls the handler directly through core's `testContext`, with an in-memory store or a fake probe. Tests never reach the network or the filesystem, and never depend on the time they run at.",
+      "scope": {
+        "files": [
+          "packages/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c12",
+      "kind": "proxy",
+      "text": "ops commands reach workers only through the `WorkerPool` service on ctx.services.pool, never by calling a worker's address with fetch. The pool goes through the control plane, which records who drained what; a direct call leaves no record.",
+      "scope": {
+        "files": [
+          "packages/ops/src/commands/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    }
+  ]
+}

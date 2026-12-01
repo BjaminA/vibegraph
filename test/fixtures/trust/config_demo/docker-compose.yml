@@ -1,0 +1,9 @@
+services:
+  jobs:
+    build: ./jobs
+    environment:
+      - DATABASE_URL=postgres://app:hunter2@db:5432/app
+      - SIGNING_KEY=c2VjcmV0LXNpZ25pbmcta2V5LWZvci10ZXN0cy0xMjM0NTY3OA
+      - PORT=8080
+  db:
+    image: postgres:16

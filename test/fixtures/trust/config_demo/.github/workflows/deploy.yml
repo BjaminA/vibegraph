@@ -1,0 +1,20 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      RUNNER_CMD: ffmpeg
+    steps:
+      - uses: actions/checkout@v4
+      - name: write the server's environment
+        run: |
+          cat > server/.env <<EOF
+          HOST=127.0.0.1
+          PORT=3542
+          API_TOKEN=${{ secrets.API_TOKEN }}
+          EOF
+      - name: start
+        run: pm2 restart server

@@ -1,0 +1,10 @@
+name: setup
+description: install the toolchain
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        npm ci
+        echo "ready"
+    - run: echo no shell named

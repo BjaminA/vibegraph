@@ -1,0 +1,5 @@
+{
+  "apps": [
+    { "name": "ops-worker", "script": "worker.js", "env": { "QUEUE_URL": "redis://127.0.0.1:6379" } }
+  ]
+}

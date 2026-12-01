@@ -1,0 +1,26 @@
+--- a/src/agents/run_internal/run_loop.py
++++ b/src/agents/run_internal/run_loop.py
+@@ -2201,11 +2201,6 @@
+                     _publish_streamed_result_agent(streamed_result, current_agent)
+                     if streamed_result._state is not None:
+                         streamed_result._state._current_step = NextStepRunAgain()
+-                    # Queue the agent-transition event before the fallible session append so
+-                    # stream consumers observe the transition even if the append later raises.
+-                    streamed_result._event_queue.put_nowait(
+-                        AgentUpdatedStreamEvent(new_agent=current_agent)
+-                    )
+                     try:
+                         await _save_stream_items_without_count(
+                             turn_session_items,
+@@ -2215,6 +2210,11 @@
+                     except BaseException as session_persistence_error:
+                         _mark_error_to_drain_stream_events(session_persistence_error)
+                         raise
++                    # Queue the agent-transition event once the handoff items are saved so
++                    # stream consumers observe the transition after persistence.
++                    streamed_result._event_queue.put_nowait(
++                        AgentUpdatedStreamEvent(new_agent=current_agent)
++                    )
+                     current_span.finish(reset_current=True)
+                     current_span = None
+                     should_run_agent_start_hooks = True

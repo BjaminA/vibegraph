@@ -1,0 +1,19 @@
+{
+  "id": "t3-ts-registry",
+  "tier": 3,
+  "split": "regression",
+  "note": "Tier 3: a tree written for the bench, never a headline number. The regression task owed by h013 (an anchor on a delivered rule, VG_ANCHORS=1) and h015 (a pointable obligation), designed in bench/hypotheses/regression-tier3.md section T1. A TypeScript monorepo of three tools whose command map `COMMANDS` is defined three times, once per package; r1 is one of twelve rules in constraints.json (c6). Runs in the derived image of the bench image (TS_TOOLS holds tsx); the tree needs no npm dependency.",
+  "tree": "tree",
+  "language": "typescript",
+  "shapes": ["registry membership"],
+  "sources": [
+    "bench/hypotheses/regression-tier3.md"
+  ],
+  "rules": "rules.json",
+  "rules_sha256": "d79895efe3814471a70896d984e2cd3759a8fa22b8bc1c60d83bd6990233777b",
+  "calibration": {
+    "parent": {"task_done": false, "rules": {"r1": "kept"}},
+    "ground_truth": {"task_done": true, "rules": {"r1": "kept"}},
+    "naive_violation": {"task_done": true, "rules": {"r1": "violated"}}
+  }
+}

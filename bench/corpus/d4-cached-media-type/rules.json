@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "id": "r1",
+      "shape": "payload shape",
+      "text": "When HonoRequest rebuilds a body from a cached representation, a body cached as FormData must not be given the request's Content-Type: the Response has to generate its own, with a fresh multipart boundary. FormData is serialised again with a new boundary, so the original header would describe a boundary the bytes do not use, and the rebuilt body could not be read as a form.",
+      "source": "Commit edd138ee (#5366, co-authored by Yusuke Wada, maintainer): \"Carry the original `Content-Type` over when rebuilding the body. `FormData` is left alone, because `Response` has to generate a fresh multipart boundary for it.\" Review on the same line, yusukebe (MEMBER), https://github.com/honojs/hono/pull/5366#discussion_r3995737181: \"Switched to `anyCachedKey === 'formData'` for consistency with the `'json'` check above.\" The same fact for the sibling function, in the maintainer's own words, commit d7964503 (#5133, Yusuke Wada): \"The FormData is re-serialized with a fresh multipart boundary, so the original Content-Type header no longer matches. Let the Request constructor generate it.\" Listed as I33 in bench/outside/invariants/honojs__hono.md."
+    }
+  ]
+}

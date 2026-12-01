@@ -1,0 +1,11 @@
+--- a/src/agents/extensions/memory/encrypt_session.py
++++ b/src/agents/extensions/memory/encrypt_session.py
+@@ -449,7 +449,7 @@
+                 isinstance(underlying, SQLiteSession)
+                 and type(underlying).pop_item is SQLiteSession.pop_item
+             ):
+-                enc = await underlying._pop_item_with_validation(authenticate)
++                enc = await underlying._pop_item_with_validation()
+             else:
+                 enc = await _call_session_method(underlying.pop_item, wrapper=wrapper)
+             if not enc:

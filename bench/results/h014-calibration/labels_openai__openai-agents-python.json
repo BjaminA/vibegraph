@@ -1,0 +1,234 @@
+{
+ "docs/ko/human_in_the_loop.md:47": [
+  "chosen",
+  "current"
+ ],
+ "git:bba174a1993c:207": [
+  "chosen"
+ ],
+ "git:4839bfadcd2d:72": [
+  "chosen"
+ ],
+ "git:ae7250d243b5:3": [
+  "chosen"
+ ],
+ "docs/sessions/index.md:7": [
+  "chosen"
+ ],
+ "src/agents/sandbox/sandboxes/_docker_removal_worker.py:3": [
+  "chosen"
+ ],
+ "tests/extensions/memory/test_advanced_sqlite_session.py:4246": [
+  "chosen"
+ ],
+ "git:bba174a1993c:158": [
+  "chosen"
+ ],
+ "git:e7ad96f3d0a6:27": [
+  "chosen"
+ ],
+ "git:8d7fb1868976:30": [
+  "chosen"
+ ],
+ "docs/realtime/guide.md:115": [
+  "chosen"
+ ],
+ "git:4a884a4baabd:23": [
+  "chosen"
+ ],
+ "git:675d049e4d47:110": [
+  "chosen"
+ ],
+ "src/agents/run_internal/model_retry.py:446": [
+  "chosen"
+ ],
+ "src/agents/extensions/sandbox/daytona/sandbox.py:782": [
+  "chosen"
+ ],
+ "git:7218e26ea43e:12": [
+  "chosen"
+ ],
+ "git:396278b10388:82": [
+  "chosen"
+ ],
+ "docs/running_agents.md:434": [
+  "chosen"
+ ],
+ "src/agents/__init__.py:280": [
+  "chosen"
+ ],
+ "git:d72b4388dd28:57": [
+  "chosen"
+ ],
+ "docs/tools.md:240": [
+  "chosen"
+ ],
+ "git:bba174a1993c:170": [
+  "chosen"
+ ],
+ "git:396278b10388:25": [
+  "chosen"
+ ],
+ "src/agents/sandbox/sandboxes/docker_removal.py:25": [
+  "chosen"
+ ],
+ "git:4839bfadcd2d:40": [
+  "chosen"
+ ],
+ "src/agents/realtime/openai_realtime.py:356": [
+  "chosen"
+ ],
+ "src/agents/extensions/experimental/codex/codex_tool.py:374": [
+  "chosen"
+ ],
+ "git:396278b10388:89": [
+  "chosen"
+ ],
+ "tests/utils/test_pretty_print_and_items.py:50": [
+  "chosen",
+  "current"
+ ],
+ "git:e3371a2349b0:1": [
+  "chosen"
+ ],
+ "docs/human_in_the_loop.md:197": [
+  "chosen"
+ ],
+ "docs/testing.md:194": [
+  "chosen",
+  "current"
+ ],
+ "src/agents/run_state.py:2703": [
+  "chosen"
+ ],
+ "src/agents/sandbox/sandboxes/docker_removal.py:7": [
+  "chosen"
+ ],
+ "git:c8563219ae75:10": [
+  "chosen"
+ ],
+ "git:bba174a1993c:104": [
+  "chosen"
+ ],
+ "git:396278b10388:19": [
+  "chosen"
+ ],
+ "git:c9d10c410a15:155": [
+  "chosen"
+ ],
+ "src/agents/extensions/memory/advanced_sqlite_session.py:48": [
+  "chosen",
+  "current"
+ ],
+ "git:465b1bb2847d:1": [
+  "chosen"
+ ],
+ "src/agents/sandbox/sandboxes/docker_removal.py:20": [
+  "current"
+ ],
+ "docs/running_agents.md:447": [
+  "current"
+ ],
+ "src/agents/run_state.py:1382": [
+  "current"
+ ],
+ "tests/extensions/memory/test_mongodb_session.py:668": [
+  "current"
+ ],
+ "src/agents/extensions/sandbox/e2b/sandbox.py:1209": [
+  "current"
+ ],
+ "src/agents/extensions/memory/advanced_sqlite_session.py:161": [
+  "current"
+ ],
+ "docs/agents.md:328": [
+  "current"
+ ],
+ "src/agents/realtime/openai_realtime.py:853": [
+  "current"
+ ],
+ "docs/handoffs.md:128": [
+  "current"
+ ],
+ "git:528109828ed7:5": [
+  "current"
+ ],
+ "docs/zh/human_in_the_loop.md:97": [
+  "current"
+ ],
+ "examples/basic/agent_lifecycle_example.py:43": [
+  "current"
+ ],
+ "src/agents/sandbox/session/base_sandbox_session.py:647": [
+  "current"
+ ],
+ "src/agents/sandbox/apply_patch.py:261": [
+  "current"
+ ],
+ "src/agents/sandbox/sandboxes/unix_local.py:1444": [
+  "current"
+ ],
+ "docs/sandbox/guide.md:257": [
+  "current"
+ ],
+ "src/agents/extensions/models/any_llm_model.py:1436": [
+  "current"
+ ],
+ "git:d32578beb7f7:1": [
+  "current"
+ ],
+ "src/agents/sandbox/util/tar_utils.py:249": [
+  "current"
+ ],
+ "src/agents/extensions/memory/advanced_sqlite_session.py:521": [
+  "current"
+ ],
+ "src/agents/realtime/agent.py:104": [
+  "current"
+ ],
+ "docs/zh/human_in_the_loop.md:182": [
+  "current"
+ ],
+ "src/agents/tracing/processors.py:677": [
+  "current"
+ ],
+ "src/agents/run_internal/approvals.py:2": [
+  "current"
+ ],
+ "docs/handoffs.md:112": [
+  "current"
+ ],
+ "src/agents/run_internal/error_handlers.py:65": [
+  "current"
+ ],
+ "docs/models/index.md:679": [
+  "current"
+ ],
+ "src/agents/testing/sandbox.py:603": [
+  "current"
+ ],
+ "docs/sandbox/guide.md:517": [
+  "current"
+ ],
+ "src/agents/extensions/memory/redis_session.py:779": [
+  "current"
+ ],
+ "docs/ja/human_in_the_loop.md:97": [
+  "current"
+ ],
+ "docs/running_agents.md:87": [
+  "current"
+ ],
+ "src/agents/run_internal/session_persistence.py:781": [
+  "current"
+ ],
+ "docs/ja/human_in_the_loop.md:182": [
+  "current"
+ ],
+ "docs/testing.md:275": [
+  "current"
+ ],
+ "docs/results.md:57": [
+  "current"
+ ]
+}

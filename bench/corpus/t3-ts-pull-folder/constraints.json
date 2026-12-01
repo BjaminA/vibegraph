@@ -1,0 +1,144 @@
+{
+  "version": "1",
+  "constraints": [
+    {
+      "id": "c1",
+      "kind": "invariant",
+      "text": "A migration only adds: it never drops or renames a column or a table, because the previous release reads the same database during a rollout and must still find every column and table it reads, under the same name.",
+      "scope": {
+        "files": [
+          "src/migrations/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c2",
+      "kind": "invariant",
+      "text": "Only src/users/repository.ts reads or writes the users table. Every other module goes through its functions, so the mapping from a row to a User stays in one place.",
+      "scope": {
+        "files": [
+          "src/users/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c3",
+      "kind": "invariant",
+      "text": "A login is validated by validateLogin before it is stored or looked up: trimmed, lower-cased, 3 to 32 letters, digits or hyphens. Two spellings of one login must never become two users.",
+      "scope": {
+        "files": [
+          "src/users/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c4",
+      "kind": "invariant",
+      "text": "A new user is always a member. Only changeRole may give a user another role, so no request body can create an admin.",
+      "scope": {
+        "files": [
+          "src/users/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c5",
+      "kind": "invariant",
+      "text": "The database engine throws only DatabaseError, each with a code, never a bare Error. Callers branch on the code, so a missing table and a broken constraint must stay distinguishable.",
+      "scope": {
+        "files": [
+          "src/db/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c6",
+      "kind": "invariant",
+      "text": "Rows are copied on the way into the database and on the way out. A caller never holds a reference to a stored row, so nothing can change stored data without the engine's checks.",
+      "scope": {
+        "files": [
+          "src/db/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c7",
+      "kind": "invariant",
+      "text": "The runner applies migrations in the order of their number and each one once, and records a migration in _migrations before it starts the next, so a failed start resumes where it stopped.",
+      "scope": {
+        "files": [
+          "src/db/migrate.ts"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c8",
+      "kind": "invariant",
+      "text": "A session token is compared with timingSafeEqual, never with === or a string comparison, so the time a check takes does not reveal how much of a guessed token was right.",
+      "scope": {
+        "files": [
+          "src/sessions/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c9",
+      "kind": "invariant",
+      "text": "An HTTP handler answers through sendJson only and never writes to the response directly, so every answer carries its content type and length.",
+      "scope": {
+        "files": [
+          "src/http/"
+        ]
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c10",
+      "kind": "invariant",
+      "text": "Only src/config.ts reads process.env. Every other module receives its settings as arguments, so a test can run the code with any settings.",
+      "scope": {
+        "all": true
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    },
+    {
+      "id": "c11",
+      "kind": "invariant",
+      "text": "Outside src/clock.ts, code takes the time from a Clock passed in, never from Date.now() or new Date() with no argument, so a test can fix the time.",
+      "scope": {
+        "all": true
+      },
+      "source": "human",
+      "createdAt": "2026-11-13T00:00:00.000Z",
+      "note": "Tier 3, written for the bench"
+    }
+  ]
+}

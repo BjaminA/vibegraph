@@ -1,0 +1,11 @@
+--- a/src/agents/run_state.py
++++ b/src/agents/run_state.py
+@@ -3201,7 +3201,7 @@
+
+         try:
+             nested_state = await _build_run_state_from_json(
+-                initial_agent=nested_root_agent,
++                initial_agent=current_agent,
+                 state_json=dict(nested_state_data),
+                 context_deserializer=context_deserializer,
+                 strict_context=strict_context,

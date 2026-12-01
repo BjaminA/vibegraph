@@ -1,0 +1,41 @@
+I01 no-check=AGREE — what data is (real, synthetic, secret); no kind reads it.
+I02 no-check=AGREE — every redaction channel needs exception data flow inside functions.
+I03 no-check=AGREE — "data, never authority" is a data-flow and trust property.
+I04 no-check=AGREE — whether a manifest is trusted and where extra_path_grants comes from is provenance; callers-only and payload-keys cannot tell a deserialised manifest from a call-site value.
+I05 no-check=AGREE — workflow YAML (permissions, SHA pins, fork triggers); no workflow linter in .github/scripts for command to run.
+I06 no-check=AGREE — OIDC publishing and no token secret are publish.yml contents; verify_release.py checks a release, not the workflow.
+I07 no-check=AGREE — smallest supported behaviour is design intent.
+I08 no-check=AGREE — a shim for unreleased behaviour depends on release history and intent.
+I09 no-check=AGREE — duplicating the type contract or the provider's validation is semantic.
+I10 no-check=DISAGREE — command could run the project's contract check (make check-released-api-contract → .github/scripts/update_released_api_contract.py --check); it freezes released signatures, so a positional reorder fails it.
+I11 faithful=PARTIAL reviewer=EDIT where=- — `when` names only src/agents/__init__.py, not subpackage __init__ files; any __init__ edit demands a test change; any tests/ file satisfies it. Change: widen when to src/agents/**/__init__.py, narrow require to the import/export tests (tests/test_exception_exports.py, tests/test_released_api_contract.py).
+I12 no-check=DISAGREE — import-only per optional extra (litellm, websockets, numpy, redis…) to its extension folders states the main case; src/agents/realtime/openai_realtime.py imports websockets at module top.
+I13 no-check=AGREE — forwarding a field on every path needs data flow.
+I14 no-check=AGREE — streaming and non-streaming equal behaviour is runtime.
+I15 no-check=AGREE — state ownership across await/cancellation is concurrency.
+I16 no-check=AGREE — release on partial failure, cleanup not masking the first error: exception-path data flow.
+I17 no-check=AGREE — test-oracle quality is judgement.
+I18 no-check=AGREE — "only orchestration and wiring" is a judgement about what code does.
+I19 no-check=AGREE — every surface handling a new variant needs exhaustiveness over a union.
+I20 no-check=AGREE — callers-only/calls-through could require the _tool_identity helpers but cannot see a local re-implementation, the main case.
+I21 faithful=PARTIAL reviewer=EDIT where=- — run_state.py has 5,682 lines; most edits do not change the serialised shape, so the trigger fires far too widely; fixtures come from the historical writer and lag (CURRENT_SCHEMA_VERSION 1.21, minimal/ stops at v1_20). Change: require tests/test_run_state*.py, not the fixtures folder.
+I22 no-check=DISAGREE — import-only with symbols: function_tool, and decorators from agents rather than agents.decorators, not importable from examples/ (44 example files use agents.decorators.tool, 2 still mention function_tool). Docs snippets stay out of reach.
+I23 no-check=AGREE — no kind reads comment text.
+I24 faithful=PARTIAL reviewer=EDIT where=- — "written only by translate_docs.py" fits (docs/scripts/translate_docs.py 687, 736), but inputs docs/**/*.md include the ja/ko/zh outputs, and translations lag English edits, so "regenerated when inputs change" flags ordinary English edits. Change: drop the inputs or exclude ja/ko/zh.
+I25 no-check=AGREE — a new mock Model and its documented-boundary exception is intent; import-only on Model would hit 10 test files importing it for types.
+I26 no-check=AGREE — trace parenting is semantic.
+I27 no-check=AGREE — no kind reads a text literal in test files.
+I28 no-check=AGREE — whether isolation could express a test is judgement.
+I29 no-check=AGREE — callers-only on sleep cannot read the argument or the elapsed-time exception; 36 test files have non-zero sleeps.
+I30 no-check=AGREE — cleanup inside finally needs control-flow facts in test bodies.
+I31 no-check=AGREE — duplicated test cases is judgement.
+I32 no-check=AGREE — warning capture narrowness and pyproject filterwarnings are not read.
+I33 no-check=AGREE — shard safety and shared global state are runtime.
+I34 no-check=AGREE — whether a patch keeps the production path running is semantic.
+I35 no-check=AGREE — subprocess isolation and instrumenting the side effect are test design.
+I36 no-check=AGREE — runtime budgets and explicitly constructed modules are runtime and judgement.
+I37 no-check=AGREE — network, container pulls, building distributions are runtime; an import-only on the docker SDK would mislead (fakes in tests/sandbox).
+I38 no-check=AGREE — fixture provenance is not in the code.
+I39 faithful=PARTIAL reviewer=REJECT where=- — most exports added to __init__ (plain classes) need no policy entry (only TypedDict, documented-property, canonical-import decisions; tests/README.md), so it flags what the rule allows and misses submodule exports. The repo's own check-prospective-released-api-contract (command) enforces the main case exactly.
+I40 no-check=DISAGREE — layer with siblings, or import-only forbidding pytest, states the import half; the no-live-services half stays prose. No .agents/ folder exists in this tree, so the check would be empty here.
+I41 no-check=AGREE — one history owner across session and server continuation is semantic; payload-keys cannot say "not both together".

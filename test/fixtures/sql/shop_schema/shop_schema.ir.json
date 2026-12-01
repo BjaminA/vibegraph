@@ -1,0 +1,1301 @@
+{
+  "db/migrations/001_init.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/migrations/001_init.sql",
+    "nodes": [
+      {
+        "id": "module/begin.call",
+        "type": "call",
+        "parentId": null,
+        "line": 2,
+        "endLine": 2,
+        "col": 0,
+        "endCol": 6,
+        "funcName": "begin",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "preview": "BEGIN;",
+        "sql": {
+          "statements": [
+            {
+              "verb": "begin",
+              "op": null,
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/create_table_customers.call",
+        "type": "call",
+        "parentId": null,
+        "line": 5,
+        "endLine": 9,
+        "col": 0,
+        "endCol": 1,
+        "funcName": "create table customers",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE TABLE customers (",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create table",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "table",
+                "name": "customers",
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "serial",
+                    "pk": true
+                  },
+                  {
+                    "name": "email",
+                    "type": "text",
+                    "notNull": true,
+                    "unique": true
+                  },
+                  {
+                    "name": "name",
+                    "type": "text"
+                  }
+                ]
+              },
+              "writes": [
+                {
+                  "table": "customers",
+                  "columns": [
+                    "id",
+                    "email",
+                    "name"
+                  ]
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/create_table_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 11,
+        "endLine": 16,
+        "col": 0,
+        "endCol": 1,
+        "funcName": "create table orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE TABLE orders (",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create table",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "table",
+                "name": "orders",
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "serial",
+                    "pk": true
+                  },
+                  {
+                    "name": "customer_id",
+                    "type": "int",
+                    "notNull": true,
+                    "references": {
+                      "table": "customers",
+                      "column": "id"
+                    }
+                  },
+                  {
+                    "name": "status",
+                    "type": "text",
+                    "notNull": true,
+                    "default": "'new'"
+                  },
+                  {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "default": "now()"
+                  }
+                ]
+              },
+              "writes": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "id",
+                    "customer_id",
+                    "status",
+                    "created_at"
+                  ]
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/create_index_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 18,
+        "endLine": 18,
+        "col": 0,
+        "endCol": 63,
+        "funcName": "create index orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE INDEX orders_by_customer ON orders (customer_id, status)",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create index",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "index",
+                "name": "orders_by_customer",
+                "on": "orders",
+                "columns": [
+                  "customer_id",
+                  "status"
+                ]
+              },
+              "writes": [
+                {
+                  "table": "orders"
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/commit.call",
+        "type": "call",
+        "parentId": null,
+        "line": 20,
+        "endLine": 20,
+        "col": 0,
+        "endCol": 7,
+        "funcName": "commit",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "preview": "COMMIT;",
+        "sql": {
+          "statements": [
+            {
+              "verb": "commit",
+              "op": null,
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "symbolIndex": []
+  },
+  "db/migrations/001_init.down.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/migrations/001_init.down.sql",
+    "nodes": [
+      {
+        "id": "module/drop_index.call",
+        "type": "call",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 29,
+        "funcName": "drop index",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "delete",
+        "preview": "DROP INDEX orders_by_customer",
+        "sql": {
+          "statements": [
+            {
+              "verb": "drop index",
+              "op": "delete",
+              "ddl": {
+                "action": "drop",
+                "kind": "index",
+                "name": null
+              },
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/drop_table_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 2,
+        "endLine": 2,
+        "col": 0,
+        "endCol": 17,
+        "funcName": "drop table orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "delete",
+        "preview": "DROP TABLE orders",
+        "sql": {
+          "statements": [
+            {
+              "verb": "drop table",
+              "op": "delete",
+              "ddl": {
+                "action": "drop",
+                "kind": "table",
+                "name": "orders"
+              },
+              "writes": [
+                {
+                  "table": "orders"
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/drop_table_customers.call",
+        "type": "call",
+        "parentId": null,
+        "line": 3,
+        "endLine": 3,
+        "col": 0,
+        "endCol": 20,
+        "funcName": "drop table customers",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "delete",
+        "preview": "DROP TABLE customers",
+        "sql": {
+          "statements": [
+            {
+              "verb": "drop table",
+              "op": "delete",
+              "ddl": {
+                "action": "drop",
+                "kind": "table",
+                "name": "customers"
+              },
+              "writes": [
+                {
+                  "table": "customers"
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "symbolIndex": []
+  },
+  "db/migrations/002_lines.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/migrations/002_lines.sql",
+    "nodes": [
+      {
+        "id": "module/create_table_order_lines.call",
+        "type": "call",
+        "parentId": null,
+        "line": 1,
+        "endLine": 7,
+        "col": 0,
+        "endCol": 1,
+        "funcName": "create table order_lines",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE TABLE order_lines (",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create table",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "table",
+                "name": "order_lines",
+                "columns": [
+                  {
+                    "name": "order_id",
+                    "type": "int",
+                    "notNull": true
+                  },
+                  {
+                    "name": "sku",
+                    "type": "text",
+                    "notNull": true
+                  },
+                  {
+                    "name": "amount",
+                    "type": "numeric",
+                    "notNull": true
+                  }
+                ],
+                "primaryKey": [
+                  "order_id",
+                  "sku"
+                ],
+                "foreignKeys": [
+                  {
+                    "columns": [
+                      "order_id"
+                    ],
+                    "table": "orders",
+                    "references": [
+                      "id"
+                    ]
+                  }
+                ]
+              },
+              "writes": [
+                {
+                  "table": "order_lines",
+                  "columns": [
+                    "order_id",
+                    "sku",
+                    "amount"
+                  ]
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/alter_table_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 9,
+        "endLine": 9,
+        "col": 0,
+        "endCol": 43,
+        "funcName": "alter table orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "ALTER TABLE orders ADD COLUMN total NUMERIC",
+        "sql": {
+          "statements": [
+            {
+              "verb": "alter table",
+              "op": "write",
+              "ddl": {
+                "action": "alter",
+                "kind": "table",
+                "name": "orders",
+                "adds": [
+                  {
+                    "name": "total",
+                    "type": "numeric"
+                  }
+                ]
+              },
+              "writes": [
+                {
+                  "table": "orders"
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/alter_table_orders.call@1",
+        "type": "call",
+        "parentId": null,
+        "line": 10,
+        "endLine": 10,
+        "col": 0,
+        "endCol": 50,
+        "funcName": "alter table orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "ALTER TABLE orders ADD COLUMN updated_at TIMESTAMP",
+        "sql": {
+          "statements": [
+            {
+              "verb": "alter table",
+              "op": "write",
+              "ddl": {
+                "action": "alter",
+                "kind": "table",
+                "name": "orders",
+                "adds": [
+                  {
+                    "name": "updated_at",
+                    "type": "timestamp"
+                  }
+                ]
+              },
+              "writes": [
+                {
+                  "table": "orders"
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "symbolIndex": []
+  },
+  "db/migrations/003_functions.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/migrations/003_functions.sql",
+    "nodes": [
+      {
+        "id": "module/order_total.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 2,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 2,
+        "name": "order_total",
+        "params": [
+          "o_id INT"
+        ],
+        "docstring": "An order's total, from its lines.",
+        "returns": "numeric",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create function",
+              "op": "write",
+              "writes": [],
+              "reads": [],
+              "ddl": {
+                "action": "create",
+                "kind": "function",
+                "name": "order_total",
+                "args": [
+                  "o_id INT"
+                ],
+                "returns": "numeric",
+                "language": "sql"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/order_total.fn/select_order_lines.call",
+        "type": "call",
+        "parentId": "module/order_total.fn",
+        "line": 3,
+        "endLine": 3,
+        "col": 2,
+        "endCol": 59,
+        "funcName": "select order_lines",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT sum(amount) FROM order_lines WHERE order_id = o_id",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": [
+                {
+                  "table": "order_lines",
+                  "columns": [
+                    "amount",
+                    "order_id"
+                  ]
+                }
+              ],
+              "filters": [
+                "order_lines.order_id"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/order_total.fn@1",
+        "type": "function_def",
+        "parentId": null,
+        "line": 7,
+        "endLine": 9,
+        "col": 0,
+        "endCol": 2,
+        "name": "order_total",
+        "params": [
+          "o_id INT"
+        ],
+        "docstring": "The same total, rounded: a later migration replaces the first.",
+        "returns": "numeric",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create function",
+              "op": "write",
+              "writes": [],
+              "reads": [],
+              "ddl": {
+                "action": "create",
+                "kind": "function",
+                "name": "order_total",
+                "args": [
+                  "o_id INT"
+                ],
+                "returns": "numeric",
+                "language": "sql",
+                "orReplace": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/order_total.fn@1/select_order_lines.call",
+        "type": "call",
+        "parentId": "module/order_total.fn@1",
+        "line": 8,
+        "endLine": 8,
+        "col": 2,
+        "endCol": 69,
+        "funcName": "select order_lines",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT round(sum(amount), 2) FROM order_lines WHERE order_id = o_id",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": [
+                {
+                  "table": "order_lines",
+                  "columns": [
+                    "amount",
+                    "order_id"
+                  ]
+                }
+              ],
+              "filters": [
+                "order_lines.order_id"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/touch.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 12,
+        "endLine": 17,
+        "col": 0,
+        "endCol": 2,
+        "name": "touch",
+        "params": [],
+        "docstring": "Stamps an order when it changes.",
+        "returns": "trigger",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create function",
+              "op": "write",
+              "writes": [],
+              "reads": [],
+              "ddl": {
+                "action": "create",
+                "kind": "function",
+                "name": "touch",
+                "args": [],
+                "returns": "trigger",
+                "language": "plpgsql",
+                "bodyRead": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/create_trigger_orders_touch.call",
+        "type": "call",
+        "parentId": null,
+        "line": 19,
+        "endLine": 19,
+        "col": 0,
+        "endCol": 89,
+        "funcName": "create trigger orders_touch",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE TRIGGER orders_touch BEFORE UPDATE ON orders FOR EACH ROW EXECUTE FUNCTI…",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create trigger",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "trigger",
+                "name": "orders_touch",
+                "on": "orders",
+                "function": "touch",
+                "events": [
+                  "update"
+                ],
+                "timing": "before"
+              },
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/label.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 22,
+        "endLine": 22,
+        "col": 0,
+        "endCol": 85,
+        "name": "label",
+        "params": [
+          "x INT"
+        ],
+        "docstring": "Two functions with one name: which one runs depends on the argument.",
+        "returns": "text",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create function",
+              "op": "write",
+              "writes": [],
+              "reads": [],
+              "ddl": {
+                "action": "create",
+                "kind": "function",
+                "name": "label",
+                "args": [
+                  "x INT"
+                ],
+                "returns": "text",
+                "language": "sql"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/label.fn/select.call",
+        "type": "call",
+        "parentId": "module/label.fn",
+        "line": 22,
+        "endLine": 22,
+        "col": 61,
+        "endCol": 81,
+        "funcName": "select",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT 'order ' || x",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/label.fn@1",
+        "type": "function_def",
+        "parentId": null,
+        "line": 23,
+        "endLine": 23,
+        "col": 0,
+        "endCol": 84,
+        "name": "label",
+        "params": [
+          "x TEXT"
+        ],
+        "docstring": null,
+        "returns": "text",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create function",
+              "op": "write",
+              "writes": [],
+              "reads": [],
+              "ddl": {
+                "action": "create",
+                "kind": "function",
+                "name": "label",
+                "args": [
+                  "x TEXT"
+                ],
+                "returns": "text",
+                "language": "sql"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/label.fn@1/select.call",
+        "type": "call",
+        "parentId": "module/label.fn@1",
+        "line": 23,
+        "endLine": 23,
+        "col": 62,
+        "endCol": 80,
+        "funcName": "select",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT 'sku ' || x",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": []
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/order_total.fn",
+        "target": "module/order_total.fn/select_order_lines.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/order_total.fn@1",
+        "target": "module/order_total.fn@1/select_order_lines.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/label.fn",
+        "target": "module/label.fn/select.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/label.fn@1",
+        "target": "module/label.fn@1/select.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/create_trigger_orders_touch.call",
+        "target": "module/touch.fn",
+        "type": "reference"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "function:order_total",
+        "kind": "function",
+        "name": "order_total",
+        "scope": "module",
+        "loc": {
+          "line": 2,
+          "endLine": 4,
+          "col": 0,
+          "endCol": 2
+        },
+        "signature": "order_total(o_id INT) returns numeric",
+        "docstring": "An order's total, from its lines.",
+        "source": "CREATE FUNCTION order_total(o_id INT) RETURNS NUMERIC LANGUAGE sql AS $$\n  SELECT sum(amount) FROM order_lines WHERE order_id = o_id;\n$$"
+      },
+      {
+        "sym": "function:order_total",
+        "kind": "function",
+        "name": "order_total",
+        "scope": "module",
+        "loc": {
+          "line": 7,
+          "endLine": 9,
+          "col": 0,
+          "endCol": 2
+        },
+        "signature": "order_total(o_id INT) returns numeric",
+        "docstring": "The same total, rounded: a later migration replaces the first.",
+        "source": "CREATE OR REPLACE FUNCTION order_total(o_id INT) RETURNS NUMERIC LANGUAGE sql AS $$\n  SELECT round(sum(amount), 2) FROM order_lines WHERE order_id = o_id;\n$$"
+      },
+      {
+        "sym": "function:touch",
+        "kind": "function",
+        "name": "touch",
+        "scope": "module",
+        "loc": {
+          "line": 12,
+          "endLine": 17,
+          "col": 0,
+          "endCol": 2
+        },
+        "signature": "touch() returns trigger",
+        "docstring": "Stamps an order when it changes.",
+        "source": "CREATE FUNCTION touch() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n  NEW.updated_at := now();\n  RETURN NEW;\nEND;\n$$"
+      },
+      {
+        "sym": "function:label",
+        "kind": "function",
+        "name": "label",
+        "scope": "module",
+        "loc": {
+          "line": 22,
+          "endLine": 22,
+          "col": 0,
+          "endCol": 85
+        },
+        "signature": "label(x INT) returns text",
+        "docstring": "Two functions with one name: which one runs depends on the argument.",
+        "source": "CREATE FUNCTION label(x INT) RETURNS TEXT LANGUAGE sql AS $$ SELECT 'order ' || x; $$"
+      },
+      {
+        "sym": "function:label",
+        "kind": "function",
+        "name": "label",
+        "scope": "module",
+        "loc": {
+          "line": 23,
+          "endLine": 23,
+          "col": 0,
+          "endCol": 84
+        },
+        "signature": "label(x TEXT) returns text",
+        "docstring": null,
+        "source": "CREATE FUNCTION label(x TEXT) RETURNS TEXT LANGUAGE sql AS $$ SELECT 'sku ' || x; $$"
+      }
+    ],
+    "degraded": {
+      "dropped": 1,
+      "note": "the parser could not read 1 construct(s) in this file and dropped them: this IR is INCOMPLETE, and anything absent from it may still exist in the source"
+    }
+  },
+  "db/views.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/views.sql",
+    "nodes": [
+      {
+        "id": "module/create_view_order_summary.call",
+        "type": "call",
+        "parentId": null,
+        "line": 1,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 42,
+        "funcName": "create view order_summary",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "CREATE VIEW order_summary AS",
+        "sql": {
+          "statements": [
+            {
+              "verb": "create view",
+              "op": "write",
+              "ddl": {
+                "action": "create",
+                "kind": "view",
+                "name": "order_summary"
+              },
+              "writes": [
+                {
+                  "table": "order_summary"
+                }
+              ],
+              "reads": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "id",
+                    "total",
+                    "customer_id"
+                  ]
+                },
+                {
+                  "table": "customers",
+                  "columns": [
+                    "name",
+                    "id"
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "left": "customers.id",
+                  "right": "orders.customer_id"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "symbolIndex": []
+  },
+  "db/seed.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/seed.sql",
+    "nodes": [
+      {
+        "id": "module/views_sql.import",
+        "type": "import",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 12,
+        "names": [
+          "views.sql"
+        ]
+      },
+      {
+        "id": "module/insert_customers.call",
+        "type": "call",
+        "parentId": null,
+        "line": 3,
+        "endLine": 3,
+        "col": 0,
+        "endCol": 69,
+        "funcName": "insert customers",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "INSERT INTO customers (email, name) VALUES ('ada@example.com', 'Ada')",
+        "sql": {
+          "statements": [
+            {
+              "verb": "insert",
+              "op": "write",
+              "writes": [
+                {
+                  "table": "customers",
+                  "columns": [
+                    "email",
+                    "name"
+                  ]
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/insert_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 4,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 58,
+        "funcName": "insert orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "INSERT INTO orders (customer_id, status) VALUES (1, 'new')",
+        "sql": {
+          "statements": [
+            {
+              "verb": "insert",
+              "op": "write",
+              "writes": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "customer_id",
+                    "status"
+                  ]
+                }
+              ],
+              "reads": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "module/update_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 5,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 62,
+        "funcName": "update orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "write",
+        "preview": "UPDATE orders SET total = order_total(id) WHERE status = 'new'",
+        "sql": {
+          "statements": [
+            {
+              "verb": "update",
+              "op": "write",
+              "writes": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "total"
+                  ]
+                }
+              ],
+              "reads": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "id",
+                    "status"
+                  ]
+                }
+              ],
+              "filters": [
+                "orders.status"
+              ]
+            }
+          ]
+        },
+        "nestsInnerCalls": true,
+        "nestExtracted": true
+      },
+      {
+        "id": "module/update_orders.call/order_total.call",
+        "type": "call",
+        "parentId": "module/update_orders.call",
+        "line": 5,
+        "endLine": 5,
+        "col": 26,
+        "endCol": 41,
+        "funcName": "order_total",
+        "callTarget": "order_total",
+        "args": [
+          "id"
+        ],
+        "isEffect": false,
+        "nested": true,
+        "nestedDepth": 1,
+        "preview": "order_total(id)"
+      },
+      {
+        "id": "module/select_orders.call",
+        "type": "call",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 50,
+        "funcName": "select orders",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT label(id), count(*) FROM orders GROUP BY id",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": [
+                {
+                  "table": "orders",
+                  "columns": [
+                    "id"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "nestsInnerCalls": true,
+        "nestExtracted": true
+      },
+      {
+        "id": "module/select_orders.call/label.call",
+        "type": "call",
+        "parentId": "module/select_orders.call",
+        "line": 6,
+        "endLine": 6,
+        "col": 7,
+        "endCol": 16,
+        "funcName": "label",
+        "callTarget": "label",
+        "args": [
+          "id"
+        ],
+        "isEffect": false,
+        "nested": true,
+        "nestedDepth": 1,
+        "preview": "label(id)"
+      },
+      {
+        "id": "module/do.call",
+        "type": "call",
+        "parentId": null,
+        "line": 8,
+        "endLine": 8,
+        "col": 0,
+        "endCol": 43,
+        "funcName": "do",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "preview": "DO $$ BEGIN PERFORM order_total(1); END $$;",
+        "nestsInnerCalls": true,
+        "nestExtracted": false,
+        "sql": {
+          "statements": [
+            {
+              "verb": "do",
+              "op": null,
+              "writes": [],
+              "reads": [],
+              "bodyRead": false
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/update_orders.call",
+        "target": "module/update_orders.call/order_total.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/select_orders.call",
+        "target": "module/select_orders.call/label.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/update_orders.call/order_total.call",
+        "target": "module/order_total.fn@1",
+        "type": "reference",
+        "targetFile": "db/migrations/003_functions.sql",
+        "qualifiedTarget": "db/migrations/003_functions.sql:order_total"
+      }
+    ],
+    "symbolIndex": []
+  },
+  "db/report.sql": {
+    "version": "2.0",
+    "language": "sql",
+    "modulePath": "db/report.sql",
+    "nodes": [
+      {
+        "id": "module/select_customers.call",
+        "type": "call",
+        "parentId": null,
+        "line": 1,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 15,
+        "funcName": "select customers",
+        "args": [],
+        "isEffect": true,
+        "effectKind": "db",
+        "effectOp": "read",
+        "preview": "SELECT c.name, count(o.id) AS orders",
+        "sql": {
+          "statements": [
+            {
+              "verb": "select",
+              "op": "read",
+              "writes": [],
+              "reads": [
+                {
+                  "table": "customers",
+                  "columns": [
+                    "name",
+                    "id"
+                  ]
+                },
+                {
+                  "table": "orders",
+                  "columns": [
+                    "id",
+                    "customer_id"
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "left": "orders.customer_id",
+                  "right": "customers.id"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "symbolIndex": []
+  }
+}
