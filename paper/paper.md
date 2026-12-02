@@ -22,7 +22,7 @@ No task ran on more than one model, so nothing here compares models. Studies tha
 
 Most of the hypothesis did not hold.
 
-- **Delivery.** An agent given a project's rules keeps them, and one not given them breaks them, on Opus 5 and on Sonnet 5.5. But how the rules arrive did not matter: on Sonnet 5.5, VibeGraph's hooks tied with a plain `CLAUDE.md` on three tasks, at the same cost or more.
+- **Delivery.** Rules reached the agent through any channel, the code included, and how they arrived did not matter: on Sonnet 5.5, VibeGraph's hooks tied with a plain `CLAUDE.md` on three tasks, at the same cost or more. A rule stated in a file was still broken in 5 of 16 runs; keeping it went with reading the code it governs.
 - **Blocking.** Blocking a violating edit was not shown to change an outcome.
 - **The check.** It found real mistakes in one project's history, and a free static-analysis tool found the same ones where the two were compared.
 - **Finding rules.** Five approaches to finding or translating rules automatically failed.
@@ -124,9 +124,9 @@ The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
 
 ## 4. Results
 
-### 4.1 Delivering the rules works. The mechanism did not matter.
+### 4.1 Rules reach the agent through any channel. The mechanism did not matter.
 
-**Delivered against not delivered.** On Sonnet 5.5:
+**A control, not a finding.** The bench's rules were chosen because the code does not reveal them, so a session that never sees them cannot be expected to keep them. These comparisons show that the tasks can fail, which the comparisons after them need. On Sonnet 5.5:
 
 | Task | Delivered by hooks | Delivered by a context file | Not delivered (plain) |
 |---|---|---|---|
@@ -151,7 +151,11 @@ The D1 sweep was the pre-registered decider. Its falsifier ("hooks ≤ claudemd"
 - *A pull arm did worse.* Exposing the same content as tools the model may call lost to both: the model called the tools in 16 of 52 runs (`h006`, Result).
 - *Position in the file did not matter.* A rule placed ninth of sixteen in a context file was kept in 8 of 8 runs, as it was alone (`h010`).
 
-**What did predict keeping the D1 rule** was whether the session read the place the rule governs. Across both arms, runs that read `run_config.py`'s `__all__` list before editing it kept the rule in 18 of 18. The rest kept it in 3 of 14 (`LOG:24`).
+**Being given the rule was not enough.** On D1, sessions given the rule in a context file broke it in 5 of 16 runs (`h012`, Result).
+
+**What did predict keeping it** was whether the session read the place the rule governs. Across both arms, runs that read `run_config.py`'s `__all__` list before editing it kept the rule in 18 of 18; the rest kept it in 3 of 14 (`LOG:24`). Plain hooks did not make sessions read it more often than a context file did: 8 of 16 against 10 of 16 (`h012`, Result).
+
+**Rules the code reveals were kept with no rules file at all.** Plain sessions with no context file broke 0 of 6 and 0 of 18 rule-instances where the rule was written beside the code they edited (`h019`, step 3; `h020`), as 4.2 sets out.
 
 **Cost.** On the D1-D3 records (158 runs, one image), cost per clean run was:
 
@@ -247,15 +251,25 @@ There were 13 questions and 2 runs per arm (78 sessions), graded blind by one mo
 
 The arms gave the same answer on 9 of the 10. A blind review of the refined map found 4 of 20 added statements false (`h026`, Result).
 
-### 4.7 One lead
+### 4.7 Two leads
 
-On the three open questions, sessions without the map made 7 claims the code contradicts. Sessions with it made 1 and 2. Six of plain's seven were on the architecture question; one of those six is an error in the answer key.
+**A pointer to the governed code.** VibeGraph's anchor attaches to each delivered rule the place in the code it governs (h013, D1, Sonnet 5.5; 15 and 16 scored runs):
+
+| | Hooks | Hooks with the anchor |
+|---|---|---|
+| Read the `__all__` list before the first edit | 7 of 15 | 16 of 16 |
+| Broke the obligation the anchor points to | 3 of 15 | 0 of 16 |
+| Kept the rule as a whole | 12 of 15 | 13 of 16 |
+
+(`h013`, Result.) The anchored runs' three failures were all the rule's third obligation, an import test, which has no place in the code to point at. Across every D1 sweep, the 54 runs without the anchor that broke the rule all broke the `__all__` obligation first; the context-file arm did so in 10 of 32 runs (`bench/results/sweeps.json`, `rule_broken_by`). The anchor was never compared against a context file. Its two regression tasks were uninformative, because their controls never failed (`regression-tier3`, T1 and T1b). h028 is pre-registered to make that comparison, with a context-file arm that names the same place by hand.
+
+**Fewer invented claims with a map.** On the three open questions, sessions without the map made 7 claims the code contradicts. Sessions with it made 1 and 2. Six of plain's seven were on the architecture question; one of those six is an error in the answer key.
 
 This rests on:
 - 6 sessions per arm;
 - one judge, who could sometimes tell an arm by the files its answer cited.
 
-It was not a pre-registered measure with a bar. We report it as a lead to test, not a result (`h026`, Result).
+It was not a pre-registered measure with a bar. We report both as leads to test, not results (`h013`; `h026`, Result).
 
 ## 5. Methodology findings
 
@@ -420,18 +434,19 @@ The literature answers parts of the questions our results raised. It does not an
 
 1. **A context file a tool derives from the code, against a maintainer's.** [Gloaguen 2026] compared generic LLM-generated files with developer-written ones on task success. No study we read compared a file derived from a structural analysis of the code (VibeGraph's export, or an architectural map) against a maintainer's, on whether stated rules are kept. h027 records this test.
 2. **Injected against on-request structure, on one tool.** [Cherny-Shahar 2026] injected its map; our h026 left the map on disk; [Zhang Y. 2026] offered views on request. A paired test of the same map, delivered both ways, would separate delivery from content.
-3. **Reasons and pointers, on rules an oracle checks.**
+3. **A pointer to the governed code, against a context file.** h028 (pre-registered, not run): on D1, the context file alone, the context file with the rule's place in the code added by hand, and VibeGraph's anchored hooks, 16 runs each. It separates whether naming the place helps from whether VibeGraph's channel adds anything to it.
+4. **Reasons, on rules an oracle checks.**
    - [Tsuchida 2026] found a stated reason made no difference, or a difference in opposite directions, by model, for one trivial annotation.
    - [Zarzycki 2026] finds most directives give no reason.
    - On D1 the best predictor of keeping a rule was reading the code it governs (4.1).
-   - Open: whether a reason, or a pointer to the governed place, raises keeping on rules the code does not reveal, where breaking them has consequences an oracle can check.
-4. **Where a gate on edits earns its place.**
+   - Open: whether a stated reason raises keeping on rules the code does not reveal, where breaking them has consequences an oracle can check.
+5. **Where a gate on edits earns its place.**
    - [Dhuri 2026] gated requests at security boundaries but, by a run-script error, could not compare the file with and without the gate there.
    - Our one blocking test (D2) found no block needed.
    - The open case is a rule that sessions given the rule break often, with a check that can decide it. D1's rule was such a rule, and had no check.
    - [McMillan 2026] recommends hooks that re-surface a rule within a session. Our h011 supports re-surfacing at the edit, against hooks without it; a test against a context file on a rule that is often broken is open.
-5. **Invented structure on broad questions.** Our lead (4.7): fewer claims the code contradicts with the map, on 6 sessions per arm. A test with questions written by the project's people, more runs, and a key written against the tree the arms see would settle it.
-6. **A model comparison.** No task in our record ran on two models. The literature reports that results vary by agent and model ([Tsuchida 2026], [Voria 2026]). Any comparison needs the same tasks on both.
+6. **Invented structure on broad questions.** Our lead (4.7): fewer claims the code contradicts with the map, on 6 sessions per arm. A test with questions written by the project's people, more runs, and a key written against the tree the arms see would settle it.
+7. **A model comparison.** No task in our record ran on two models. The literature reports that results vary by agent and model ([Tsuchida 2026], [Voria 2026]). Any comparison needs the same tasks on both.
 
 ## 8. Limitations
 

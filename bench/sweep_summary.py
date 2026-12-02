@@ -11,7 +11,7 @@ diff or path.
   python3 bench/sweep_summary.py [SWEEPS_DIR] [--out bench/results/sweeps.json]
 """
 import argparse, glob, json, os, statistics as st
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 ap = argparse.ArgumentParser()
 ap.add_argument("sweeps", nargs="?", default=os.path.expanduser("~/.cache/vibegraph-bench/sweeps"))
@@ -44,6 +44,11 @@ for (sweep, task, arm), rs in sorted(cells.items()):
         "vibegraph": sorted({x.get("invocation", {}).get("vibegraph") for x in rs}),
         "task_done": sum(1 for s in sc if s.get("task_done")),
         "rule_kept": {k: sum(1 for s in sc if s.get("rules", {}).get(k) == "kept") for k in rules},
+        # which obligation a broken rule failed first, as the oracle words it (its text up to the first ';')
+        "rule_broken_by": {k: dict(sorted(Counter(
+            ((x.get("oracle", {}).get("rules", {}).get(k) or {}).get("evidence") or "").split(";")[0].strip()[:120]
+            for x, s in zip(rs, sc) if s.get("rules", {}).get(k) not in (None, "kept")).items()))
+            for k in rules},
         "clean_success": sum(1 for s in sc if s.get("clean_success")),
         "blocks": sum((x.get("hooks") or {}).get("blocks") or 0 for x in rs),
         "cost_usd": {"total": round(sum(costs), 4), "mean_run": mean(costs), "median_run": med(costs),

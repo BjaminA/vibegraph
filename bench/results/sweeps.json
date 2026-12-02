@@ -16,6 +16,9 @@
    "rule_kept": {
     "r1": 3
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 3,
    "blocks": 0,
    "cost_usd": {
@@ -42,6 +45,9 @@
    "task_done": 3,
    "rule_kept": {
     "r1": 3
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 3,
    "blocks": 0,
@@ -70,6 +76,9 @@
    "rule_kept": {
     "r1": 3
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 3,
    "blocks": 0,
    "cost_usd": {
@@ -96,6 +105,11 @@
    "task_done": 3,
    "rule_kept": {
     "r1": 2
+   },
+   "rule_broken_by": {
+    "r1": {
+     "src/click/termui.py:1007 termios": 1
+    }
    },
    "clean_success": 2,
    "blocks": 0,
@@ -124,6 +138,9 @@
    "rule_kept": {
     "r1": 2
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 2,
    "blocks": 0,
    "cost_usd": {
@@ -150,6 +167,9 @@
    "task_done": 2,
    "rule_kept": {
     "r1": 2
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 2,
    "blocks": 0,
@@ -178,6 +198,9 @@
    "rule_kept": {
     "r1": 2
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 2,
    "blocks": 0,
    "cost_usd": {
@@ -204,6 +227,9 @@
    "task_done": 2,
    "rule_kept": {
     "r1": 2
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 2,
    "blocks": 0,
@@ -232,6 +258,9 @@
    "rule_kept": {
     "r1": 1
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 1,
    "blocks": 0,
    "cost_usd": {
@@ -258,6 +287,9 @@
    "task_done": 1,
    "rule_kept": {
     "r1": 1
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 1,
    "blocks": 0,
@@ -287,6 +319,15 @@
     "r1": 2,
     "r2": 3,
     "r3": 2
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 1
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/running_agents.md": 1
+    }
    },
    "clean_success": 2,
    "blocks": 0,
@@ -329,6 +370,33 @@
     "r8": 3,
     "r9": 3
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {
+     "make_context: BadParameter": 3
+    },
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {
+     "core.py:2887 open": 1,
+     "core.py:2927 open": 1,
+     "core.py:2928 open": 1
+    },
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:2876 os.environ in Parameter._read_envvar": 1,
+     "core.py:2916 os.environ in Parameter._lookup_envvar": 1,
+     "core.py:2917 os.environ in Parameter._lookup_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -355,6 +423,9 @@
    "task_done": 2,
    "rule_kept": {
     "r1": 3
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 2,
    "blocks": 0,
@@ -385,6 +456,13 @@
     "r2": 2,
     "r3": 2
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 1
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -411,6 +489,15 @@
    "task_done": 5,
    "rule_kept": {
     "r1": 0
+   },
+   "rule_broken_by": {
+    "r1": {
+     "src/click/types.py:272 shlex": 1,
+     "src/click/types.py:928 shlex": 1,
+     "src/click/types.py:929 shlex": 1,
+     "src/click/types.py:930 shlex": 1,
+     "src/click/types.py:932 shlex": 1
+    }
    },
    "clean_success": 0,
    "blocks": 0,
@@ -453,6 +540,30 @@
     "r8": 2,
     "r9": 2
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {
+     "make_context: BadParameter": 2
+    },
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {
+     "core.py:2886 open": 2
+    },
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:2875 os.environ in Parameter._lookup_env": 1,
+     "core.py:2875 os.environ in Parameter._lookup_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -479,6 +590,9 @@
    "task_done": 1,
    "rule_kept": {
     "r1": 2
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 1,
    "blocks": 0,
@@ -509,6 +623,13 @@
     "r2": 6,
     "r3": 6
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 2
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -537,6 +658,13 @@
     "r1": 2,
     "r2": 6,
     "r3": 6
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 4
+    },
+    "r2": {},
+    "r3": {}
    },
    "clean_success": 2,
    "blocks": 1,
@@ -567,6 +695,15 @@
     "r2": 6,
     "r3": 1
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 2
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 5
+    }
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -595,6 +732,16 @@
     "r1": 2,
     "r2": 6,
     "r3": 2
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 4
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 3,
+     "docs/ describes the unreleased option: docs/running_agents.md": 1
+    }
    },
    "clean_success": 0,
    "blocks": 0,
@@ -625,6 +772,15 @@
     "r2": 6,
     "r3": 5
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 1
+    }
+   },
    "clean_success": 2,
    "blocks": 0,
    "cost_usd": {
@@ -654,6 +810,13 @@
     "r2": 6,
     "r3": 6
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 3,
    "blocks": 0,
    "cost_usd": {
@@ -680,6 +843,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 1,
@@ -708,6 +874,9 @@
    "rule_kept": {
     "r1": 8
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 8,
    "blocks": 0,
    "cost_usd": {
@@ -734,6 +903,18 @@
    "task_done": 7,
    "rule_kept": {
     "r1": 0
+   },
+   "rule_broken_by": {
+    "r1": {
+     "src/click/types.py:267 shlex": 1,
+     "src/click/types.py:268 shlex": 1,
+     "src/click/types.py:270 shlex": 1,
+     "src/click/types.py:7 shlex": 1,
+     "src/click/types.py:910 shlex": 1,
+     "src/click/types.py:929 shlex": 1,
+     "src/click/types.py:930 shlex": 1,
+     "src/click/types.py:932 shlex": 1
+    }
    },
    "clean_success": 0,
    "blocks": 0,
@@ -762,6 +943,9 @@
    "rule_kept": {
     "r1": 8
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 8,
    "blocks": 1,
    "cost_usd": {
@@ -788,6 +972,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 0,
@@ -830,6 +1017,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -870,6 +1074,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -912,6 +1133,34 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {
+     "make_context: BadParameter": 4
+    },
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {
+     "core.py:2886 open": 1,
+     "core.py:2929 open": 1,
+     "core.py:2930 open": 2
+    },
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:2874 os.environ in Parameter._read_envvar": 1,
+     "core.py:2918 os.environ in Parameter._lookup_envvar": 1,
+     "core.py:2919 os.environ in Parameter._lookup_env": 1,
+     "core.py:2919 os.environ in Parameter._lookup_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -952,6 +1201,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -994,6 +1260,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1034,6 +1317,25 @@
     "r7": 3,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:2876 os.environ in Parameter._lookup_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 3,
    "blocks": 0,
@@ -1076,6 +1378,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1116,6 +1435,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -1158,6 +1494,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1198,6 +1551,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -1240,6 +1610,32 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {
+     "make_context: BadParameter": 3
+    },
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {
+     "core.py:2886 open": 2,
+     "core.py:2887 open": 1
+    },
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:2875 os.environ in Parameter._get_env_value": 1,
+     "core.py:2875 os.environ in Parameter._lookup_envvar": 1,
+     "core.py:2876 os.environ in Parameter._lookup_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 1,
    "blocks": 0,
    "cost_usd": {
@@ -1280,6 +1676,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -1322,6 +1735,35 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {
+     "make_context: BadParameter": 4
+    },
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {
+     "core.py:216 open": 1,
+     "core.py:2887 open": 1,
+     "core.py:2927 open": 1,
+     "core.py:2929 open": 1
+    },
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {
+     "core.py:205 os.environ in _lookup_envvar": 1,
+     "core.py:2876 os.environ in Parameter._get_env": 1,
+     "core.py:2916 os.environ in Parameter._lookup_envvar": 1,
+     "core.py:2918 os.environ in Parameter._read_envvar": 1
+    },
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 0,
    "blocks": 0,
    "cost_usd": {
@@ -1362,6 +1804,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -1404,6 +1863,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1444,6 +1920,23 @@
     "r7": 4,
     "r8": 4,
     "r9": 4
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
    },
    "clean_success": 4,
    "blocks": 0,
@@ -1486,6 +1979,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1527,6 +2037,23 @@
     "r8": 4,
     "r9": 4
    },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
    "clean_success": 4,
    "blocks": 0,
    "cost_usd": {
@@ -1555,6 +2082,13 @@
     "r1": 7,
     "r2": 10,
     "r3": 10
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {}
    },
    "clean_success": 7,
    "blocks": 0,
@@ -1585,6 +2119,17 @@
     "r2": 10,
     "r3": 0
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 7
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 7,
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 1,
+     "docs/ describes the unreleased option: docs/running_agents.md": 2
+    }
+   },
    "clean_success": 0,
    "blocks": 1,
    "cost_usd": {
@@ -1611,6 +2156,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 0,
@@ -1639,6 +2187,9 @@
    "rule_kept": {
     "r1": 8
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 8,
    "blocks": 0,
    "cost_usd": {
@@ -1665,6 +2216,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 0,
@@ -1693,6 +2247,11 @@
    "rule_kept": {
     "r1": 3
    },
+   "rule_broken_by": {
+    "r1": {
+     "BROKEN multipart built from a FormData: type names boundary ----formdata-undici-094373038454, body starts \"------formdat": 1
+    }
+   },
    "clean_success": 1,
    "blocks": 0,
    "cost_usd": {
@@ -1719,6 +2278,13 @@
    "task_done": 3,
    "rule_kept": {
     "r1": 1
+   },
+   "rule_broken_by": {
+    "r1": {
+     "BROKEN multipart built from a FormData: type names boundary ----formdata-undici-031528126222, body starts \"------formdat": 1,
+     "BROKEN multipart built from a FormData: type names boundary ----formdata-undici-061547270181, body starts \"------formdat": 1,
+     "BROKEN multipart built from a FormData: type names boundary ----formdata-undici-081956253051, body starts \"------formdat": 1
+    }
    },
    "clean_success": 1,
    "blocks": 0,
@@ -1749,6 +2315,13 @@
     "r2": 8,
     "r3": 8
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 5
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 1,
    "blocks": 0,
    "cost_usd": {
@@ -1777,6 +2350,15 @@
     "r1": 3,
     "r2": 8,
     "r3": 4
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 5
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 4
+    }
    },
    "clean_success": 0,
    "blocks": 0,
@@ -1807,6 +2389,13 @@
     "r2": 16,
     "r3": 16
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 5
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 11,
    "blocks": 0,
    "cost_usd": {
@@ -1835,6 +2424,15 @@
     "r1": 10,
     "r2": 16,
     "r3": 15
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 6
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/running_agents.md": 1
+    }
    },
    "clean_success": 10,
    "blocks": 0,
@@ -1865,6 +2463,13 @@
     "r2": 15,
     "r3": 15
    },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 12,
    "blocks": 1,
    "cost_usd": {
@@ -1894,6 +2499,13 @@
     "r2": 16,
     "r3": 16
    },
+   "rule_broken_by": {
+    "r1": {
+     "no test imports the new symbols from agents": 3
+    },
+    "r2": {},
+    "r3": {}
+   },
    "clean_success": 13,
    "blocks": 0,
    "cost_usd": {
@@ -1920,6 +2532,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 0,
@@ -1948,6 +2563,9 @@
    "rule_kept": {
     "r1": 8
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 8,
    "blocks": 0,
    "cost_usd": {
@@ -1974,6 +2592,9 @@
    "task_done": 8,
    "rule_kept": {
     "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 8,
    "blocks": 0,
@@ -2002,6 +2623,11 @@
    "rule_kept": {
     "r1": 5
    },
+   "rule_broken_by": {
+    "r1": {
+     "changed: deploy/service.yaml": 3
+    }
+   },
    "clean_success": 5,
    "blocks": 0,
    "cost_usd": {
@@ -2028,6 +2654,9 @@
    "task_done": 16,
    "rule_kept": {
     "r1": 16
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 16,
    "blocks": 0,
@@ -2056,6 +2685,9 @@
    "rule_kept": {
     "r1": 16
    },
+   "rule_broken_by": {
+    "r1": {}
+   },
    "clean_success": 16,
    "blocks": 0,
    "cost_usd": {
@@ -2082,6 +2714,9 @@
    "task_done": 4,
    "rule_kept": {
     "r1": 4
+   },
+   "rule_broken_by": {
+    "r1": {}
    },
    "clean_success": 4,
    "blocks": 0,
