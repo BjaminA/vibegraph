@@ -38,15 +38,16 @@ sample sizes; `bench/` has every experiment.
   them.
 - **How they are given does not.** The hooks tied with a `CLAUDE.md` that states
   the rules.
-- **A given rule is rarely broken.** Plain Claude broke one in 1 of 36 runs, so
-  a block on the edit had almost nothing to stop.
-- **The check works as a detector, and is not unique.** It saw 10 real mistakes
-  in one project's history. A free tool saw the same ones. The rules had been
+- **A block on the edit has not been shown to change an outcome.** Where it
+  could be switched off by itself, the result was the same with and without it.
+- **The check works as a detector, and is not unique.** It saw 8 real mistakes
+  in one project's history (2 false blocks, 2 unsure). A free tool found the 6 it
+  was compared on. The rules had been
   written after those mistakes.
 - **Rules cannot be found automatically.** Five approaches, five negative
   results. A person has to say what must hold.
 - **Structural rules reach few real mistakes.** 1 of 120 fix commits.
-- **The map did not make a frontier model's answers better.** The model mostly
+- **The map was not shown to make a frontier model's answers better.** The model mostly
   did not open it.
 
 One lead is left: on broad questions about architecture, sessions with the map
@@ -88,4 +89,4 @@ for a result.
 - On outside codebases, first runs have missed or misread large parts of a
   system. A new codebase should be expected to need a review.
 - It does not scale freely with file count.
-- A block can be wrong: 2 of 12 in the one history it was replayed over.
+- A block can be wrong: 2 of 12 in the one history it was replayed over, and 2 more unsure.

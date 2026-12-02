@@ -11,7 +11,7 @@ model calls. The same package also runs the **visualisation**:
 What it is worth, as measured: a Claude session that can read a project's
 **stated rules** keeps them, and one that cannot breaks them. A `CLAUDE.md`
 that states the rules does that as well as these files do, and the exported
-map did not make a frontier model's answers more right. The README's "What
+map was not shown to make a frontier model's answers more right. The README's "What
 was measured" section has the numbers and their sample sizes.
 
 Install it (Node 20+ and Python 3.10+ on your PATH):

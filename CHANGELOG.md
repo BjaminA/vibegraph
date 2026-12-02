@@ -15,8 +15,9 @@ changed and, where an existing user would notice, how behaviour differs.
   head-to-head figures are gone: they came from one task on an example this
   project wrote. In short: an agent given the rules keeps them however they are
   given; the hooks tie with a `CLAUDE.md`; the check sees real mistakes and a
-  free tool sees the same ones; rules could not be found automatically; the
-  exported map did not improve a frontier model's answers. Sample sizes are
+  free tool found the same ones where it was compared; rules could not be found
+  or translated automatically; the exported map was not shown to improve a
+  frontier model's answers. Sample sizes are
   beside each line.
 - **The bench is in the repository** (`bench/`): every hypothesis with the
   falsifier written before its run, the dated log, the harness and the

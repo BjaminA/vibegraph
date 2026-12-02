@@ -507,8 +507,8 @@ IR and reports one of three verdicts:
   let the checker decide.
 
 What the check is worth, as measured: replayed over one private project's
-history it flagged 10 real mistakes and 2 correct changes; a free tool
-(Semgrep, community rules) found the same catches on the comparable set; and
+history it flagged 8 real mistakes, 2 correct changes and 2 it is unsure of;
+a free tool (Semgrep, community rules) found the 6 catches it was compared on; and
 every rule had been written after the mistake it flags.
 
 **Running it after every edit.** Claude Code can run a command when a
@@ -606,7 +606,8 @@ ran with the mode on.
 Measured on 13 questions about one private project (Opus, 2 runs a
 question): a session with this folder answered no better than one without it
 (6 of 10 closed questions right in both), cost 6% more, and left the folder
-unopened in 15 of 26 sessions. One lead: on three broad questions about
+unopened in 15 of 26 sessions, which by the test's own rule makes the result
+uninformative about the folder. One lead: on three broad questions about
 architecture it made 1 claim the code contradicts where plain Claude made 7.
 
 On a small project with a decent README and no stated rules, plain Claude

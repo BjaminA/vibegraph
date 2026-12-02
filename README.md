@@ -40,13 +40,13 @@ log. The samples are small and say so. Nothing below is a product claim.
 
 | Question | Result | Sample |
 |---|---|---|
-| Does giving an agent the rules beat not giving them? | Yes. A session that could not see the rules broke one; a session that could kept all. | One task on an example this project wrote, 7 rules, one run an arm, repeated in three studies |
-| Do the hooks deliver rules better than a `CLAUDE.md`? | No. A tie: hooks 10 of 16 clean runs, the file 11 of 16, at the same cost a run ($0.86). | One task on openai-agents-python, 16 runs an arm |
-| Does plain Claude break a rule it has been given? | Rarely: 1 of 36 runs (0 of 6, 0 of 18, 1 of 12). So a block on the edit had almost nothing to stop. | Three experiments, two public repositories and one private project |
-| Does the check catch real mistakes? | Yes: replayed over one private project's history, 12 blocks in 9 of 122 commits; 10 were real mistakes, 2 were false. Semgrep's community rules, run on the same commits, found the same 6 catches of the comparable set with no false match. | 13 rules a person wrote, one project. Every rule was written 2 to 12 months after the mistake it flags |
-| Can rules be found automatically? | No, on five approaches: from prose (a median of 1 of 37 found), from structure (7 of 199 written rules sit on a structural fact; 0 of 8 derived rules caught a mistake in a year of history), by translating stated intent (2 of 199 faithful), from fix commits (1 of 120), and from a derived list of risky places (0 of 3 within 30 items). | Six public repositories and one private project |
+| Does giving an agent the rules beat not giving them? | Yes. Sonnet 5.5 with the rules delivered kept them in 4 of 6 and 8 of 8 runs where plain Sonnet kept them in 0 of 6 and 0 of 8. On Opus 5, a session that never opened its rules file broke one rule of seven; sessions that had the rules kept all seven. | Sonnet: two tasks, 6 and 8 runs an arm. Opus: one example this project wrote, one run an arm, three studies |
+| Do the hooks deliver rules better than a `CLAUDE.md`? | No. A tie on three tasks: 10 against 11 of 16 runs, 8 against 8 of 8, 11 against 12 of 12. Per run the hooks cost the same or more; per clean run, the same or more. | Sonnet 5.5, three tasks on two public repositories |
+| Does a block on the edit change the outcome? | Not shown. On the one task where blocking could be switched off by itself, hooks with and without it both kept the rule in 8 of 8 runs, and the blocking arm cost more. Plain sessions with no rules given broke a rule in 1 of 21 runs across three other experiments; in two of them the rule was written beside the code. | Sonnet 5.5, one task, 8 runs an arm; 21 control runs |
+| Does the check catch real mistakes? | Yes: replayed over one private project's history, 12 blocks in 9 of 122 commits: 8 judged real mistakes, 2 false, 2 unsure. On the 6 catches it was compared on, Semgrep's community rules found the same 6, with no false match. | 13 rules a person wrote, one project, one model judging. Every rule was written 2 to 12 months after the mistake it flags |
+| Can rules be found or translated automatically? | No, on five approaches: from prose (a median of 1 of 37 found), from structure (7 of 199 written rules sit on a structural fact; 0 of 8 derived rules caught a mistake in a year of history), by translating rules a person wrote (2 of 199 faithful), from fix commits (1 of 120), and from a derived list of risky places (0 of 3 within 30 items). | Six public repositories and one private project |
 | How many real fixes could a structural rule have caught? | 1 of 120 fix commits; 14 more were structural with no check kind to state them; 105 were not structural. | mealie and rallly, 60 fix commits each |
-| Does the exported map make a frontier model's answers better? | No. Right on 6 of 10 closed questions with the map, with a Claude-refined map, and without; the map arms cost 6% and 9% more; the model left the map unopened in 15 of 26 sessions. | 13 questions on one private project, 3 arms, 2 runs, Opus; the questions were written by a model session, not the project's owner |
+| Does the exported map make a frontier model's answers better? | Not shown. Right on 6 of 10 closed questions in both runs with the map, with a Claude-refined map, and without; the map arms cost 6% and 9% more. The model left the map unopened in 15 of 26 sessions in each map arm, so by the rule fixed before the run the result is uninformative about the map. | 13 questions on one private project, 3 arms, 2 runs, Opus; the questions were written by a model session, not the project's owner |
 | One lead, not a result | On three broad questions about architecture, sessions without the map made 7 claims the code contradicts; sessions with it made 1 and 2. | 6 sessions an arm, one judge |
 
 **Limits that stay true whatever the above:**
@@ -125,7 +125,8 @@ Then start Claude Code as usual. From the **next** session:
 ![What Claude receives with a prompt about telemetry/alerts.py: the thread it touches, the two rules routed to it with their reasons, and the thread's contract](docs/screenshots/13-hook-context.png)
 
 What this is worth is measured, and the answer is modest: the hooks deliver
-rules no better than a `CLAUDE.md` that states them, and a session given a rule
+rules no better than a `CLAUDE.md` that states them, and blocking an edit has not
+been shown to change an outcome.
 rarely breaks it. See [What was measured](#what-was-measured).
 
 `init --skill` also installs seven Claude Code skills. A skill costs about 100

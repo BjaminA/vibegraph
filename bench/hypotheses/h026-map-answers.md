@@ -1,6 +1,6 @@
 # h026-map-answers
 
-- **Status**: **run 2026-12-01. On the ten closed questions the export, and the export as Claude refined it, scored the same as plain Claude (6, 6, 6 right; cost 100%, 106%, 109%).** One lead from the open questions: fewer wrong claims with a map. Pre-registered 2026-11-30, before any question is written or run. Agreed by Ben the same day, with his conditions (below, marked **Ben**).
+- **Status**: **run 2026-12-01. Uninformative by its own rule: each map arm left the map unopened in 15 of 26 sessions** (the bars below say a result is uninformative when this exceeds half). On the ten closed questions the export, and the export as Claude refined it, scored the same as plain Claude (6, 6, 6 right in both runs; cost 100%, 106%, 109%); that is reported, not read as a verdict. One lead from the open questions: fewer wrong claims with a map. Pre-registered 2026-11-30, before any question is written or run. Agreed by Ben the same day, with his conditions (below, marked **Ben**).
 - **Origin**: the rule side has no shown advantage (five negative results on finding rules; the live block not shown to be needed; h025: a free tool finds the same catches). The derived layer (map, threads, contracts, export) has never been tested head to head.
 - **Layer**: none changed. This reads what VibeGraph 0.58.4 exports.
 
@@ -184,7 +184,9 @@ Built by a fresh operator session on the field machine that has not seen the que
 - **Limit, every arm**: 126 shell calls refused in 78 sessions (most of them `cd folder && …`), each costing a turn or two. Plain 35, export 41, refined 50.
 - **Limit on the blind grading**: an answer that cites a map file shows its arm. The judge is told to grade the claim, not its source.
 
-## Result, 2026-12-01. On the ten: the same, in every comparison.
+## Result, 2026-12-01. On the ten: the same counts, in every comparison. By the pre-registered rule, uninformative.
+
+**Correction (2026-12-02, the claims audit):** the result below was first written up as "the same". The bars fixed before the run make it "uninformative" whatever the counts, because the map was left unopened in more than half the sessions. The reading of the two questions where the map was always opened is post hoc.
 
 Graded by one fresh session, blind to the arm, against the key; joined to the ledger by the person. **The person has not yet checked the grades line by line**; nothing below depends on a single disputed grade.
 

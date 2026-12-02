@@ -10,7 +10,7 @@ Before the three rules existed, did VibeGraph's derived list of risky places alr
 
 ## Timeliness, said before the run
 
-All three rules were written after the mistakes they flag in the replay (recorded 2026-11-28: "the rules postdate every catch"). The session confirms the dates per rule. If that holds, **the 10 catches show capability, not timeliness**: the check can see those mistakes; no rule was in place to stop one.
+All three rules were written after the mistakes they flag in the replay (recorded 2026-11-28: "the rules postdate every catch"). The session confirms the dates per rule. If that holds, **the catches show capability, not timeliness**: the check can see those mistakes; no rule was in place to stop one.
 
 ## Definitions, fixed before anything is listed
 
@@ -62,6 +62,8 @@ Prediction for move 4, written before the session reports the rules' shapes: Sem
 The session read the rule store and the tools' documentation only. No list has been generated and no tool has been run.
 
 **"The first commit that rule flagged" was ambiguous.** It reads as every flagged commit (then two of the three rules land on one tree, the parent of the bulk import that set T leaves out) or as the first commit in set T. **Fixed: the first commit in set T.** The three rules are defined by set T, and set T leaves the bulk import out. This gives three distinct trees. The choice is made with no list seen.
+
+**Correction (2026-12-02):** this file and the summaries built on it said "10 catches". The replay's count is 8 judged catches, 2 false blocks and, on 0.58.3, 2 unsure (`FINDINGS.md`, `LOG.md`, 2026-11-28 and 11-29).
 
 **Timeliness, measured.** No rule predates any commit it flagged. One call rule (`callers-only`) was written 2 to 12 months after its four flagged commits; the two import rules (`import-only`) 5 to 12 months after theirs. **The 10 catches show capability, not timeliness.**
 
