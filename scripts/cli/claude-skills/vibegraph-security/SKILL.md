@@ -6,7 +6,7 @@ description: Security review of a project VibeGraph has analysed (a .vibegraph/ 
 # Security review with VibeGraph
 
 Commands are deterministic and spend no tokens: `vibegraph-knowledge …` (or
-`npx --yes @benallott/vibegraph@latest …`). Files are under `.vibegraph/knowledge/`.
+`npx --yes @bjamina/vibegraph@latest …`). Files are under `.vibegraph/knowledge/`.
 
 1. **Untrusted input → sinks.** `vibegraph-knowledge dataflow` (or
    `security.md`): what an untrusted caller sends (a request, a model's tool

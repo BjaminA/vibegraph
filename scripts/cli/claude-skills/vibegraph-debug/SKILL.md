@@ -7,7 +7,7 @@ description: Debug a failure in a project VibeGraph has analysed (a .vibegraph/ 
 
 A thread is everything one entry point (route, CLI, script, page, MCP tool,
 test) calls, traced statically across files. Commands are deterministic and
-spend no tokens: `vibegraph-knowledge …` (or `npx --yes @benallott/vibegraph@latest …`).
+spend no tokens: `vibegraph-knowledge …` (or `npx --yes @bjamina/vibegraph@latest …`).
 
 1. **Find where the symptom starts.** `.vibegraph/knowledge/threads/INDEX.md`
    lists every entry point; `flows.md` follows a request from the page that

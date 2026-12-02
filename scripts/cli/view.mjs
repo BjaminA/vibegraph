@@ -1,7 +1,7 @@
 // `vibegraph-knowledge view` (2026-09-25) — the VISUALISATION from the npm
 // package: the same server and web app `./runVis.sh` starts from a clone,
 // shipped prebuilt under vendor/ (scripts/cli/build.mjs), so a user needs
-// `npm install -g @benallott/vibegraph` (INSTALL.md) and nothing else.
+// `npm install -g @bjamina/vibegraph` (INSTALL.md) and nothing else.
 //
 //   view [<path>] [--port <n>] [--open]
 //

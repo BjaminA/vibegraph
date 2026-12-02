@@ -291,7 +291,7 @@ test("keyword terms split identifiers and paths, fold plurals, drop stop words",
 
 test("run from npx, a hook re-runs the pinned version through npx — npx's cache is not a stable path", () => {
   const npx = hookCommand("/p", "prompt", {}, ["node", "/home/u/.npm/_npx/3f2a/node_modules/vibegraph-knowledge/dist/cli.mjs"], "/usr/bin/node", [], "0.10.0");
-  assert.match(npx, /^npx --yes @benallott\/vibegraph@0\.10\.0 hook prompt --root "\/p" --vg-hook$/);
+  assert.match(npx, /^npx --yes @bjamina\/vibegraph@0\.10\.0 hook prompt --root "\/p" --vg-hook$/);
   const installed = hookCommand("/p", "stop", {}, ["node", "/usr/lib/node_modules/vibegraph-knowledge/dist/cli.mjs"], "/usr/bin/node", [], "0.10.0");
   assert.match(installed, /^"\/usr\/bin\/node" "\/usr\/lib\/node_modules\/vibegraph-knowledge\/dist\/cli\.mjs" hook stop/);
 });

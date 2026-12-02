@@ -104,11 +104,11 @@ test("the checklist's hook marker is the installer's (it cannot import init.mjs 
 
 test("live run, first finding: an installed skill names the exact command that installed it, never @latest", () => {
   const skills = join(base, "skills-home");
-  const r = applySkills({ names: ["vibegraph", "vibegraph-setup", "vibegraph-rules"], root: skills, loc: locate(), cli: { invocation: ["npx", "--yes", "@benallott/vibegraph@0.36.0"], version: "0.36.0" } });
+  const r = applySkills({ names: ["vibegraph", "vibegraph-setup", "vibegraph-rules"], root: skills, loc: locate(), cli: { invocation: ["npx", "--yes", "@bjamina/vibegraph@0.36.0"], version: "0.36.0" } });
   for (const x of r) {
     const body = readFileSync(x.path, "utf-8");
-    assert.match(body, /^---\nname: [\w-]+\ndescription: .+\n---\n\n> \*\*In this project, run VibeGraph as `npx --yes @benallott\/vibegraph@0\.36\.0`\*\*/, `${x.name}: the note right after the frontmatter`);
-    assert.doesNotMatch(body.replace(/^> \*\*In this project.*$/m, ""), /@benallott\/vibegraph@latest/, `${x.name}: no @latest command left (the note names it only to rule it out)`);
+    assert.match(body, /^---\nname: [\w-]+\ndescription: .+\n---\n\n> \*\*In this project, run VibeGraph as `npx --yes @bjamina\/vibegraph@0\.36\.0`\*\*/, `${x.name}: the note right after the frontmatter`);
+    assert.doesNotMatch(body.replace(/^> \*\*In this project.*$/m, ""), /@bjamina\/vibegraph@latest/, `${x.name}: no @latest command left (the note names it only to rule it out)`);
   }
   // and the CLI answers --help after a command instead of failing on it
   const cli = (args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8" });
@@ -221,8 +221,8 @@ test("live run, session 3: the tool's own name as a command, commands as run, a 
   assert.equal(ratify.status, 1);
   assert.match(ratify.stderr, /refused: `constraints ratify`/);
   // the skill's note says what "the same arguments" means, with an example
-  const r = applySkills({ names: ["vibegraph-setup"], root: join(base, "skills-note"), loc: locate(), cli: { invocation: ["npx", "--yes", "@benallott/vibegraph@0.36.0"], version: "0.36.0" } });
-  assert.match(readFileSync(r[0].path, "utf-8"), /`vibegraph-knowledge setup` means `npx --yes @benallott\/vibegraph@0\.36\.0 setup`/);
+  const r = applySkills({ names: ["vibegraph-setup"], root: join(base, "skills-note"), loc: locate(), cli: { invocation: ["npx", "--yes", "@bjamina/vibegraph@0.36.0"], version: "0.36.0" } });
+  assert.match(readFileSync(r[0].path, "utf-8"), /`vibegraph-knowledge setup` means `npx --yes @bjamina\/vibegraph@0\.36\.0 setup`/);
 
   // a census proposal stored from code that has since changed
   mkdirSync(join(root, ".vibegraph"), { recursive: true });
@@ -245,7 +245,7 @@ test("live run, session 4: a skill an older version installed is named, with the
   const proj = join(base, "skills-stale");
   const home = join(base, "skills-stale-home");
   mkdirSync(proj, { recursive: true }); mkdirSync(home, { recursive: true });
-  const cli = { invocation: ["npx", "--yes", "@benallott/vibegraph@0.36.0"], version: "0.36.0" };
+  const cli = { invocation: ["npx", "--yes", "@bjamina/vibegraph@0.36.0"], version: "0.36.0" };
   const installed = applySkills({ names: ["vibegraph", "vibegraph-setup"], root: proj, loc: locate(), cli });
   assert.deepEqual(outdatedSkills({ root: proj, loc: locate(), home }), [], "as installed: current, whatever command it was pinned to");
   // what an older version wrote: its own words

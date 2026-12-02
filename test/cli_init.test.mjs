@@ -106,14 +106,14 @@ test("the CLI reports what it did to each file, and --print prints the block", (
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test("the block names the command that installed it, at its version (the live setup run ran npm's latest)", () => {
-  const cli = { invocation: ["npx", "--yes", "@benallott/vibegraph@0.36.0"], version: "0.36.0" };
+  const cli = { invocation: ["npx", "--yes", "@bjamina/vibegraph@0.36.0"], version: "0.36.0" };
   const block = pointerFor(cli);
-  assert.ok(block.includes("`npx --yes @benallott/vibegraph@0.36.0 check --uncommitted`"));
+  assert.ok(block.includes("`npx --yes @bjamina/vibegraph@0.36.0 check --uncommitted`"));
   assert.ok(!/`vibegraph /.test(block), "no unpinned command is left");
   assert.equal(pointerFor(null), POINTER, "without an invocation, the portable text");
   const dir = join(tmp, "pinned"); mkdirSync(dir);
   applyInit({ root: dir, cli });
-  assert.ok(readFileSync(join(dir, "CLAUDE.md"), "utf-8").includes("npx --yes @benallott/vibegraph@0.36.0 export"));
+  assert.ok(readFileSync(join(dir, "CLAUDE.md"), "utf-8").includes("npx --yes @bjamina/vibegraph@0.36.0 export"));
 });
 
 test("the block names the command when it is on PATH, and --no-claude-md leaves CLAUDE.md alone", () => {

@@ -81,7 +81,7 @@ log. The samples are small and say so. Nothing below is a product claim.
 ### Install
 
 ```bash
-npm install -g @benallott/vibegraph        # also installed as `vgk`; see INSTALL.md
+npm install -g @bjamina/vibegraph        # also installed as `vgk`; see INSTALL.md
 ```
 
 You need **Node 20+** and **Python 3.10+** (`python3` on your PATH). The first

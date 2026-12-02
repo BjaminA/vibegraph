@@ -136,7 +136,7 @@ function touchesVibegraph(tool: string, input: Record<string, unknown>): boolean
   if (PROPOSING.test(tool)) return true
   if (tool !== 'Bash' && tool !== 'PowerShell') return false
   const c = String(input.command ?? '')
-  return /vibegraph-knowledge|@(?:benallott|bjamina)\/vibegraph|(^|[\s;&|])vibegraph\s|\bvgk\b|scripts\/cli\/main\.mjs/.test(c) && TOUCHES.test(c)
+  return /vibegraph-knowledge|@bjamina\/vibegraph|(^|[\s;&|])vibegraph\s|\bvgk\b|scripts\/cli\/main\.mjs/.test(c) && TOUCHES.test(c)
 }
 
 function specFor(t: Tab, l: string, threadId: string | undefined): string {

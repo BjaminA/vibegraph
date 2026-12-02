@@ -3,26 +3,29 @@
 You need **Node 20 or newer** (`node --version`) and **Python 3.10 or newer** on
 your PATH.
 
-If an older package is installed, remove it first, or the two will fight over
-the same command names:
+If the old package `vibegraph-knowledge` is installed, remove it first, or the
+two will fight over the same command names:
 
 ```bash
 npm uninstall -g vibegraph-knowledge
-npm uninstall -g @bjamina/vibegraph
 ```
+
+If you installed `@bjamina/vibegraph` while it was private, your `~/.npmrc` has a
+line `@bjamina:registry=https://npm.pkg.github.com`. Delete that line (and the
+`_authToken` line under it), or npm will keep asking GitHub for the package.
 
 ## Install
 
 ```bash
-npm install -g @benallott/vibegraph            # the latest release
+npm install -g @bjamina/vibegraph            # the latest release
 vibegraph --version
 ```
 
 This gives three names for one command: `vibegraph`, `vgk` and
 `vibegraph-knowledge`.
 
-To update: `npm install -g @benallott/vibegraph@latest`.
-To remove: `npm uninstall -g @benallott/vibegraph`.
+To update: `npm install -g @bjamina/vibegraph@latest`.
+To remove: `npm uninstall -g @bjamina/vibegraph`.
 
 ## Then
 
@@ -49,4 +52,4 @@ node packages/knowledge/dist/cli.mjs --version
 |---|---|
 | `EEXIST` … `vibegraph-knowledge` | An older package is still installed: remove it as above. |
 | `this is Node 18 …` | Upgrade Node to 20 or newer. |
-| `404 Not Found … @benallott/vibegraph` | The name is mistyped, or the release is not on npm yet: install from a clone. |
+| `401` or `404` from `npm.pkg.github.com` | An old `@bjamina:registry=` line is still in `~/.npmrc`: delete it. |

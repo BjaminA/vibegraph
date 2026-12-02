@@ -17,7 +17,7 @@ was measured" section has the numbers and their sample sizes.
 Install it (Node 20+ and Python 3.10+ on your PATH):
 
 ```bash
-npm install -g @benallott/vibegraph
+npm install -g @bjamina/vibegraph
 ```
 
 More in [SETUP.md §2](SETUP.md#2-install--one-npm-package).
@@ -278,7 +278,7 @@ and leaves any other hook alone.
 
 Claude Code reads hook settings when a session starts, so the hooks work
 from the **next** session (you can review them with `/hooks`). Run from
-`npx`, the hooks call `npx --yes @benallott/vibegraph@<that version>`
+`npx`, the hooks call `npx --yes @bjamina/vibegraph@<that version>`
 (npx's own cache is not a stable path); from a global or project install,
 they call that install directly.
 

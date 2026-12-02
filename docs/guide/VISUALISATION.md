@@ -3,7 +3,7 @@
 Set-up is in [SETUP.md](SETUP.md). This page assumes you can run:
 
 ```bash
-npm install -g @benallott/vibegraph            # once
+npm install -g @bjamina/vibegraph            # once
 vibegraph view /path/to/your/project
 ```
 

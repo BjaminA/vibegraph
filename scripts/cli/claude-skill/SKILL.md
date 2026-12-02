@@ -1,6 +1,6 @@
 ---
 name: vibegraph
-description: Set up and use VibeGraph (the @benallott/vibegraph package) in the current project — install the Claude Code hooks that route each prompt to the code threads it touches and re-check the team's stated rules after every edit, write the knowledge folder, state rules with their reasons, and verify changes before finishing. Use when the user asks to set up VibeGraph, to enforce or state codebase rules/constraints, to understand how the codebase is wired (threads, entry points, what calls what, what leaves the project), or when a VibeGraph hook has blocked an edit.
+description: Set up and use VibeGraph (the @bjamina/vibegraph package) in the current project — install the Claude Code hooks that route each prompt to the code threads it touches and re-check the team's stated rules after every edit, write the knowledge folder, state rules with their reasons, and verify changes before finishing. Use when the user asks to set up VibeGraph, to enforce or state codebase rules/constraints, to understand how the codebase is wired (threads, entry points, what calls what, what leaves the project), or when a VibeGraph hook has blocked an edit.
 ---
 
 # VibeGraph in a plain Claude Code session
@@ -11,7 +11,7 @@ page, MCP tool), and checks the team's **stated rules** against that IR. Every
 command below is deterministic and spends no tokens unless it says so.
 
 Run it as `vibegraph-knowledge …` if that is on PATH, otherwise
-`npx --yes @benallott/vibegraph@latest …`. It needs Node ≥ 20 and Python 3; the
+`npx --yes @bjamina/vibegraph@latest …`. It needs Node ≥ 20 and Python 3; the
 first run installs `libcst` into `~/.cache/vibegraph-knowledge` by itself.
 
 ## Set up (once per project)

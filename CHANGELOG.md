@@ -6,10 +6,10 @@ changed and, where an existing user would notice, how behaviour differs.
 ## 0.59.0 (2026-12-01)
 
 - **Open source, under the Apache License 2.0.** The package is
-  `@benallott/vibegraph` on the public npm registry. Remove an older install
-  first (`npm uninstall -g @bjamina/vibegraph`, or `vibegraph-knowledge`); a
-  project's hooks and skills are refreshed by `init --hooks --skill` as after
-  any upgrade. The commands (`vibegraph`, `vgk`, `vibegraph-knowledge`) and every
+  `@bjamina/vibegraph` on the public npm registry: the same name it had while
+  private. If you installed it then, delete the `@bjamina:registry=` line from
+  `~/.npmrc` so npm asks the public registry. A project's hooks and skills are
+  refreshed by `init --hooks --skill` as after any upgrade. The commands (`vibegraph`, `vgk`, `vibegraph-knowledge`) and every
   file under `.vibegraph/` are unchanged.
 - **The README and VISION.md now say what the bench measured**, and the earlier
   head-to-head figures are gone: they came from one task on an example this

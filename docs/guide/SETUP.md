@@ -61,7 +61,7 @@ claude --version    # optional
 ## 2. Install — one npm package
 
 ```bash
-npm install -g @benallott/vibegraph
+npm install -g @bjamina/vibegraph
 vibegraph --version            # 0.13.0 or later; also installed as `vgk`
 ```
 

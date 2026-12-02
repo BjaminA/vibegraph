@@ -5,7 +5,7 @@ description: Plan work in a project VibeGraph knows (a .vibegraph/ folder, or it
 
 # Planning with VibeGraph
 
-Deterministic, no tokens: `vibegraph-knowledge …` (or `npx --yes @benallott/vibegraph@latest …`).
+Deterministic, no tokens: `vibegraph-knowledge …` (or `npx --yes @bjamina/vibegraph@latest …`).
 
 ## A change to existing code
 

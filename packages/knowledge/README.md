@@ -1,4 +1,4 @@
-# @benallott/vibegraph
+# @bjamina/vibegraph
 
 [VibeGraph](https://github.com/BjaminA/vibegraph), both halves. Apache-2.0.
 What it is worth to an agent was measured, and the answer is modest: read
@@ -6,7 +6,7 @@ What it is worth to an agent was measured, and the answer is modest: read
 
 
 ```
-npm install -g @benallott/vibegraph
+npm install -g @bjamina/vibegraph
 vibegraph view /path/to/project     # the visualisation, at the URL it prints (http://127.0.0.1:4200)
 vibegraph init --hooks --skill && vibegraph export   # Claude Code, enforced
 ```
@@ -220,7 +220,7 @@ in two tables:
 **Install** (Node 20+ and Python 3.10+ on your PATH):
 
 ```
-npm install -g @benallott/vibegraph
+npm install -g @bjamina/vibegraph
 vibegraph --version        # also installed as `vgk`
 ```
 

@@ -44,7 +44,7 @@ test("two installs that disagree are named, with which one is running", () => {
   }
   const local = installMismatch(root, "0.27.1", join(root, "node_modules", "vibegraph-knowledge", "dist", "cli.mjs"), () => g);
   assert.match(local, /node_modules has 0\.27\.1, the global one is 0\.27\.4; this is the LOCAL 0\.27\.1/);
-  assert.match(local, /npx @benallott\/vibegraph@latest/);
+  assert.match(local, /npx @bjamina\/vibegraph@latest/);
   assert.match(installMismatch(root, "0.27.4", "/usr/lib/node_modules/vibegraph-knowledge/dist/cli.mjs", () => g), /this is the global 0\.27\.4/);
   assert.equal(installMismatch(root, "0.27.1", "", () => null), null, "no global install: nothing to compare");
 });

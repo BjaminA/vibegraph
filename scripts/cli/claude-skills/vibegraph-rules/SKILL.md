@@ -6,7 +6,7 @@ description: Turn the operators' rules that live in a project's prose — CLAUDE
 # Rules from the prose, with VibeGraph
 
 Commands are deterministic and spend no tokens: `vibegraph-knowledge …` (or
-`npx --yes @benallott/vibegraph@latest …`). You read; a person decides.
+`npx --yes @bjamina/vibegraph@latest …`). You read; a person decides.
 
 1. **Inventory what already enforces rules:** CI workflows, tests, lint and
    validator scripts, pre-commit hooks, schema folders. A rule one of them

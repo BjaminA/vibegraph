@@ -6,7 +6,7 @@ description: Review a change (uncommitted work, a branch or a PR) in a project V
 # Reviewing a change with VibeGraph
 
 Commands are deterministic and spend no tokens: `vibegraph-knowledge …` (or
-`npx --yes @benallott/vibegraph@latest …`). `--uncommitted` means the working
+`npx --yes @bjamina/vibegraph@latest …`). `--uncommitted` means the working
 tree against HEAD; pass file paths for a branch diff (`git diff --name-only main...`).
 
 1. **Rules.** `vibegraph-knowledge check --uncommitted --commands`. Exit 0 = every

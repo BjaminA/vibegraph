@@ -12,14 +12,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // 2026-10-28: the package left public npm (`vibegraph-knowledge`, deprecated)
-// for a private scoped one on GitHub Packages (`@bjamina/vibegraph`). 2026-12-01:
-// open source, on public npm under a new scope. Three names, three jobs:
+// for a private scoped one on GitHub Packages. 2026-12-02: open source, the
+// same scoped name on public npm. Three names, three jobs:
 /** what npm resolves: `npx`, `npm install`, `<name>@<version>` */
-export const PACKAGE_NAME = "@benallott/vibegraph";
+export const PACKAGE_NAME = "@bjamina/vibegraph";
 /** the command a person types; `vibegraph-knowledge` and `vgk` stay as aliases */
 export const COMMAND = "vibegraph";
 /** names an older install may still sit under in node_modules */
-export const FORMER_PACKAGE_NAMES = ["vibegraph-knowledge", "@bjamina/vibegraph"];
+export const FORMER_PACKAGE_NAMES = ["vibegraph-knowledge"];
 
 export function locate() {
   const here = dirname(fileURLToPath(import.meta.url));

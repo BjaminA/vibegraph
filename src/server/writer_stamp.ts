@@ -47,7 +47,7 @@ export function writerWarning(root: string, version: string | undefined = proces
     const j = JSON.parse(fs.readFileSync(path.join(root, WRITER_FILE), "utf-8"));
     if (typeof j.version === "string" && newerVersion(j.version, version)) {
       return `this project's .vibegraph/ was written by vibegraph ${j.version}; this is ${version}. An older version may misread what a newer one wrote — `
-        + "run the newer one (`npx @benallott/vibegraph@latest`, or the global `vibegraph`), or update this one.";
+        + "run the newer one (`npx @bjamina/vibegraph@latest`, or the global `vibegraph`), or update this one.";
     }
   } catch { /* no stamp */ }
   return null;

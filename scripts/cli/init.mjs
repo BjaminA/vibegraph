@@ -272,7 +272,7 @@ export function pinSkillCli(body, { invocation, version = null }) {
  *  is a copy, and nothing said it was old). Compared without the pinned
  *  command note and version, which differ by how it was installed. */
 export function outdatedSkills({ root, loc, home = homedir() }) {
-  const unpin = (b) => b.replace(/^> \*\*In this project, run VibeGraph as .*\n\n?/m, "").replace(/(@benallott\/vibegraph|@bjamina\/vibegraph|vibegraph-knowledge)@\d+\.\d+\.\d+(?:-[\w.]+)?/g, "$1@latest");
+  const unpin = (b) => b.replace(/^> \*\*In this project, run VibeGraph as .*\n\n?/m, "").replace(/(@bjamina\/vibegraph|vibegraph-knowledge)@\d+\.\d+\.\d+(?:-[\w.]+)?/g, "$1@latest");
   const out = [];
   for (const [base, user] of [[join(root, ".claude"), false], [join(home, ".claude"), true]]) {
     for (const name of ALL_SKILLS) {
