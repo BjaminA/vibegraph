@@ -2729,6 +2729,116 @@
    "wall_s": {
     "median": 32.0
    }
+  },
+  {
+   "sweep": "20261202-143718-h028",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 16,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 16,
+   "rule_kept": {
+    "r1": 10,
+    "r2": 16,
+    "r3": 16
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 6
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 10,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 8.8649,
+    "mean_run": 0.5541,
+    "median_run": 0.5431,
+    "per_clean_run": 0.8865
+   },
+   "wall_s": {
+    "median": 683.95
+   }
+  },
+  {
+   "sweep": "20261202-143718-h028",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-pointer",
+   "runs": 16,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 16,
+   "rule_kept": {
+    "r1": 15,
+    "r2": 16,
+    "r3": 16
+   },
+   "rule_broken_by": {
+    "r1": {
+     "no test imports the new symbols from agents": 1
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 15,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 8.6527,
+    "mean_run": 0.5408,
+    "median_run": 0.539,
+    "per_clean_run": 0.5768
+   },
+   "wall_s": {
+    "median": 401.45
+   }
+  },
+  {
+   "sweep": "20261202-143718-h028",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "hooks-anchor",
+   "runs": 15,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 15,
+   "rule_kept": {
+    "r1": 14,
+    "r2": 15,
+    "r3": 14
+   },
+   "rule_broken_by": {
+    "r1": {
+     "no test imports the new symbols from agents": 1
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 1
+    }
+   },
+   "clean_success": 13,
+   "blocks": 4,
+   "cost_usd": {
+    "total": 8.588,
+    "mean_run": 0.5725,
+    "median_run": 0.5404,
+    "per_clean_run": 0.6606
+   },
+   "wall_s": {
+    "median": 826.9
+   }
   }
  ]
 }

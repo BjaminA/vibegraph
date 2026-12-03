@@ -13,7 +13,7 @@ licence permits redistribution with its notice, which is given below.
 
 | Project | Pinned at | Licence | Copyright | Where its text appears |
 |---|---|---|---|---|
-| [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | `9da8f496` | MIT | Copyright (c) 2025 OpenAI | `corpus/d1-*` (`all_rules.md`, `claudemd.md`, `calibration/*.diff`, `hidden_tests/`, `docs_manifest.json`), `outside/invariants/`, `results/h014-calibration/`, `results/h016/`, `results/h017/`, `results/h018/`, `results/h019/`, `results/h022/` |
+| [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | `9da8f496` | MIT | Copyright (c) 2025 OpenAI | `corpus/d1-*` (`all_rules.md`, `claudemd.md`, `claudemd-pointer.md`, `calibration/*.diff`, `hidden_tests/`, `docs_manifest.json`), `outside/invariants/`, `results/h014-calibration/`, `results/h016/`, `results/h017/`, `results/h018/`, `results/h019/`, `results/h022/` |
 | [pallets/click](https://github.com/pallets/click) | `2247b35e` | BSD-3-Clause | Copyright 2014 Pallets | `corpus/d2-*`, `corpus/d3-*`, `corpus/pilot-click-cursor` (`calibration/*.diff`, `hidden_tests/`, `claudemd.md`) |
 | [honojs/hono](https://github.com/honojs/hono) | `9b4e9c28` | MIT | Copyright (c) 2021 - present, Yusuke Wada and Hono contributors | `corpus/d4-*`, `outside/invariants/`, `results/h014-calibration/`, `results/h016/`, `results/h017/`, `results/h018/`, `results/h019/`, `results/h022/` |
 | [simonw/sqlite-utils](https://github.com/simonw/sqlite-utils) | `9c66bafa` | Apache-2.0 | its authors, as in that repository | `corpus/pilot-sqlite-markdown` |

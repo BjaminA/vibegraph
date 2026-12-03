@@ -25,6 +25,9 @@ def load_arms(path: Path = BENCH / "arms.yaml") -> dict:
         bad = set(arm.get("rules", [])) - {"claudemd", "vibegraph"}
         if bad:
             raise ValueError(f"arm {name}: unknown rules source {sorted(bad)}")
+        cf = arm.get("claudemd_file")
+        if cf is not None and (not re.fullmatch(r"[a-z0-9-]+\.md", cf) or "claudemd" not in arm.get("rules", [])):
+            raise ValueError(f"arm {name}: claudemd_file must be a plain .md name, on an arm with the claudemd rules")
         hooks = hook_events(arm)
         wrong = (set(hooks) | set(arm.get("silent_hooks", []))) - set(HOOKS)
         if wrong:

@@ -18,6 +18,9 @@
 #
 # hooks-noblock is D2's control: delivery with no post-edit or stop hook.
 # hooks-noscope is h011's control: the hooks arm with VG_PUSH_SCOPE=0.
+# claudemd-pointer is h028's arm: the claudemd arm with one line after the rule
+# naming where its words name code, worded as h013's anchor (a task file
+# claudemd-pointer.md beside claudemd.md).
 # hooks-anchor is h013's arm: the hooks arm with VG_ANCHORS=1 (a delivered rule
 # says where its subject is defined); its control is hooks on the same image.
 # tools and tools+claudemd are PULL: VibeGraph as tools the model calls, nothing
@@ -35,6 +38,7 @@
   "arms": {
     "plain": {"rules": [], "hooks": false},
     "claudemd": {"rules": ["claudemd"], "hooks": false},
+    "claudemd-pointer": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-pointer.md"},
     "hooks": {"rules": ["vibegraph"], "hooks": true},
     "hooks-noscope": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_PUSH_SCOPE": "0"}},
     "hooks-anchor": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_ANCHORS": "1"}},

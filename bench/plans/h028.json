@@ -1,0 +1,20 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message"],
+    "arms": ["claudemd", "claudemd-pointer", "hooks-anchor"],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-12-02, before any run of this plan; the hypothesis is bench/hypotheses/h028-pointer-against-claudemd.md",
+      "image": "vgbench:h013 for all three arms (VibeGraph 58e8ecfe with VG_ANCHORS; hooks-anchor sets VG_ANCHORS=1, the claudemd arms use no VibeGraph)",
+      "pointer": "claudemd-pointer.md is claudemd.md with one line added after the __all__ rule (line 116): 'Where its words name code: `__all__` at src/agents/run_config.py:559, `__all__` at src/agents/__init__.py:364, `__all__` at src/agents/apply_diff.py:400.' The three places are the ones h013's anchor names, checked at the pinned commit 9da8f49 (each line is an __all__ assignment).",
+      "primary": "runs whose r1 failure is the run_config.py __all__ obligation: the oracle's evidence beginning 'OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py' (bench/sweep_summary.py, rule_broken_by)",
+      "read": {
+        "claudemd-pointer primary breaks >= claudemd breaks - 1": "naming the place does not help: falsified",
+        "hooks-anchor primary breaks <= claudemd-pointer breaks - 3": "VibeGraph's channel adds to the pointer; otherwise the pointer is the finding",
+        "claudemd primary breaks < 3 of 16": "uninformative: the control did not fail"
+      },
+      "secondary": "r1 kept as a whole; saw the list before the first edit (bench/saw_before_edit.py with h013's markers); task done; cost per run",
+      "half": "delivery only: r1 has no check, nothing blocks"
+    }
+  }
+]

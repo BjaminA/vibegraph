@@ -12,6 +12,7 @@ conclusion independently:
 |---|---|---|
 | delivery (h2h3, h2h4, the D1 re-run) | does VibeGraph's delivery beat a README | rules delivered in any form hold; no VibeGraph arm beat a README (D1: hooks 10 of 16, README 11 of 16) |
 | h013 | does anchoring a rule to its place in the code help | only when the control can fail, under a narrow conjunction (a generic rule, a name in dozens of modules, 19 competing rules, a long task); elsewhere delivery suffices |
+| h028 (2026-12-02) | is it the anchor or the channel | the anchor: one line naming the place, added by hand to the context file, took the obligation's breaks from 6 of 16 to 0 of 16; hooks with the anchor 0 of 15. The pointer helps; the channel adds nothing |
 | h014 | can Claude find the rules people wrote, with no person | a median of 1 of 37; precise when it looks, and it looks at very little |
 | h016 test 1 | do written rules sit on structure the IR knows | 7 of 199 (3.5%), all import or key rules |
 | h016 test 2 | do rules derived from structure catch mistakes | 0 of 8 over a year of two applications; they drift on deliberate change |

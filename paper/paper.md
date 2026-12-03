@@ -1,4 +1,4 @@
-# What a structural map and checked rules did for a coding agent: a pre-registered negative result
+# What a structural map and checked rules did for a coding agent: a pre-registered, mostly negative result
 
 **Ben Allott**
 
@@ -27,6 +27,8 @@ Most of the hypothesis did not hold.
 - **The check.** It found real mistakes in one project's history, and a free static-analysis tool found the same ones where the two were compared.
 - **Finding rules.** Five approaches to finding or translating rules automatically failed.
 - **The map.** On Opus 5.5, an exported map of the code was left unopened in most sessions, so its own test is uninformative about it.
+
+One thing did help. On the one task where a context file alone often failed, adding a single line that names the place in the code a rule governs took breaks of that obligation from 6 of 16 runs to 0 of 16. VibeGraph's hooks, carrying the same pointer derived by the tool, scored 0 of 15: the channel added nothing. One task, one rule, one model. This leaves a narrower role for a structural tool, which we state as a hypothesis, not a result: finding those places for the rules a person states, and keeping them current in the context file.
 
 We report each result with its sample, which is small throughout. We also report four defects in our own instrument that would have silently changed results, and how each was found. The record, negatives included, is public. Every arm that worked delivered rules as text a person wrote. A body of 2026 work on context files reaches compatible findings, and we place our results beside it and list what stays open.
 
@@ -70,6 +72,10 @@ VibeGraph keeps three layers apart.
   - Seven more cover layering, ordering, loops, failure handling and similar.
 - **Planned:** what the code will become. This layer played no part in the experiments below.
 
+![VibeGraph's architecture map of a made-up four-language example](figures/arch-map-fleet.png)
+
+**Figure 1.** VibeGraph's architecture map (Overview lens) of `examples/fleet-telemetry`, a made-up example this project wrote: a Python Flask API, a TypeScript Express gateway, bash operations scripts and a C++ command-line tool, 32 source files. The boxes on the left and in the middle are the code's entry points, clustered by framework family; a cluster with no framework reads "Library". The boxes on the right are the tools the code leaves the project through. Each edge carries the protocol read from a fact in the IR (HTTP, SQL) and, where known, whether it reads or writes, with a count of call sites. The left rail lists the threads by kind. Everything shown is derived: no groups were stated, and no model was called. The export carries the same map as text (`architecture.md`); that is the form the study of 4.6 used, on a private project that is not shown.
+
 Every check returns one of three verdicts: `pass`, `violated` (naming the offending file and call), or `unverifiable`. **`unverifiable` is never counted as a pass.** A pass also states what it could not follow.
 
 Four Claude Code hooks connect the layers to a session:
@@ -105,6 +111,8 @@ The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
 | `hooks` | VibeGraph's hooks |
 | `hooks-noblock` | the hooks with blocking switched off |
 | `tools` | the same content as tools the model may call |
+| `hooks-anchor` | the hooks, with each rule's place in the code attached (h013, h028) |
+| `claudemd-pointer` | the context file, with one line naming the rule's place in the code (h028) |
 
 **Isolation and discards.**
 - Each run is a fresh Claude Code session in a Docker container, at a pinned repository commit, on a pinned Claude Code version, with fixed CPU and memory.
@@ -251,9 +259,9 @@ There were 13 questions and 2 runs per arm (78 sessions), graded blind by one mo
 
 The arms gave the same answer on 9 of the 10. A blind review of the refined map found 4 of 20 added statements false (`h026`, Result).
 
-### 4.7 Two leads
+### 4.7 A pointer to the governed code helps; the channel does not
 
-**A pointer to the governed code.** VibeGraph's anchor attaches to each delivered rule the place in the code it governs (h013, D1, Sonnet 5.5; 15 and 16 scored runs):
+**First, a lead.** VibeGraph's anchor attaches to each delivered rule the place in the code it governs (h013, D1, Sonnet 5.5; 15 and 16 scored runs):
 
 | | Hooks | Hooks with the anchor |
 |---|---|---|
@@ -261,15 +269,32 @@ The arms gave the same answer on 9 of the 10. A blind review of the refined map 
 | Broke the obligation the anchor points to | 3 of 15 | 0 of 16 |
 | Kept the rule as a whole | 12 of 15 | 13 of 16 |
 
-(`h013`, Result.) The anchored runs' three failures were all the rule's third obligation, an import test, which has no place in the code to point at. Across every D1 sweep, the 54 runs without the anchor that broke the rule all broke the `__all__` obligation first; the context-file arm did so in 10 of 32 runs (`bench/results/sweeps.json`, `rule_broken_by`). The anchor was never compared against a context file. Its two regression tasks were uninformative, because their controls never failed (`regression-tier3`, T1 and T1b). h028 is pre-registered to make that comparison, with a context-file arm that names the same place by hand.
+(`h013`, Result.) The anchored runs' three failures were all the rule's third obligation, an import test, which has no place in the code to point at. Across every D1 sweep, the 54 runs without the anchor that broke the rule all broke the `__all__` obligation first; the context-file arm did so in 10 of 32 runs (`bench/results/sweeps.json`, `rule_broken_by`). The anchor had not been compared against a context file, and its two regression tasks were uninformative, because their controls never failed (`regression-tier3`, T1 and T1b).
 
-**Fewer invented claims with a map.** On the three open questions, sessions without the map made 7 claims the code contradicts. Sessions with it made 1 and 2. Six of plain's seven were on the architecture question; one of those six is an error in the answer key.
+**Then the test (h028).** We pre-registered three arms on D1, 16 runs each, before any run: the maintainers' context file alone (C); the same file with one line added after the rule, naming the three `__all__` lists by file and line, the places the anchor names (CP); and the anchored hooks (HA). The primary measure was breaks of the `run_config.py` `__all__` obligation.
+
+| | Context file | Context file + one line naming the place | Hooks with the anchor |
+|---|---|---|---|
+| Scored runs | 16 | 16 | 15 |
+| Broke the obligation the pointer names | **6** | **0** | **0** |
+| Read the list before the first edit | 5 | 16 | 14 |
+| Kept the rule as a whole | 10 | 15 | 14 |
+| Cost a clean run | $0.89 | $0.58 | $0.66 |
+| Median wall time | 684 s | 401 s | 827 s |
+
+(`h028`, Result.) The control failed as it had before: 6 of 16, where an informative test needed at least 3. The pointer arm broke the obligation in no run, so by the pre-registered rule "naming the place helps" is not falsified. The rule was a count; a one-sided Fisher exact test, added afterwards and not pre-registered, gives p = 0.009. The hooks arm also broke it in no run, so it could not beat the pointer by the 3 runs its falsifier required: **VibeGraph's channel added nothing to the pointer.** One hooks run hit the time limit and was discarded, not replaced. Every run in C that read the list before its first edit kept the rule (5 of 5); of the 11 that did not, 5 kept it.
+
+This sharpens 4.1. Keeping a rule went with reading the code it governs, and one line naming that code was enough to make every session read it. A person wrote that line here, from places the anchor had found.
+
+This suggests a narrower role for a structural tool than the one we set out to test. Delivering rules is not that role: a context file delivers them as well. The role is the one a person cannot do by hand at scale: for each rule a person states, find the places in the code it governs, write them into the context file the agent already reads, and keep them current as the code moves. On D1 the anchor found the right three places. Beyond D1 the role is untested, and we state it as a hypothesis (7, item 3), not a result.
+
+**One lead: fewer invented claims with a map.** On the three open questions, sessions without the map made 7 claims the code contradicts. Sessions with it made 1 and 2. Six of plain's seven were on the architecture question; one of those six is an error in the answer key.
 
 This rests on:
 - 6 sessions per arm;
 - one judge, who could sometimes tell an arm by the files its answer cited.
 
-It was not a pre-registered measure with a bar. We report both as leads to test, not results (`h013`; `h026`, Result).
+It was not a pre-registered measure with a bar. We report it as a lead to test, not a result (`h026`, Result).
 
 ## 5. Methodology findings
 
@@ -434,7 +459,12 @@ The literature answers parts of the questions our results raised. It does not an
 
 1. **A context file a tool derives from the code, against a maintainer's.** [Gloaguen 2026] compared generic LLM-generated files with developer-written ones on task success. No study we read compared a file derived from a structural analysis of the code (VibeGraph's export, or an architectural map) against a maintainer's, on whether stated rules are kept. h027 records this test.
 2. **Injected against on-request structure, on one tool.** [Cherny-Shahar 2026] injected its map; our h026 left the map on disk; [Zhang Y. 2026] offered views on request. A paired test of the same map, delivered both ways, would separate delivery from content.
-3. **A pointer to the governed code, against a context file.** h028 (pre-registered, not run): on D1, the context file alone, the context file with the rule's place in the code added by hand, and VibeGraph's anchored hooks, 16 runs each. It separates whether naming the place helps from whether VibeGraph's channel adds anything to it.
+3. **A tool that writes and maintains the pointers in a context file.** h028 showed, on one task, that a pointer to the governed code helps and that the channel does not matter (4.7). The hypothesis that follows: a person states the rules; a structural tool finds the places each rule governs, writes them into the context file, and keeps them current.
+   - *Why a tool.* In a large project a person cannot list the places for every rule by hand, and a line number written by hand goes stale at the next edit above it. A tool that resolves each place from the code's structure on every export would not go stale in that way.
+   - *Finding.* Across other rules and repositories, does the tool name the right places and miss few? Our anchor did on D1. Its two regression tasks could not test it, because their controls never failed.
+   - *Keeping.* Over months of commits, do generated pointers stay right where hand-written ones drift? A replay of a project's history would answer this at zero tokens to score.
+   - *Effect at scale.* Does a file with many rules, each with its pointers, keep the gain one rule showed? On one task a rule was kept as often among sixteen as alone (h010), and [Gloaguen 2026] found LLM-generated context files did worse than developer-written ones. A generated file of pointers beside a maintainer's rules is a different thing from either, and untested.
+   - *What argues against.* This is not built: VibeGraph delivers its anchor through hooks, not into a context file. Finding the rules themselves failed five ways (4.4), and the refined map added false statements (4.6), so the tool's part would be places for rules a person wrote, never the rules. And VibeGraph does not yet scale freely: on one public repository in the bench, a single rule check loaded more than 6 GB (`bench/LOG.md`, 2026-11-20).
 4. **Reasons, on rules an oracle checks.**
    - [Tsuchida 2026] found a stated reason made no difference, or a difference in opposite directions, by model, for one trivial annotation.
    - [Zarzycki 2026] finds most directives give no reason.
@@ -443,7 +473,7 @@ The literature answers parts of the questions our results raised. It does not an
 5. **Where a gate on edits earns its place.**
    - [Dhuri 2026] gated requests at security boundaries but, by a run-script error, could not compare the file with and without the gate there.
    - Our one blocking test (D2) found no block needed.
-   - The open case is a rule that sessions given the rule break often, with a check that can decide it. D1's rule was such a rule, and had no check.
+   - The open case is a rule that sessions given the rule break often, with a check that can decide it. D1's rule was such a rule, and had no check. With a pointer to its place it was no longer broken often (4.7), which narrows the case for a gate further.
    - [McMillan 2026] recommends hooks that re-surface a rule within a session. Our h011 supports re-surfacing at the edit, against hooks without it; a test against a context file on a rule that is often broken is open.
 6. **Invented structure on broad questions.** Our lead (4.7): fewer claims the code contradicts with the map, on 6 sessions per arm. A test with questions written by the project's people, more runs, and a key written against the tree the arms see would settle it.
 7. **A model comparison.** No task in our record ran on two models. The literature reports that results vary by agent and model ([Tsuchida 2026], [Voria 2026]). Any comparison needs the same tasks on both.
@@ -454,6 +484,7 @@ The literature answers parts of the questions our results raised. It does not an
   - Delivery: 6 to 16 runs per arm, on three tasks in two repositories.
   - Opus: one run per arm, on one example we wrote with its rules.
   - The map: one private project.
+  - The pointer (h028): one task, one rule, 16 runs per arm. The pointer was written from places the tool had already found, so it shows that a pointer works once written, not that a person would write it.
 - **One model per sweep.** No task ran on two models, and nothing here supports a statement about models in general.
 - **The author built the tool and ran the tests.** Pre-registration, independent oracles and the public record limit this. They do not remove it.
 - **Model judges.** These decided several results: h016's precision, h017, h022, h024, the replay's catch labels, and h026's grades. The author had not checked h026's grades line by line when this draft was written.
