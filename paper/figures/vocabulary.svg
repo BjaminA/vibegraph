@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="784" viewBox="0 0 1160 784">
+<defs>
+<marker id="a-0b7d69" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7d69"/></marker>
+<marker id="a-1f6fd1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker>
+<marker id="a-9a6200" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6200"/></marker>
+<marker id="a-4b5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker>
+<marker id="a-8a6d00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a6d00"/></marker>
+</defs>
+<rect width="1160" height="784" fill="white"/>
+<rect x="8" y="8" width="1144" height="420" rx="14" fill="none" stroke="#d5dde0" stroke-width="1"/>
+<text x="24" y="34" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#0b7d69" font-weight="700" text-anchor="start">DERIVED</text>
+<text x="101" y="34" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5c6670" font-weight="400" text-anchor="start">what the code is: parsed into an IR, traced with no model call</text>
+<rect x="20" y="52" width="1120" height="302" rx="12" fill="#f4f7f7" stroke="#0b7d69" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="34" y="74" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" fill="#0b7d69" font-weight="700" text-anchor="start">THREAD  telemetry/app.py:ingest_route</text>
+<text x="330" y="74" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start" font-style="italic">everything one entry point reaches, followed across files</text>
+<rect x="36" y="106" width="200" height="74" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.6"/>
+<text x="48" y="99" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">ENTRY POINT (SEED)</text>
+<text x="48" y="130" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">POST /ingest</text>
+<text x="48" y="148" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">flask route</text>
+<text x="48" y="163" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">telemetry/app.py</text>
+<rect x="286" y="106" width="200" height="74" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.6"/>
+<text x="298" y="99" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">STEP</text>
+<text x="298" y="130" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">ingest_batch</text>
+<text x="298" y="148" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">a project function</text>
+<text x="298" y="163" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">telemetry/ingest.py</text>
+<rect x="536" y="106" width="200" height="74" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.6"/>
+<text x="548" y="99" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">STEP IN A FUNNEL</text>
+<text x="548" y="130" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">insert_readings</text>
+<text x="548" y="148" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">funnel telemetry.storage</text>
+<text x="548" y="163" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">(a module wrapping sqlite3)</text>
+<rect x="786" y="106" width="330" height="74" rx="10" fill="#e8f1fc" stroke="#1f6fd1" stroke-width="1.6"/>
+<text x="798" y="99" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#1f6fd1" font-weight="700" text-anchor="start">DATA BOUNDARY</text>
+<text x="798" y="130" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#191919" font-weight="600" text-anchor="start">conn.executemany(…)</text>
+<text x="798" y="148" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">leaves the project: db write</text>
+<text x="798" y="163" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">tool: sqlite3, via telemetry.storage</text>
+<path d="M236,143.0 L282,143.0" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<path d="M486,143.0 L532,143.0" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<path d="M736,143.0 L782,143.0" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<rect x="286" y="236" width="200" height="74" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.6"/>
+<text x="298" y="229" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">STEP</text>
+<text x="298" y="260" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">alerts.evaluate</text>
+<text x="298" y="278" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">then notify, past the</text>
+<text x="298" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">should_notify dedup</text>
+<rect x="536" y="236" width="200" height="74" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.6"/>
+<text x="548" y="229" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">STEP IN A FUNNEL</text>
+<text x="548" y="260" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">post_json</text>
+<text x="548" y="278" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">funnel telemetry.http_client</text>
+<text x="548" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">(a module wrapping requests)</text>
+<rect x="786" y="236" width="160" height="74" rx="10" fill="#e8f1fc" stroke="#1f6fd1" stroke-width="1.6"/>
+<text x="798" y="229" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#1f6fd1" font-weight="700" text-anchor="start">DATA BOUNDARY</text>
+<text x="798" y="260" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#191919" font-weight="600" text-anchor="start">….post(url, …)</text>
+<text x="798" y="278" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">leaves: http</text>
+<text x="798" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">inside the requests funnel</text>
+<rect x="962" y="236" width="154" height="74" rx="10" fill="#fdf3e1" stroke="#8a6d00" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="974" y="229" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#8a6d00" font-weight="700" text-anchor="start">DYNAMIC</text>
+<text x="974" y="260" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#191919" font-weight="600" text-anchor="start">response.json()</text>
+<text x="974" y="278" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">decided at run time:</text>
+<text x="974" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">said, never guessed</text>
+<path d="M386.0,180 L386.0,232" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<path d="M486,273.0 L532,273.0" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<path d="M736,273.0 L782,273.0" stroke="#0b7d69" stroke-width="1.6" fill="none" marker-end="url(#a-0b7d69)"/>
+<text x="36" y="340" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">IR NODE</text>
+<text x="96" y="340" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start">the call is a node with a structural-path id, never a line number:</text>
+<text x="488" y="340" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" fill="#191919" font-weight="600" text-anchor="start">module/insert_readings.fn/conn_executemany.call</text>
+<rect x="20" y="364" width="1120" height="54" rx="10" fill="white" stroke="#0b7d69" stroke-width="1.2"/>
+<text x="34" y="384" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#0b7d69" font-weight="700" text-anchor="start">CONTRACT</text>
+<text x="110" y="384" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start">the thread summarised for a reader: data in and out; every boundary with its effect and tool; where static knowledge ends (excerpt, abridged)</text>
+<text x="34" y="405" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" fill="#191919" font-weight="400" text-anchor="start">[db write] conn.executemany(...) → sqlite3 [db, stdlib] via telemetry.storage   ·   Untraceable: response.json [dynamic]   ·   16 runtime dispatch</text>
+<rect x="8" y="440" width="1144" height="220" rx="14" fill="none" stroke="#d5dde0" stroke-width="1"/>
+<text x="24" y="466" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9a6200" font-weight="700" text-anchor="start">STATED</text>
+<text x="92" y="466" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5c6670" font-weight="400" text-anchor="start">what the code must do: written by a person</text>
+<rect x="20" y="508" width="420" height="140" rx="10" fill="#fdf3e1" stroke="#9a6200" stroke-width="1.4"/>
+<text x="34" y="501" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#9a6200" font-weight="700" text-anchor="start">RULE  c1</text>
+<text x="34" y="532" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">Every outbound HTTP call from the Python</text>
+<text x="34" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#191919" font-weight="600" text-anchor="start">service leaves through telemetry/http_client.py</text>
+<text x="34" y="572" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start">It routes via the egress proxy. Prose is what</text>
+<text x="34" y="587" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start">a reader (or Claude) is given; the check below</text>
+<text x="34" y="602" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#5c6670" font-weight="400" text-anchor="start">is the part the IR can decide.</text>
+<text x="34" y="628" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#9a6200" font-weight="700" text-anchor="start">ANCHOR</text>
+<text x="92" y="628" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" fill="#191919" font-weight="400" text-anchor="start">the place it governs: telemetry/http_client.py:10</text>
+<rect x="466" y="508" width="300" height="140" rx="10" fill="white" stroke="#9a6200" stroke-width="1.4"/>
+<text x="480" y="501" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#9a6200" font-weight="700" text-anchor="start">CHECK (a verb over IR facts)</text>
+<text x="480" y="536" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" fill="#191919" font-weight="400" text-anchor="start">rule:  import-only</text>
+<text x="480" y="556" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" fill="#191919" font-weight="400" text-anchor="start">tool:  requests</text>
+<text x="480" y="576" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" fill="#191919" font-weight="400" text-anchor="start">files: telemetry/http_client.py</text>
+<text x="480" y="614" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">other verbs: callers-only, calls-through,</text>
+<text x="480" y="629" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">layer, not-in-loop, handles-failure, …</text>
+<path d="M440,578 L462,578" stroke="#9a6200" stroke-width="1.6" fill="none" marker-end="url(#a-9a6200)"/>
+<rect x="792" y="508" width="348" height="140" rx="10" fill="white" stroke="#9a6200" stroke-width="1.4"/>
+<text x="806" y="501" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" fill="#9a6200" font-weight="700" text-anchor="start">VERDICT</text>
+<rect x="806" y="520" width="56" height="24" rx="12" fill="#e6f4f1" stroke="#0b7d69"/>
+<text x="834" y="537" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#0b7d69" font-weight="700" text-anchor="middle">pass</text>
+<text x="872" y="537" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#191919" font-weight="400" text-anchor="start">requests imported only in http_client.py</text>
+<text x="806" y="566" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">says what it did not follow: imports with a</text>
+<text x="806" y="581" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="start">name computed at run time</text>
+<text x="806" y="606" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#191919" font-weight="400" text-anchor="start">the other two:  violated  (names the file and call)</text>
+<text x="806" y="622" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#191919" font-weight="400" text-anchor="start">unverifiable  (never counted as a pass)</text>
+<path d="M766,578 L788,578" stroke="#9a6200" stroke-width="1.6" fill="none" marker-end="url(#a-9a6200)"/>
+<rect x="8" y="672" width="1144" height="104" rx="14" fill="none" stroke="#d5dde0" stroke-width="1"/>
+<text x="24" y="698" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#4b5563" font-weight="700" text-anchor="start">DELIVERED</text>
+<text x="119" y="698" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5c6670" font-weight="400" text-anchor="start">how rules and contracts reach a Claude Code session</text>
+<rect x="24" y="714" width="200" height="48" rx="24" fill="#eef0f3" stroke="#4b5563" stroke-width="1.2"/>
+<text x="124" y="734" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#191919" font-weight="600" text-anchor="middle">hook: session start</text>
+<text x="124" y="751" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="middle">orientation + rules</text>
+<rect x="238" y="714" width="200" height="48" rx="24" fill="#eef0f3" stroke="#4b5563" stroke-width="1.2"/>
+<text x="338" y="734" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#191919" font-weight="600" text-anchor="middle">hook: prompt</text>
+<text x="338" y="751" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="middle">routes by thread</text>
+<rect x="452" y="714" width="200" height="48" rx="24" fill="#eef0f3" stroke="#4b5563" stroke-width="1.2"/>
+<text x="552" y="734" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#191919" font-weight="600" text-anchor="middle">hook: post-edit</text>
+<text x="552" y="751" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="middle">re-checks; may block</text>
+<rect x="666" y="714" width="200" height="48" rx="24" fill="#eef0f3" stroke="#4b5563" stroke-width="1.2"/>
+<text x="766" y="734" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#191919" font-weight="600" text-anchor="middle">hook: stop</text>
+<text x="766" y="751" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c6670" font-weight="400" text-anchor="middle">checks once more</text>
+<text x="886" y="734" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5c6670" font-weight="400" text-anchor="start">or the same text in</text>
+<text x="886" y="752" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#191919" font-weight="600" text-anchor="start">CLAUDE.md (the tie in 4.1)</text>
+</svg>

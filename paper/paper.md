@@ -87,6 +87,12 @@ Four Claude Code hooks connect the layers to a session:
 | Post-edit | gate | re-checks every rule after each edit; a new violation of a gating verb stops the edit with the rule and its reason |
 | Stop | gate | checks once more before the turn may end |
 
+Figure 2 shows the terms used in the rest of this paper on one thread of the example in Figure 1.
+
+![VibeGraph's terms on one thread of the made-up example](figures/vocabulary.svg)
+
+**Figure 2.** The paper's terms, on the thread of the Python API's `POST /ingest` route in `examples/fleet-telemetry`. *Derived:* the route is the thread's *entry point* (its seed), and the thread follows its *steps* across files. A *funnel* is a project module that wraps a tool, and the rest of the code reaches the tool through it. A *data boundary* is a call that leaves the project; it carries its effect (a `db` write, `http`) and the tool it leaves through. A call that is decided at run time is *dynamic*: VibeGraph says so and does not guess. Each call is an *IR node*, addressed by its structural path and not by a line number. The *contract* is the thread written out for a reader (one line shown, abridged). *Stated:* rule c1 in English, its *check* (a verb over IR facts) and its *verdict*. The *anchor* is the place in the code that the rule governs, the kind of place the one line added in h028 (4.7) names. *Delivered:* the four hooks, or the same text in a context file. The names, the node id and the verdict are the example's own; the figure is drawn by `paper/scripts/make_vocab_figure.py`.
+
 ## 3. Method
 
 The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
@@ -134,15 +140,15 @@ The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
 
 ### 4.1 Rules reach the agent through any channel. The mechanism did not matter.
 
-**A control, not a finding.** The bench's rules were chosen because the code does not reveal them, so a session that never sees them cannot be expected to keep them. Figure 2(a) shows that the tasks can fail, which the comparisons after it need. D1 is openai-agents-python, with one of the 128 rules its maintainers wrote in `AGENTS.md`; D2 is click, with one rule constructed for the bench.
+**A control, not a finding.** The bench's rules were chosen because the code does not reveal them, so a session that never sees them cannot be expected to keep them. Figure 3(a) shows that the tasks can fail, which the comparisons after it need. D1 is openai-agents-python, with one of the 128 rules its maintainers wrote in `AGENTS.md`; D2 is click, with one rule constructed for the bench.
 
 ![Rules kept, by how they reached the session](figures/fig2-delivery.svg)
 
-**Figure 2.** Runs that did the task and kept the rule, on Sonnet 5.5. (a) The rule given through VibeGraph's hooks, given in a context file, or not given (`h006`, Result; `sweeps.json`; D2's context-file arm ran in a later sweep on the same image, `LOG:14`). (b) Hooks against a context file holding the same rules: D1 in `h012`, Result and `LOG:24`; D2 in `sweeps.json`; D3 (click, three of fifteen constructed rules, three prompt variants) in `LOG:10`. Bars are shares of runs; each is labelled with its count.
+**Figure 3.** Runs that did the task and kept the rule, on Sonnet 5.5. (a) The rule given through VibeGraph's hooks, given in a context file, or not given (`h006`, Result; `sweeps.json`; D2's context-file arm ran in a later sweep on the same image, `LOG:14`). (b) Hooks against a context file holding the same rules: D1 in `h012`, Result and `LOG:24`; D2 in `sweeps.json`; D3 (click, three of fifteen constructed rules, three prompt variants) in `LOG:10`. Bars are shares of runs; each is labelled with its count.
 
 On Opus 5, in three studies on an example we wrote, a session that had the rules kept all seven, and a session that could not see them broke one, the same one each time (`reviews/h2h2`, `h2h3`, `h2h4`). Each of those is one run per arm.
 
-**Hooks against a context file holding the same rules** (Figure 2(b)): the hooks kept the rule in 10, 8 and 11 runs against the context file's 11, 8 and 12, on 16, 8 and 12 runs per arm. The D1 sweep was the pre-registered decider. Its falsifier ("hooks ≤ claudemd") fired.
+**Hooks against a context file holding the same rules** (Figure 3(b)): the hooks kept the rule in 10, 8 and 11 runs against the context file's 11, 8 and 12, on 16, 8 and 12 runs per arm. The D1 sweep was the pre-registered decider. Its falsifier ("hooks ≤ claudemd") fired.
 
 **Two further readings support "the mechanism does not matter":**
 - *A pull arm did worse.* Exposing the same content as tools the model may call lost to both: the model called the tools in 16 of 52 runs (`h006`, Result).
@@ -222,7 +228,7 @@ Two of these are not discovery in the strict sense, and we label them as they ar
 
 ![120 fix commits by whether a structural rule could reach them](figures/fig3-fixes.svg)
 
-**Figure 3.** The h024 fix commits, 60 from each of two applications, classified from their diffs: 1 expressible by the current verbs, 14 structural but beyond any verb, 105 (88%) not structural (`h024`, Result).
+**Figure 4.** The h024 fix commits, 60 from each of two applications, classified from their diffs: 1 expressible by the current verbs, 14 structural but beyond any verb, 105 (88%) not structural (`h024`, Result).
 
 This agrees with h017's ceiling: at most 34 of 199 written rules (17%) had any checkable part (`h017`, Result). It also agrees with h022's census: of 212 written rules, two judges agreed that 44 were about a kind of code; none of the 44 concerned a route handler, and none a call by its effect (HTTP, database, file) (`h022`, Step 0).
 
@@ -260,7 +266,7 @@ The arms gave the same answer on 9 of the 10. A blind review of the refined map 
 
 ![h028: three arms on D1](figures/fig4-pointer.svg)
 
-**Figure 4.** h028 on D1, Sonnet 5.5, 16, 16 and 15 scored runs (`h028`, Result). The hatched bars are the context file with one line added; the line is the only difference from the solid orange bars. Cost per clean run was $0.89, $0.58 and $0.66; median wall time 684 s, 401 s and 827 s, in the same order.
+**Figure 5.** h028 on D1, Sonnet 5.5, 16, 16 and 15 scored runs (`h028`, Result). The hatched bars are the context file with one line added; the line is the only difference from the solid orange bars. Cost per clean run was $0.89, $0.58 and $0.66; median wall time 684 s, 401 s and 827 s, in the same order.
 
 The control failed as it had before: 6 of 16, where an informative test needed at least 3. The pointer arm broke the obligation in no run, so by the pre-registered rule "naming the place helps" is not falsified. The rule was a count; a one-sided Fisher exact test, added afterwards and not pre-registered, gives p = 0.009. The hooks arm also broke it in no run, so it could not beat the pointer by the 3 runs its falsifier required: **VibeGraph's channel added nothing to the pointer.** One hooks run hit the time limit and was discarded, not replaced. Every run in C that read the list before its first edit kept the rule (5 of 5); of the 11 that did not, 5 kept it.
 

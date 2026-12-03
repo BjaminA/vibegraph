@@ -76,7 +76,7 @@ def save(fig, name):
     plt.close(fig)
 
 
-# Figure 2: rules kept, by how they reached the session (sec 4.1)
+# Figure 3: rules kept, by how they reached the session (sec 4.1)
 fig, (a, b) = plt.subplots(2, 1, figsize=(7.2, 4.6), gridspec_kw={"height_ratios": [2, 3], "hspace": 0.55})
 hbars(a, [("D1", [(4, 6), (4, 6), (0, 6)]), ("D2", [(8, 8), (8, 8), (0, 8)])],
       ["hooks", "context file", "not given"], [BLUE, ORANGE, AQUA],
@@ -88,7 +88,7 @@ b.set_xlabel("share of runs (Sonnet 5.5)")
 legend(fig, ["VibeGraph hooks", "context file (CLAUDE.md)", "rule not given (plain)"], [BLUE, ORANGE, AQUA], y=1.04)
 save(fig, "fig2-delivery")
 
-# Figure 3: what a structural rule could reach, 120 fix commits (sec 4.5)
+# Figure 4: what a structural rule could reach, 120 fix commits (sec 4.5)
 fig, ax = plt.subplots(figsize=(7.2, 1.7))
 parts = [("expressible by the verbs", 1, BLUE), ("structural, no verb states it", 14, "#8a8a8a"), ("not structural", 105, "#d4d4d4")]
 left = 0
@@ -107,7 +107,7 @@ ax.set_xlabel("fix commits from mealie and rallly, classified from their diffs (
 ax.set_ylim(-0.35, 0.8)
 save(fig, "fig3-fixes")
 
-# Figure 4: h028, three arms on D1 (sec 4.7)
+# Figure 5: h028, three arms on D1 (sec 4.7)
 fig, ax = plt.subplots(figsize=(7.2, 3.3))
 hbars(ax, [
     ("broke the obligation\nthe pointer names", [(6, 16), (0, 16), (0, 15)]),
