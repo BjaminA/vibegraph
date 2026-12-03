@@ -26,7 +26,7 @@ protocol it was read from. You can use it two ways, and they share one
 | Costs tokens? | No — the hooks are deterministic | Only the features that ask Claude |
 | Start with | `vibegraph init --hooks --skill` | `vibegraph view .` |
 
-![The architecture map, Bird's-eye lens: the fleet example's processes, the hops between them and the tools they reach, each edge labelled with its protocol](docs/screenshots/05-architecture.png)
+![The architecture map, Overview lens, of the fleet example: its processes, the tools they reach and each edge's protocol, inside the deployment and trust groups Claude proposed, waiting for Ratify, Modify or Reject](paper/figures/arch-map-fleet.png)
 
 > **Read [SECURITY.md](SECURITY.md) before pointing this at your own work.** The
 > hooks path runs nothing but local commands. The visualisation can spawn the
@@ -188,8 +188,6 @@ what is drawn, never what is true: *Bird's-eye*, *Overview*, *Tools*, *Flows*,
 *Payloads*, *Trust*, *Configuration* and *Journeys*. Deployment and trust
 groups are proposed by Claude, must cite what they were shown, and apply only
 when you ratify them.
-
-![The Overview lens of the fleet example in dark mode, with groups Claude proposed: eight groups, six names, thirteen items refused, waiting for Ratify, Modify or Reject](paper/figures/arch-map-fleet.png)
 
 | Configuration: which process reads which environment variables | Journeys: which page links to which (Next.js) |
 |---|---|
