@@ -3,6 +3,14 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.59.1 (2026-12-07)
+
+- **The package README states only what the bench supports.** Three claims
+  are corrected: the check flagged 8 real mistakes, 2 correct changes and 2 it
+  is unsure of (not 10 real mistakes); Semgrep found the 6 catches it was
+  compared on (not "the same catches"); and the exported-folder result is
+  uninformative by the test's own rule. The code is the same as 0.59.0.
+
 ## 0.59.0 (2026-12-01)
 
 - **Open source, under the Apache License 2.0.** The package is
