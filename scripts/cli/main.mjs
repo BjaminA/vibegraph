@@ -71,7 +71,7 @@ import { INBOX_USAGE, runInbox } from "./inbox.mjs";
 import { SHOW_USAGE, runShow } from "./show.mjs";
 import { SKILLS_USAGE, runSkills } from "./skills.mjs";
 import { VIEW_USAGE, runView } from "./view.mjs";
-import { ensureViewer, stopViewer, viewEnsureText } from "./view_ensure.mjs";
+import { ensureViewer, stopViewer, viewerStatus, viewEnsureText } from "./view_ensure.mjs";
 import { AFFECTED_USAGE, formatAffected, runAffected } from "./affected.mjs";
 import { COVERAGE_USAGE, runCoverage, runLedger } from "./coverage.mjs";
 import { ledgerPage } from "../../src/shared/coverage_ledger.ts";
@@ -796,13 +796,16 @@ function cmdLessons(args) {
 
 function cmdView(args) {
   let parsed;
-  try { parsed = parseArgs({ args, allowPositionals: true, options: { port: { type: "string" }, open: { type: "boolean" }, ensure: { type: "boolean" }, stop: { type: "boolean" }, json: { type: "boolean" } } }); }
+  try { parsed = parseArgs({ args, allowPositionals: true, options: { port: { type: "string" }, open: { type: "boolean" }, ensure: { type: "boolean" }, stop: { type: "boolean" }, status: { type: "boolean" }, json: { type: "boolean" } } }); }
   catch (e) { return fail(`${e.message}\n\n${USAGE}`); }
   if (parsed.values.port && !/^\d{2,5}$/.test(parsed.values.port)) return fail("--port must be a number");
   // 2026-10-26: the viewer already serving this project, or one in the background (view_ensure.mjs)
-  if (parsed.values.ensure || parsed.values.stop) {
-    const what = parsed.values.stop ? "stop" : "ensure";
-    const run = what === "stop" ? stopViewer({ target: parsed.positionals[0] }) : ensureViewer({ loc: locate(), target: parsed.positionals[0], port: parsed.values.port });
+  // 2026-12-04 (plan feedback 14): --status says whether one is running, and since when
+  if (parsed.values.ensure || parsed.values.stop || parsed.values.status) {
+    const what = parsed.values.stop ? "stop" : parsed.values.status ? "status" : "ensure";
+    const run = what === "stop" ? stopViewer({ target: parsed.positionals[0] })
+      : what === "status" ? viewerStatus({ target: parsed.positionals[0], port: parsed.values.port })
+      : ensureViewer({ loc: locate(), target: parsed.positionals[0], port: parsed.values.port });
     return run.then((r) => { process.stdout.write(`${viewEnsureText(r, parsed.values.json, what)}\n`); return r.exitCode; });
   }
   return runView({ loc: locate(), target: parsed.positionals[0], port: parsed.values.port, open: parsed.values.open === true });

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "tool": "private-codebase",
+  "role": "platform",
+  "definition": "CommandSocket runs allow-listed scripts on the host of a node.",
+  "definitionCite": "CommandSocket runs allow-listed scripts on the host of a node.",
+  "identity": { "packages": ["@acme/orbit-client"], "calls": [] },
+  "operations": [],
+  "states": [],
+  "permissions": [],
+  "rules": [
+    { "id": "s1", "text": "The node checks the caller credential before it runs a script.", "why": "policy is enforced by the node, not the caller", "cite": "credential against its policy before it runs anything", "core": true },
+    { "id": "s2", "text": "Scripts write to the store through the host, never from the browser.", "why": "the browser holds no store credential", "cite": "Scripts write their results to the store through the host, never from the browser.", "core": true },
+    { "id": "s3", "text": "A caller names the script and its arguments.", "why": "the allow-list is by script name", "cite": "A caller names the script and its arguments" }
+  ],
+  "unknowns": [ { "id": "u1", "question": "How long may a script run before the node stops it?" } ],
+  "sources": [ { "ref": "docs/private-codebase.md", "sha256": "e6ef8b3780d148a33a730f71e2380858b9be5b380b0dfa1aa91919eeb172193d", "fetched": "2026-12-03T00:00:00.000Z", "saved": "sources/private-codebase-doc.txt" } ],
+  "status": "ratified",
+  "ratifiedAt": "2026-12-03T00:00:00.000Z"
+}

@@ -3,6 +3,87 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.60.0 (2026-12-07): the plan feature, from field use
+
+Fourteen points from planning a new project with 0.59.0. Each change has a test
+in `test:plan-feedback`; the fixture is `test/fixtures/plan/greenfield_demo`.
+
+- **A planned tool is "realised" only when its planned users use it.** A
+  ratified spec's client package now counts only where a file of a planned
+  process that uses the tool imports it, directly or through project modules.
+  Before, any import anywhere in the project counted. **Behaviour change:** a
+  planned tool whose role the code fills with a different tool now reads
+  "not-built", and the detail names that tool ("for db the code has sqlite3").
+  It is not "drifted". A role mismatch (the tool is used, in another role)
+  still reads drifted. In a role whose tools are different products
+  (platform, http-client, model-api and others), only a tool named like the
+  planned one is offered ("wave4" and `@wavehub/wave-client-web`); the others
+  are counted, not named. In db, cache, queue, web-framework, frontend, test
+  and tensor, every tool in the role is still offered.
+- **One database is one card.** When a draft makes a database or cache a
+  *process*, it now becomes a *store* reached through the planned tool.
+  Threads and tools stop naming it as a process, and a note says what moved.
+  On the map, a tool sits on its store, or on a db/cache process named after
+  it ("· via tool"), instead of floating. Every tool card says who uses it, or
+  "used by no planned process". New optional `usedBy` on a stack item.
+- **Labels on planned edges are routed at their full length.** Before, the
+  plan's "N keys · N rules" was added after routing and could cover card
+  titles. When the line has no room, the label moves along the line, or it is
+  cut with an ellipsis. The full text is the edge's name and its hover title. A
+  planned card's title wraps to three lines, and the card grows to fit.
+  Re-checked on a real plan (2026-12-07): each gap between columns that a
+  planned edge crosses is widened to fit its label (up to 400 px), so labels
+  are not cut to their protocol. A label's background is opaque. A label whose
+  only free spot lies on other edges' lines (edges that leave one card side by
+  side) is drawn above those lines. The first view starts below the Brief card.
+  The map of the code and the exported artifacts are unchanged.
+- **Pivotal boxes.** A planned box shows "through N" (the threads that pass
+  through it). It shows "pivotal" when most threads pass through it, or when it
+  is a cut point that two or more threads cross. The legend explains both, and
+  Flows lights a planned thread's path.
+- **Steps placed on a box.** A thread step written `@process-id: text` (or a
+  store id) is drawn on that box when Flows lights the thread.
+- **`about` takes a list.** A rule or question can sit on several items. A
+  drafted rule or question with no `about` is placed on the planned ids its
+  text names. This is a name match, and the person can move it.
+- **`at` and `host`.** `at` is where the code will live. `at: null` means "not
+  decided yet", and `assumes` names the open question that decides it. New
+  optional `host` says where the process runs. When an `at` reads like a place
+  ("Cloudflare"), `plan check` says to move it to `host`. When it is a path
+  with a note after it ("ui/ (the portal views)"), it says to keep the path
+  in `at` and the note in the label. Existing verdicts do not change.
+- **A batch is checked whole.** `plan edit` names every failing op, with its
+  field, its length and the limit. `--dry-run` writes nothing. `plan --help`
+  lists the limits.
+- **Room before spending.** `plan draft --direction` says how many rules the
+  plan has room for, and refuses before any model call when there is none. The
+  direction census says how many planned rules wait for a person.
+- **Grounding.** An item reworded after it was drafted reads "quote edited"
+  (`quoteBeforeEdit`). A `software:` quote is now checked against the spec's
+  saved pages.
+- **Entry-point suggestions.** A thread placed on a process is matched only
+  against entry points under that process's `at`. A thread with no process
+  needs a word of its own id in the entry's name. A test is suggested only for
+  a test thread, and a test thread is offered only tests that share a word of
+  its id, wherever the tests are.
+- **Person and agent steps.** With no plan, `plan draft --from <doc>` prints a
+  ready `plan init "…"` from the document's first sentence, said as a guess.
+  The `autonomous` help says the plan's own items stay the person's. `inbox`
+  puts more than five plan proposals on one line that points at
+  `plan review`; `inbox --kind plan` lists each one.
+- **`plan export --md|--html [--out <file>]`** writes one page to share, at a
+  path you can commit. `--check` says whether that file is out of date.
+- **`view --status`** says whether a viewer serves the project and since when
+  (exit 0 or 1). A viewer that `view --ensure` starts says how long it lives:
+  on WSL, until the distribution stops.
+- **`view --stop` finds the viewer by its process too** (2026-12-07). After an
+  upgrade, `--stop` said "it was not running" while the old viewer still held
+  its port, so the next `--ensure` started a second one on the next port. The
+  record is one way to find the viewer. The other is the process that serves
+  the project (`node …/server.js <project>`), read from `/proc` on Linux. A
+  viewer that a terminal still owns (`view` or `runVis.sh`) is left to that
+  terminal, as before. On a system with no `/proc`, the record alone is read.
+
 ## 0.59.1 (2026-12-07)
 
 - **The package README states only what the bench supports.** Three claims

@@ -4,7 +4,7 @@
 // behind the census is the server's live one, so the panel and
 // `vibegraph-knowledge direction project census` read the same facts.
 
-import { loadDirection, saveDirection, censusAt, mergeCensus, decideRule, setRuleDelivery, type CensusInput } from "./project_direction.ts";
+import { loadDirection, saveDirection, censusAt, censusWaiting, mergeCensus, decideRule, setRuleDelivery, type CensusInput } from "./project_direction.ts";
 import { readSkillsConfig } from "./generic_skills.ts";
 import { legacyDelivery } from "../shared/generic_skills_wire.ts";
 import type { ProjectDirectionPayload } from "../shared/project_direction_wire.ts";
@@ -19,7 +19,7 @@ export function handleProjectDirection(root: string, msg: Msg, ctx: Omit<CensusI
     const found = censusAt(root, ctx);
     const m = mergeCensus(loadDirection(root), found);
     saveDirection(root, m.direction);
-    return reply({ direction: m.direction, note: `${found.length} rule(s) the code follows; ${m.added} new${m.changed ? `; ${m.changed} agreed rule(s) whose facts moved` : ""}` });
+    return reply({ direction: m.direction, note: `${found.length} rule(s) the code follows; ${m.added} new${m.changed ? `; ${m.changed} agreed rule(s) whose facts moved` : ""}${censusWaiting(root) ? `. ${censusWaiting(root)}` : ""}` });
   }
   if (msg.type === "project-direction-decide") {
     const id = typeof msg.payload?.id === "string" ? msg.payload.id : "";

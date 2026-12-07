@@ -80,7 +80,10 @@ export function afterLift(out, step, root, argv) {
 export const AUTONOMOUS_USAGE = `autonomous [status|on|off|report] [<root>] [--keep-ratified] [--json]
                                   autonomous mode: with it on, Claude may take the steps that decide what is stated
                                   (ratify rules, specs, groups, the Brief, the plan scope; agree stores; trust documents),
-                                  each stamped as the agent's and logged. on / off are a person's steps, taken in a
+                                  each stamped as the agent's and logged. The plan's own items stay the person's even
+                                  with it on: \`plan agree|drop|close|promote\`, \`plan review --agree\` and an inbox
+                                  decision on a plan item are refused; Claude may only propose them.
+                                  on / off are a person's steps, taken in a
                                   terminal outside any Claude Code session; the mode lifts steps only for a session
                                   started after it was turned on, so a session cannot turn it on for itself. off takes the
                                   agent's rule ratifications back (they wait for a person again) unless --keep-ratified.

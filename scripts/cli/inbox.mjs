@@ -21,6 +21,9 @@ export const INBOX_USAGE = `inbox [--json] [--sensors] | inbox agree|reject <id>
                                   agree|reject <id> --expect <stamp> refuses an item that changed since it was listed
                                   (each item's stamp is in --json); --json on a decision prints the results`;
 
+// above this many plan proposals, the listing groups them into one line
+export const PLAN_GROUP = 5;
+
 // the kinds whose decision reads the code's map (inbox.ts decideInbox)
 const NEEDS_MAP = new Set(["regroup", "groups", "brief", "sensor", "direction"]);
 
@@ -85,7 +88,21 @@ export async function runInbox(args) {
     const decidable = items.filter((i) => i.decidable);
     if (!items.length) return done("Nothing waits for a decision.");
     const lines = [`${decidable.length} decision${decidable.length === 1 ? " waits" : "s wait"} ${whoDecidesText(inSessionAutonomous(root), "for a person", "for you (autonomous mode: the plan's own items and a change to a rule in force stay a person's)")}${items.length > decidable.length ? ` (and ${items.length - decidable.length} to look at)` : ""}:`, ""];
-    for (const i of items) {
+    // 2026-12-04 (plan feedback 12: 33 of 46 lines were plan proposals, one a
+    // line): more than PLAN_GROUP of them are one line here, pointing at
+    // `plan review`; `inbox --kind plan` (or --json) lists each
+    const planItems = items.filter((i) => i.kind === "plan");
+    const group = !parsed.values.kind && planItems.length > PLAN_GROUP;
+    const shownItems = parsed.values.kind ? items.filter((i) => i.kind === parsed.values.kind) : items;
+    let grouped = false;
+    for (const i of shownItems) {
+      if (group && i.kind === "plan") {
+        if (grouped) continue;
+        grouped = true;
+        lines.push(`• plan: ${planItems.length} proposals → \`vibegraph-knowledge plan review\` (each with its change; \`plan review --agree all\` takes them all)`);
+        lines.push(`    ${planItems.slice(0, 3).map((x) => x.id.replace(/^plan:/, "")).join(", ")}, +${planItems.length - 3} more — \`inbox --kind plan\` lists each`);
+        continue;
+      }
       lines.push(`${i.decidable ? "•" : "·"} ${i.id} — ${i.title}`);
       for (const d of i.detail.slice(0, 4)) lines.push(`    ${d}`);
     }

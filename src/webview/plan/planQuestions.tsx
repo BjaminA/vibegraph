@@ -20,7 +20,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Check, Trash2, ArrowUpRight, RotateCcw, Plus, Send } from "lucide-react";
 import type { Plan, PlanFinding, PlanQuestion, ResolvedQuestion } from "../../shared/plan_types";
-import { PLAN_CAPS, looksAnswered, proposedObjectiveText } from "../../shared/plan_types";
+import { PLAN_CAPS, aboutIds, looksAnswered, proposedObjectiveText } from "../../shared/plan_types";
 import { Chip, Verdict } from "../panels/Chip";
 import { sendPlanOp, sendPlanOps } from "../usePlanState";
 
@@ -82,7 +82,7 @@ export function QuestionCard({ q, finding }: { q: PlanQuestion; finding?: PlanFi
     <article className="vg-item" data-plan-item={`open:${q.id}`} data-question={q.id}>
       <div className="vg-item-head">
         <Chip kind="question" id={q.id} />
-        {q.about && <span style={small}>about {q.about}</span>}
+        {aboutIds(q).length > 0 && <span style={small}>about {aboutIds(q).join(", ")}</span>}
         <span className="vg-grow" />
         {tag && <span data-question-tag={tag}><Verdict v={tag === "answered" ? "answered" : "partly"} /></span>}
         {evidence && <span data-plan-question-state={evidence} title={finding!.detail}><Verdict v={evidence} /></span>}

@@ -64,7 +64,9 @@ test.describe("the hypothetical plan", () => {
     const dash = panel.locator('[data-plan-item="processes:dashboard"]');
     await expect(dash).toHaveAttribute("data-plan-status", "proposed");
     await expect(dash).toHaveAttribute("data-plan-verdict", "not-built");
-    await expect(panel.locator('[data-plan-item="stack:postgres"]')).toHaveAttribute("data-plan-verdict", "drifted");
+    // 2026-12-04 (plan feedback 1): the code using a DIFFERENT db tool (sqlite3)
+    // is not postgres built; it reads not-built, naming sqlite3 in its detail
+    await expect(panel.locator('[data-plan-item="stack:postgres"]')).toHaveAttribute("data-plan-verdict", "not-built");
     await expect(panel.locator('[data-plan-item="policies:p1"]')).toHaveAttribute("data-plan-verdict", "violated");
     // 2026-10-05 — the primary chain is a `steps` bullet of chips now: a
     // function per step, and `b1:insert` (a boundary it crosses) its own kind.

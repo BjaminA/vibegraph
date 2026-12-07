@@ -43,6 +43,7 @@ import { useDeferredLayout } from "./useDeferredLayout";
 import { LayoutSpinner } from "./LayoutSpinner";
 import { useMapFocus } from "./useMapFocus";
 import { MeasuredHeights } from "./MeasuredHeights";
+import { mapInset } from "./map_inset"; // where the map's first view starts: clear of the bars and the Brief card
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord, ArchGroupRecord } from "../../shared/protocol";
 
 const nodeTypes = {
@@ -56,8 +57,6 @@ const EMPTY_LAYOUT: { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hidd
 /** Above this many edges react-flow draws only what is in the viewport. */
 const VISIBLE_ONLY_AT = 200;
 
-/** where the map's first view starts: clear of the toolbar, lens and proposal bars. */
-const MAP_INSET = { top: 136, left: 0, pad: 24, right: 64 };
 // M-ARCH.2 — "map": the architecture model (clusters, boundary tools,
 // protocol edges) under a lens.
 type SystemMode = "subsystems" | "map";
@@ -478,7 +477,7 @@ export function SystemView({
           if (mode !== "map" || !base.nodes.length) return;
           if (keptView.current?.key === keptKey) { inst.setViewport(keptView.current.vp); return; }
           const r = wrapRef.current?.getBoundingClientRect();
-          if (r) inst.setViewport(readableViewport(layoutBounds(base.nodes), r.width, r.height, MAP_INSET, lens === "birdseye" ? 0.35 : undefined));
+          if (r) inst.setViewport(readableViewport(layoutBounds(base.nodes), r.width, r.height, mapInset(wrapRef.current), lens === "birdseye" ? 0.35 : undefined));
         }}
         proOptions={{ hideAttribution: true }}
         panActivationKeyCode={null}

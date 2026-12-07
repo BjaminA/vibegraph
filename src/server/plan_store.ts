@@ -21,7 +21,7 @@ import * as path from "path";
 import type {
   Plan, PlanProcess, PlanBoundary, PlanTool, PlanThread, PlanPolicy, PlanQuestion, PlanSection, PlanStore,
 } from "../shared/plan_types.ts";
-import { PLAN_CAPS, PLAN_OPTIONAL_SECTIONS, PLAN_SECTIONS, planItemId } from "../shared/plan_types.ts";
+import { PLAN_CAPS, PLAN_FIELD_LIMITS, PLAN_OPTIONAL_SECTIONS, PLAN_SECTIONS, aboutIds, planItemId, stepPlace } from "../shared/plan_types.ts";
 import { validateArchRefs, validateAssumptions, validateFlow, validateModule, validatePrincipal, validateStore } from "./plan_store_items.ts";
 import { STACK_ROLES } from "../shared/stack_taxonomy.ts";
 import { words } from "./plan_thread_match.ts";
@@ -104,8 +104,16 @@ export function validatePlan(x: unknown): string | null {
     ...((p.modules ?? []) as Array<{ id: string }>).map((m) => m.id),
   ]);
   for (const [s, items] of [["policies", p.policies], ["open", p.open]] as const) {
-    for (const it of items as Array<{ id: string; about?: string }>) {
-      if (it.about !== undefined && !known.has(it.about)) return `${s} ${it.id}: about "${it.about}" names no planned process, thread, boundary, tool, store, zone (store/zone) or module`;
+    for (const it of items as Array<{ id: string; about?: string | string[] }>) {
+      for (const a of aboutIds(it)) if (!known.has(a)) return `${s} ${it.id}: about "${a}" names no planned process, thread, boundary, tool, store, zone (store/zone) or module`;
+    }
+  }
+  // 2026-12-04 — a tool's users are planned processes; a step's `@place` is a planned item
+  for (const t of p.stack as PlanTool[]) for (const u of t.usedBy ?? []) if (!procs.has(u)) return `stack ${t.tool}: usedBy "${u}" is not a planned process`;
+  for (const t of p.threads as PlanThread[]) {
+    for (const step of t.primary ?? []) {
+      const at = stepPlace(step)?.at;
+      if (at && !known.has(at)) return `threads ${t.id}: step "${step}" happens at "${at}", which names no planned process, tool or store`;
     }
   }
   return validateArchRefs(p as unknown as Plan);
@@ -148,29 +156,51 @@ export function validateItem(section: PlanSection, raw: unknown): string | null 
   if (o.agreedAs !== undefined && (!o.agreedAs || typeof o.agreedAs !== "object" || Array.isArray(o.agreedAs) || (o.agreedAs as any).agreedAs !== undefined)) return "agreedAs must be the agreed version of the item";
   // 2026-10-27: the sources a quote was found in (sources.ts)
   if (o.groundedBy !== undefined && !(Array.isArray(o.groundedBy) && o.groundedBy.length <= 8 && o.groundedBy.every((x: unknown) => typeof x === "string" && x.length > 0 && x.length <= 200))) return "groundedBy must be up to 8 source ids";
-  if ((section === "open" || section === "policies") && o.about !== undefined && !line(o.about, 80)) return "about must name a planned item (a process, thread, boundary or tool id)";
+  if ((section === "open" || section === "policies") && o.about !== undefined
+    && !(line(o.about, PLAN_FIELD_LIMITS.about) || (Array.isArray(o.about) && o.about.length >= 1 && o.about.length <= 8 && o.about.every((x: unknown) => line(x, PLAN_FIELD_LIMITS.about))))) {
+    return `about must name a planned item, or a list of up to 8 (a process, thread, boundary, tool or store id, each at most ${PLAN_FIELD_LIMITS.about} characters)`;
+  }
   if (section === "open") {
     if (!str(o.id) || !ID_RE.test(o.id)) return "id must be a short name";
     // A question may carry its answer as it is found ("ANSWERED (date): …").
-    return line(o.text, PLAN_CAPS.question) ? null : `text must be at most ${PLAN_CAPS.question} characters`;
+    if (typeof o.text !== "string" || !o.text.trim()) return "text is required";
+    return o.text.length <= PLAN_CAPS.question ? null : `text: ${o.text.length} characters, over the limit of ${PLAN_CAPS.question}`;
   }
   const statuses = section === "policies" ? POLICY_STATUSES : STATUSES;
-  if (o.groundedIn !== undefined && o.groundedIn !== null && !(str(o.groundedIn) && o.groundedIn.length <= 400)) return "groundedIn must be a quote (≤ 400) or null";
-  if (section === "policies" && o.source !== undefined && !line(o.source, 80)) return "source must be short (e.g. acmehub s1)";
-  if (!statuses.includes(o.status)) return `status must be one of ${statuses.join("|")}`;
+  // 2026-12-04 (plan feedback 8): every problem with the item, each naming its
+  // limit and what it got, not the first one found ("protocol must be a short
+  // name" sent a 31-op batch back three times, one field at a time).
+  const errs: string[] = [];
+  const L = PLAN_FIELD_LIMITS;
+  const tooLong = (field: string, v: unknown, max: number, what: string) => {
+    if (typeof v !== "string" || !v.trim()) errs.push(`${field} must be ${what}`);
+    else if (v.length > max) errs.push(`${field}: ${v.length} characters, over the limit of ${max} (${what})`);
+    else if (/[\r\n]/.test(v) && max <= PLAN_CAPS.line) errs.push(`${field} must be one line`);
+  };
+  const list = (field: string, v: unknown, maxItems: number, maxLen: number, what: string) => {
+    if (!Array.isArray(v)) { errs.push(`${field} must be a list (${what})`); return; }
+    if (v.length > maxItems) errs.push(`${field}: ${v.length} entries, over the limit of ${maxItems} (${what})`);
+    v.forEach((x, i) => { if (typeof x !== "string" || !x.trim()) errs.push(`${field}[${i}] must be text`); else if (x.length > maxLen) errs.push(`${field}[${i}]: ${x.length} characters, over the limit of ${maxLen}`); });
+  };
+  if (o.groundedIn !== undefined && o.groundedIn !== null && !(str(o.groundedIn) && o.groundedIn.length <= L.groundedIn)) errs.push(`groundedIn must be a quote (at most ${L.groundedIn} characters) or null`);
+  if (o.quoteBeforeEdit !== undefined && !Number.isInteger(o.quoteBeforeEdit)) errs.push("quoteBeforeEdit must be a revision number");
+  if (section === "policies" && o.source !== undefined && !line(o.source, 80)) errs.push("source must be short (e.g. acmehub s1, at most 80 characters)");
+  if (!statuses.includes(o.status)) errs.push(`status must be one of ${statuses.join("|")}`);
   const id = planItemId(section, o);
-  if (!ID_RE.test(id)) return `${section === "stack" ? "tool" : "id"} must be a short name (letters, digits, space . : / - _ < > { })`;
+  if (!ID_RE.test(id)) errs.push(`${section === "stack" ? "tool" : "id"} must be a short name (at most ${L.id} characters: letters, digits, space . : / - _ < > { })${id.length > L.id ? `; this one is ${id.length}` : ""}`);
+  const done = () => (errs.length ? errs.join("; ") : null);
   switch (section) {
     case "processes":
-      if (!PROCESS_KINDS.includes(o.kind)) return `kind must be one of ${PROCESS_KINDS.join("|")}`;
-      if (!line(o.label, 80)) return "label must be a short name";
-      if (o.serves !== null && !line(o.serves)) return "serves must say, in one line, which part of the objective this is for";
-      if (o.at !== undefined && !line(o.at, 120)) return "at must be a path prefix";
-      if (o.runsAs !== undefined && !line(o.runsAs, 80)) return "runsAs must be a principal id";
-      if (o.entryPoints !== undefined && !(Array.isArray(o.entryPoints) && o.entryPoints.length <= 8 && o.entryPoints.every((x: unknown) => line(x, 200)))) return "entryPoints must list up to 8 files or entry-point ids it starts from";
-      if (o.uses !== undefined && !(Array.isArray(o.uses) && o.uses.length <= 12 && o.uses.every((x: unknown) => line(x, 80)))) return "uses must list up to 12 module ids";
-      if (o.groundedIn !== undefined && o.groundedIn !== null && !str(o.groundedIn)) return "groundedIn must be a quote or null";
-      return null;
+      if (!PROCESS_KINDS.includes(o.kind)) errs.push(`kind must be one of ${PROCESS_KINDS.join("|")}`);
+      tooLong("label", o.label, L.label, "a short name");
+      if (o.serves !== null) tooLong("serves", o.serves, PLAN_CAPS.line, "one line saying which part of the objective this is for");
+      // `at: null` = not decided yet (plan feedback 7)
+      if (o.at !== undefined && o.at !== null) tooLong("at", o.at, L.at, "a path prefix where its code will live, or null while undecided");
+      if (o.host !== undefined) tooLong("host", o.host, L.host, "where it runs: a machine, platform or group");
+      if (o.runsAs !== undefined) tooLong("runsAs", o.runsAs, L.runsAs, "a principal id");
+      if (o.entryPoints !== undefined) list("entryPoints", o.entryPoints, 8, 200, "files or entry-point ids it starts from");
+      if (o.uses !== undefined) list("uses", o.uses, 12, 80, "module ids");
+      return done();
     case "stores":
       return validateStore(o);
     case "principals":
@@ -180,35 +210,38 @@ export function validateItem(section: PlanSection, raw: unknown): string | null 
     case "modules":
       return validateModule(o);
     case "boundaries":
-      if (!str(o.from) || !str(o.to)) return "from and to are required";
-      if (o.zone !== undefined && !line(o.zone, 60)) return "zone must be a zone id of the store it targets";
-      if (o.protocol !== undefined && !line(o.protocol, 40)) return "protocol must be a short name";
-      if (o.carries !== undefined && !(Array.isArray(o.carries) && o.carries.length <= 16 && o.carries.every((k: unknown) => line(k, 60)))) return "carries must be up to 16 key names";
-      if (o.groundedIn !== undefined && o.groundedIn !== null && !str(o.groundedIn)) return "groundedIn must be a quote or null";
-      return null;
+      if (!str(o.from) || !str(o.to)) errs.push("from and to are required");
+      if (o.zone !== undefined) tooLong("zone", o.zone, L.zone, "a zone id of the store it targets");
+      if (o.protocol !== undefined) tooLong("protocol", o.protocol, L.protocol, "a short protocol name");
+      if (o.carries !== undefined) list("carries", o.carries, L.carries, L.carryKey, "key names");
+      return done();
     case "stack":
-      if (!STACK_ROLES.includes(o.role)) return `role must be one of ${STACK_ROLES.join("|")}`;
-      if (o.why !== undefined && !line(o.why)) return "why must be one line";
-      if (o.via !== undefined && !(Array.isArray(o.via) && o.via.length <= 6 && o.via.every((v: unknown) => line(v, 80)))) return "via must be up to 6 client-library names (the tool is reached through them)";
-      return null;
+      if (!STACK_ROLES.includes(o.role)) errs.push(`role must be one of ${STACK_ROLES.join("|")}`);
+      if (o.why !== undefined) tooLong("why", o.why, PLAN_CAPS.line, "one line");
+      if (o.via !== undefined) list("via", o.via, 6, 80, "client-library names the tool is reached through");
+      if (o.usedBy !== undefined) list("usedBy", o.usedBy, L.usedBy, 80, "planned process ids");
+      return done();
     case "threads":
-      if (!line(o.entry, 40)) return "entry must say what kind of entry point it is (route, cli, script, page, tool, test…)";
-      if (!line(o.serves)) return "serves must say, in one line, which part of the objective this is for";
-      if (!Array.isArray(o.primary) || o.primary.length === 0) return "primary must list its steps";
-      if (o.primary.length > PLAN_CAPS.primarySteps) return `primary: ${o.primary.length} steps, over the cap of ${PLAN_CAPS.primarySteps} — primary steps only (what leaves the project, and the path to it)`;
-      if (!o.primary.every((x: unknown) => line(x, 80))) return "each primary step must be a short name";
-      if (o.process !== undefined && !str(o.process)) return "process must be a process id";
-      if (o.entryPoint !== undefined && !line(o.entryPoint, 200)) return "entryPoint must be an entry-point id (file:name) or a file path";
-      return null;
+      tooLong("entry", o.entry, L.entry, "the kind of entry point (route, cli, script, page, tool, test…)");
+      tooLong("serves", o.serves, PLAN_CAPS.line, "one line saying which part of the objective this is for");
+      if (!Array.isArray(o.primary) || o.primary.length === 0) errs.push("primary must list its steps");
+      else {
+        if (o.primary.length > PLAN_CAPS.primarySteps) errs.push(`primary: ${o.primary.length} steps, over the cap of ${PLAN_CAPS.primarySteps} — primary steps only (what leaves the project, and the path to it)`);
+        o.primary.forEach((x: unknown, i: number) => tooLong(`primary[${i}]`, x, L.step, "a short step"));
+      }
+      if (o.process !== undefined && !str(o.process)) errs.push("process must be a process id");
+      if (o.entryPoint !== undefined) tooLong("entryPoint", o.entryPoint, L.entryPoint, "an entry-point id (file:name) or a file path");
+      return done();
     case "policies":
-      if (!line(o.text, 240)) return "text must be one sentence";
-      if (!line(o.why, 240)) return "why is required — a rule without its reason gets worked around";
-      if (o.check !== undefined && (!o.check || typeof o.check !== "object" || typeof o.check.rule !== "string")) return "check must be a constraint-grammar clause ({rule, …})";
-      if (o.files !== undefined && !(Array.isArray(o.files) && o.files.every((f: unknown) => line(f, 120)))) return "files must be path prefixes";
-      if (o.status === "promoted" && !str(o.constraintId)) return "a promoted policy names its constraint id";
-      return null;
+      tooLong("text", o.text, L.ruleText, "one sentence");
+      if (typeof o.why !== "string" || !o.why.trim()) errs.push("why is required — a rule without its reason gets worked around");
+      else tooLong("why", o.why, L.why, "one sentence");
+      if (o.check !== undefined && (!o.check || typeof o.check !== "object" || typeof o.check.rule !== "string")) errs.push("check must be a constraint-grammar clause ({rule, …})");
+      if (o.files !== undefined) list("files", o.files, 64, L.files, "path prefixes");
+      if (o.status === "promoted" && !str(o.constraintId)) errs.push("a promoted policy names its constraint id");
+      return done();
   }
-  return null;
+  return done();
 }
 
 // ── read / write ──────────────────────────────────────────────────────────

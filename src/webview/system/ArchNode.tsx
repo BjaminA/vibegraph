@@ -8,7 +8,7 @@ import { Handle, Position } from "@xyflow/react";
 import { Split, Monitor, Router } from "lucide-react";
 import type { ArchNodeRecord, PlanFlowRecord } from "../../shared/protocol";
 import { archVisual } from "./arch_visual";
-import { planChipTexts, badgeTexts, weightStep } from "./archLayout";
+import { planChipTexts, badgeTexts, weightStep, labelLines, LABEL_LINE } from "./archLayout";
 import { opIcon } from "./opIcons";
 import { verdictTone } from "../planTone";
 import { nodePendingAttrs, pendingAttrs, useAfterPaint, usePendingKey } from "../controls/pending";
@@ -21,7 +21,9 @@ const SUB_TEXT: React.CSSProperties = { fontFamily: "var(--font-ui)", fontSize: 
 
 export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim?: boolean; lit?: boolean; onTogglePlanFlows?: (id: string) => void;
   /** 2026-10-27 (useArchBuilding.ts): who is building this box now; it arrived with the last re-derive */
-  building?: string; arrived?: boolean }; selected?: boolean }) {
+  building?: string; arrived?: boolean;
+  /** 2026-12-04 (plan feedback 5, MapFlows' lightFlow): the steps the lit planned thread places here */
+  flowSteps?: string[] }; selected?: boolean }) {
   const n = data.node;
   const visual = archVisual(n.category);
   // A dispatcher is the scripts family's accent with its own glyph: the one
@@ -39,7 +41,8 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
   const labelRef = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLDivElement | null>(null);
   const [cut, setCut] = useState(false);
-  const isCut = (el: HTMLElement | null) => !!el && el.scrollWidth > el.clientWidth + 1;
+  const isCut = (el: HTMLElement | null) => !!el && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+  const lines = labelLines(n);
   const a = `var(${accent})`;
   const chips: { text: string; title: string; tone: string }[] = [];
   if (n.roleStatedBy) chips.push({ text: `role · ${n.roleStatedBy}`, title: `the role was stated by constraint ${n.roleStatedBy}, not a table`, tone: "var(--accent-config)" });
@@ -59,6 +62,8 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
   let k = 0;
   if (n.plannedAs) planChips.push({ kind: "planned", text: planTexts[k++], tone: verdictTone(n.plannedAs.verdict), title: `the plan's ${n.plannedAs.label} (${n.plannedAs.id}) — ${n.plannedAs.verdict}: this box is where the code realises it` });
   if (n.planFlows?.length) planChips.push({ kind: "threads", text: planTexts[k++], tone: "var(--accent-thread)", title: `${n.planFlowsOpen ? "hide" : "show"} the planned threads: ${n.planFlows.map((f) => `${f.id} (${f.verdict})`).join(", ")}`, onClick: data.onTogglePlanFlows ? () => data.onTogglePlanFlows!(n.id) : undefined });
+  if (n.planThrough?.length) planChips.push({ kind: "through", text: planTexts[k++], tone: "var(--accent-thread)", title: `planned threads that pass through here (they start elsewhere): ${n.planThrough.join(", ")}` });
+  if (n.planPivotal) planChips.push({ kind: "pivotal", text: planTexts[k++], tone: "var(--accent-warning)", title: `pivotal: ${n.planPivotal} — a change here touches every thread that crosses it` });
   if (n.planRules?.length) planChips.push({ kind: "rules", text: planTexts[k++], tone: "var(--accent-config)", title: n.planRules.join("\n") });
   if (n.planQuestions?.length) planChips.push({ kind: "open", text: planTexts[k++], tone: "var(--accent-warning)", title: n.planQuestions.join("\n") });
   if (n.planStages?.length) planChips.push({ kind: "stages", text: planTexts[k++], tone: "var(--proposed-accent)", title: `roadmap stages that build what this box holds:\n${n.planStages.join("\n")}` });
@@ -83,7 +88,8 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
         position: "relative",
         width: 240,
         background: "var(--bg-node)",
-        border: `1px solid color-mix(in oklab, ${a} ${hover || selected ? 75 : 45}%, transparent)`,
+        // 2026-12-04 (plan feedback 4): a pivotal box has the warning tone's border (the legend says why)
+        border: `1px solid ${n.planPivotal ? "var(--accent-warning)" : `color-mix(in oklab, ${a} ${hover || selected ? 75 : 45}%, transparent)`}`,
         borderStyle: n.source === "proposed" || n.source === "planned" ? "dashed" : "solid",
         borderRadius: n.kind === "tool" ? 8 : 14,
         padding: "12px 16px",
@@ -92,7 +98,7 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
         outline: data.lit ? "2px solid var(--accent-thread)" : undefined,
         transform: hover ? "translateY(-2px)" : "none",
         transition: "transform var(--motion-hover-dur) var(--motion-hover-ease), border-color var(--motion-hover-dur) var(--motion-hover-ease)",
-        boxShadow: hover || selected ? "var(--shadow-control)" : "none",
+        boxShadow: [hover || selected ? "var(--shadow-control)" : "", n.planPivotal ? "0 0 0 1px var(--accent-warning)" : ""].filter(Boolean).join(", ") || "none",
       }}
     >
       <Handle type="target" position={Position.Left} style={{ opacity: 0, pointerEvents: "none" }} />
@@ -105,6 +111,18 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
           borderRadius: 8, padding: "0 8px", whiteSpace: "nowrap",
         }}>building</span>
       )}
+      {/* 2026-12-04 (plan feedback 5): the steps a lit planned thread places
+          on this box, under the card and out of its flow (cardHeight unchanged) */}
+      {data.flowSteps?.length ? (
+        <div data-arch-flow-steps style={{ position: "absolute", top: "100%", left: 8, right: 8, marginTop: 4, zIndex: 5, display: "flex", flexDirection: "column", gap: 4, pointerEvents: "none" }}>
+          {data.flowSteps.map((s, i) => (
+            <span key={i} data-arch-flow-step={s} style={{
+              fontFamily: "var(--font-mono)", fontSize: "var(--fs-11)", lineHeight: "16px", color: "var(--text-primary)",
+              background: "var(--bg-node)", border: "1px dashed var(--accent-thread)", borderRadius: 4, padding: "0 4px", overflowWrap: "anywhere",
+            }}>{s}</span>
+          ))}
+        </div>
+      ) : null}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "center",
@@ -114,7 +132,11 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
           <Icon size={16} strokeWidth={1.5} />
         </div>
         <div style={{ minWidth: 0, flex: 1, position: "relative" }}>
-          <div ref={labelRef} data-arch-label style={{ ...labelText(n.kind), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={n.label}>{n.label}</div>
+          {/* 2026-12-04 (plan feedback 3): wraps to the lines cardHeight reserved (labelLines), up to three */}
+          <div ref={labelRef} data-arch-label data-arch-label-lines={lines} style={{
+            ...labelText(n.kind), lineHeight: `${LABEL_LINE}px`, overflow: "hidden", overflowWrap: "anywhere",
+            display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines,
+          }} title={n.label}>{n.label}</div>
           <div ref={subRef} data-arch-sublabel style={{ ...SUB_TEXT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={n.sublabel}>{n.sublabel}</div>
           {hover && cut && (
             <div data-arch-label-full aria-hidden style={{

@@ -29,8 +29,19 @@ import { observeSkeleton, OBSERVED_OBJECTIVE } from "../../src/server/plan_obser
 import { buildCrossingIndex } from "../../src/server/crossings.ts";
 import { archModelForEnvelope } from "../../src/server/arch_envelope.ts";
 import { cliPath } from "./winpath.mjs";
+import { PLAN_CAPS, PLAN_FIELD_LIMITS } from "../../src/shared/plan_types.ts";
+import { staleQuotes } from "../../src/server/plan_grounding.ts";
+import { planExportHtml, planExportMd } from "../../src/server/plan_export.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, relative } from "node:path";
 
-export const PLAN_USAGE = `plan init "<objective>" | observe | show | check | edit '<op>' | agree|drop <section> <id> | promote <rule id> | layers [--apply] | affected [--uncommitted] | review | close|reopen
+/** 2026-12-04 (plan feedback 8) — every limit an edit is checked against, said up front. */
+export const PLAN_LIMITS_TEXT = [
+  `caps (live items): processes ${PLAN_CAPS.processes}, boundaries ${PLAN_CAPS.boundaries}, stack ${PLAN_CAPS.stack}, threads ${PLAN_CAPS.threads}, policies ${PLAN_CAPS.policies}, open ${PLAN_CAPS.open}, stores ${PLAN_CAPS.stores}, principals ${PLAN_CAPS.principals}, flows ${PLAN_CAPS.flows}, modules ${PLAN_CAPS.modules}; primary steps per thread ${PLAN_CAPS.primarySteps}`,
+  `field lengths (characters): id ${PLAN_FIELD_LIMITS.id}, label ${PLAN_FIELD_LIMITS.label}, at ${PLAN_FIELD_LIMITS.at}, host ${PLAN_FIELD_LIMITS.host}, protocol ${PLAN_FIELD_LIMITS.protocol}, a step ${PLAN_FIELD_LIMITS.step}, entry ${PLAN_FIELD_LIMITS.entry}, a rule's text ${PLAN_FIELD_LIMITS.ruleText} and why ${PLAN_FIELD_LIMITS.why}, serves and other one-line fields ${PLAN_CAPS.line}, a question ${PLAN_CAPS.question}, the objective ${PLAN_CAPS.objective}, groundedIn ${PLAN_FIELD_LIMITS.groundedIn}; carries up to ${PLAN_FIELD_LIMITS.carries} keys of ${PLAN_FIELD_LIMITS.carryKey}`,
+];
+
+export const PLAN_USAGE = `plan init "<objective>" | observe | show | check | export --md|--html [--out <file>] | edit '<op>' [--dry-run] | agree|drop <section> <id> | promote <rule id> | layers [--apply] | affected [--uncommitted] | review | close|reopen
                                   [--root <dir>] [--json] [--as agent]   the HYPOTHETICAL project (.vibegraph/plan.json): objective,
                                   processes, stack, data boundaries, primary threads, planned rules, open questions; zero tokens
                                   (except \`plan draft --from <docs>\`, which SPENDS TOKENS: items drafted from documents, each quoted).
@@ -50,7 +61,12 @@ const HELP = `usage: vibegraph-knowledge ${PLAN_USAGE}
                               spec; a quote not in them drops the item; all land proposed (--dry-run, --reply)
   show [--json]               the plan, objective first
   check [--json]              the plan against the code: each item realised / drifted / not built
+  export --md|--html [--out <file>] [--check]   one page to share (a PR, a stand-up): objective, a line per
+                              process, boundaries, threads as arrows, rules and open questions with their status
+                              (--check adds plan check's verdicts); written to --out, else printed
   edit '<op>' | --file <f>    apply one op (JSON) or a JSON array of them; sections: ${PLAN_SECTIONS.join(", ")}
+                              a batch is checked whole: every refused op is listed with its place and the limit
+                              it broke, and nothing is written; --dry-run checks it and writes nothing either way
                                 {"op":"add","section":"threads","item":{"id":"POST /readings","entry":"route","serves":"…","primary":["validate","b1:insert"]}}
                                 {"op":"update","section":"processes","id":"api","fields":{"at":"api/"}}
                                 {"op":"update","section":"threads","id":"provision-tenant","fields":{"entryPoint":"bin/provision.ts"}}
@@ -58,6 +74,10 @@ const HELP = `usage: vibegraph-knowledge ${PLAN_USAGE}
                                 {"op":"to-store","id":"db","reachedThrough":["@acme/store-client"]}   a db/cache process becomes a store
                               sections also: stores (shared resources) — see docs/guide/PLAN-ARCHITECTURE.md
                                 {"op":"set-objective","text":"…"}
+                              more fields: a process's \`at\` is its code folder (null while undecided) and \`host\`
+                              where it runs; a tool's \`usedBy\` names the processes that use it; a rule's or a
+                              question's \`about\` names one item or a list; a step "@p-wave:policy allows x" happens on p-wave
+                              limits — ${PLAN_LIMITS_TEXT.join("\n                              ")}
   agree <section> <id>        a person agrees to a proposed item
   drop <section> <id>         drop an item (kept for the record)
   close open <qN> [--note "…"]   a person closes an answered question (kept under "Closed and dropped")
@@ -77,19 +97,25 @@ const HELP = `usage: vibegraph-knowledge ${PLAN_USAGE}
 export function runPlan(args) {
   let parsed;
   try {
-    parsed = parseArgs({ args, allowPositionals: true, options: { root: { type: "string" }, json: { type: "boolean" }, note: { type: "string" }, file: { type: "string" }, as: { type: "string" }, apply: { type: "boolean" }, uncommitted: { type: "boolean" }, agree: { type: "string" }, reject: { type: "string" } } });
+    parsed = parseArgs({ args, allowPositionals: true, options: { root: { type: "string" }, json: { type: "boolean" }, note: { type: "string" }, file: { type: "string" }, as: { type: "string" }, "dry-run": { type: "boolean" }, md: { type: "boolean" }, html: { type: "boolean" }, out: { type: "string" }, check: { type: "boolean" }, apply: { type: "boolean" }, uncommitted: { type: "boolean" }, agree: { type: "string" }, reject: { type: "string" } } });
   } catch (e) { return { exitCode: 2, text: `${e.message}\n\n${HELP}\n` }; }
   const [sub, ...rest] = parsed.positionals;
   const root = resolve(cliPath(parsed.values.root ?? "."));
   // Claude Code running this is a model, whatever it asks for (actor.mjs).
   const by = parsed.values.as === "agent" ? "agent" : actorOf();
   const done = (text, exitCode = 0) => ({ exitCode, text: text.endsWith("\n") ? text : `${text}\n` });
-  const apply = (ops) => {
+  const apply = (ops, { dry = false } = {}) => {
     const r = applyPlanOps(loadPlan(root), ops, by);
     if (r.error) return done(`refused: ${r.error}`, 1);
+    // 2026-12-04 (plan feedback 10): a quote an edit carries is checked against
+    // the sources it names now, not only at the next `plan check`
+    const touched = new Set(ops.flatMap((o) => (o.op === "add" ? [`${o.section}:${o.item?.id ?? o.item?.tool ?? ""}`] : o.op === "update" ? [`${o.section}:${o.id}`] : [])));
+    const quoteNotes = staleQuotes(r.plan, root).filter((q) => touched.has(`${q.section}:${q.id}`))
+      .map((q) => `note: ${q.section} ${q.id}: its quote ${q.state === "edited" ? "is from before this edit (quote it again, or set groundedIn to null)" : q.state === "gone" ? `rests on ${q.sources.join(", ")}, which is not there` : `is not in ${q.sources.join(", ")}`}`);
+    if (dry) return done([`dry run — nothing written; it would make plan rev ${r.plan.revision}: ${r.changes.join("; ")}`, ...quoteNotes].join("\n"));
     const saved = savePlan(root, r.plan);
     if (saved.error) return done(`refused: ${saved.error}`, 1);
-    return done(`plan rev ${r.plan.revision}: ${r.changes.join("; ")}${by === "agent" ? " (as a proposal)" : ""}`);
+    return done([`plan rev ${r.plan.revision}: ${r.changes.join("; ")}${by === "agent" ? " (as a proposal)" : ""}`, ...quoteNotes].join("\n"));
   };
 
   if (!sub || sub === "help" || sub === "--help") return done(HELP, sub ? 0 : 2);
@@ -133,6 +159,21 @@ export function runPlan(args) {
   if (demoted.length) process.stderr.write(`note: ${demoted.join(", ")} had been promoted into constraint(s) that no longer exist — planned rules again (agreed)
 `);
   if (sub === "show") return done(parsed.values.json ? JSON.stringify(plan, null, 2) : formatPlanMd(plan));
+  if (sub === "export") {
+    // 2026-12-04 (plan feedback 13): one page to share, written where git carries it
+    let rec = null;
+    if (parsed.values.check) { const { envelope } = loadEnvelope(root, null, pipelineHere(root), { cache: true }); rec = reconcilePlan(plan, envelope, buildStackIndex(envelope, root), root); }
+    const page = parsed.values.html ? planExportHtml(plan, rec) : planExportMd(plan, rec);
+    if (!parsed.values.out) return done(page);
+    const out = resolve(cliPath(parsed.values.out));
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, page);
+    const rel = relative(root, out).replace(/\\/g, "/");
+    const inside = !!rel && !rel.startsWith("..");
+    const sharing = inside && !rel.startsWith(".vibegraph/") ? fileSharing(root, rel, "the exported plan") : null;
+    return done([`wrote ${inside ? rel : out}`,
+      ...(rel.startsWith(".vibegraph/") ? ["note: .vibegraph/ is where VibeGraph keeps its own files; to share the page, write it to a tracked folder (docs/plan.md)"] : sharing?.level === "ignored" ? [`note: ${sharing.text}`] : [])].join("\n"));
+  }
   if (sub === "check") {
     const { envelope } = loadEnvelope(root, null, pipelineHere(root), { cache: true });
     const rec = reconcilePlan(plan, envelope, buildStackIndex(envelope, root), root);
@@ -148,7 +189,7 @@ export function runPlan(args) {
       if (!p.ok) return done(`refused: ${p.error}`, 2);
       ops.push(p.op);
     }
-    return apply(ops);
+    return apply(ops, { dry: !!parsed.values["dry-run"] });
   }
   // 2026-10-05 — a question is closed (answered) or dropped (not needed) by a
   // person, with an optional note, and kept on the record; reopen brings it back.

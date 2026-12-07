@@ -1,0 +1,36 @@
+{
+  "version": "1",
+  "revision": 5,
+  "objective": "Companies on the map sign in and publish posts, with identity and policy held by a Wave",
+  "processes": [
+    { "id": "p-browser", "kind": "frontend", "label": "Visitor's browser (Wave web client, its own key)", "serves": "companies sign in and publish posts", "at": "web/", "status": "proposed" },
+    { "id": "p-site", "kind": "frontend", "label": "Cloudflare Worker (site, dist/, the static pages)", "serves": "companies on the map", "at": "Cloudflare", "status": "proposed" },
+    { "id": "p-relay", "kind": "external_http", "label": "wavehub.test relay (addressed by the Wave's public key)", "serves": "sign in", "at": "external", "status": "proposed" },
+    { "id": "p-wave", "kind": "backend", "label": "Wave4 host: DIDs, verifiable credentials and policy", "serves": "identity and policy held by a Wave", "at": "beside the Wave host", "status": "proposed" },
+    { "id": "p-cmd-host", "kind": "backend", "label": "CommandSocket script host (runs scripts beside the Wave)", "serves": "publish posts", "at": "wave/scripts/", "status": "proposed" },
+    { "id": "p-postgres", "kind": "db", "label": "Postgres: identity and portal schemas", "serves": "publish posts", "at": "to settle: the Dell or a hosted machine", "status": "proposed" }
+  ],
+  "stack": [
+    { "tool": "private-codebase", "role": "platform", "why": "scripts run on the Wave host", "status": "proposed" },
+    { "tool": "wave4", "role": "platform", "why": "identity, credentials and policy", "status": "proposed" },
+    { "tool": "postgres", "role": "db", "why": "portal state", "status": "proposed" }
+  ],
+  "boundaries": [
+    { "id": "b1", "from": "p-browser", "to": "p-relay", "protocol": "HTTPS (Wave web client)", "carries": ["did", "proof", "action", "payload"], "status": "proposed" },
+    { "id": "b2", "from": "p-relay", "to": "p-wave", "protocol": "gRPC", "status": "proposed" },
+    { "id": "b3", "from": "p-wave", "to": "p-cmd-host", "protocol": "CommandSocket", "carries": ["script", "args", "caller"], "groundedIn": "the Portal API forwards every call to the node", "groundedBy": ["software:private-codebase"], "status": "proposed" },
+    { "id": "b4", "from": "p-cmd-host", "to": "p-postgres", "protocol": "SQL", "status": "proposed" }
+  ],
+  "threads": [
+    { "id": "sign-in", "entry": "page", "process": "p-browser", "serves": "companies sign in", "primary": ["b1:connect", "mint a session key", "b2:forward", "Wave policy: sign-in needs a member credential"], "status": "proposed" },
+    { "id": "publish-post", "entry": "page", "process": "p-browser", "serves": "publish posts", "primary": ["b1:submit", "b2:forward", "Wave policy: publish-post needs the company-member credential", "b3:run publish", "run checks: email domain, DNS, a public registry, website", "b4:insert post"], "status": "proposed" }
+  ],
+  "policies": [
+    { "id": "p1", "text": "Every write to the store goes through p-cmd-host.", "why": "the browser holds no store credential", "status": "proposed" },
+    { "id": "p2", "text": "The Wave decides every policy; the relay only forwards.", "why": "policy is enforced by the target Wave", "status": "proposed" }
+  ],
+  "open": [
+    { "id": "q1", "text": "Where does Postgres run: the Dell or a hosted machine?" }
+  ],
+  "changelog": []
+}

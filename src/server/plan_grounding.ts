@@ -39,6 +39,15 @@ function projectFile(root: string, ref: string): string | null {
 
 function sourceNow(root: string, id: string, stored: () => Map<string, string>): Now {
   if (/^(plan:|scope:|brief:)/.test(id)) { const t = stored().get(id); return t ? { text: t } : "gone"; }
+  // 2026-12-04 (plan feedback 10): `software:<tool>` (what an agent writes) is
+  // every saved page of that tool's spec — a quote must be in one of them.
+  // It was never read, so any quote under it passed.
+  if (id.startsWith("software:")) {
+    const spec = listSpecs(root).find((s) => s.tool === id.slice("software:".length));
+    if (!spec) return "gone";
+    const pages = readSources(root, spec).map((s) => s.text).filter((t): t is string => !!t);
+    return pages.length ? { text: pages.join("\n\n\u0000\n\n") } : null;
+  }
   if (id.startsWith("spec:")) {
     const [, tool, ...rest] = id.split(":");
     const ref = rest.join(":");
@@ -77,8 +86,11 @@ export function staleQuotes(plan: Plan, root: string): StaleQuote[] {
   const memo = new Map<string, Now>();
   const now = (id: string) => { if (!memo.has(id)) memo.set(id, sourceNow(root, id, stored)); return memo.get(id)!; };
   for (const section of SECTIONS) {
-    for (const it of sectionItems(plan, section) as Array<{ status?: string; groundedIn?: string | null; groundedBy?: string[] }>) {
-      if (it.status === "dropped" || typeof it.groundedIn !== "string" || !it.groundedIn.trim() || !it.groundedBy?.length) continue;
+    for (const it of sectionItems(plan, section) as Array<{ status?: string; groundedIn?: string | null; groundedBy?: string[]; quoteBeforeEdit?: number }>) {
+      if (it.status === "dropped" || typeof it.groundedIn !== "string" || !it.groundedIn.trim()) continue;
+      // the item was reworded under its old quote (plan_ops.ts marks it)
+      if (it.quoteBeforeEdit !== undefined) { out.push({ section, id: planItemId(section, it), quote: it.groundedIn, sources: it.groundedBy ?? [], state: "edited" }); continue; }
+      if (!it.groundedBy?.length) continue;
       const read = it.groundedBy.map((id) => ({ id, n: now(id) }));
       const live = read.filter((r): r is { id: string; n: { text: string } } => !!r.n && r.n !== "gone");
       const item = { section, id: planItemId(section, it), quote: it.groundedIn, sources: it.groundedBy };

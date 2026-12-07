@@ -9,6 +9,7 @@
 // `zones` is a zone — never from what the words look like.
 
 import type { Plan, PlanFinding, PlanSection } from "./plan_types.ts";
+import { aboutIds } from "./plan_types.ts";
 import { kindOfPath, type ChipRef, type ItemFact } from "./kinds.ts";
 
 const pathChip = (p: string): ChipRef => ({ kind: kindOfPath(p), id: p });
@@ -97,7 +98,7 @@ export function planItemFacts(plan: Plan, section: PlanSection, it: any, finding
       return { chip: { kind: "rule", id: it.id }, numbers, facts: [
         { label: "rule", text: it.text },
         { label: "why", text: it.why },
-        { label: "scope", parts: it.files?.length ? it.files.map(pathChip) : it.about ? [endChip(plan, it.about)] : ["the whole project"] },
+        { label: "scope", parts: it.files?.length ? it.files.map(pathChip) : aboutIds(it).length ? aboutIds(it).map((a) => endChip(plan, a)) : ["the whole project"] },
       ] };
     case "open":
       return { chip: { kind: "question", id: it.id }, numbers, facts: [{ label: "asks", text: it.text }] };

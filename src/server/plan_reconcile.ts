@@ -37,8 +37,8 @@ import { STORE_LIMITS, storeBoundaryFinding, storeFindings, storeHint } from "./
 import { familyMatches, type AccessSite } from "./store_access.ts";
 import { deriveDataArchitecture } from "./data_arch.ts";
 import { covers } from "./data_topology.ts";
-import { listSpecs } from "./software_store.ts";
 import { staleQuotes } from "./plan_grounding.ts";
+import { importClosure, stackFindings, stackNames } from "./plan_reconcile_stack.ts";
 
 export const PLAN_RECONCILE_LIMITS = [
   "matching is by name and path: a planned thread matches the entry point its `entryPoint` names, else one whose label or name reads like its id; a step matches a node on that thread whose label or qualified name contains it; suggestions for an unmatched thread are a word-match guess",
@@ -69,6 +69,8 @@ function underPrefix(file: string, at: string): boolean {
 /** The parsed files a planned process owns: its `at` prefix, or a directory
  *  of its name. `null` = nothing to look for. */
 export function processFiles(p: PlanProcess, files: string[]): { files: string[]; how: string } | null {
+  // `at: null` = not decided yet: nothing to look for, and no guessing by name
+  if (p.at === null) return null;
   if (p.at) return { files: files.filter((f) => underPrefix(f, p.at!)), how: `under ${p.at}` };
   const want = new Set([slug(p.id), slug(p.label)]);
   const dirs = new Set<string>();
@@ -76,6 +78,23 @@ export function processFiles(p: PlanProcess, files: string[]): { files: string[]
   if (!dirs.size) return null;
   const found = files.filter((f) => [...dirs].some((d) => underPrefix(f, d)));
   return { files: found, how: `in a directory named like it (${[...dirs].join(", ")})` };
+}
+
+/** 2026-12-04 (plan feedback 7) — an `at` that names a place, not a folder:
+ *  words with spaces ("beside the Wave host"), or a single word with no
+ *  slash or dot ("Cloudflare", "external"). Only said when nothing is under it. */
+export function atReadsAsPlace(at: string | null | undefined): boolean {
+  if (!at) return false;
+  return /\s/.test(at.trim()) || (!/[/.]/.test(at) && /^[A-Za-z][\w-]*$/.test(at) && /[A-Z]|^(external|cloud|remote|hosted|tbd|todo|unknown|elsewhere)$/i.test(at));
+}
+
+/** What `plan check` says about such an `at`. 2026-12-07: a path with a note
+ *  after it ("ui/ (the portal views)") keeps the path; only a place moves. */
+export function atHint(at: string | null | undefined): string {
+  if (!atReadsAsPlace(at)) return "";
+  const lead = /^(\S*\/\S*)\s+\S/.exec(at!.trim());
+  return lead ? ` — "${at}" is a path with a note after it: set \`at\` to "${lead[1]}" and keep the note in the label`
+    : ` — "${at}" reads like where it RUNS, not a code folder: move it to \`host\` and set \`at\` to a path, or null while undecided`;
 }
 
 /** Module 8 (2026-10-02): a process is an entry point plus what its thread
@@ -246,8 +265,10 @@ export function reconcilePlan(plan: Plan, env: EnvLike, stack: StackIndex, root:
       p.entryPoints?.length ? `${entryFiles(p.entryPoints, files).length} of ${p.entryPoints.length} entry point file(s) found` : "",
       p.uses?.length ? `uses ${p.uses.map((u) => `${u} (${own.moduleFiles.get(u)?.length ?? 0} file(s))`).join(", ")}` : "",
     ].filter(Boolean).join("; ");
-    if (all === null) add({ section: "processes", id: p.id, verdict: "unanchored", detail: `no \`at\` and no directory of its name — add \`at\` (where its code will live), or its \`entryPoints\` and the modules it \`uses\`, to check it${hint}` });
-    else if (!all.length) add({ section: "processes", id: p.id, verdict: "not-built", detail: deployable ? `no parsed file yet: ${parts}${hint}` : `no parsed file ${m!.how}${hint}` });
+    const host = p.host ? `; runs on ${p.host}` : "";
+    if (all === null && p.at === null) add({ section: "processes", id: p.id, verdict: "unanchored", detail: `where its code will live is not decided yet${p.assumes?.length ? ` (${p.assumes.join(", ")} decides it)` : " — name the open question that decides it in `assumes`"}${host}${hint}` });
+    else if (all === null) add({ section: "processes", id: p.id, verdict: "unanchored", detail: `no \`at\` and no directory of its name — add \`at\` (where its code will live, or null while undecided), or its \`entryPoints\` and the modules it \`uses\`, to check it${host}${hint}` });
+    else if (!all.length) add({ section: "processes", id: p.id, verdict: "not-built", detail: `${deployable ? `no parsed file yet: ${parts}` : `no parsed file ${m!.how}`}${atHint(p.at)}${host}${hint}` });
     else if (m && !m.files.length && !env.entryPoints.some((e) => own.ownerOf.get(e.id.split(":")[0]) === p.id)) {
       // 2026-10-02 — the modules it will use exist, but nothing of its own runs
       // them: "realised (0 files)" said a process was built when only its libraries were.
@@ -261,47 +282,17 @@ export function reconcilePlan(plan: Plan, env: EnvLike, stack: StackIndex, root:
   }
   for (const f of moduleFindings(plan, own, env.entryPoints)) add(f);
 
-  // ── stack ──
-  const realTools = stack.tools.filter((t) => t.origin !== "project");
-  const toolByName = new Map(realTools.map((t) => [t.tool.toLowerCase(), t]));
-  // A planned tool's names: itself, and the client libraries it is reached
-  // through (`via`) — code using `yjs` realises a `docstore` reached via yjs.
-  // 2026-10-02 (field report) — and the packages its RATIFIED software spec
-  // names as its identity, and what a planned store of the same name is reached
-  // through: a platform SDK that carries the database realises the database.
-  const specs = listSpecs(root).filter((x) => x.status === "ratified");
-  const viaWhy = new Map<string, string>();
-  const namesOf = (tool: string) => {
-    const spec = specs.find((x) => x.tool.toLowerCase() === tool.toLowerCase());
-    const store = (plan.stores ?? []).find((x) => x.id.toLowerCase() === tool.toLowerCase() && x.status !== "dropped");
-    for (const pkg of spec?.identity.packages ?? []) viaWhy.set(`${tool}|${pkg.toLowerCase()}`, `its software spec names ${pkg}`);
-    for (const r of store?.reachedThrough ?? []) if (!viaWhy.has(`${tool}|${r.toLowerCase()}`)) viaWhy.set(`${tool}|${r.toLowerCase()}`, `the store ${store!.id} is reached through it`);
-    return [tool, ...(plan.stack.find((x) => x.tool === tool)?.via ?? []), ...(spec?.identity.packages ?? []), ...(store?.reachedThrough ?? [])];
-  };
-  const realOf = (tool: string) => namesOf(tool).map((n) => toolByName.get(n.toLowerCase())).filter((r): r is NonNullable<typeof r> => !!r);
-  for (const t of live(plan.stack)) {
-    const real = toolByName.get(t.tool.toLowerCase());
-    const through = real ? [] : realOf(t.tool);
-    if (through.length) {
-      const why = [...new Set(through.map((r) => viaWhy.get(`${t.tool}|${r.tool.toLowerCase()}`)).filter(Boolean))];
-      add({ section: "stack", id: t.tool, verdict: "realised", detail: `reached through ${[...new Set(through.map((r) => r.tool))].join(", ")} (used in ${new Set(through.flatMap((r) => r.files)).size} file(s))${why.length ? ` — ${why.join("; ")}` : ""}`, tools: [...new Set(through.map((r) => r.tool))] });
-    } else if (real) {
-      // A role no table knows (`unknown`) is silence, not a contradiction.
-      add(real.role === t.role || real.role === "unknown"
-        ? { section: "stack", id: t.tool, verdict: "realised", detail: `used in ${real.files.length} file(s)${real.role === "unknown" ? ` (no table knows its role; planned as ${t.role})` : ""}` }
-        : { section: "stack", id: t.tool, verdict: "drifted", detail: `planned as ${t.role}; the code reads it as ${real.role}` });
-    } else {
-      const same = realTools.filter((r) => r.role === t.role).map((r) => r.tool);
-      add(same.length
-        ? { section: "stack", id: t.tool, verdict: "drifted", detail: `not used; for ${t.role} the code uses ${same.slice(0, 4).join(", ")}` }
-        : { section: "stack", id: t.tool, verdict: "not-built", detail: "not imported or called anywhere yet" });
-    }
-  }
-
-  // ── stores: resources, reached through tools / funnels / folders ──
+  // ── stack: realised from the files of the processes that use it
+  // (plan_reconcile_stack.ts, 2026-12-04) ──
   // The import graph is built only when a plan section needs it.
   let graphMemo: { graph: ImportEdge[]; packages: WorkspacePackage[] } | null = null;
   const graphOf = () => (graphMemo ??= (() => { const packages = workspacePackages(root); return { graph: importGraph(env.files, packages), packages }; })());
+  const names = stackNames(plan, stack, root);
+  const { namesOf, realOf } = names;
+  // a process reaches a tool through the project modules it imports (a workspace client package)
+  for (const f of stackFindings(plan, stack, root, owned, names, (fs) => importClosure(fs, graphOf().graph))) add(f);
+
+  // ── stores: resources, reached through tools / funnels / folders ──
   // what the code says about stores (data_arch.ts), derived once
   const da = (plan.stores ?? []).length ? deriveDataArchitecture(env.files, stack as any, env.threads as any, registeredAccess(root)) : null;
   const st = (plan.stores ?? []).length ? storeFindings(plan, stack, env.files, graphOf().graph, graphOf().packages, da ? { zones: da.topology.zones ?? [], ops: da.operations } : undefined) : { findings: [], reach: new Map(), sites: new Map() };

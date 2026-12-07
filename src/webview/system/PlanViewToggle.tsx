@@ -78,6 +78,20 @@ export function PlanViewToggle({ view, onView, revision, unplaced, onSeed }: {
           {`whole project: ${loose.join(" · ")}`}
         </div>
       )}
+      {/* 2026-12-04 (plan feedback 4): the plan's marks on a card, explained */}
+      {view !== "real" && (
+        <div data-plan-legend style={{
+          display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--font-ui)", fontSize: "var(--fs-11)", color: "var(--text-muted)",
+          padding: "2px 8px", background: "color-mix(in oklab, var(--bg-node) 90%, transparent)", borderRadius: 6,
+        }}>
+          <span title="A box on most of the plan's threads (at least three, and at least half), or a cut point two or more threads cross: taking it away splits the plan's graph" style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <span aria-hidden style={{ width: 12, height: 8, border: "1px solid var(--accent-warning)", boxShadow: "0 0 0 1px var(--accent-warning)", borderRadius: 2 }} />
+            pivotal
+          </span>
+          <span title="N threads: planned threads that start on the box. through N: threads that start elsewhere and pass through it">threads · through</span>
+          <span title="Choose a planned thread in the Flows list: its boxes and edges light, and each step placed with @id: is drawn on its box">Flows lights a thread</span>
+        </div>
+      )}
     </div>
   );
 }

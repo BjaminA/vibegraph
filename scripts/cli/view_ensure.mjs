@@ -17,8 +17,10 @@ import { resolve } from "node:path";
 import { cliPath } from "./winpath.mjs";
 import { cacheDirFor } from "../cache_dir.mjs";
 import { probeOtherServer } from "../../src/server/serve_address.ts";
+import { detectHost } from "../../src/server/host_os.ts";
 import { NOT_BUILT, serverPath, servedUrlFrom, viewerEnv } from "./view.mjs";
 import { readViewerRecord, realOf, removeViewerRecord, viewerLogPath, writeViewerRecord } from "./viewer_record.mjs";
+import { isViewerProcess, viewerProcesses } from "./viewer_procs.mjs";
 
 const SCAN = 20;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -72,18 +74,59 @@ export async function ensureViewer({ loc, target, port, timeoutMs = 60000, log =
   return { ok: false, exitCode: 1, error: `the viewer did not start within ${Math.round(timeoutMs / 1000)} s (it may still be starting); its log:\n${tail(readSafe(logFile))}` };
 }
 
-/** Stop the background viewer for `abs`: only one --ensure started, still serving this project. */
+/** Stop the background viewer for `abs`: one --ensure started, still serving
+ *  this project. 2026-12-07: found by its record AND by its process
+ *  (viewer_procs.mjs), so a viewer whose record was lost or replaced (an
+ *  upgrade, a busy server missing the probe) is stopped too; a viewer a
+ *  terminal still owns is left to that terminal, as before. */
 export async function stopViewer({ target }) {
   const abs = resolve(cliPath(target ?? "."));
   const rec = readViewerRecord(abs);
-  if (!rec) return { ok: false, exitCode: 1, error: "no viewer record for this project (a viewer started in a terminal is stopped there, with Ctrl-C)" };
-  if (!rec.detached) return { ok: false, exitCode: 1, error: `the viewer at ${rec.url} was started in a terminal: stop it there, with Ctrl-C` };
-  const a = await probeOtherServer(rec.port);
-  if (!serves(a, abs) || !alive(rec.pid)) { removeViewerRecord(abs); return { ok: true, exitCode: 0, info: { stopped: false, note: "it was not running; the record is removed" } }; }
-  try { process.kill(rec.pid, "SIGTERM"); } catch (e) { return { ok: false, exitCode: 1, error: `could not stop pid ${rec.pid}: ${e.message}` }; }
-  for (let i = 0; i < 20 && alive(rec.pid); i++) await sleep(150);
-  removeViewerRecord(abs, rec.pid);
-  return { ok: true, exitCode: 0, info: { stopped: true, pid: rec.pid, url: rec.url } };
+  if (rec && !rec.detached && alive(rec.pid)) return { ok: false, exitCode: 1, error: `the viewer at ${rec.url} was started in a terminal: stop it there, with Ctrl-C` };
+  const stopped = [];
+  const stop = async (pid) => {
+    try { process.kill(pid, "SIGTERM"); } catch (e) { return e.message; }
+    for (let i = 0; i < 20 && alive(pid); i++) await sleep(150);
+    stopped.push(pid);
+    return null;
+  };
+  if (rec?.pid && alive(rec.pid)) {
+    // the record's pid is stopped when its port answers for this project or
+    // its process says it is this project's viewer (a busy one may not answer)
+    const mine = serves(await probeOtherServer(rec.port, 3000), abs) || isViewerProcess(rec.pid, abs) === true;
+    if (mine) { const err = await stop(rec.pid); if (err) return { ok: false, exitCode: 1, error: `could not stop pid ${rec.pid}: ${err}` }; }
+  }
+  const owned = [];
+  for (const p of viewerProcesses(abs)) {
+    if (stopped.includes(p.pid)) continue;
+    if (p.terminal) { owned.push(p.pid); continue; }
+    const err = await stop(p.pid);
+    if (err) return { ok: false, exitCode: 1, error: `could not stop pid ${p.pid}: ${err}` };
+  }
+  if (rec) removeViewerRecord(abs);
+  if (stopped.length) return { ok: true, exitCode: 0, info: { stopped: true, pid: stopped[0], url: rec && stopped.includes(rec.pid) ? rec.url : null, pids: stopped, ...(owned.length ? { terminal: owned } : {}) } };
+  if (owned.length) return { ok: false, exitCode: 1, error: `a viewer started in a terminal serves this project (pid ${owned.join(", ")}): stop it there, with Ctrl-C` };
+  if (!rec) return { ok: false, exitCode: 1, error: "no viewer serves this project (a viewer started in a terminal is stopped there, with Ctrl-C)" };
+  return { ok: true, exitCode: 0, info: { stopped: false, note: "it was not running; the record is removed" } };
+}
+
+/** 2026-12-04 (plan feedback 14): is a viewer serving this project, and since
+ *  when. Read-only: never starts one. exit 0 = running, 1 = not. */
+export async function viewerStatus({ target, port }) {
+  const abs = resolve(cliPath(target ?? "."));
+  const found = await findViewer(abs, port ? { basePort: Number(port) } : {});
+  const rec = readViewerRecord(abs);
+  if (found) return { ok: true, exitCode: 0, info: { running: true, ...found, ...(rec && rec.port === found.port ? { startedAt: rec.startedAt } : {}) } };
+  return { ok: true, exitCode: 1, info: { running: false, ...(rec ? { lastRecord: { url: rec.url, pid: rec.pid, startedAt: rec.startedAt, log: rec.log ?? null } } : {}) } };
+}
+
+/** How long a background viewer lives, said where it is started (plan
+ *  feedback 14: one started through wsl.exe was gone the next day). */
+export function viewerLifetime(host = detectHost()) {
+  const base = "it runs until `view --stop`, the machine restarts, or its process is killed";
+  return host.kind === "wsl"
+    ? `${base}; on WSL also until the distribution shuts down (\`wsl --shutdown\`, a Windows update, or WSL stopping a distribution nothing on the Windows side keeps open). \`view --status\` says whether it is still up; \`view --ensure\` starts it again`
+    : `${base}. \`view --status\` says whether it is still up`;
 }
 
 const readSafe = (f) => { try { return readFileSync(f, "utf-8"); } catch { return ""; } };
@@ -93,6 +136,17 @@ const tail = (text) => text.trim().split("\n").slice(-12).join("\n");
 export function viewEnsureText(r, json, what) {
   if (json) return JSON.stringify(r.ok ? r.info : { error: r.error }, null, 2);
   if (!r.ok) return r.error;
-  if (what === "stop") return r.info.stopped ? `stopped the viewer at ${r.info.url} (pid ${r.info.pid})` : r.info.note;
-  return `${r.info.started ? "started" : "already running"}: ${r.info.url}${r.info.log ? `  (log: ${r.info.log})` : ""}`;
+  if (what === "stop") {
+    if (!r.info.stopped) return r.info.note;
+    const pids = (r.info.pids ?? [r.info.pid]).join(", ");
+    const where = r.info.url ? ` at ${r.info.url}` : " (found by its process; it had no record)";
+    const left = r.info.terminal?.length ? `\na viewer started in a terminal still serves this project (pid ${r.info.terminal.join(", ")}): stop it there, with Ctrl-C` : "";
+    return `stopped the viewer${where} (pid ${pids})${left}`;
+  }
+  if (what === "status") {
+    if (r.info.running) return `running: ${r.info.url}${r.info.pid ? ` (pid ${r.info.pid}${r.info.detached ? ", in the background" : ""})` : " (started in a terminal or by runVis.sh)"}${r.info.startedAt ? `, since ${r.info.startedAt}` : ""}${r.info.log ? `\nlog: ${r.info.log}` : ""}`;
+    const last = r.info.lastRecord;
+    return `not running${last ? ` — the last one served ${last.url}${last.startedAt ? `, started ${last.startedAt}` : ""}${last.log ? `; its log: ${last.log}` : ""}` : ""}\n\`view --ensure\` starts one in the background`;
+  }
+  return `${r.info.started ? "started" : "already running"}: ${r.info.url}${r.info.log ? `  (log: ${r.info.log})` : ""}${r.info.started && r.info.detached ? `\n${viewerLifetime()}` : ""}`;
 }

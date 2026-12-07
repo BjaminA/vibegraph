@@ -3,7 +3,7 @@
 // say, before anything else, that this is a PLAN and not the code.
 
 import type { Plan, PlanFinding, PlanReconcile, PlanSection } from "../shared/plan_types.ts";
-import { planItemId, sectionItems } from "../shared/plan_types.ts";
+import { aboutIds, planItemId, sectionItems } from "../shared/plan_types.ts";
 import { assumptionState } from "./plan_assumptions.ts";
 import { possiblyAnswered } from "./plan_answered.ts";
 import { groundingWords } from "../shared/source_words.ts";
@@ -33,7 +33,7 @@ export function formatPlanMd(plan: Plan, rec?: PlanReconcile | null): string {
   const procs = live(plan.processes);
   if (procs.length) {
     out.push("## Processes", "");
-    for (const p of procs) out.push(`- **${p.id}** (${p.kind}, ${mark(p.status)})${p.label !== p.id ? ` — ${p.label}` : ""}${p.serves ? `; serves: ${p.serves}` : ""}${p.at ? `; code at \`${p.at}\`` : ""}${p.entryPoints?.length ? `; starts from ${p.entryPoints.map((e) => `\`${e}\``).join(", ")}` : ""}${p.uses?.length ? `; uses ${p.uses.join(", ")}` : ""}${p.runsAs ? `; runs as ${p.runsAs}` : ""}${src(p)}${v(verdictOf(rec, "processes", p.id))}`);
+    for (const p of procs) out.push(`- **${p.id}** (${p.kind}, ${mark(p.status)})${p.label !== p.id ? ` — ${p.label}` : ""}${p.serves ? `; serves: ${p.serves}` : ""}${p.at ? `; code at \`${p.at}\`` : p.at === null ? "; where its code lives: not decided" : ""}${p.host ? `; runs on ${p.host}` : ""}${p.entryPoints?.length ? `; starts from ${p.entryPoints.map((e) => `\`${e}\``).join(", ")}` : ""}${p.uses?.length ? `; uses ${p.uses.join(", ")}` : ""}${p.runsAs ? `; runs as ${p.runsAs}` : ""}${src(p)}${v(verdictOf(rec, "processes", p.id))}`);
     out.push("");
   }
   const mods = live(plan.modules ?? []);
@@ -48,7 +48,7 @@ export function formatPlanMd(plan: Plan, rec?: PlanReconcile | null): string {
   const tools = live(plan.stack);
   if (tools.length) {
     out.push("## Stack", "");
-    for (const t of tools) out.push(`- **${t.tool}** as ${t.role} (${mark(t.status)})${t.why ? ` — ${t.why}` : ""}${src(t)}${v(verdictOf(rec, "stack", t.tool))}`);
+    for (const t of tools) out.push(`- **${t.tool}** as ${t.role} (${mark(t.status)})${t.usedBy?.length ? `; used by ${t.usedBy.join(", ")}` : ""}${t.why ? ` — ${t.why}` : ""}${src(t)}${v(verdictOf(rec, "stack", t.tool))}`);
     out.push("");
   }
   const stores = live(plan.stores ?? []);
@@ -123,7 +123,7 @@ export function formatPlanMd(plan: Plan, rec?: PlanReconcile | null): string {
   const pols = live(plan.policies);
   if (pols.length) {
     out.push("## Planned rules (advice until promoted)", "");
-    for (const p of pols) out.push(`- **${p.id}** (${mark(p.status)}${p.constraintId ? ` as ${p.constraintId}` : ""}) ${p.text} — *why:* ${p.why}${p.source ? ` — from ${p.source}` : ""}${p.check ? ` — checked: \`${JSON.stringify(p.check)}\`` : ""}${src(p)}${v(verdictOf(rec, "policies", p.id))}`);
+    for (const p of pols) out.push(`- **${p.id}** (${mark(p.status)}${p.constraintId ? ` as ${p.constraintId}` : ""}) ${p.text} — *why:* ${p.why}${aboutIds(p).length ? ` — about ${aboutIds(p).join(", ")}` : ""}${p.source ? ` — from ${p.source}` : ""}${p.check ? ` — checked: \`${JSON.stringify(p.check)}\`` : ""}${src(p)}${v(verdictOf(rec, "policies", p.id))}`);
     out.push("");
   }
   if (plan.open.length) {
@@ -132,7 +132,7 @@ export function formatPlanMd(plan: Plan, rec?: PlanReconcile | null): string {
     const answered = new Map(possiblyAnswered(plan).map((a) => [a.question, a]));
     for (const q of plan.open) {
       const a = answered.get(q.id);
-      out.push(`- **${q.id}** ${q.text}${v(verdictOf(rec, "open", q.id))}${a ? ` — *possibly answered by ${a.how}; close it if so*` : ""}`);
+      out.push(`- **${q.id}** ${q.text}${aboutIds(q).length ? ` _(about ${aboutIds(q).join(", ")})_` : ""}${v(verdictOf(rec, "open", q.id))}${a ? ` — *possibly answered by ${a.how}; close it if so*` : ""}`);
       for (const e of q.evidence ?? []) out.push(`  - evidence ${e.at.slice(0, 10)}: \`${e.command}\` — expect: ${e.expect}${e.result ? ` → **${e.result.toUpperCase()}**` : " (not run yet)"}${e.note ? ` — ${e.note}` : ""}`);
     }
     out.push("");
@@ -162,7 +162,7 @@ export function formatPlanMd(plan: Plan, rec?: PlanReconcile | null): string {
   if (rec?.staleQuotes?.length) {
     out.push("## Quotes that no longer hold", "",
       "Each was drafted from a quote that is no longer where it came from. Draft it again, or say why it still stands.", "",
-      ...rec.staleQuotes.map((q) => `- ${q.section} **${q.id}**: "${q.quote.length > 100 ? `${q.quote.slice(0, 97)}…` : q.quote}" ${q.state === "gone" ? `rested on ${groundingWords(q.sources)}, which is gone` : `is no longer in ${groundingWords(q.sources)}`}`), "");
+      ...rec.staleQuotes.map((q) => `- ${q.section} **${q.id}**: "${q.quote.length > 100 ? `${q.quote.slice(0, 97)}…` : q.quote}" ${q.state === "edited" ? `is from before the item was reworded: quote it again, or set groundedIn to null` : q.state === "gone" ? `rested on ${groundingWords(q.sources)}, which is gone` : `is no longer in ${groundingWords(q.sources)}`}`), "");
   }
   if (rec) {
     const counts = Object.entries(rec.counts).map(([k, n]) => `${n} ${k}`).join(", ");
@@ -200,13 +200,13 @@ export function compactPlan(plan: Plan, sinceRevision?: number): string {
   }
   const tag = (s: string) => (s === "agreed" || s === "promoted" ? "" : "?");
   const procs = live(plan.processes);
-  if (procs.length) lines.push(`Processes: ${procs.map((p) => `${p.id}${tag(p.status)} (${p.kind}${p.at ? ` at ${p.at}` : ""}${p.runsAs ? `, runs as ${p.runsAs}` : ""}${p.uses?.length ? `, uses ${p.uses.join("+")}` : ""})`).join(", ")}`);
+  if (procs.length) lines.push(`Processes: ${procs.map((p) => `${p.id}${tag(p.status)} (${p.kind}${p.at ? ` at ${p.at}` : ""}${p.host ? ` on ${p.host}` : ""}${p.runsAs ? `, runs as ${p.runsAs}` : ""}${p.uses?.length ? `, uses ${p.uses.join("+")}` : ""})`).join(", ")}`);
   const mods = live(plan.modules ?? []);
   if (mods.length) lines.push(`Modules: ${mods.map((m) => `${m.id}${tag(m.status)} (${m.kind} at ${m.at})`).join(", ")}`);
   const princ = live(plan.principals ?? []);
   if (princ.length) lines.push(`Principals: ${princ.map((p) => `${p.id}${tag(p.status)} (${p.kind})`).join(", ")}`);
   const tools = live(plan.stack);
-  if (tools.length) lines.push(`Stack: ${tools.map((t) => `${t.tool}${tag(t.status)} (${t.role})`).join(", ")}`);
+  if (tools.length) lines.push(`Stack: ${tools.map((t) => `${t.tool}${tag(t.status)} (${t.role}${t.usedBy?.length ? `, used by ${t.usedBy.join("+")}` : ""})`).join(", ")}`);
   const stores = live(plan.stores ?? []);
   if (stores.length) lines.push(`Stores (shared resources, not processes): ${stores.map((x) => `${x.id}${tag(x.status)} (${x.kind} via ${x.reachedThrough.join(", ")}${x.zones?.length ? `; zones ${x.zones.map((z) => `${z.id}[${z.holds.join(",")}]${z.writers?.length ? ` w:${z.writers.join(",")}` : ""}`).join(" ")}` : ""})`).join("; ")}`);
   const bounds = live(plan.boundaries);

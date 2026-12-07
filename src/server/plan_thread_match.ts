@@ -11,6 +11,7 @@
 // drifted one a reason per missing step (`whyMissing`), where the IR can say.
 
 import type { Plan, PlanThread } from "../shared/plan_types.ts";
+import { isTestFile } from "../shared/path_match.ts";
 
 export interface EntryLike { id: string; label?: string; qualifiedName?: string; kind?: string; metadata?: Record<string, unknown> }
 export interface ThreadLike { entryPointId: string | null; nodes: any[]; filesReached?: string[] }
@@ -54,10 +55,30 @@ export function words(s: string): string[] {
  *  process's `at`) and each entry point (id, label, file), a file under the
  *  process's folder breaking ties. A guess, said as one. */
 export function suggestEntries(t: PlanThread, plan: Plan, entryPoints: readonly EntryLike[], n = 3): string[] {
-  const at = t.process ? plan.processes.find((p) => p.id === t.process)?.at : undefined;
+  const proc = t.process ? plan.processes.find((p) => p.id === t.process) : undefined;
+  const at = proc?.at ? proc.at.replace(/^\.\//, "") : undefined;
   const mine = new Set([...words(t.id), ...words(t.entry), ...t.primary.flatMap((s) => words(s.split(":").pop() ?? s))]);
   if (!mine.size) return [];
-  const scored = entryPoints.map((e) => {
+  // 2026-12-04 (plan feedback 11): a guess from shared words alone suggested
+  // a key minter for "sign-in" and a test for "publish-post". Now:
+  //  - a thread placed on a process looks only under that process's `at` (a
+  //    process with no `at`, or an undecided one, has nowhere to look);
+  //  - a thread with no process needs a word of its own id in the entry's name;
+  //  - a test is suggested only for a test thread, and (2026-12-07, a real
+  //    plan's contract suite was offered a store class) a test thread is
+  //    offered only tests, matched by a word of its id: tests seldom sit
+  //    under the code folder of the process they test.
+  const isTest = /^tests?$/i.test(t.entry.trim());
+  if (t.process && !at && !isTest) return [];
+  const idWords = new Set(words(t.id));
+  const under = (e: EntryLike) => { const f = fileOf(e.id); return !!at && (f === at.replace(/\/$/, "") || f.startsWith(at.endsWith("/") ? at : `${at}/`)); };
+  const candidates = entryPoints.filter((e) => {
+    if (isTest !== (e.kind === "test" || isTestFile(fileOf(e.id)))) return false;
+    if (at && !isTest) return under(e);
+    const theirs = new Set([...words(e.id), ...words(e.label ?? ""), ...words(e.qualifiedName ?? "")]);
+    return [...idWords].some((w) => theirs.has(w));
+  });
+  const scored = candidates.map((e) => {
     const theirs = new Set([...words(e.id), ...words(e.label ?? ""), ...words(e.qualifiedName ?? "")]);
     let score = 0;
     for (const w of mine) if (theirs.has(w)) score += 2;

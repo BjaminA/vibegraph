@@ -75,9 +75,13 @@ test("a store reached through its client library (`via`) is realised by the libr
   const b4 = rec.findings.find((x) => x.id === "b4");
   assert.equal(b4.verdict, "realised", b4.detail);
   assert.match(b4.detail, /api reaches pumpstore \(through sqlite3\)/);
-  // Without `via` the same tool reads as drifted — the report this fixes.
+  // Without `via` the same tool is not found. 2026-12-04 (plan feedback 1):
+  // that reads not-built, naming the tool that fills the role today, never
+  // drifted (kept for a tool the code has and reads differently).
   const bare = applyPlanOps(base, [{ op: "add", section: "stack", item: { tool: "pumpstore", role: "db", status: "agreed" } }], "human").plan;
-  assert.equal(reconcilePlan(bare, env, stack, ROOT).findings.find((x) => x.id === "pumpstore").verdict, "drifted");
+  const bareF = reconcilePlan(bare, env, stack, ROOT).findings.find((x) => x.id === "pumpstore");
+  assert.equal(bareF.verdict, "not-built");
+  assert.match(bareF.detail, /for db the code has sqlite3/);
   assert.match(validatePlan({ ...plan, stack: [{ tool: "x", role: "db", via: "yjs", status: "agreed" }] }), /via must be/);
 });
 

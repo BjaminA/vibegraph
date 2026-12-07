@@ -11,7 +11,8 @@
 // an observed process). Both pass the same quote check.
 
 import type { Plan, PlanActor, PlanSection } from "../shared/plan_types.ts";
-import { PLAN_CAPS, PLAN_SECTIONS } from "../shared/plan_types.ts";
+import { PLAN_CAPS, PLAN_FIELD_LIMITS as L, PLAN_SECTIONS, STORE_KINDS } from "../shared/plan_types.ts";
+import { draftAsStores, fillAbout } from "./plan_draft_shape.ts";
 import type { SoftwareSpec } from "../shared/software_types.ts";
 import { checkQuote, sourceSet, textSources, type Source } from "./sources.ts";
 import { compactPlan } from "./plan_render.ts";
@@ -38,13 +39,24 @@ export function buildPlanDraftPrompt(plan: Plan, specs: SoftwareSpec[], docs: Ar
     ...(specs.length ? ["", "Ratified software specs — build WITH these tools, using their operations and keeping their rules:", ...specs.map((s) => specHeadlines(s))] : []),
     "",
     "Answer with ONE JSON array of operations, nothing else. Each is {\"op\":\"add\",\"section\":…,\"item\":{…,\"cite\":\"…\"}}.",
-    `Sections and item fields: processes {id, kind: frontend|backend|db|cache|external_http|library, label, serves, at}; stack {tool, role: ${STACK_ROLES.filter((r) => r !== "unknown").join("|")}, why}; boundaries {from, to, protocol, carries: [key names]}; threads {id ("POST /x", a function name), entry (route|cli|script|page|tool|test), process, serves, primary: [≤ ${PLAN_CAPS.primarySteps} primary steps; "b1:insert" names the boundary a step crosses]}; policies {text, why, check (constraint grammar, or omit)}; open {text}.`,
+    `Sections and item fields: processes {id, kind: frontend|backend|external_http|library|subprocess, label (≤ ${L.label}), serves, at, host}; stores {id, kind: ${STORE_KINDS.join("|")}, label, serves, reachedThrough: [the tool or client the code reaches it through]}; stack {tool, role: ${STACK_ROLES.filter((r) => r !== "unknown").join("|")}, why, usedBy: [process ids]}; boundaries {from, to, protocol (≤ ${L.protocol}), carries: [key names]}; threads {id ("POST /x", a function name), entry (route|cli|script|page|tool|test), process, serves, primary: [≤ ${PLAN_CAPS.primarySteps} primary steps, each ≤ ${L.step}; "b1:insert" names the boundary a step crosses; "@p-id:step" names the process, tool or store a step happens on]}; policies {text (≤ ${L.ruleText}), why, check (constraint grammar, or omit), about: [the ids it concerns]}; open {text, about: [the ids it concerns]}.`,
+    "A database or a cache is a STORE, never a process. `at` is the code folder a process will live in (a path), or null while that is not decided; where it RUNS (a machine, a platform, \"beside the Wave host\") is `host`. Give every stack tool the processes that use it (`usedBy`), and every rule and question the items it is `about`.",
     "Every item carries `cite`: an EXACT quote (12–300 characters) copied from a document or from a spec's quotes above. Use `cite: null` for an item you infer — it will be labelled INFERRED. A quote that is not in them gets the item dropped.",
-    `Every process and thread says which part of the objective it \`serves\`. Caps: ${PLAN_CAPS.processes} processes, ${PLAN_CAPS.threads} threads, ${PLAN_CAPS.policies} rules — fewer is better. Do not repeat what the plan already has.`,
+    `Every process and thread says which part of the objective it \`serves\`. Caps: ${PLAN_CAPS.processes} processes, ${PLAN_CAPS.threads} threads, ${PLAN_CAPS.policies} rules — fewer is better. ${roomLine(plan)} Do not repeat what the plan already has.`,
     ...(hint ? [`The person adds: ${hint}`] : []),
     "",
     body,
   ].join("\n");
+}
+
+/** 2026-12-04 (plan feedback 9) — what each capped section can still take. */
+export function planRoom(plan: Plan): Record<"processes" | "threads" | "policies" | "boundaries" | "stack", number> {
+  const left = (s: "processes" | "threads" | "policies" | "boundaries" | "stack") => Math.max(0, PLAN_CAPS[s] - (plan[s] as Array<{ status?: string }>).filter((x) => x.status !== "dropped").length);
+  return { processes: left("processes"), threads: left("threads"), policies: left("policies"), boundaries: left("boundaries"), stack: left("stack") };
+}
+export function roomLine(plan: Plan): string {
+  const r = planRoom(plan);
+  return `Room left in this plan: ${r.policies} rules, ${r.threads} threads, ${r.processes} processes, ${r.boundaries} boundaries, ${r.stack} tools — an item over a cap is refused.`;
 }
 
 export function parsePlanDraftReply(text: string): { ops?: unknown[]; error?: string } {
@@ -130,8 +142,12 @@ export function planDraftOutcome(plan: Plan, reply: string, sourceTexts: Readonl
   if (p.error) return { error: p.error };
   const g = gatePlanDraft(p.ops ?? [], sourceTexts);
   if (!g.ops.length) return { error: `nothing to add: every operation was refused:\n${g.dropped.map((d) => `  dropped: ${d}`).join("\n")}` };
+  // 2026-12-04 (plan feedback 2, 6): a db/cache "process" lands as the store it
+  // is; a rule or question naming planned items is placed on them
+  const shaped = draftAsStores(plan, g.ops);
+  const ops = fillAbout(plan, shaped.ops);
   // item by item: one item the plan refuses is dropped and named, never the whole draft
-  const r = applyDraftOps(plan, g.ops, "agent");
+  const r = applyDraftOps(plan, ops, "agent");
   if (!r.plan) return { error: `nothing written: the plan refused every item:\n${r.refused.map((x) => `  refused: ${x}`).join("\n")}` };
   return {
     plan: r.plan,
@@ -139,6 +155,7 @@ export function planDraftOutcome(plan: Plan, reply: string, sourceTexts: Readonl
       `plan rev ${r.plan.revision}: ${r.applied.length} item(s) proposed: agree each in the Plan panel or with \`plan agree\``,
       `citation gate: ${g.dropped.length} dropped (quote not in the documents or specs), ${g.inferred.length} inferred (no quote)`,
       ...g.dropped.map((d) => `  dropped: ${d}`), ...g.inferred.map((d) => `  inferred: ${d}`),
+      ...shaped.notes.map((n) => `  note: ${n}`),
       ...(r.refused.length ? [`the plan refused ${r.refused.length} item(s) (the rest were written):`, ...r.refused.map((x) => `  refused: ${x}`)] : []),
     ],
   };

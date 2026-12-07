@@ -103,7 +103,7 @@ test("2026-10-20 (live setup run): one item the plan refuses is dropped and name
   const r = cli(["plan", "draft", "--direction", "--reply", reply]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /1 item\(s\) proposed/);
-  assert.match(r.stdout, /the plan refused 1 item\(s\) \(the rest were written\):\n {2}refused: policies "The order service answers status queries and never writes, because the…": text must be one sentence/);
+  assert.match(r.stdout, /the plan refused 1 item\(s\) \(the rest were written\):\n {2}refused: policies "The order service answers status queries and never writes, because the…": text: 320 characters, over the limit of 240 \(one sentence\)/); // 2026-12-04 (plan feedback 8): the refusal names the field, the length and the limit
   const pol = loadPlan(root).policies.find((p) => p.text === "status is written by the runner alone");
   assert.ok(pol && !("check" in pol), "check: null means no check");
   // a reply nothing survives, from a model: kept, with the command that re-reads it

@@ -1,0 +1,4 @@
+CommandSocket runs allow-listed scripts on the host of a node.
+A caller names the script and its arguments; the node checks the caller's credential against its policy before it runs anything.
+The client package is @acme/orbit-client.
+Scripts write their results to the store through the host, never from the browser.

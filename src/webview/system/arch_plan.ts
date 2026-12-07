@@ -23,6 +23,9 @@
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord, ArchGroupRecord, BuildPlan, PlanFlowRecord } from "../../shared/protocol";
 import type { ArchCategory } from "../../shared/arch_protocol";
 import type { Plan, PlanFinding, PlanReconcile, PlanSection } from "../../shared/plan_types";
+import { aboutIds, stepPlace } from "../../shared/plan_types.ts";
+import { planLabelBits } from "./archLayout.ts";
+import { boxTraffic, cutPoints, pivotalWhy, planThreadPaths, toolHome, toolUsersOf, usesEdges, type PlanPath } from "./arch_plan_paths.ts";
 
 export type PlanView = "real" | "plan" | "overlay";
 export const PLAN_ID = "plan:";
@@ -141,7 +144,9 @@ function trustZones(real: ArchModelRecord | null): Map<string, string> {
 export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchModelRecord | null, opts: PlanDrawOpts = {}):
   { nodes: ArchNodeRecord[]; edges: ArchEdgeRecord[]; groups: ArchGroupRecord[]; decorate: Map<string, Partial<ArchNodeRecord>>; decorateEdges: Map<string, Partial<ArchEdgeRecord>>; unplaced: PlanUnplaced;
     /** planned id → the box it is drawn on, boundary id → its edge (arch_building.ts reads them) */
-    where: ReadonlyMap<string, string>; edgeOf: ReadonlyMap<string, string> } {
+    where: ReadonlyMap<string, string>; edgeOf: ReadonlyMap<string, string>;
+    /** 2026-12-04: each planned thread's path across the boxes (arch_plan_paths.ts) */
+    paths: PlanPath[] } {
   const targets = realisedTargets(plan, rec, real);
   // 2026-10-06 — what the real model already IS, by identity (arch_real.ts
   // stamps `planKeys`): never drawn a second time.
@@ -173,6 +178,7 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
       notes: [p.serves ? `serves: ${p.serves}` : "serves: (not said)", ...(f ? [`${f.verdict}: ${f.detail}`] : [])],
     });
   }
+  const homed: Array<{ tool: string; home: string; text: string }> = [];
   for (const t of live(plan.stack)) {
     const f = finding(rec, "stack", t.tool);
     const target = targets.get(`stack:${t.tool}`);
@@ -181,6 +187,11 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
       deco(target).plannedAs = { id: t.tool, label: t.tool, verdict: f?.verdict ?? "realised" };
       continue;
     }
+    // 2026-12-04 (plan feedback 2): the client of a planned store (or of a
+    // database process) is drawn on that card, not as a second box for one thing
+    const home = toolHome(plan, t.tool);
+    if (home) { homed.push({ tool: t.tool, home, text: `tool ${t.tool} (${t.role})${f ? ` — ${f.verdict}: ${f.detail}` : ""}` }); continue; }
+    const users = toolUsersOf(t, rec);
     const id = `${PLAN_ID}tool:${t.tool}`;
     where.set(t.tool, id);
     // Realised, but the real map draws no box for it (a web framework is not a
@@ -188,9 +199,16 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
     if (real && f?.verdict === "realised") deco(id).plannedAs = { id: t.tool, label: t.tool, verdict: "realised" };
     nodes.push({
       id, kind: "tool", label: t.tool, tool: t.tool, role: t.role, source: "planned", planVerdict: f?.verdict ?? "unverified",
-      sublabel: `planned ${t.role} · ${status(t.status)}${f ? ` · ${f.verdict}` : ""}`,
+      sublabel: `planned ${t.role} · ${status(t.status)}${f ? ` · ${f.verdict}` : ""} · ${users.length ? `used by ${users.join(", ")}` : "used by no planned process"}`,
       category: ROLE_CATEGORY[t.role] ?? "unknown", threads: [], refs: [],
-      notes: [...(t.why ? [`why: ${t.why}`] : []), ...(f ? [`${f.verdict}: ${f.detail}`] : [])],
+      notes: [
+        ...(t.why ? [`why: ${t.why}`] : []),
+        users.length ? `used by ${users.join(", ")}` : "used by no planned process: set its usedBy (or a boundary to it), or drop it",
+        // its ratified software spec: the rule count, the top two core rules, what the docs do not say
+        ...(f?.spec ? [`software spec: ${f.spec.rules} rule(s)${f.spec.core.length ? `; core: ${f.spec.core.join(" | ")}` : ""}`] : []),
+        ...(f?.spec?.unknowns.length ? [`the docs do not say: ${f.spec.unknowns.join(" | ")}`] : []),
+        ...(f ? [`${f.verdict}: ${f.detail}`] : []),
+      ],
     });
   }
 
@@ -260,6 +278,15 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
     groups.push({ id: `${PLAN_ID}storegroup:${st.id}`, kind: "store", label: `${st.label ?? st.id} (${st.kind})`, wraps: [box, ...zoneIds], source: "planned" });
   }
 
+  // A tool drawn on its store's (or database process's) card: one card says both.
+  for (const h of homed) {
+    const box = where.get(h.home);
+    if (!box) continue;
+    where.set(h.tool, box);
+    const ghost = nodes.find((n) => n.id === box);
+    if (ghost) { ghost.sublabel = `${ghost.sublabel} · via ${h.tool}`; ghost.notes = [...(ghost.notes ?? []), h.text]; }
+  }
+
   // ── threads, on the box of the process that owns them ──
   const realClusterOf = (ep: string | undefined) => (ep && real ? real.nodes.find((n) => n.kind === "cluster" && n.entryPoints?.includes(ep))?.id : undefined);
   for (const t of live(plan.threads)) {
@@ -267,7 +294,7 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
     const missing = new Set(f?.missing ?? []);
     const flow: PlanFlowRecord = {
       id: t.id, verdict: f?.verdict ?? "unverified",
-      steps: t.primary.map((s) => ({ text: s, missing: missing.has(s) })),
+      steps: t.primary.map((s) => { const at = stepPlace(s); return { text: at ? `${at.text} @${at.at}` : s, missing: missing.has(s) }; }),
       ...(f?.entryPointId ? { entryPointId: f.entryPointId } : {}),
     };
     // Its process's box; else the real cluster its entry point sits in; else
@@ -333,30 +360,38 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
 
   // ── rules and questions, on what they are about ──
   const atOf = new Map(live(plan.processes).filter((p) => p.at).map((p) => [p.id, p.at!]));
-  const placeFor = (about: string | undefined, files?: string[]): { node?: string; edge?: string } => {
-    if (about) {
-      if (edgeOf.has(about)) return { edge: edgeOf.get(about) };
-      if (where.has(about)) return { node: where.get(about) };
-      return {};
+  // 2026-12-04 (plan feedback 6): `about` may name several items; the rule or
+  // question is drawn on each of them (once per card or edge).
+  const placesFor = (about: string | string[] | undefined, files?: string[]): { node?: string; edge?: string }[] => {
+    const ids = aboutIds({ about });
+    if (ids.length) {
+      const out: { node?: string; edge?: string }[] = [];
+      for (const id of ids) {
+        if (edgeOf.has(id)) out.push({ edge: edgeOf.get(id) });
+        else if (where.has(id)) out.push({ node: where.get(id) });
+      }
+      return out;
     }
     // No `about`: a rule's files place it on the ONE process whose code they are in.
     const hit = [...atOf].filter(([, at]) => (files ?? []).some((f) => f.startsWith(at) || at.startsWith(f)));
-    return hit.length === 1 ? { node: where.get(hit[0][0]) } : {};
+    return hit.length === 1 ? [{ node: where.get(hit[0][0]) }] : [];
+  };
+  const edgeDeco = (edge: string) => decorateEdges.get(edge) ?? (decorateEdges.set(edge, {}), decorateEdges.get(edge)!);
+  const put = (at: { node?: string; edge?: string }[], key: "planRules" | "planQuestions", text: string) => {
+    for (const x of at) {
+      const d = x.edge ? edgeDeco(x.edge) : x.node ? deco(x.node) : null;
+      if (d && !(d[key] ?? []).includes(text)) d[key] = [...(d[key] ?? []), text];
+    }
+    return at.length > 0;
   };
   for (const p of plan.policies) {
     if (p.status === "dropped") continue;
-    const at = placeFor(p.about, p.files);
     const text = `${p.id}: ${p.text}`;
-    if (at.edge) (decorateEdges.get(at.edge) ?? (decorateEdges.set(at.edge, {}), decorateEdges.get(at.edge)!)).planRules = [...(decorateEdges.get(at.edge)?.planRules ?? []), text];
-    else if (at.node) (deco(at.node).planRules ??= []).push(text);
-    else unplaced.rules.push(text);
+    if (!put(placesFor(p.about, p.files), "planRules", text)) unplaced.rules.push(text);
   }
   for (const q of plan.open) {
-    const at = placeFor(q.about);
     const text = `${q.id}: ${q.text}`;
-    if (at.edge) (decorateEdges.get(at.edge) ?? (decorateEdges.set(at.edge, {}), decorateEdges.get(at.edge)!)).planQuestions = [...(decorateEdges.get(at.edge)?.planQuestions ?? []), text];
-    else if (at.node) (deco(at.node).planQuestions ??= []).push(text);
-    else unplaced.questions.push(text);
+    if (!put(placesFor(q.about), "planQuestions", text)) unplaced.questions.push(text);
   }
 
   // ── roadmap stages, on what they build: a boundary's stage sits on the box
@@ -375,27 +410,41 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
     for (const box of boxes) (deco(box).planStages ??= []).push(text);
   }
 
+  // ── 2026-12-04 (plan feedback 2, 4, 5; arch_plan_paths.ts): a tool's users
+  // as "uses" edges; each thread's path; who passes through; pivotal boxes ──
+  edges.push(...usesEdges(plan, where, [...edges, ...(real?.edges ?? [])]));
+  const paths = planThreadPaths(plan, rec, where, edgeOf);
+  const traffic = boxTraffic(paths);
+  const planBoxes = [...new Set(where.values())];
+  const cuts = cutPoints(planBoxes, [...edges, ...(real?.edges ?? [])].filter((e) => planBoxes.includes(e.from) && planBoxes.includes(e.to)).map((e) => [e.from, e.to] as [string, string]));
+  for (const box of planBoxes) {
+    const tr = traffic.get(box);
+    if (tr?.through.length) deco(box).planThrough = tr.through;
+    const why = pivotalWhy(box, tr, paths.length, cuts);
+    if (why) deco(box).planPivotal = why;
+  }
+
   for (const [id, d] of decorate) if (d.planFlows?.length) d.planFlowsOpen = !!opts.expanded?.has(id);
   // Ghosts carry their own decorations; the real boxes get theirs in overlayModel.
   const ghosts = nodes.map((n) => ({ ...n, ...(decorate.get(n.id) ?? {}) }));
   const ghostEdges = edges.map((e) => ({ ...e, ...(decorateEdges.get(e.id) ?? {}) }));
-  return { nodes: ghosts, edges: ghostEdges, groups, decorate, decorateEdges, unplaced, where, edgeOf };
+  return { nodes: ghosts, edges: ghostEdges, groups, decorate, decorateEdges, unplaced, where, edgeOf, paths };
 }
 
-export function planModel(plan: Plan, rec: PlanReconcile | null, opts: PlanDrawOpts = {}): ArchModelRecord & { planUnplaced: PlanUnplaced } {
-  const { nodes, edges, groups, unplaced } = planRecords(plan, rec, null, opts);
-  return { version: "1", nodes, edges, groups, unplaced: EMPTY_UNPLACED, notes: [`the plan, revision ${plan.revision} — hypothetical, not the code`], planUnplaced: unplaced };
+export function planModel(plan: Plan, rec: PlanReconcile | null, opts: PlanDrawOpts = {}): ArchModelRecord & { planUnplaced: PlanUnplaced; planPaths: PlanPath[] } {
+  const { nodes, edges, groups, unplaced, paths } = planRecords(plan, rec, null, opts);
+  return { version: "1", nodes, edges, groups, unplaced: EMPTY_UNPLACED, notes: [`the plan, revision ${plan.revision} — hypothetical, not the code`], planUnplaced: unplaced, planPaths: paths };
 }
 
 /** The real model with the plan on it: realised items decorate their real
  *  boxes and edges; what the code does not have yet is added as ghosts. */
-export function overlayModel(real: ArchModelRecord, plan: Plan, rec: PlanReconcile | null, opts: PlanDrawOpts = {}): ArchModelRecord & { planUnplaced: PlanUnplaced } {
+export function overlayModel(real: ArchModelRecord, plan: Plan, rec: PlanReconcile | null, opts: PlanDrawOpts = {}): ArchModelRecord & { planUnplaced: PlanUnplaced; planPaths: PlanPath[] } {
   const r = planRecords(plan, rec, real, opts);
   const nodes = real.nodes.map((n) => (r.decorate.has(n.id) && !n.id.startsWith(PLAN_ID) ? { ...n, ...r.decorate.get(n.id) } : n));
   const edges = real.edges.map((e) => (r.decorateEdges.has(e.id) ? { ...e, ...r.decorateEdges.get(e.id) } : e));
   const marked = [...r.decorate.values()].filter((d) => d.plannedAs).length;
   return {
-    ...real, nodes: [...nodes, ...r.nodes], edges: [...edges, ...r.edges], groups: [...(real.groups ?? []), ...r.groups], planUnplaced: r.unplaced,
+    ...real, nodes: [...nodes, ...r.nodes], edges: [...edges, ...r.edges], groups: [...(real.groups ?? []), ...r.groups], planUnplaced: r.unplaced, planPaths: r.paths,
     notes: [...(real.notes ?? []), `the plan on the code: ${marked} realised item(s) marked "planned ✓" on their real box, ${r.nodes.length} planned item(s) the code does not have yet (dashed)`],
   };
 }
@@ -403,10 +452,7 @@ export function overlayModel(real: ArchModelRecord, plan: Plan, rec: PlanReconci
 /** The label a planned (or plan-decorated) edge shows: its protocol, "· N
  *  keys" (the keys on hover), its rules and questions, a trust crossing. */
 export function planEdgeLabel(m: ArchEdgeRecord, base: string): { label: string; full: string } {
-  const bits = [base];
-  if (m.planCarries?.length) bits.push(plural(m.planCarries.length, "key"));
-  if (m.planRules?.length) bits.push(plural(m.planRules.length, "rule"));
-  if (m.planQuestions?.length) bits.push(`${m.planQuestions.length} open`);
+  const bits = [base, ...planLabelBits(m)];
   // A trust crossing is the line's colour plus the hover text: the router
   // sized the label spot for a short label.
   const full = [
@@ -426,8 +472,11 @@ export function ghostPlannedEdges<E extends { id: string; style?: any; label?: a
     const m = byId.get(e.id);
     const planned = e.id.startsWith(PLAN_ID);
     if (!m || (!planned && !m.planCarries && !m.planRules && !m.planQuestions && !m.crossesTrust)) return e;
-    const base = planned ? m.protocol : String(e.label ?? m.protocol);
-    const { label, full } = planEdgeLabel(m, base);
+    // 2026-12-04 (plan feedback 3): the label is the one the router fitted
+    // (archLayout's lensEdgeLabel already carries the plan's bits); only the
+    // hover text and the line's look are the plan's here.
+    const { full } = planEdgeLabel(m, m.protocol);
+    const label = e.label;
     const style = {
       ...e.style,
       ...(planned ? { strokeDasharray: "6 4", opacity: 0.75 } : {}),

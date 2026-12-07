@@ -54,7 +54,7 @@ test("only OPEN questions count against the cap; a new question never reuses a c
 test("a question may carry its answer: up to 1,200 characters; 'ANSWERED …' is read as a passive tag", () => {
   const p = plan();
   assert.equal(validatePlan({ ...p, open: [{ id: "q1", text: "x".repeat(1200) }] }), null);
-  assert.match(validatePlan({ ...p, open: [{ id: "q1", text: "x".repeat(1201) }] }), /at most 1200 characters/);
+  assert.match(validatePlan({ ...p, open: [{ id: "q1", text: "x".repeat(1201) }] }), /1201 characters, over the limit of 1200/ /* 2026-12-04 (plan feedback 8): the length and the limit */);
   assert.equal(looksAnswered({ text: "ANSWERED (2026-10-01): yes" }), "answered");
   assert.equal(looksAnswered({ text: "  PARTLY ANSWERED: some" }), "partly");
   assert.equal(looksAnswered({ text: "Is it answered?" }), null);

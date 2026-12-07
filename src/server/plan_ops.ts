@@ -119,10 +119,21 @@ export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, n
     changes.push(describe(first));
     rest = ops.slice(1);
   } else return { error: "there is no plan yet — start one with an objective (plan init / set-objective)", changes: [] };
-  for (const op of rest) {
-    const err = applyOne(plan, op, by, changes, now);
-    if (err) return { error: `${describe(op)}: ${err}`, changes: [] };
+  // 2026-12-04 (plan feedback 8): every op is tried, and EVERY refusal is
+  // reported with its place in the batch — a 31-op batch used to come back
+  // three times, one error each. Still atomic: one refusal writes nothing.
+  const offset = ops.length - rest.length;
+  const errors: string[] = [];
+  for (const [i, op] of rest.entries()) {
+    const trial = structuredClone(plan);
+    const ch: string[] = [];
+    const err = applyOne(trial, op, by, ch, now, plan.revision + 1);
+    if (err) { errors.push(ops.length === 1 ? `${describe(op)}: ${err}` : `op ${i + offset + 1} (${describe(op)}): ${err}`); continue; }
+    plan = trial;
+    changes.push(...ch);
   }
+  if (errors.length === 1 && ops.length === 1) return { error: errors[0], changes: [] };
+  if (errors.length) return { error: `refused, nothing written — ${errors.length} of ${ops.length} op(s) failed:\n  ${errors.join("\n  ")}`, changes: [] };
   plan.revision += 1;
   const at = now.toISOString();
   const whoVia = by === "human" ? { ...(meta.who ? { who: meta.who } : {}), ...(meta.via ? { via: meta.via } : {}) } : {};
@@ -131,6 +142,10 @@ export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, n
   if (invalid) return { error: `refused, nothing written: ${invalid}`, changes: [] };
   return { plan, changes };
 }
+
+/** 2026-12-04 (plan feedback 10) — the fields that carry an item's WORDING:
+ *  changing one leaves a quote that grounded the old wording behind. */
+const WORDING = ["label", "serves", "text", "why", "primary", "protocol", "carries", "entry", "kind", "role", "from", "to"];
 
 /** Close or drop an open question: it moves to `resolved` with when, who
  *  and why. A question something rests on is answered by its evidence first. */
@@ -161,7 +176,7 @@ function resolveQuestion(plan: Plan, id: string, state: "closed" | "dropped", by
   return null;
 }
 
-function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now: Date): string | null {
+function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now: Date, rev: number = plan.revision + 1): string | null {
   if (isDecisionOp(op)) {
     // an effect applies to THIS plan as a person; a dry run uses a copy
     const asPerson = (target: Plan, ch: string[]) => (eff: Record<string, unknown>) => {
@@ -287,13 +302,17 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
   }
   // update
   const fields = { ...op.fields };
-  for (const k of ["id", "tool", "constraintId", "agreedAs"]) delete (fields as any)[k];
+  for (const k of ["id", "tool", "constraintId", "agreedAs", "quoteBeforeEdit"]) delete (fields as any)[k];
   if ("status" in fields) {
     if (by === "agent") return "an agent cannot set a status — it proposes; a person agrees or drops";
     if (fields.status === "promoted") return "promote a rule with `plan promote`";
   }
   if (item.status === "promoted") return `a promoted rule lives in constraints.json now as ${item.constraintId ?? "a constraint"} — change it there: \`vibegraph-knowledge constraint ${by === "agent" ? "propose" : "edit"} ${item.constraintId ?? "<id>"} --check '<json>' --why "…"\` (\`constraint show ${item.constraintId ?? "<id>"}\` prints it)`;
   const next = { ...item, ...fields };
+  // A new quote (or `groundedIn: null`) settles the grounding; rewording the
+  // item under an old quote marks the quote as from before the edit.
+  if ("groundedIn" in fields) delete next.quoteBeforeEdit;
+  else if (typeof item.groundedIn === "string" && WORDING.some((k) => k in fields && JSON.stringify(item[k]) !== JSON.stringify((fields as any)[k]))) next.quoteBeforeEdit = rev;
   // An agreement a model can quietly edit is not one. The agreed version is
   // kept, so a person reviewing the change sees the diff and can reject it.
   if (by === "agent" && item.status === "agreed") {
@@ -343,10 +362,16 @@ function renameItem(plan: Plan, op: Extract<PlanOp, { op: "rename" }>, by: PlanA
   if (op.section === "boundaries") {
     for (const t of plan.threads) t.primary = t.primary.map((s) => (s.startsWith(`${op.from}:`) ? (refs++, `${op.to}:${s.slice(op.from.length + 1)}`) : s));
   }
-  for (const x of [...plan.policies, ...plan.open] as Array<{ about?: string }>) {
+  if (op.section === "processes") for (const t of plan.stack) if (t.usedBy) t.usedBy = t.usedBy.map(swap);
+  // a step placed on a process, tool or store (`@p-wave:…`) follows it
+  if (op.section === "processes" || op.section === "stack" || op.section === "stores") {
+    for (const t of plan.threads) t.primary = t.primary.map((s) => (s.startsWith(`@${op.from}:`) ? (refs++, `@${op.to}:${s.slice(op.from.length + 2)}`) : s));
+  }
+  // A store rename carries its zones' "store/zone" references too.
+  const swapAbout = (a: string) => (op.section === "stores" && a.startsWith(`${op.from}/`) ? (refs++, `${op.to}${a.slice(op.from.length)}`) : swap(a));
+  for (const x of [...plan.policies, ...plan.open] as Array<{ about?: string | string[] }>) {
     if (!x.about) continue;
-    // A store rename carries its zones' "store/zone" references too.
-    x.about = op.section === "stores" && x.about.startsWith(`${op.from}/`) ? (refs++, `${op.to}${x.about.slice(op.from.length)}`) : swap(x.about);
+    x.about = Array.isArray(x.about) ? x.about.map(swapAbout) : swapAbout(x.about);
   }
   const demoted = by === "agent" && item.status === "agreed";
   if (demoted) item.status = "proposed";
@@ -381,6 +406,8 @@ function processToStore(plan: Plan, op: Extract<PlanOp, { op: "to-store" }>, by:
   if (bad) return bad;
   plan.processes.splice(idx, 1);
   ((plan as any).stores ??= []).push(store);
+  // a store is not a process: a tool it "used" is now what it is reached through
+  for (const t of plan.stack) if (t.usedBy?.includes(op.id)) { t.usedBy = t.usedBy.filter((u) => u !== op.id); if (!t.usedBy.length) delete t.usedBy; }
   const owned = plan.threads.filter((t) => t.process === op.id);
   for (const t of owned) delete t.process;
   changes.push(`process ${op.id} is a store (${kind}, reached through ${reachedThrough.join(", ")})${owned.length ? `; ${owned.length} thread(s) it held no longer name a process` : ""}`);

@@ -858,6 +858,11 @@ export interface ArchNodeRecord {
   /** GUI ONLY (2026-10-27, PLAN-M-PLANFLOW C3): the roadmap stages whose
    *  `builds` names an item drawn on this box, "id · status" */
   planStages?: string[];
+  /** GUI ONLY (2026-12-04, plan feedback 4, arch_plan_paths.ts): planned
+   *  threads that pass THROUGH this box (they start elsewhere), and why the
+   *  box is pivotal (on most threads, or a cut point) when it is */
+  planThrough?: string[];
+  planPivotal?: string;
   plannedAs?: { id: string; label: string; verdict: string };
   /** 2026-10-06 (system views) — a data zone's store and the families it
    *  holds (server, arch_data_zones.ts): the zone's IDENTITY, so the plan's

@@ -11,7 +11,7 @@
 
 import { resolve } from "node:path";
 import { isLifted } from "./autonomous.mjs";
-import { loadDirection, saveDirection, censusAt, mergeCensus, decideRule, rulesFor, ruleLine, staleRules } from "../../src/server/project_direction.ts";
+import { loadDirection, saveDirection, censusAt, censusWaiting, mergeCensus, decideRule, rulesFor, ruleLine, staleRules } from "../../src/server/project_direction.ts";
 import { checkStatedRules } from "../../src/server/constraint_report.ts";
 import { readSkillsConfig } from "../../src/server/generic_skills.ts";
 import { ruleDelivery } from "../../src/shared/project_direction_wire.ts";
@@ -116,7 +116,7 @@ export function runProjectDirection(args) {
     const found = censusNow(root);
     const m = mergeCensus(loadDirection(root), found);
     saveDirection(root, m.direction);
-    return { exitCode: 0, text: `${found.length} rule(s) the code follows; ${m.added} new, proposed${m.changed ? `; ${m.changed} agreed rule(s) whose facts moved` : ""}\n${listText(m.direction)}` };
+    return { exitCode: 0, text: `${found.length} rule(s) the code follows; ${m.added} new, proposed${m.changed ? `; ${m.changed} agreed rule(s) whose facts moved` : ""}\n${censusWaiting(root) ? `note: ${censusWaiting(root)}\n` : ""}${listText(m.direction)}` };
   }
   // the listing reads the code too: a proposal is shown with what the code says NOW
   const root = rootOf(sub);

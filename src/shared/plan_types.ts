@@ -32,7 +32,15 @@ export interface PlanGrounding {
    *  person agreed to, so `plan review` shows the diff and a rejection
    *  restores it. Cleared when a person agrees. */
   agreedAs?: Record<string, unknown>;
+  /** 2026-12-04 (plan feedback 10) — the revision at which the item's wording
+   *  changed while its `groundedIn` quote stayed: the quote is from BEFORE the
+   *  edit, said as such until a new quote (or `groundedIn: null`) replaces it */
+  quoteBeforeEdit?: number;
 }
+
+// 2026-12-04: field limits, `about` ids and `@id:` step places (plan_fields.ts)
+export { PLAN_FIELD_LIMITS, aboutIds, stepPlace } from "./plan_fields.ts";
+
 /** A planned rule may also be PROMOTED: copied into constraints.json, where it
  *  is real and may gate. A planned rule never blocks anything by itself. */
 export type PlanPolicyStatus = PlanStatus | "promoted";
@@ -182,8 +190,13 @@ export interface PlanProcess extends PlanGrounding {
   label: string;
   /** which part of the objective this is for; null only on a converted plan */
   serves: string | null;
-  /** where its code will live (a path prefix) — what lets the plan be checked */
-  at?: string;
+  /** where its code will live (a path prefix) — what lets the plan be checked.
+   *  2026-12-04: `null` = not decided yet (say which open question decides it
+   *  in `assumes`); where it RUNS is `host`, not `at` */
+  at?: string | null;
+  /** 2026-12-04 (plan feedback 7) — where it runs: a machine, a platform, a
+   *  group ("Cloudflare", "beside the Wave host"). Not checked against code. */
+  host?: string;
   /** 2026-10-01 — the principal (identity) it runs as */
   runsAs?: string;
   /** 2026-10-01 — a DEPLOYABLE: the files / entry-point ids it starts from
@@ -217,6 +230,10 @@ export interface PlanTool extends PlanGrounding {
    *  (`docstore`) used via its client (`yjs`). Code that uses a `via` library
    *  realises the tool — not "drifted, the code uses yjs". */
   via?: string[];
+  /** 2026-12-04 (plan feedback 1, 2) — the planned processes that use it. A
+   *  boundary to the tool says so too. With users, the tool is realised only
+   *  where THEIR files reach it; the map draws a "uses" line to each. */
+  usedBy?: string[];
   why?: string;
   /** a verified quote from the documents it came from; null = inferred */
   groundedIn?: string | null;
@@ -255,8 +272,9 @@ export interface PlanPolicy extends PlanGrounding {
   /** set when promoted: the constraints.json id it became */
   constraintId?: string;
   /** 2026-10-01 — the planned item it concerns (a process, thread, boundary
-   *  or tool id): where the map shows it. Absent = the whole project. */
-  about?: string;
+   *  or tool id): where the map shows it. Absent = the whole project.
+   *  2026-12-04: or several ids (read through `aboutIds`) */
+  about?: string | string[];
 }
 
 /** 2026-10-01 — a check someone RAN that bears on a plan item or an open
@@ -276,7 +294,7 @@ export interface PlanQuestion {
   id: string;
   text: string;
   /** as PlanPolicy.about */
-  about?: string;
+  about?: string | string[];
   /** 2026-10-01 — what has been run to answer it; the LATEST run decides
    *  whether it stands confirmed, refuted, or unverified */
   evidence?: PlanEvidence[];
@@ -407,6 +425,12 @@ export interface PlanFinding {
   /** 2026-10-12 — a realised stack tool: the packages it is reached through
    *  (how the map finds its box when the plan names it by another name) */
   tools?: string[];
+  /** 2026-12-04 — a stack tool: the planned processes that use it (its
+   *  `usedBy`, and the `from` end of each boundary to it) */
+  usedBy?: string[];
+  /** 2026-12-04 — a stack tool with a ratified software spec: its rule count,
+   *  the first core rules and the questions its docs leave open */
+  spec?: { rules: number; core: string[]; unknowns: string[] };
   /** a planned thread: the process it belongs to — named, or found from the
    *  entry point it starts from */
   process?: string;
@@ -452,7 +476,9 @@ export interface PlanReconcile {
   staleQuotes?: StaleQuote[];
 }
 
-/** A drafted item's quote, against its sources now: MOVED (in none of them) or GONE (none exists). */
-export interface StaleQuote { section: PlanSection; id: string; quote: string; sources: string[]; state: "moved" | "gone" }
+/** A drafted item's quote, against its sources now: MOVED (in none of them),
+ *  GONE (none exists), or EDITED (2026-12-04: the item's wording changed after
+ *  it was quoted — the quote is from before the edit). */
+export interface StaleQuote { section: PlanSection; id: string; quote: string; sources: string[]; state: "moved" | "gone" | "edited" }
 
 export type { SystemPlan };

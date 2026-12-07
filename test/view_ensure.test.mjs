@@ -78,3 +78,29 @@ test("--stop stops only what --ensure started; a record whose viewer is gone is 
   const none = cli(["view", join(tmp, "nothing-here"), "--ensure"]);
   assert.equal(none.status, 2);
 });
+
+// 2026-12-07, a field report: after an upgrade `--stop` said "it was not
+// running" while the old viewer still held its port, so the next --ensure
+// started a second one. A viewer is found by its process too.
+test("--stop finds a viewer whose record was lost or replaced", { skip: !existsSync("/proc/self/cmdline") && "needs /proc" }, async () => {
+  const live = ensure(a);
+  started.push(live.pid);
+  const { viewerRecordPath } = await import("../scripts/cli/viewer_record.mjs");
+  process.env.VG_CACHE_DIR = cache;
+  // the record now names a viewer that is gone, on a port nothing serves
+  writeFileSync(viewerRecordPath(a), JSON.stringify({ pid: 999999, port: BASE + 19, url: `http://127.0.0.1:${BASE + 19}`, project: a, detached: true }));
+  const stop = cli(["view", a, "--stop"]);
+  assert.equal(stop.status, 0, stop.stdout + stop.stderr);
+  assert.match(stop.stdout, new RegExp(`stopped the viewer.*pid ${live.pid}`));
+  assert.equal(alive(live.pid), false, "the viewer the record lost is stopped");
+  assert.equal(await probeOtherServer(live.port), null);
+  // and with no record at all
+  const again = ensure(a);
+  started.push(again.pid);
+  rmSync(viewerRecordPath(a));
+  const stop2 = cli(["view", a, "--stop"]);
+  assert.equal(stop2.status, 0, stop2.stdout + stop2.stderr);
+  assert.equal(alive(again.pid), false);
+  // b's viewer is another project's: never touched
+  assert.ok(alive(started[1]), "another project's viewer is left alone");
+});

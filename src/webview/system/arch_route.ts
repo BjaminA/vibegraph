@@ -45,6 +45,10 @@ export interface RouteOut {
    *  spot was free (the caller truncates the text to it and keeps the full
    *  text in a title — a hidden main label is worse than a shortened one). */
   labelW?: number;
+  /** 2026-12-07: true when the only free spot lies on another edge's line
+   *  (edges leaving one card side by side): the caller draws this edge above
+   *  the others, so their lines do not run through its text. */
+  labelOverLine?: boolean;
 }
 export interface RouteOptions {
   /** spread several ports on one side of a card along that side. */
@@ -266,6 +270,9 @@ export function routeEdges(boxesIn: RouteBox[], edges: RouteEdgeIn[], opts: Rout
     placed[i] = rectAt(found.cx, found.cy, found.w, e.labelH);
     o.label = { cx: found.cx, cy: found.cy };
     o.labelW = found.w;
+  }
+  for (const [id, o] of out) {
+    if (o.label && o.labelClear && o.labelW && onOtherLine(rectAt(o.label.cx, o.label.cy, o.labelW, routed.find((r) => r.e.id === id)!.e.labelH), id)) o.labelOverLine = true;
   }
   return out;
 }

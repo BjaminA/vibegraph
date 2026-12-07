@@ -76,6 +76,17 @@ export function censusAt(root: string, facts: Omit<CensusInput, "plan" | "stated
   return census({ ...facts, plan, stated });
 }
 
+/** 2026-12-04 (plan feedback 9) — what the census is waiting on: the plan's
+ *  rules count here only once a person agrees them, so a census of "0 rules"
+ *  over a plan full of proposed principles says why. "" when nothing waits. */
+export function censusWaiting(root: string): string {
+  let plan: Plan | null = null;
+  try { plan = loadPlan(root); } catch { plan = null; }
+  const waiting = (plan?.policies ?? []).filter((p) => p.status === "proposed");
+  if (!waiting.length) return "";
+  return `${waiting.length} planned rule(s) are proposed, not agreed (${waiting.slice(0, 5).map((p) => p.id).join(", ")}${waiting.length > 5 ? ", …" : ""}): the census counts a plan rule once a person agrees it — \`plan review\` lists them`;
+}
+
 /** What the facts show the project already does, as candidate rules. */
 export function census(input: CensusInput): Candidate[] {
   const out: Candidate[] = [];

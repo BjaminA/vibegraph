@@ -382,6 +382,70 @@ vibegraph-knowledge plan review --agree stack:zod --reject processes:decider
   many proposals await review, shows an agent's change against the agreed
   version, and has a **Reject change** button.
 
+## Where a process runs, and what an item is about
+
+A process has two places. They are different fields:
+
+```json
+{ "id": "site", "at": "apps/site", "host": "Cloudflare Pages" }
+{ "id": "worker", "at": null, "host": "a VM", "assumes": ["q2"] }
+```
+
+- **`at`** is the folder its code will live in. `plan check` looks there.
+  `at: null` means "not decided yet": nothing is looked for, the process
+  reads unanchored, and `assumes` names the open question that decides it.
+- **`host`** (optional) is where it runs: a platform, a machine, a
+  provider. `plan check` never looks for a file there. When an `at` reads
+  like a place ("Cloudflare"), the verdict is the same as before, and the
+  detail says to move the place to `host`. When the `at` is a path with a
+  note after it (`ui/ (the portal views)`), the detail says to keep the path
+  in `at` and move the note to the label.
+- **`about`** on a rule or question takes one id or a list. The item sits on
+  each of them, on the map and in the panel.
+- **A step `@id: text`** in a thread's `primary` is drawn on that process or
+  store when Flows lights the thread.
+- **`usedBy`** (optional) on a stack item names the planned processes that use
+  the tool. A tool's users are these, plus the `from` end of each boundary to
+  it (or to a store reached through it). The map draws a "uses" edge from each
+  user that no other edge joins to the tool yet. The tool's verdict reads only
+  the users' code.
+
+### How a planned tool is judged
+
+- **realised**: a file of a planned process that uses the tool imports it, or
+  one of its spec's packages, directly or through project modules. An import
+  elsewhere in the project does not count.
+- **drifted**: the tool is used, but in a different role.
+- **not-built**: no planned user imports it. When the code fills the role
+  with another tool, the detail names that tool. That is a fact about the code,
+  and it does not mean the plan drifted. In db, cache, queue, web-framework,
+  frontend, test and tensor, every such tool is named: any one can do the job.
+  In the other roles (platform, http-client, model-api and others), two tools
+  are two different products, so only a tool named like the planned one is
+  named ("wave4" and `@wavehub/wave-client-web`), and the rest are counted.
+
+### On the map
+
+- A tool with a store (or a db/cache process named after it) sits on that box.
+- A planned box shows **through N** (the planned threads that pass through it)
+  and **pivotal** when most threads pass through it, or when two or more
+  threads cross it as a cut point (removing it would split the plan's graph).
+- A planned edge's label is routed at its full length. Each gap between
+  columns that a planned edge crosses is widened to fit its label, up to
+  400 px. When there is still no room on its line, the label is cut, and the
+  full text is in its hover title. A label that can only sit on other edges'
+  lines is drawn above them. The map of the code is not widened.
+
+### Batches, room and sharing
+
+- `plan edit '[…]'` checks the whole batch first. Every failing op is
+  named with its field, its length and the limit; nothing is written. With
+  `--dry-run`, nothing is written either way. `plan --help` lists the limits.
+- `plan draft --direction` says how many rules the plan has room for, and
+  refuses before spending when there is none.
+- `plan export --md|--html [--out <file>]` writes one page for people who do
+  not run VibeGraph. `--check` says whether that file is out of date.
+
 ## Migration note
 
 Nothing to migrate. Every section on this page is **optional and additive**:
@@ -401,6 +465,10 @@ Things you may notice, and what to do:
   drifted.
 - **A planned tool whose role no table knows** now reads realised with a note,
   where it used to read drifted.
+- **A planned tool whose role the code fills with another tool** (2026-12-04)
+  now reads not-built, where it used to read drifted, and names that tool. A
+  spec's package imported only outside the planned users no longer reads
+  realised.
 - **The new verbs** (`layer`, `single-writer`, `always-with`, `id-scheme`) fail
   `check` (exit 1) on a violation but are advice in the hooks until
   calibrated. A stated rule that uses them won't block an edit yet.

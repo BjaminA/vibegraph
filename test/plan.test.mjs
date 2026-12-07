@@ -122,13 +122,16 @@ test("plan vs code on a project that realises part of its plan", () => {
   const v = Object.fromEntries(rec.findings.map((f) => [`${f.section}:${f.id}`, f.verdict]));
   assert.deepEqual(v, {
     "processes:api": "realised", "processes:forecaster": "realised", "processes:dashboard": "not-built",
-    "stack:flask": "realised", "stack:sqlite3": "realised", "stack:postgres": "drifted", "stack:redis": "not-built",
+    "stack:flask": "realised", "stack:sqlite3": "realised", "stack:postgres": "not-built", "stack:redis": "not-built",
     "boundaries:b1": "realised", "boundaries:b2": "drifted", "boundaries:b3": "not-built",
     "threads:POST /readings": "realised", "threads:forecast_all": "drifted", "threads:GET /forecasts": "not-built",
     "policies:p1": "violated", "policies:p2": "prose",
   });
   const detail = (k) => rec.findings.find((f) => `${f.section}:${f.id}` === k).detail;
-  assert.match(detail("stack:postgres"), /for db the code uses sqlite3/);
+  // 2026-12-04 (plan feedback 1): another tool in the same role is not a drift
+  // of this one; drifted is kept for a tool the code HAS and reads differently.
+  // The note still names what fills the role today.
+  assert.match(detail("stack:postgres"), /for db the code has sqlite3/);
   assert.match(detail("threads:forecast_all"), /not found on its thread: publish_forecast/);
   assert.match(detail("policies:p1"), /worker\/forecast\.py.*advice — a planned rule blocks nothing/);
   assert.equal(rec.findings.find((f) => f.id === "POST /readings").entryPointId, "api/app.py:post_readings");

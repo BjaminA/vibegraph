@@ -37,7 +37,11 @@ export function useMapModel(opts: {
   }, [on, planView, plan, reconcile, real, planOpen, roadmap]);
   const drawn = useMemo(() => (planMapModel ? atLevel(planMapModel, level, { plan: planView === "plan" }) : real ? atLevel(real, level) : null),
     [planMapModel, real, level, planView]);
-  const flows: RealFlow[] = planView === "plan" ? [] : real?.realFlows ?? [];
+  // 2026-12-04 (plan feedback 4): the planned threads join the Flows list, so
+  // choosing one lights its path across the boxes
+  const planPaths = planMapModel?.planPaths ?? [];
+  const flows: RealFlow[] = useMemo(() => (planView === "plan" ? planPaths : [...(real?.realFlows ?? []), ...(planView === "overlay" ? planPaths : [])]),
+    [planView, planPaths, real]);
   // VibeGraph's words plus the project's own (carried on the envelope's model)
   const vocab: Vocabulary = useMemo(() => (architecture?.vocabulary?.length ? mergeVocabulary({ words: architecture.vocabulary }).vocab : CORE_VOCABULARY), [architecture]);
   return { real, planMapModel, drawn, level, flows, vocab };

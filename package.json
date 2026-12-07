@@ -511,7 +511,8 @@
     "test:evidence-gate": "node --experimental-strip-types --no-warnings --test --test-concurrency=1 test/evidence_gate.test.mjs",
     "test:py-io": "node --experimental-strip-types --no-warnings --test test/py_io.test.mjs",
     "test:schedules": "node --experimental-strip-types --no-warnings --test test/schedules.test.mjs",
-    "test:exposure-py": "node --experimental-strip-types --no-warnings --test test/exposure_py.test.mjs"
+    "test:exposure-py": "node --experimental-strip-types --no-warnings --test test/exposure_py.test.mjs",
+    "test:plan-feedback": "node --experimental-strip-types --no-warnings --test test/plan_feedback.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",

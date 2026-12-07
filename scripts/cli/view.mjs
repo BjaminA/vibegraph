@@ -32,7 +32,8 @@ export const VIEW_USAGE = `view [<path>] [--port <n>] [--open]   THE VISUALISATI
                                                it prints the one it bound); Ctrl-C stops it
       view [<path>] --ensure [--json]          the viewer already serving this project, else one started in the
                                                background (its record and log under the cache directory)
-      view [<path>] --stop                     stop the background viewer --ensure started`;
+      view [<path>] --stop                     stop the background viewer --ensure started
+      view [<path>] --status [--json]          is a viewer serving this project, and since when (exit 1 when not)`;
 
 /** The prebuilt server, installed or dev. */
 export function serverPath(loc) {

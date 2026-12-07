@@ -52,7 +52,12 @@ test.describe("the plan on the map", () => {
     await expect(fc.locator('[data-arch-plan-chip="rules"]')).toHaveText("1 rule");
     await expect(page.locator('[data-arch-id="plan:dashboard"] [data-arch-plan-chip="open"]')).toHaveText("1 open");
     // The boundary api → sqlite3 carries three keys and the rule about it.
-    await expect(page.getByText("SQL · 3 keys · 1 rule").first()).toBeVisible();
+    // 2026-12-04 (plan feedback 3): the label is routed at its whole length now
+    // and cut where its line has no room, never drawn over a card; the whole
+    // text is the edge's name (and its hover title)
+    const sql = page.getByRole("group", { name: "Ingest API to sqlite3: SQL · 3 keys · 1 rule" });
+    await expect(sql).toBeVisible();
+    await expect(sql).toContainText("SQL · 3 keys");
     await expect(page.locator("[data-plan-unplaced]")).toHaveCount(0);
   });
 

@@ -73,7 +73,7 @@ export function PlanItem({ plan, section, it, finding, off, stale }: { plan: Pla
       chip={view.chip} name={view.name} proposed={status === "proposed"}
       badges={<>
         {off && <span data-plan-off-objective title="What it serves shares no word with the objective — a word-match guess, not a verdict. Say how it serves the objective, or drop it."><Verdict v="guess" label="serves the objective?" /></span>}
-        {stale && <span data-plan-stale-quote={stale.state} title={`It was drafted from "${stale.quote}", which ${stale.state === "gone" ? `rested on ${groundingWords(stale.sources)}, now gone` : `is no longer in ${groundingWords(stale.sources)}`}. Draft it again, or say why it still stands.`}><Verdict v="drifted" label={stale.state === "gone" ? "source gone" : "quote moved"} /></span>}
+        {stale && <span data-plan-stale-quote={stale.state} title={`It was drafted from "${stale.quote}", ${stale.state === "edited" ? "which was quoted before the item was reworded" : `which ${stale.state === "gone" ? `rested on ${groundingWords(stale.sources)}, now gone` : `is no longer in ${groundingWords(stale.sources)}`}`}. Draft it again, or say why it still stands.`}><Verdict v="drifted" label={stale.state === "gone" ? "source gone" : stale.state === "edited" ? "quote before edit" : "quote moved"} /></span>}
         <Verdict v={status} label={status === "promoted" ? `promoted · ${it.constraintId}` : undefined} />
         {finding && <Verdict v={finding.verdict} />}
       </>}

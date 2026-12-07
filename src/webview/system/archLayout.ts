@@ -40,6 +40,7 @@ import { ARCH_CATEGORIES, type ArchCategory } from "../../shared/arch_protocol.t
 import { archAccent as archVisual } from "./arch_accent.ts";
 import { routeEdges, type RouteBox, type RouteRect } from "./arch_route.ts";
 import { packArchitecture } from "./arch_pack.ts";
+import { widenPlanGaps } from "./arch_plan_gaps.ts";
 import { lensSelection, type ArchLens } from "./arch_lens.ts";
 import { labelBox, fitLabel, wantedChips, chipRowWidth } from "./edgeChips.ts";
 
@@ -55,7 +56,29 @@ export function cardHeight(n: ArchNodeRecord): number {
   const rows = chipRows(n);
   // Each wrapped row adds a chip line (17px) and the 4px gap.
   const base = rows ? 82 + (rows - 1) * 22 : 54;
-  return base + planFlowsHeight(n) + weightHeight(n);
+  return base + (labelLines(n) - 1) * LABEL_LINE + planFlowsHeight(n) + weightHeight(n);
+}
+
+/** 2026-12-04 (plan feedback 3): a PLANNED card's name wraps to up to three
+ *  lines rather than being cut to one (a plan's labels run to 80 characters);
+ *  the card is that much taller, so routes and labels keep clear of it. A
+ *  conservative count (a word-wrap at 24 or 25 characters, the 204px text
+ *  column at 13px): ArchNode clamps to it, so the name never spills out of the
+ *  height reserved here. A derived box keeps one line and its hover overlay
+ *  (2026-10-28), so no layout of the code's own map moves. */
+export const LABEL_LINE = 16;
+export function labelLines(n: Pick<ArchNodeRecord, "label" | "kind" | "source">): number {
+  if (n.source !== "planned") return 1;
+  const per = n.kind === "tool" ? 24 : 25;
+  let lines = 1, used = 0;
+  for (const w of (n.label ?? "").split(/\s+/).filter(Boolean)) {
+    let len = w.length;
+    if (used && used + 1 + len <= per) { used += 1 + len; continue; }
+    if (used) { lines++; used = 0; }
+    while (len > per) { lines++; len -= per; }
+    used = len;
+  }
+  return Math.min(3, lines);
 }
 
 /** The Data lens's size row ArchNode draws (2026-10-30): an 8px gap, a 4px
@@ -105,6 +128,9 @@ export function planChipTexts(n: ArchNodeRecord): string[] {
   const out: string[] = [];
   if (n.plannedAs) out.push(n.plannedAs.verdict === "realised" ? "planned ✓" : `planned · ${n.plannedAs.verdict}`);
   if (n.planFlows?.length) out.push(`${n.planFlows.length} thread${n.planFlows.length === 1 ? "" : "s"}`);
+  // 2026-12-04 (plan feedback 4): threads that pass through, and a pivotal box
+  if (n.planThrough?.length) out.push(`through ${n.planThrough.length}`);
+  if (n.planPivotal) out.push("pivotal");
   if (n.planRules?.length) out.push(`${n.planRules.length} rule${n.planRules.length === 1 ? "" : "s"}`);
   if (n.planQuestions?.length) out.push(`${n.planQuestions.length} open`);
   if (n.planStages?.length) out.push(n.planStages.length === 1 ? `stage ${n.planStages[0].split(" · ")[0]}` : `${n.planStages.length} stages`);
@@ -214,9 +240,10 @@ export function buildArchLayout(full: ArchModelRecord, lens: ArchLens, opts: { c
   // hierarchy packed as rectangles, related parts kept close. A group is
   // drawn when a node this lens keeps sits inside it (directly or nested).
   const drawnGroups = new Set(nodesKept.flatMap((n) => hierarchy.chainOf(n.id)));
-  const packed = opts.fixed ? opts.fixed(nodesKept) : packArchitecture({
+  // 2026-12-07: a planned edge's label gets room in a gap it crosses (arch_plan_gaps.ts)
+  const packed = widenPlanGaps(opts.fixed ? opts.fixed(nodesKept) : packArchitecture({
     nodes: nodesKept, edges: placeBy, groups: [...drawnGroups], hierarchy, cardW: CARD_W, cardH: cardHeight,
-  });
+  }), edgesKept, CARD_W, (e) => labelBox(lensEdgeLabel(e, lens)).w);
   const pos = packed.pos;
   const colOf = packed.col;
   const nodes: Node[] = nodesKept.map((n) => ({
@@ -258,7 +285,23 @@ export function buildArchLayout(full: ArchModelRecord, lens: ArchLens, opts: { c
 
 /** The label a lens puts on an edge. */
 export function lensEdgeLabel(e: ArchEdgeRecord, lens: ArchLens): string {
-  return lens === "payloads" ? (e.payloadSummary ?? `${e.protocol} · shape not spelled here`) : edgeLabel(e);
+  // 2026-12-04 (plan feedback 3): a planned or plan-decorated edge's label is
+  // said HERE, before routing, so the router sizes its spot for the whole of
+  // it. It used to be lengthened after routing and ran over the cards.
+  const base = e.source === "planned" ? e.protocol
+    : lens === "payloads" ? (e.payloadSummary ?? `${e.protocol} · shape not spelled here`) : edgeLabel(e);
+  const bits = planLabelBits(e);
+  return bits.length ? [base, ...bits].join(" · ") : base;
+}
+
+/** What the plan adds to an edge's label: "N keys", "N rules", "N open". */
+export function planLabelBits(e: Pick<ArchEdgeRecord, "planCarries" | "planRules" | "planQuestions">): string[] {
+  const n = (k: number, one: string) => `${k} ${one}${k === 1 ? "" : "s"}`;
+  return [
+    ...(e.planCarries?.length ? [n(e.planCarries.length, "key")] : []),
+    ...(e.planRules?.length ? [n(e.planRules.length, "rule")] : []),
+    ...(e.planQuestions?.length ? [`${e.planQuestions.length} open`] : []),
+  ];
 }
 
 function edgesFor(
@@ -272,8 +315,10 @@ function edgesFor(
     const b = labelBox(label);
     // the chips replace the label: the router places the label as always, then
     // widens it toward the chip row's width where that stays clear
-    const want = chips ? chipRowWidth(wantedChips(e, model, label)) : 0;
-    return { id: e.id, from: e.from, to: e.to, labelW: b.w, labelH: b.h, ...(want > b.w ? { labelWantW: want } : {}) };
+    // 2026-12-04 (plan feedback 3): a planned label asks for its whole text too,
+    // so one the router had to cut moves along its line to where it fits
+    const want = Math.max(chips ? chipRowWidth(wantedChips(e, model, label)) : 0, e.source === "planned" ? b.w : 0);
+    return { id: e.id, from: e.from, to: e.to, labelW: b.w, labelH: b.h, ...(want > b.w || (e.source === "planned" && want === b.w) ? { labelWantW: want } : {}) };
   }), { spreadPorts: true, portBand: () => PORT_BAND, gapAfterLast: 160, obstacles: headers });
   return edgesKept.map((e) => {
     const hop = e.kind !== "uses";
@@ -287,6 +332,8 @@ function edgesFor(
       source: e.from,
       target: e.to,
       type: "archEdge",
+      // a label that had to sit on other lines is drawn above them (each edge is its own svg)
+      ...(r?.labelOverLine ? { zIndex: 1 } : {}),
       // A label with no free spot at any width is not drawn (it would sit on
       // a card or a label); one that fits only narrower is cut to the spot.
       // The full text stays in the edge's title, aria-label and inspector.
@@ -302,7 +349,8 @@ function edgesFor(
       },
       // Legible at fit zoom (the M24 rule): a solid chip behind the text.
       labelStyle: { fill: weak ? "var(--text-muted)" : "var(--text-secondary)", fontSize: 11, fontFamily: "var(--font-mono)" },
-      labelBgStyle: { fill: "var(--bg-canvas)", opacity: 0.9 },
+      // 2026-12-07: opaque, so a line routed behind a label no longer shows through its text
+      labelBgStyle: { fill: "var(--bg-canvas)", opacity: 1 },
       labelBgPadding: [6, 4] as [number, number],
       labelBgBorderRadius: 4,
     };

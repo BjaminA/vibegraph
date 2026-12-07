@@ -9,6 +9,7 @@
 // closed plan, and a plan never blocks anything: its rules are advice until
 // promoted.
 import { loadPlan } from "../../src/server/plan_store.ts";
+import { aboutIds } from "../../src/shared/plan_types.ts";
 import { loadScope } from "../../src/server/plan_scope_store.ts";
 import { scopeContextBlock } from "../../src/server/plan_scope_render.ts";
 import { compactPlan } from "../../src/server/plan_render.ts";
@@ -46,8 +47,8 @@ export function plannedThreadsForPrompt(absRoot, env, prompt, state) {
       return b ? `${s} [${b.from} → ${b.to}${b.protocol ? ` over ${b.protocol}` : ""}${b.carries?.length ? `, carries ${b.carries.join(", ")}` : ""}]` : s;
     };
     const near = new Set([t.id, ...(t.process ? [t.process] : [])]);
-    const rules = plan.policies.filter((p) => p.status !== "dropped" && p.about && near.has(p.about));
-    const open = plan.open.filter((q) => q.about && near.has(q.about));
+    const rules = plan.policies.filter((p) => p.status !== "dropped" && aboutIds(p).some((a) => near.has(a)));
+    const open = plan.open.filter((q) => aboutIds(q).some((a) => near.has(a)));
     return [
       `### Planned thread "${t.id}" — NOT BUILT YET (from .vibegraph/plan.json: a plan, not code)`,
       `serves: ${t.serves}`,
