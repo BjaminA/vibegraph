@@ -57,7 +57,7 @@ CLI) and says so; everything else is deterministic.
 | `export --task "<text>"` | …plus the task mapped onto the threads that own it, dependencies first | `plan.md`, `plan.json` | — |
 | `export --architecture` / `--with-ir` / `--archify` | …plus the map as data and a picture / the raw IR / Archify's schema | see the files table | — |
 | `brief <entry> [--max n] [--contract]` | One thread: its contract, then the verbatim source of its primary functions, then secondary within a budget (`--contract`: the contract alone) | nothing | — |
-| `affected <file>… [--uncommitted]` | The tests that reach the changed files, and the threads the change touches | nothing | — |
+| `affected <file>… [--uncommitted]` | The tests that reach the changed files, how to run each one, and the threads the change touches | nothing | — |
 | `coverage <file>…` | Per file: parsed fully?, what reaches and tests it, unreached functions and why, env vars read, changed since the export | nothing | — |
 | `dataflow [--json]` | Untrusted input → shell / SQL text / eval, with the path; exit 1 on an unguarded flow | nothing | — |
 | `architecture` | Writes the system map | `.vibegraph/architecture-map/` | — |
@@ -404,6 +404,50 @@ unverifiable. `--uncommitted` treats your working-tree changes as the delta
 tokens. A good pre-commit or CI step.
 
 ![check on the fleet example: three clauses pass, each saying what it could not follow; four rules are prose only](../screenshots/14-check.png)
+
+### `affected` — the tests a change reaches, and how to run them
+
+```bash
+vibegraph affected [<root>] <file>… [--uncommitted] [--json]
+```
+
+Lists the discovered tests whose threads reach the changed files (a changed
+test file counts as reaching itself), the threads the change touches, and the
+changed files no discovered test reaches. Nothing is run. Exit 0 always (a
+report, not a gate); 2 for bad arguments or no files named.
+
+Each test also carries the command that runs it, made from the project's own
+files and the runners' documented defaults, first rule that applies:
+
+| Rule | Command | When |
+|---|---|---|
+| a package script | `npm run <script>` (or `pnpm` / `yarn` / `bun`, from `packageManager` or the lockfile) | a `package.json` script names the test file by path or shell glob, and is a test script (its name says test, or it runs a test runner); the script naming the fewest test files wins |
+| vitest | `npx --no vitest run <file>` | the package's vitest config (or its defaults) takes the file |
+| jest | `npx --no jest --runTestsByPath <file>` | the package's jest config (or its defaults) takes the file |
+| node | `node --test <file>` | a `.js` / `.mjs` / `.cjs` file that imports `node:test` |
+| pytest | `python3 -m pytest <file>::[Class::]test` | the project uses pytest: a config (`pytest.ini`, `[tool.pytest…]`, `[tool:pytest]`, `[pytest]`), a `conftest.py`, a dependency, or an import |
+| unittest | `python3 -m unittest <module>.<Class>.<test>` | a `unittest.TestCase` method, in a project with no sign of pytest |
+| cargo | `cargo test [--test <target>] <name>` | from the crate's folder; the name is cargo's filter, so a test whose path contains it runs too |
+
+`cwd` is the folder to run it from, relative to the root: the package's folder,
+the pytest config's, or the crate's. When no rule applies, `run` is null and
+`runReason` says why, for example: a runner config built at run time, a
+module-level `def test_*` in a project that does not use pytest, a TypeScript
+file run by `node --test` with no script naming the flags it needs, or a gtest
+test (its binary comes from a build VibeGraph does not read). Go has no
+frontend, so `affected` lists no Go tests.
+
+With `--json`, each entry of `tests` keeps `entryPointId`, `file` and `via`
+and gains:
+
+```json
+"run": { "argv": ["npm", "run", "test:cli-init"], "cwd": ".", "from": "package.json script \"test:cli-init\"" }
+```
+
+or `"run": null, "runReason": "…"`. A top-level `commands` list holds each
+distinct command once, `{argv, cwd, from, tests}`, so a script that covers
+several reached tests appears once. Run `argv` directly (no shell) from
+`cwd`: that is everything a caller needs.
 
 ### `dataflow` — untrusted input to a dangerous sink
 

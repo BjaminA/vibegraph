@@ -9,12 +9,15 @@
 import { relative, resolve, isAbsolute } from "node:path";
 import { loadEnvelope } from "../quality_check.mjs";
 import { affectedTests } from "../../src/shared/test_reach.ts";
+import { commandLine, testCommands } from "../../src/server/test_commands.ts";
 import { workingTreeDelta } from "./check.mjs";
 import { cliPath } from "./winpath.mjs";
 
 export const AFFECTED_USAGE = `affected [<root>] [<file>...] [options]   which discovered tests reach the changed files, and which threads they touch
       --uncommitted        the working tree's changes against HEAD are the changed files
-      --json               the raw result instead of the report
+      --json               the raw result instead of the report: each test carries \`run\`
+                           ({argv, cwd, from}, or null with \`runReason\`), and \`commands\`
+                           lists each distinct command once, with the tests it runs
       exit 0 always (a report, not a gate) · 2 bad arguments or no files named`;
 
 export function runAffected({ root, files = [], uncommitted = false, envelope, pipeline, cache = false }) {
@@ -34,7 +37,11 @@ export function runAffected({ root, files = [], uncommitted = false, envelope, p
   changed = [...new Set(changed)].sort();
   const { envelope: env } = loadEnvelope(absRoot, envelope, pipeline ?? {}, { cache });
   const parsed = new Set(Object.keys(env.files));
-  const tests = affectedTests(env.threads, env.entryPoints, changed);
+  const reached = affectedTests(env.threads, env.entryPoints, changed);
+  // How to run each one, from the project's own files (test_commands.ts);
+  // derived, never run.
+  const { runs, commands } = testCommands(absRoot, reached, env.entryPoints, env.files);
+  const tests = reached.map((t) => ({ ...t, ...runs.get(t.entryPointId) }));
   const testIds = new Set(env.entryPoints.filter((e) => e.kind === "test").map((e) => e.id));
   const threads = env.threads
     .filter((t) => t.entryPointId && !testIds.has(t.entryPointId))
@@ -44,7 +51,7 @@ export function runAffected({ root, files = [], uncommitted = false, envelope, p
   const reachedByTest = new Set(tests.flatMap((t) => t.via));
   const untested = changed.filter((f) => parsed.has(f) && !reachedByTest.has(f));
   const notParsed = changed.filter((f) => !parsed.has(f));
-  return { changed, tests, threads, untested, notParsed, notes };
+  return { changed, tests, threads, untested, notParsed, notes, commands };
 }
 
 export function formatAffected(r) {
@@ -52,7 +59,15 @@ export function formatAffected(r) {
   if (!r.changed.length) return "No changed files.\n";
   lines.push(`${r.changed.length} changed file(s).`, "");
   lines.push(r.tests.length ? `Tests to run (${r.tests.length}):` : "No discovered test reaches these files.");
-  for (const t of r.tests) lines.push(`  ${t.entryPointId}   reaches ${t.via.join(", ")}`);
+  for (const t of r.tests) {
+    lines.push(`  ${t.entryPointId}   reaches ${t.via.join(", ")}`);
+    if (t.run) lines.push(`      run: ${commandLine(t.run)}`);
+    else if (t.runReason) lines.push(`      no command: ${t.runReason}`);
+  }
+  if (r.commands?.length) {
+    lines.push("", `Commands to run them (${r.commands.length}, each once):`);
+    for (const c of r.commands) lines.push(`  ${commandLine(c)}   (${c.tests.length} test${c.tests.length === 1 ? "" : "s"}; ${c.from})`);
+  }
   lines.push("", r.threads.length ? `Threads the change touches (${r.threads.length}):` : "No thread reaches these files.");
   for (const t of r.threads) lines.push(`  ${t.entryPointId}   via ${t.via.join(", ")}`);
   if (r.untested.length) lines.push("", `Changed, and no discovered test reaches it: ${r.untested.join(", ")}`);

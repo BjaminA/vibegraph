@@ -3,6 +3,24 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.60.1 (2026-12-08): affected says how to run each test
+
+- **`affected` says how to run each test it lists.** Each test in `--json`
+  gains `run`: `{argv, cwd, from}`, the command that runs it from the project
+  root with no shell, or null with `runReason`. A new top-level `commands`
+  list holds each distinct command once, with the tests it runs. The text
+  report shows the same under each test and as a list. Commands come from the
+  project's own files: a `package.json` test script that names the file (with
+  the package manager the project names), the package's vitest or jest config,
+  `node --test` for a JS file that imports `node:test`, pytest down to the
+  function when the project uses pytest (else unittest down to
+  `Class.method`), and `cargo test` from the crate. A runner config built at
+  run time, a module-level test function in a project with no pytest, a
+  TypeScript file `node --test` cannot run plain and a gtest test give null and
+  say why. On VibeGraph itself, a change to `scripts/cli/init.mjs` lists nine
+  `npm run test:<name>` commands, never `npm test`. Existing fields and the
+  exit codes are unchanged; nothing is run.
+
 ## 0.60.0 (2026-12-07): the plan feature, from field use
 
 Fourteen points from planning a new project with 0.59.0. Each change has a test

@@ -148,7 +148,7 @@ const read = (p: string) => { try { return fs.readFileSync(p, "utf-8"); } catch 
 const firstThere = (dir: string, names: string[]) => names.find((n) => fs.existsSync(path.join(dir, n))) ?? null;
 const CONFIG_EXTS = ["ts", "mts", "cts", "js", "mjs", "cjs"];
 
-interface Runner { runner: RunnerReach["runner"]; config: string | null; include: RegExp[]; exclude: (rel: string) => boolean; computed?: string }
+export interface Runner { runner: RunnerReach["runner"]; config: string | null; include: RegExp[]; exclude: (rel: string) => boolean; computed?: string }
 
 function vitestOf(dir: string, deps: Record<string, unknown>): Runner | null {
   const cfg = firstThere(dir, CONFIG_EXTS.map((e) => `vitest.config.${e}`)) ?? firstThere(dir, CONFIG_EXTS.map((e) => `vite.config.${e}`));
@@ -240,4 +240,12 @@ export function runnerReach(root: string, manifests: readonly string[], skippedD
     }
   }
   return out;
+}
+
+/** The vitest / jest runners a package uses (`absDir` holds its package.json),
+ *  with the globs they run or the reason they cannot be read. The same reading
+ *  `runnerReach` makes, for test_commands.ts (which file does this runner run). */
+export function packageRunners(absDir: string, pkg: Record<string, any>): Runner[] {
+  const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+  return [vitestOf(absDir, deps), jestOf(absDir, pkg, deps)].filter((r): r is Runner => !!r);
 }

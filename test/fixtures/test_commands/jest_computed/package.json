@@ -1,0 +1,5 @@
+{
+  "name": "jest-computed",
+  "private": true,
+  "devDependencies": { "jest": "^29.7.0" }
+}
