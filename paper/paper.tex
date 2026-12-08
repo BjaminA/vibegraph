@@ -1,0 +1,114 @@
+% Structural Maps and Stated Rules for a Coding Agent.
+% Build from paper/:  tectonic paper.tex   (writes paper.pdf)
+% Figures: paper/figures/ (charts from scripts/make_charts.py, the vocabulary
+% figure from scripts/make_vocab_figure.py) and ../docs/screenshots/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[british]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}{../docs/screenshots/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\theoremstyle{definition}
+\newtheorem{hypothesis}{Hypothesis}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\verdict}[1]{\textsc{#1}}
+
+\title{Structural Maps and Stated Rules for a Coding Agent:\\
+A Pre-Registered Study of What Keeps It on Course\thanks{Preprint, draft of
+8~December 2026; not peer reviewed. Every figure reported traces to a file in
+the \code{bench/} directory of the public repository (Section~\ref{sec:artefact}).}}
+\author{Ben Allott}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Coding agents read source code competently, yet they cannot read the
+knowledge a team holds about its system that the code does not express: which
+module may call which, where a request must be checked, what a public interface
+promises. VibeGraph is built so that an agent works through a codebase without
+breaking those rules. It has two parts. A deterministic part, which uses no
+model tokens, parses the code in six languages into an intermediate
+representation (IR) of structural paths, traces each entry point across files as
+a \emph{thread}, and builds an architecture map of processes, tools and the
+protocols between them. Claude is attached to that IR to do what the IR cannot:
+it proposes how the map is grouped and named, and it translates the rules a team
+writes in English into checks over the IR. Each proposal must cite the material
+the model was shown, and a person ratifies it before it is used. VibeGraph then
+gives the agent each rule with the places in the code it governs, and re-checks
+the rules on every edit.
+
+We tested it in pre-registered experiments, each with a falsifier committed
+before its run, using Claude Code with three models. The result is positive:
+given the stated rules, Claude made fewer mistakes. On Sonnet~5.5, sessions
+given the rules kept them in 4 of 6 and 8 of 8 runs on two tasks where sessions
+without them kept them in none; on Opus~5, sessions given the rules kept all
+seven where a session without them broke one. How the rules reached the model
+did not matter. VibeGraph's hooks tied with a \code{CLAUDE.md} holding the same
+rules on three tasks, at equal or greater cost; we attribute this to the model
+receiving natural language either way. What mattered was content. Every session
+that read the code a rule governs kept the rule (18 of 18), and one line in the
+context file naming that location reduced violations of the rule's key
+obligation from 6 of 16 runs to 0 of 16. A context file that states the rules
+the code does not reveal, and points each to the code it governs, therefore
+works as well as VibeGraph's hooks.
+
+Teams rarely keep such files by hand, and VibeGraph can write them. A block it
+wrote from the code into the maintainers' file, with no person editing it, took
+the same obligation from 8 of 15 violations to 0 of 16. Files it wrote whole,
+from the maintainers' rules and the code with none of their prose, were clean in
+13 of 14 runs where the maintainers' own file was clean in 5 of 16 (one-sided
+Fisher exact test, $p = 0.0008$). This comparison uses a second batch of the
+maintainers' file, added after a first batch (2 of 16) left the pre-registered
+comparison uninformative. Files written from the code alone, without the rules,
+could not be distinguished from having no file: the value lies in the stated
+rules joined to their places in the code.
+
+Each context-file result rests on one task, on Claude Code alone, and on small
+samples. Blocking an edit was not shown to change an outcome, and five
+approaches to discovering rules automatically failed, so the rules must come
+from people. We propose VibeGraph as the toolset through which an agent writes
+and maintains a well-written context file, with a person stating and ratifying
+the rules, and beside it a visual platform for planning, control and debugging
+along a thread, which has not been evaluated with users. We report four defects
+in our own instrument that would have altered results silently. The complete
+record, negative results included, is public.
+
+\medskip\noindent\textbf{Keywords:} coding agents; context files; instruction
+adherence; static analysis; structural maps; pre-registration.
+\end{abstract}
+
+\input{sections/00-summary}
+\tableofcontents
+\input{sections/01-introduction}
+\input{sections/02-system}
+\input{sections/03-method}
+\input{sections/04-results}
+\input{sections/05-ruled-out}
+\input{sections/06-discussion}
+\input{sections/07-instrument}
+\input{sections/08-related}
+\input{sections/09-open}
+\input{sections/09b-conclusion}
+\input{sections/09c-artefact}
+\input{sections/10-references}
+
+\end{document}

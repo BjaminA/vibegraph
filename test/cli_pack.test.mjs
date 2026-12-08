@@ -272,6 +272,27 @@ test("from the package: the data map reads YAML and TOML through the bundled par
   assert.match(notices, /Redistributions in binary form/, "BSD-3's own text travels with it");
 });
 
+// vg-readme Phase 1, "done means": init, sync and --check from a clean
+// install, on a project VibeGraph has never seen (no .vibegraph, no context file).
+test("from the package: init --readme, readme sync and --check on a project never seen before", () => {
+  const proj = join(tmp, "readme");
+  cpSync(join(ROOT, "test", "fixtures", "readme", "readme_demo"), proj, { recursive: true, filter: (p) => !/[\\/](\.vibegraph|CLAUDE\.md)$/.test(p) });
+  const env = { ...process.env, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VIBEGRAPH_KNOWLEDGE_HOME: join(tmp, "home"), VG_CACHE_DIR: join(tmp, "readme-cache"), NODE_NO_WARNINGS: "1" };
+  delete env.VG_PYTHON; delete env.PYTHONPATH; delete env.CLAUDECODE;
+  const vgk = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: proj, encoding: "utf-8", env });
+  assert.equal(vgk("init", "--readme", "--no-claude-md", ".").status, 0);
+  assert.ok(existsSync(join(proj, "AGENTS.md")) && !existsSync(join(proj, "CLAUDE.md")));
+  const first = vgk("readme", "sync", ".");
+  assert.equal(first.status, 0, `${first.stdout}${first.stderr}`.slice(0, 600));
+  const top = readFileSync(join(proj, "AGENTS.md"), "utf-8");
+  assert.match(top, /### Architecture groups/);
+  const nested = readFileSync(join(proj, "services", "billing", "AGENTS.md"), "utf-8");
+  assert.match(nested, /`services\/billing\/app\.py` `charge` \(route\/flask\)/);
+  assert.match(vgk("readme", "sync", ".").stdout, /already current; nothing written/);
+  assert.equal(readFileSync(join(proj, "AGENTS.md"), "utf-8"), top);
+  assert.equal(vgk("readme", "sync", ".", "--check").status, 0);
+});
+
 // 2026-10-30: a workflow's run scripts are parsed by the vendored bash
 // frontend, which reads the YAML through a vendored bundle of ci_scripts.mjs
 // (the package installs no `yaml`). An export from the tarball must see them.

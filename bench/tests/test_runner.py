@@ -173,6 +173,28 @@ class RunTest(unittest.TestCase):
         self.assertEqual(workspace.arm_files(task, {"rules": ["vibegraph"]})[".vibegraphignore"], "tests/")
         self.assertNotIn(".vibegraphignore", workspace.arm_files(task, {"rules": []}))
 
+    def test_a_context_tree_lands_at_its_own_paths(self):
+        from vgbench import workspace
+        from vgbench.config import load_task
+        task = load_task("stub-task")
+        gen = task["dir"] / "gen"
+        (gen / "pkg").mkdir(parents=True)
+        (gen / "CLAUDE.md").write_text("root block\n")
+        (gen / "pkg" / "CLAUDE.md").write_text("nested block\n")
+        files = workspace.arm_files(task, {"rules": [], "context_tree": "gen"})
+        self.assertEqual(files, {"CLAUDE.md": "root block\n", "pkg/CLAUDE.md": "nested block\n"})
+        work = workspace.prepare(task, {"rules": [], "context_tree": "gen"}, self.tmp / "ct")
+        self.assertEqual((work / "pkg" / "CLAUDE.md").read_text(), "nested block\n")
+        arms = self.tmp / "arms.yaml"
+        for arm, ok in (({"rules": [], "context_tree": "gen"}, True),
+                        ({"rules": ["claudemd"], "context_tree": "gen"}, False),
+                        ({"rules": [], "context_tree": "../gen"}, False)):
+            arms.write_text(json.dumps({"arms": {"a": arm}}))
+            if ok:
+                load_arms(arms)
+            else:
+                self.assertRaises(ValueError, load_arms, arms)
+
     def test_a_task_can_strip_what_no_arm_may_start_with(self):
         from vgbench import workspace
         from vgbench.config import load_task

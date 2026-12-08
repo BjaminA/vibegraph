@@ -1,0 +1,377 @@
+<!-- vibegraph:begin hash=c42c4cf835ac0f3a text=52dd73c3485ddc70 -->
+## `tests/`: derived from the code by VibeGraph
+
+Written by `vibegraph readme sync` for the code under `tests/`. The stated rules are in the top-level `CLAUDE.md`. Do not edit between the markers.
+
+### CLI (click)
+
+Entry points (338):
+
+- `tests/test_abort_interrupt.py` `_interrupting_command` (cli/click): def _interrupting_command()
+- `tests/test_abort_interrupt.py` `_prompting_command` (cli/click): def _prompting_command()
+- `tests/test_abort_interrupt.py` `test_interrupt_while_exiting_after_success` (cli/click): A Ctrl-C while a successful exit propagates keeps exit code 0.
+- `tests/test_abort_interrupt.py` `test_interrupt_while_reporting_error` (cli/click): A Ctrl-C while Click writes an error keeps the error's exit code.
+- `tests/test_arguments.py` `test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset` (cli/click): Test that overriding type_cast_value is supported
+- `tests/test_arguments.py` `test_argument_explicit_envvar_case_sensitivity` (cli/click): An argument matches its named envvar exactly, like an option does.
+- `tests/test_arguments.py` `test_argument_has_no_auto_envvar` (cli/click): An argument reads only the envvars it names, never a derived one.
+- `tests/test_arguments.py` `test_argument_help_deprecated_without_help_lists_all` (cli/click): A deprecation label counts as help and brings every argument into view.
+- `tests/test_arguments.py` `test_argument_help_empty_string_lists_all` (cli/click): An explicit empty help opens the section, the same way an empty option help
+- `tests/test_arguments.py` `test_argument_help_lists_undocumented_arguments` (cli/click): One documented argument makes the section list all of them.
+- `tests/test_arguments.py` `test_argument_help_optional_metavar` (cli/click): def test_argument_help_optional_metavar(runner)
+- `tests/test_arguments.py` `test_argument_help_options_only_no_arguments_section` (cli/click): def test_argument_help_options_only_no_arguments_section(runner)
+- `tests/test_arguments.py` `test_argument_help_undocumented_arguments_only_no_section` (cli/click): Arguments alone produce no section: at least one needs a help.
+- `tests/test_arguments.py` `test_argument_help` (cli/click): def test_argument_help(runner)
+- `tests/test_arguments.py` `test_argument_metavar_marks_optional` (cli/click): An argument is bracketed in the usage line only when it is optional.
+- `tests/test_arguments.py` `test_argument_metavar_renders_what_a_declaration_may_not` (cli/click): ``metavar`` carries a display the declaration is no longer allowed to.
+- `tests/test_arguments.py` `test_argument_name_can_collide_with_an_option` (cli/click): def test_argument_name_can_collide_with_an_option(runner)
+- `tests/test_arguments.py` `test_argument_name_case_transform_can_collide` (cli/click): def test_argument_name_case_transform_can_collide(runner)
+- `tests/test_arguments.py` `test_argument_name_keeps_its_normalization_form` (cli/click): A composed and a decomposed declaration are two distinct arguments.
+- `tests/test_arguments.py` `test_argument_names` (cli/click): def test_argument_names(runner, decl, expect)
+- `tests/test_arguments.py` `test_bad_defaults_for_nargs` (cli/click): Some defaults are not valid when nargs is set.
+- `tests/test_arguments.py` `test_bytes_args` (cli/click): def test_bytes_args(runner, monkeypatch)
+- `tests/test_arguments.py` `test_deprecated_usage_help_record_without_help` (cli/click): def test_deprecated_usage_help_record_without_help(runner)
+- `tests/test_arguments.py` `test_deprecated_usage_help_record` (cli/click): def test_deprecated_usage_help_record(runner, deprecated, expected_label)
+- `tests/test_arguments.py` `test_deprecated_usage` (cli/click): def test_deprecated_usage(runner)
+- `tests/test_arguments.py` `test_deprecated_warning` (cli/click): def test_deprecated_warning(runner, deprecated)
+- `tests/test_arguments.py` `test_duplicate_names_warning` (cli/click): def test_duplicate_names_warning(runner, args_one, args_two)
+- `tests/test_arguments.py` `test_eat_options` (cli/click): def test_eat_options(runner)
+- `tests/test_arguments.py` `test_empty_nargs` (cli/click): def test_empty_nargs(runner)
+- `tests/test_arguments.py` `test_file_args` (cli/click): def test_file_args(runner, tmp_path)
+- `tests/test_arguments.py` `test_file_atomics` (cli/click): def test_file_atomics(runner, tmp_path)
+- `tests/test_arguments.py` `test_good_defaults_for_nargs` (cli/click): Comprehensive check of default-value processing for arguments with
+- `tests/test_arguments.py` `test_implicit_non_required` (cli/click): def test_implicit_non_required(runner)
+- `tests/test_arguments.py` `test_missing_arg` (cli/click): def test_missing_arg(runner)
+- `tests/test_arguments.py` `test_multiple_param_decls_not_allowed` (cli/click): def test_multiple_param_decls_not_allowed(runner)
+- `tests/test_arguments.py` `test_nargs_envvar_only_if_values_empty` (cli/click): def test_nargs_envvar_only_if_values_empty(runner)
+- `tests/test_arguments.py` `test_nargs_envvar` (cli/click): def test_nargs_envvar(runner, nargs, value, expect)
+- `tests/test_arguments.py` `test_nargs_err` (cli/click): def test_nargs_err(runner)
+- `tests/test_arguments.py` `test_nargs_mismatch_with_tuple_type` (cli/click): def test_nargs_mismatch_with_tuple_type()
+- `tests/test_arguments.py` `test_nargs_specified_plus_star_ordering` (cli/click): def test_nargs_specified_plus_star_ordering(runner)
+- `tests/test_arguments.py` `test_nargs_star_ordering` (cli/click): def test_nargs_star_ordering(runner)
+- `tests/test_arguments.py` `test_nargs_star` (cli/click): def test_nargs_star(runner)
+- `tests/test_arguments.py` `test_nargs_tup_composite` (cli/click): def test_nargs_tup_composite(runner, opts)
+- `tests/test_arguments.py` `test_nargs_tup` (cli/click): def test_nargs_tup(runner)
+- `tests/test_arguments.py` `test_nested_subcommand_help` (cli/click): def test_nested_subcommand_help(runner)
+- `tests/test_arguments.py` `test_parameter_name_is_not_nfkc_normalized` (cli/click): ``str.isidentifier()`` is not the test for "can be a parameter name".
+- `tests/test_arguments.py` `test_path_allow_dash` (cli/click): def test_path_allow_dash(runner)
+- `tests/test_arguments.py` `test_stdout_default` (cli/click): def test_stdout_default(runner)
+- `tests/test_arguments.py` `test_subcommand_help` (cli/click): def test_subcommand_help(runner)
+- `tests/test_arguments.py` `test_when_argument_decorator_is_used_multiple_times_cls_is_preserved` (cli/click): def test_when_argument_decorator_is_used_multiple_times_cls_is_preserved()
+- `tests/test_basic.py` `test_basic_functionality` (cli/click): def test_basic_functionality(runner)
+- `tests/test_basic.py` `test_basic_group` (cli/click): def test_basic_group(runner)
+- `tests/test_basic.py` `test_boolean_conversion` (cli/click): def test_boolean_conversion(runner, value, expect)
+- `tests/test_basic.py` `test_boolean_flag` (cli/click): def test_boolean_flag(runner, default, args, expect)
+- `tests/test_basic.py` `test_boolean_switch` (cli/click): def test_boolean_switch(runner, args, default, expect)
+- `tests/test_basic.py` `test_choice_argument_custom_type` (cli/click): def test_choice_argument_custom_type(runner)
+- `tests/test_basic.py` `test_choice_argument_enum` (cli/click): def test_choice_argument_enum(runner)
+- `tests/test_basic.py` `test_choice_argument_none` (cli/click): def test_choice_argument_none(runner)
+- `tests/test_basic.py` `test_choice_argument_optional_metavar` (cli/click): Optional Choice arguments reuse the type's brackets instead of doubling.
+- `tests/test_basic.py` `test_choice_argument` (cli/click): def test_choice_argument(runner)
+- `tests/test_basic.py` `test_choice_option` (cli/click): def test_choice_option(runner)
+- `tests/test_basic.py` `test_custom_version_option_receives_context` (cli/click): def test_custom_version_option_receives_context(runner)
+- `tests/test_basic.py` `test_custom_version_option` (cli/click): def test_custom_version_option(runner, args)
+- `tests/test_basic.py` `test_datetime_argument_optional_metavar` (cli/click): ``DateTime`` arguments behave the same way as ``Choice``.
+- `tests/test_basic.py` `test_datetime_option_custom` (cli/click): def test_datetime_option_custom(runner)
+- `tests/test_basic.py` `test_datetime_option_default` (cli/click): def test_datetime_option_default(runner)
+- `tests/test_basic.py` `test_evaluation_order` (cli/click): def test_evaluation_order(runner)
+- `tests/test_basic.py` `test_file_lazy_mode` (cli/click): def test_file_lazy_mode(runner, tmp_path)
+- `tests/test_basic.py` `test_file_option` (cli/click): def test_file_option(runner, tmp_path)
+- `tests/test_basic.py` `test_flag_value_dual_options` (cli/click): Check how default is processed when options compete for the same variable name.
+- `tests/test_basic.py` `test_float_option` (cli/click): def test_float_option(runner, args, expect)
+- `tests/test_basic.py` `test_group_commands_dict` (cli/click): A Group can be built with a dict of commands.
+- `tests/test_basic.py` `test_group_from_list` (cli/click): A Group can be built with a list of commands.
+- `tests/test_basic.py` `test_hidden_command` (cli/click): def test_hidden_command(runner)
+- `tests/test_basic.py` `test_hidden_group` (cli/click): def test_hidden_group(runner)
+- `tests/test_basic.py` `test_hidden_option` (cli/click): def test_hidden_option(runner)
+- `tests/test_basic.py` `test_int_option` (cli/click): def test_int_option(runner, args, expect)
+- `tests/test_basic.py` `test_option_reusing_help_flag` (cli/click): An option reusing the ``--help`` flag replaces the automatic help
+- `tests/test_basic.py` `test_param_squatting_help_option_name` (cli/click): Claiming the reserved storage name of the automatic help option
+- `tests/test_basic.py` `test_path_option` (cli/click): def test_path_option(runner, tmp_path)
+- `tests/test_basic.py` `test_repr` (cli/click): def test_repr()
+- `tests/test_basic.py` `test_required_option` (cli/click): def test_required_option(runner)
+- `tests/test_basic.py` `test_return_values` (cli/click): def test_return_values()
+- `tests/test_basic.py` `test_string_option` (cli/click): def test_string_option(runner, args, expect)
+- `tests/test_basic.py` `test_summary_line` (cli/click): def test_summary_line(runner)
+- `tests/test_basic.py` `test_uuid_option` (cli/click): def test_uuid_option(runner, args, expect)
+- `tests/test_basic.py` `test_version_option_ambiguous_import_name_errors` (cli/click): When an import name maps to multiple installed distributions, the
+- `tests/test_basic.py` `test_version_option_resolves_import_name_to_distribution` (cli/click): When ``package_name`` (detected or passed) is an import name that
+- `tests/test_basic.py` `test_version_option_unknown_package_errors` (cli/click): When the name resolves to no distribution, keep the existing error.
+- `tests/test_chain.py` `test_args_and_chain` (cli/click): def test_args_and_chain(runner)
+- `tests/test_chain.py` `test_basic_chaining` (cli/click): def test_basic_chaining(runner)
+- `tests/test_chain.py` `test_chaining_help` (cli/click): def test_chaining_help(runner, args, expect)
+- `tests/test_chain.py` `test_chaining_with_arguments` (cli/click): def test_chaining_with_arguments(runner)
+- `tests/test_chain.py` `test_chaining_with_options` (cli/click): def test_chaining_with_options(runner)
+- `tests/test_chain.py` `test_group_arg_behavior` (cli/click): def test_group_arg_behavior(runner)
+- `tests/test_chain.py` `test_group_chaining` (cli/click): def test_group_chaining(runner)
+- `tests/test_chain.py` `test_no_command_result_callback` (cli/click): When a group has ``invoke_without_command=True``, the result
+- `tests/test_chain.py` `test_pipeline` (cli/click): def test_pipeline(runner, args, input, expect)
+- `tests/test_command_decorators.py` `test_custom_command_no_parens` (cli/click): def test_custom_command_no_parens(runner)
+- `tests/test_command_decorators.py` `test_generate_name` (cli/click): def test_generate_name(name)
+- `tests/test_command_decorators.py` `test_params_argument` (cli/click): def test_params_argument(runner)
+- `tests/test_commands.py` `test_abort_exceptions_with_disabled_standalone_mode` (cli/click): def test_abort_exceptions_with_disabled_standalone_mode(runner, exc)
+- `tests/test_commands.py` `test_auto_shorthelp` (cli/click): def test_auto_shorthelp(runner)
+- `tests/test_commands.py` `test_command_parse_args_collects_option_prefixes` (cli/click): def test_command_parse_args_collects_option_prefixes()
+- `tests/test_commands.py` `test_custom_parser` (cli/click): def test_custom_parser(runner)
+- `tests/test_commands.py` `test_default_maps` (cli/click): def test_default_maps(runner)
+- `tests/test_commands.py` `test_deprecated_empty_help_no_leading_space` (cli/click): A command with empty or missing help text must render the deprecation
+- `tests/test_commands.py` `test_deprecated_in_help_messages` (cli/click): def test_deprecated_in_help_messages(runner, doc, deprecated)
+- `tests/test_commands.py` `test_deprecated_in_invocation` (cli/click): def test_deprecated_in_invocation(runner, deprecated)
+- `tests/test_commands.py` `test_group_invoke_collects_used_option_prefixes` (cli/click): def test_group_invoke_collects_used_option_prefixes(runner)
+- `tests/test_commands.py` `test_group_parse_args_collects_base_option_prefixes` (cli/click): def test_group_parse_args_collects_base_option_prefixes()
+- `tests/test_commands.py` `test_group_with_args` (cli/click): def test_group_with_args(runner, args, exit_code, expect)
+- `tests/test_commands.py` `test_help_param_priority` (cli/click): Cover the edge-case in which the eagerness of help option was not
+- `tests/test_commands.py` `test_invoked_subcommand` (cli/click): def test_invoked_subcommand(runner)
+- `tests/test_commands.py` `test_object_propagation` (cli/click): def test_object_propagation(runner)
+- `tests/test_commands.py` `test_other_command_invoke_with_defaults` (cli/click): def test_other_command_invoke_with_defaults(runner, opt_params, expected)
+- `tests/test_commands.py` `test_other_command_invoke` (cli/click): def test_other_command_invoke(runner)
+- `tests/test_commands.py` `test_subcommand_metavar_marks_optional` (cli/click): The leading subcommand token is bracketed only when it is optional.
+- `tests/test_commands.py` `test_unprocessed_options` (cli/click): def test_unprocessed_options(runner)
+- `tests/test_context.py` `test_close_before_exit` (cli/click): def test_close_before_exit(runner)
+- `tests/test_context.py` `test_close_before_pop` (cli/click): def test_close_before_pop(runner)
+- `tests/test_context.py` `test_context_meta` (cli/click): def test_context_meta(runner)
+- `tests/test_context.py` `test_context_pushing` (cli/click): def test_context_pushing()
+- `tests/test_context.py` `test_ensure_context_objects` (cli/click): def test_ensure_context_objects(runner)
+- `tests/test_context.py` `test_exit_not_standalone` (cli/click): def test_exit_not_standalone()
+- `tests/test_context.py` `test_get_context_objects_missing` (cli/click): def test_get_context_objects_missing(runner)
+- `tests/test_context.py` `test_get_context_objects_no_ensuring` (cli/click): def test_get_context_objects_no_ensuring(runner)
+- `tests/test_context.py` `test_get_context_objects` (cli/click): def test_get_context_objects(runner)
+- `tests/test_context.py` `test_global_context_object` (cli/click): def test_global_context_object(runner)
+- `tests/test_context.py` `test_make_pass_decorator_args` (cli/click): Test to check that make_pass_decorator doesn't consume arguments based on
+- `tests/test_context.py` `test_make_pass_meta_decorator` (cli/click): def test_make_pass_meta_decorator(runner)
+- `tests/test_context.py` `test_multi_enter` (cli/click): def test_multi_enter(runner)
+- `tests/test_context.py` `test_multiple_eager_callbacks` (cli/click): Checks all callbacks are called on exit, even the nasty ones hidden within
+- `tests/test_context.py` `test_no_state_leaks` (cli/click): Demonstrate state leaks with a specific case of the generic test above.
+- `tests/test_context.py` `test_parameter_source` (cli/click): def test_parameter_source(runner, option_args, invoke_args, expect)
+- `tests/test_context.py` `test_pass_obj` (cli/click): def test_pass_obj(runner)
+- `tests/test_custom_classes.py` `test_context_invoke_type` (cli/click): A command invoked from a custom context should have a new
+- `tests/test_defaults.py` `test_basic_defaults` (cli/click): Smoke test: a single option's default is type-coerced.
+- `tests/test_defaults.py` `test_default_map_nargs` (cli/click): A string in ``default_map`` for an option with ``nargs > 1`` should be
+- `tests/test_defaults.py` `test_default_map_source` (cli/click): ``get_parameter_source()`` reports the correct origin for a parameter
+- `tests/test_defaults.py` `test_default_map_with_callable_flag_value` (cli/click): ``default_map`` entries should override the auto-aligned callable ``flag_value``,
+- `tests/test_defaults.py` `test_flag_default_map` (cli/click): test flag with default map
+- `tests/test_defaults.py` `test_flask_debug_env_not_stomped_by_default_flag` (cli/click): Eager callback must not overwrite env when the flag used its default.
+- `tests/test_defaults.py` `test_lookup_default_callable_in_default_map` (cli/click): A callable in ``default_map`` is invoked with ``call=True``
+- `tests/test_defaults.py` `test_lookup_default_override_respected` (cli/click): A subclass override of ``lookup_default()`` should be called by Click
+- `tests/test_defaults.py` `test_multiple_defaults` (cli/click): Smoke test: each element in a multiple-option default is type-coerced.
+- `tests/test_defaults.py` `test_nargs_plus_multiple` (cli/click): Smoke test: option with ``nargs=2`` + ``multiple=True`` and a
+- `tests/test_defaults.py` `test_parameter_source_during_eager_callback` (cli/click): ``get_parameter_source()`` is available during eager callbacks.
+- `tests/test_defaults.py` `test_parameter_source_during_paramtype_convert` (cli/click): ``get_parameter_source()`` is available during ``ParamType.convert``.
+- `tests/test_defaults.py` `test_parameter_source_on_parse_result_bypass` (cli/click): A losing option keeps its provisional source when ``ctx.params[name]``
+- `tests/test_defaults.py` `test_unset_in_default_map` (cli/click): An ``UNSET`` value in ``default_map`` should be treated as if
+- `tests/test_formatting.py` `test_basic_functionality` (cli/click): def test_basic_functionality(runner)
+- `tests/test_formatting.py` `test_formatting_custom_type_metavar` (cli/click): def test_formatting_custom_type_metavar(runner)
+- `tests/test_formatting.py` `test_formatting_empty_help_lines` (cli/click): def test_formatting_empty_help_lines(runner)
+- `tests/test_formatting.py` `test_formatting_usage_custom_help` (cli/click): def test_formatting_usage_custom_help(runner)
+- `tests/test_formatting.py` `test_formatting_usage_error_help_hint` (cli/click): The error hint should only show non-shadowed help option names,
+- `tests/test_formatting.py` `test_formatting_usage_error_metavar_bad_arg` (cli/click): def test_formatting_usage_error_metavar_bad_arg(runner)
+- `tests/test_formatting.py` `test_formatting_usage_error_metavar_missing_arg` (cli/click): :author: @r-m-n
+- `tests/test_formatting.py` `test_formatting_usage_error_nested` (cli/click): def test_formatting_usage_error_nested(runner)
+- `tests/test_formatting.py` `test_formatting_usage_error_no_help` (cli/click): def test_formatting_usage_error_no_help(runner)
+- `tests/test_formatting.py` `test_formatting_usage_error` (cli/click): def test_formatting_usage_error(runner)
+- `tests/test_formatting.py` `test_global_show_default` (cli/click): def test_global_show_default(runner)
+- `tests/test_formatting.py` `test_removing_multiline_marker` (cli/click): def test_removing_multiline_marker(runner)
+- `tests/test_formatting.py` `test_truncating_docstring_no_help` (cli/click): def test_truncating_docstring_no_help(runner)
+- `tests/test_formatting.py` `test_truncating_docstring` (cli/click): def test_truncating_docstring(runner)
+- `tests/test_formatting.py` `test_wrapping_long_command_name` (cli/click): def test_wrapping_long_command_name(runner)
+- `tests/test_formatting.py` `test_wrapping_long_options_strings` (cli/click): def test_wrapping_long_options_strings(runner)
+- `tests/test_info_dict.py` `test_command_to_info_dict_multiple_arguments` (cli/click): def test_command_to_info_dict_multiple_arguments()
+- `tests/test_normalization.py` `test_choice_normalization` (cli/click): def test_choice_normalization(runner)
+- `tests/test_normalization.py` `test_command_normalization` (cli/click): def test_command_normalization(runner)
+- `tests/test_normalization.py` `test_option_normalization` (cli/click): def test_option_normalization(runner)
+- `tests/test_options.py` `test_aliases_for_flags` (cli/click): def test_aliases_for_flags(runner)
+- `tests/test_options.py` `test_argument_custom_class` (cli/click): def test_argument_custom_class(runner)
+- `tests/test_options.py` `test_argument_sharing_param_name_warning` (cli/click): An argument sharing its storage name with an option makes both
+- `tests/test_options.py` `test_auto_envvar_flattens_name_case` (cli/click): Two names differing only by case share one auto envvar.
+- `tests/test_options.py` `test_auto_envvar_ignores_decl_case` (cli/click): The case written in the declaration never reaches the auto envvar.
+- `tests/test_options.py` `test_auto_envvar_prefix_is_upper_cased` (cli/click): A lower-case prefix reaches an upper-case variable, and only that one.
+- `tests/test_options.py` `test_auto_envvar_upper_can_change_length` (cli/click): Deriving the envvar is not the inverse of deriving the name.
+- `tests/test_options.py` `test_auto_envvar_uses_the_transformed_name` (cli/click): The auto envvar is built from the name, which the transform lower-cased.
+- `tests/test_options.py` `test_bad_defaults_for_multiple` (cli/click): def test_bad_defaults_for_multiple(runner, multiple, nargs, default, exception, message)
+- `tests/test_options.py` `test_bool_flag_group_competition_with_default_map` (cli/click): def test_bool_flag_group_competition_with_default_map(runner, default_map, args, expected)
+- `tests/test_options.py` `test_bool_flag_group_competition_with_envvar` (cli/click): def test_bool_flag_group_competition_with_envvar(runner, monkeypatch, envvar_value, args, expected)
+- `tests/test_options.py` `test_bool_flag_group_competition` (cli/click): Competing boolean flags sharing a single parameter name.
+- `tests/test_options.py` `test_bool_flag_group_parameter_source` (cli/click): ``get_parameter_source()`` stays correct for feature-switch groups.
+- `tests/test_options.py` `test_bool_flag_pair_default` (cli/click): Boolean flag pairs pass ``default`` through literally.
+- `tests/test_options.py` `test_bool_flag_with_type` (cli/click): def test_bool_flag_with_type(runner)
+- `tests/test_options.py` `test_boolean_envvar_bad_values` (cli/click): def test_boolean_envvar_bad_values(runner, value)
+- `tests/test_options.py` `test_boolean_flag_envvar` (cli/click): def test_boolean_flag_envvar(runner, envvar_name, envvar_value, expected)
+- `tests/test_options.py` `test_callable_flag_value_default_map` (cli/click): A ``default_map`` entry should override the auto-aligned callable ``flag_value``.
+- `tests/test_options.py` `test_callable_flag_value_get_default_override` (cli/click): The ``default=True`` to ``flag_value`` alignment is resolved lazily in
+- `tests/test_options.py` `test_callable_flag_value_not_instantiated` (cli/click): A callable ``flag_value`` like a class, with ``default=True`` should not be
+- `tests/test_options.py` `test_callable_flag_value_show_default` (cli/click): Help text with ``show_default=True`` should display the class name, not
+- `tests/test_options.py` `test_callback_validates_prompt` (cli/click): def test_callback_validates_prompt(runner, monkeypatch)
+- `tests/test_options.py` `test_case_insensitive_choice_returned_exactly` (cli/click): def test_case_insensitive_choice_returned_exactly(runner)
+- `tests/test_options.py` `test_case_insensitive_choice` (cli/click): def test_case_insensitive_choice(runner)
+- `tests/test_options.py` `test_choice_default_rendering` (cli/click): def test_choice_default_rendering(runner, choices, default, default_string)
+- `tests/test_options.py` `test_choice_usage_rendering` (cli/click): BY default ``--help`` prints choice's values in the usage message.
+- `tests/test_options.py` `test_counting` (cli/click): def test_counting(runner)
+- `tests/test_options.py` `test_custom_type_container_flag_value` (cli/click): Check that container types are correctly handled as a type, a flag value
+- `tests/test_options.py` `test_custom_type_flag_value_dual_options` (cli/click): Test how flag values are processed with dual options competing for the same
+- `tests/test_options.py` `test_custom_type_flag_value_standalone_option` (cli/click): Test how the type and flag_value influence the returned value.
+- `tests/test_options.py` `test_custom_validation` (cli/click): def test_custom_validation(runner)
+- `tests/test_options.py` `test_default_dual_option_callback` (cli/click): Check how default is processed by the callback when options compete for the same
+- `tests/test_options.py` `test_deprecated_usage` (cli/click): def test_deprecated_usage(runner, deprecated)
+- `tests/test_options.py` `test_deprecated_warning` (cli/click): def test_deprecated_warning(runner, deprecated)
+- `tests/test_options.py` `test_dual_options_custom_type_sentinel_flag_value` (cli/click): Check that an object-based sentinel, used as a flag value, is returned as-is
+- `tests/test_options.py` `test_duplicate_names_warning` (cli/click): def test_duplicate_names_warning(runner, opts_one, opts_two)
+- `tests/test_options.py` `test_dynamic_default_help_text` (cli/click): def test_dynamic_default_help_text(runner)
+- `tests/test_options.py` `test_dynamic_default_help_unset` (cli/click): def test_dynamic_default_help_unset(runner)
+- `tests/test_options.py` `test_empty_envvar` (cli/click): def test_empty_envvar(runner, env_key)
+- `tests/test_options.py` `test_envvar_container_type` (cli/click): Env vars are plain strings, so a container type splits them character-wise.
+- `tests/test_options.py` `test_envvar_string_flag_value` (cli/click): Ensure that flag_value is recognized by the envvar.
+- `tests/test_options.py` `test_explicit_envvar_case_sensitivity` (cli/click): An explicitly named envvar keeps the case it was registered with.
+- `tests/test_options.py` `test_explicit_envvar_list_keeps_each_spelling` (cli/click): Every name of an envvar list is matched with its own case.
+- `tests/test_options.py` `test_flag_group_competition_duplicate_option_name` (cli/click): The same option name declared twice on the same command is a user
+- `tests/test_options.py` `test_flag_group_competition_envvar_prefix_and_unset_default_map` (cli/click): def test_flag_group_competition_envvar_prefix_and_unset_default_map(runner, monkeypatch, env, default_map, args, expected)
+- `tests/test_options.py` `test_flag_group_competition_four_flags` (cli/click): Arbitration rules applies to groups of any size.
+- `tests/test_options.py` `test_flag_group_competition_non_boolean` (cli/click): Same arbitration rules as :func:`test_bool_flag_group_competition`,
+- `tests/test_options.py` `test_flag_group_competition_repeated_cmdline` (cli/click): Duplicate flags passed in different order to the CLI.
+- `tests/test_options.py` `test_flag_group_unset_vs_none_vs_explicit` (cli/click): ``UNSET`` as an explicit ``default`` must be indistinguishable from
+- `tests/test_options.py` `test_flag_value_and_default` (cli/click): def test_flag_value_and_default(runner, opt_params, args, expected)
+- `tests/test_options.py` `test_flag_value_not_stringified_for_custom_types` (cli/click): Non-basic flag_value types are passed through unchanged without
+- `tests/test_options.py` `test_flag_value_on_option_with_zero_or_one_args` (cli/click): An option with flag_value and is_flag=False can be
+- `tests/test_options.py` `test_good_defaults_for_multiple` (cli/click): Comprehensive check of default-value processing for options with
+- `tests/test_options.py` `test_help_option_custom_names_and_class` (cli/click): def test_help_option_custom_names_and_class(runner, custom_class, name_specs, expected)
+- `tests/test_options.py` `test_invalid_flag_definition` (cli/click): def test_invalid_flag_definition(runner, args, opts)
+- `tests/test_options.py` `test_invalid_nargs` (cli/click): def test_invalid_nargs(runner)
+- `tests/test_options.py` `test_legacy_options` (cli/click): def test_legacy_options(runner)
+- `tests/test_options.py` `test_missing_choice` (cli/click): def test_missing_choice(runner)
+- `tests/test_options.py` `test_multiple_default_help` (cli/click): def test_multiple_default_help(runner)
+- `tests/test_options.py` `test_multiple_envvar` (cli/click): def test_multiple_envvar(runner)
+- `tests/test_options.py` `test_multiple_required` (cli/click): def test_multiple_required(runner)
+- `tests/test_options.py` `test_nargs_envvar` (cli/click): def test_nargs_envvar(runner)
+- `tests/test_options.py` `test_nargs_tup_composite_mult` (cli/click): def test_nargs_tup_composite_mult(runner)
+- `tests/test_options.py` `test_non_flag_with_non_negatable_default` (cli/click): def test_non_flag_with_non_negatable_default(runner)
+- `tests/test_options.py` `test_option_custom_class_can_override_type_cast_value_and_never_sees_unset` (cli/click): Test that overriding type_cast_value is supported
+- `tests/test_options.py` `test_option_custom_class_reusable` (cli/click): Ensure we can reuse a custom class option. See Issue #926
+- `tests/test_options.py` `test_option_custom_class` (cli/click): def test_option_custom_class(runner)
+- `tests/test_options.py` `test_option_explicit_name_carries_a_refused_declaration` (cli/click): An explicit name reaches a declaration the transform cannot name.
+- `tests/test_options.py` `test_option_help_preserve_paragraphs` (cli/click): def test_option_help_preserve_paragraphs(runner)
+- `tests/test_options.py` `test_option_name_case_transform_can_collide` (cli/click): Two declarations that differ can transform to one name, with no warning.
+- `tests/test_options.py` `test_option_name_case_variants_share_one_parameter` (cli/click): Case variants of one option collapse onto a single parameter.
+- `tests/test_options.py` `test_option_name_keeps_its_normalization_form` (cli/click): A composed and a decomposed declaration are two distinct parameters.
+- `tests/test_options.py` `test_option_name_may_be_a_python_keyword` (cli/click): ``str.isidentifier()`` accepts a keyword, so the check lets one through.
+- `tests/test_options.py` `test_option_names` (cli/click): def test_option_names(runner, option_args, expected)
+- `tests/test_options.py` `test_option_with_optional_value` (cli/click): def test_option_with_optional_value(runner, args, expect)
+- `tests/test_options.py` `test_options_sharing_name_no_warning` (cli/click): Options deliberately sharing a storage name (feature switches) are
+- `tests/test_options.py` `test_parse_multiple_default_composite_type` (cli/click): def test_parse_multiple_default_composite_type(runner)
+- `tests/test_options.py` `test_prefixes` (cli/click): def test_prefixes(runner)
+- `tests/test_options.py` `test_show_default_container_defaults` (cli/click): Container defaults are rendered through ``str()`` in the help output.
+- `tests/test_options.py` `test_show_default_default_map` (cli/click): def test_show_default_default_map(runner)
+- `tests/test_options.py` `test_show_envvar_auto_prefix_dash_in_command` (cli/click): def test_show_envvar_auto_prefix_dash_in_command(runner)
+- `tests/test_options.py` `test_show_envvar_auto_prefix` (cli/click): def test_show_envvar_auto_prefix(runner)
+- `tests/test_options.py` `test_show_envvar` (cli/click): def test_show_envvar(runner)
+- `tests/test_options.py` `test_string_show_default_shows_custom_string_in_prompt` (cli/click): def test_string_show_default_shows_custom_string_in_prompt(runner)
+- `tests/test_options.py` `test_toupper_envvar_prefix` (cli/click): def test_toupper_envvar_prefix(runner)
+- `tests/test_options.py` `test_unknown_options` (cli/click): def test_unknown_options(runner, unknown_flag)
+- `tests/test_options.py` `test_winstyle_options` (cli/click): def test_winstyle_options(runner)
+- `tests/test_shell_completion.py` `test_files_closed` (cli/click): def test_files_closed(tmp_path)
+- `tests/test_stream_lifecycle.py` `test_exception_does_not_corrupt_next_invoke` (cli/click): A failed invoke must not break subsequent invocations.
+- `tests/test_stream_lifecycle.py` `test_getvalue_after_isolation_exit` (cli/click): After the isolation context exits, stream values are readable.
+- `tests/test_stream_lifecycle.py` `test_invoke_with_logger_and_prompt` (cli/click): Logging + prompt (the exact #824 reproducer).
+- `tests/test_stream_lifecycle.py` `test_invoke_with_logger_warning` (cli/click): Basic ``logging.warning()`` inside a command must not crash.
+- `tests/test_stream_lifecycle.py` `test_invoke_with_stream_handler_on_stderr` (cli/click): A ``StreamHandler`` explicitly attached to stderr must survive ``invoke()``.
+- `tests/test_stream_lifecycle.py` `test_invoke_with_thread_pool_and_exit` (cli/click): ``ThreadPoolExecutor`` + ``SystemExit`` (the exact #2993 reproducer).
+- `tests/test_stream_lifecycle.py` `test_invoke_with_thread_pool` (cli/click): Basic ``ThreadPoolExecutor`` usage inside a command.
+- `tests/test_stream_lifecycle.py` `test_invoke_with_threads_writing_to_streams` (cli/click): Threads writing to ``click.echo()`` during invocation.
+- `tests/test_stream_lifecycle.py` `test_logging_with_cli_log_level` (cli/click): Simulate what ``--log-cli-level`` does: add a handler to root
+- `tests/test_stream_lifecycle.py` `test_mixed_output_order_preserved` (cli/click): stdout/stderr interleaving is captured in order.
+- `tests/test_stream_lifecycle.py` `test_output_isolation_across_invokes` (cli/click): Each ``invoke()`` must capture only its own output.
+- `tests/test_stream_lifecycle.py` `test_sequential_invokes_with_logging` (cli/click): Multiple sequential ``invoke()`` calls with logging (#3110 reproducer).
+- `tests/test_stream_lifecycle.py` `test_sequential_threaded_invokes` (cli/click): Multiple sequential invocations with threads don't leak state.
+- `tests/test_stream_lifecycle.py` `test_stderr_isolation_across_invokes` (cli/click): Each ``invoke()`` must capture only its own stderr.
+- `tests/test_stream_lifecycle.py` `test_stress_gc_between_invocations` (cli/click): Force GC after each invocation to provoke finalizer races.
+- `tests/test_stream_lifecycle.py` `test_stress_logging_sequential_invocations` (cli/click): #3110/#824 reproducer: sequential invocations with logging.
+- `tests/test_stream_lifecycle.py` `test_stress_thread_pool_with_exit` (cli/click): Exact #2993 reproducer: ``ThreadPoolExecutor`` + ``SystemExit``.
+- `tests/test_stream_lifecycle.py` `test_sys_streams_restored_after_exception` (cli/click): sys streams are restored even when the command raises.
+- `tests/test_stream_lifecycle.py` `test_sys_streams_restored_after_invoke` (cli/click): ``sys.stdout``/``stderr``/``stdin`` are restored after ``invoke()``.
+- `tests/test_termui.py` `test_choices_list_in_prompt` (cli/click): def test_choices_list_in_prompt(runner, monkeypatch)
+- `tests/test_termui.py` `test_confirmation_prompt` (cli/click): def test_confirmation_prompt(runner, prompt, input, default, expect)
+- `tests/test_termui.py` `test_echo_via_pager_tty_pager_missing` (cli/click): ``echo_via_pager`` through the tty fallback keeps ``CliRunner`` working.
+- `tests/test_termui.py` `test_false_show_default_cause_no_default_display_in_prompt` (cli/click): def test_false_show_default_cause_no_default_display_in_prompt(runner)
+- `tests/test_termui.py` `test_file_prompt_default_format` (cli/click): def test_file_prompt_default_format(runner, file_kwargs)
+- `tests/test_termui.py` `test_flag_value_prompt` (cli/click): Check how flag value are prompted and handled by all combinations of
+- `tests/test_termui.py` `test_hide_input_confirmation_prompt_mismatch_unaffected` (cli/click): The ``hide_input`` mask logic only applies to ``value_proc``
+- `tests/test_termui.py` `test_hide_input_error_message` (cli/click): https://github.com/pallets/click/issues/2809
+- `tests/test_termui.py` `test_hide_input_value_never_leaks_when_err_true` (cli/click): ``click.prompt(..., err=True)`` routes its error message to
+- `tests/test_termui.py` `test_progressbar_hidden_manual` (cli/click): def test_progressbar_hidden_manual(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_is_iterator` (cli/click): def test_progressbar_is_iterator(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_item_show_func` (cli/click): item_show_func should show the current item being yielded.
+- `tests/test_termui.py` `test_progressbar_length_hint` (cli/click): def test_progressbar_length_hint(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_no_tty` (cli/click): def test_progressbar_no_tty(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_strip_regression` (cli/click): def test_progressbar_strip_regression(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_update_with_item_show_func` (cli/click): def test_progressbar_update_with_item_show_func(runner, monkeypatch)
+- `tests/test_termui.py` `test_progressbar_update` (cli/click): def test_progressbar_update(runner, monkeypatch)
+- `tests/test_termui.py` `test_prompt_and_confirm_ansi_respects_color` (cli/click): ``confirm`` and ``prompt`` strip ANSI color and style codes from the
+- `tests/test_termui.py` `test_prompt_required_false` (cli/click): def test_prompt_required_false(runner, args, expect)
+- `tests/test_termui.py` `test_prompt_required_with_required` (cli/click): def test_prompt_required_with_required(runner, prompt_required, required, args, expect)
+- `tests/test_termui.py` `test_string_show_default_in_prompt` (cli/click): When show_default is a string, the prompt should display that
+- `tests/test_testing.py` `test_args` (cli/click): def test_args(args, expected_output)
+- `tests/test_testing.py` `test_capture_fd_faulthandler` (cli/click): faulthandler.enable() works with capture='fd' (issue #2865).
+- `tests/test_testing.py` `test_capture_fd_logging_handler` (cli/click): capture='fd' captures logging output from a handler holding a stale
+- `tests/test_testing.py` `test_capture_fd_nesting` (cli/click): Nested CliRunner.invoke() with fd capture works correctly.
+- `tests/test_testing.py` `test_capture_fd_os_write` (cli/click): capture='fd' captures writes to fd 1/2 that bypass sys.stdout.
+- `tests/test_testing.py` `test_capture_fd_stale_reference` (cli/click): capture='fd' captures writes from stale stdout references (issue #2874).
+- `tests/test_testing.py` `test_capture_fd_stderr_separation` (cli/click): capture='fd' properly separates fd-level stdout and stderr.
+- `tests/test_testing.py` `test_capture_pytest_matrix` (cli/click): Matrix of ``CliRunner`` capture modes and Pytest capture fixtures.
+- `tests/test_testing.py` `test_capture_sys_fileno_raises` (cli/click): capture='sys' leaves fileno() raising UnsupportedOperation, so user
+- `tests/test_testing.py` `test_catch_exceptions_cli_runner` (cli/click): Test that invoke `catch_exceptions` takes the value from CliRunner if not set
+- `tests/test_testing.py` `test_catch_exceptions` (cli/click): def test_catch_exceptions()
+- `tests/test_testing.py` `test_command_standalone_mode_returns_value` (cli/click): def test_command_standalone_mode_returns_value()
+- `tests/test_testing.py` `test_echo_stdin_prompts` (cli/click): def test_echo_stdin_prompts()
+- `tests/test_testing.py` `test_echo_stdin_stream` (cli/click): def test_echo_stdin_stream()
+- `tests/test_testing.py` `test_env` (cli/click): def test_env()
+- `tests/test_testing.py` `test_exit_code_and_output_from_sys_exit` (cli/click): def test_exit_code_and_output_from_sys_exit()
+- `tests/test_testing.py` `test_file_stdin_attrs` (cli/click): def test_file_stdin_attrs(runner)
+- `tests/test_testing.py` `test_getchar` (cli/click): def test_getchar()
+- `tests/test_testing.py` `test_isolation_flushes_unflushed_stderr` (cli/click): An un-flushed write to stderr, as with `print(..., file=sys.stderr)`, will end up
+- `tests/test_testing.py` `test_pdb_explicit_streams_honored` (cli/click): Explicit ``stdin``/``stdout`` arguments to ``pdb.Pdb()`` are not
+- `tests/test_testing.py` `test_pdb_init_restored_after_invoke` (cli/click): ``pdb.Pdb.__init__`` is restored to its original after invoke.
+- `tests/test_testing.py` `test_pdb_uses_real_streams` (cli/click): ``pdb.Pdb()`` inside ``CliRunner`` defaults to real terminal streams
+- `tests/test_testing.py` `test_prompts` (cli/click): def test_prompts()
+- `tests/test_testing.py` `test_runner_with_stream` (cli/click): def test_runner_with_stream()
+- `tests/test_testing.py` `test_runner` (cli/click): def test_runner()
+- `tests/test_testing.py` `test_setting_prog_name_in_extra` (cli/click): def test_setting_prog_name_in_extra()
+- `tests/test_testing.py` `test_stderr` (cli/click): def test_stderr()
+- `tests/test_testing.py` `test_tempdir_replacement_pattern` (cli/click): The replacement for ``isolated_filesystem()``: a temp dir and absolute paths.
+- `tests/test_testing.py` `test_with_color_but_pause_not_blocking` (cli/click): def test_with_color_but_pause_not_blocking()
+- `tests/test_testing.py` `test_with_color_errors` (cli/click): def test_with_color_errors()
+- `tests/test_testing.py` `test_with_color` (cli/click): def test_with_color()
+- `tests/test_testing.py` `test_with_echo_via_pager` (cli/click): def test_with_echo_via_pager()
+- `tests/test_utils/test_confirm.py` `test_prompts` (cli/click): def test_prompts(runner)
+- `tests/test_utils/test_echo.py` `test_echo` (cli/click): def test_echo(runner)
+- `tests/test_utils/test_open_file.py` `test_open_file_atomic_permissions_existing_file` (cli/click): def test_open_file_atomic_permissions_existing_file(runner, tmp_path, permissions)
+- `tests/test_utils/test_open_file.py` `test_open_file_atomic_permissions_new_file` (cli/click): def test_open_file_atomic_permissions_new_file(runner, tmp_path)
+- `tests/test_utils/test_open_file.py` `test_open_file_ignore_errors_stdin` (cli/click): def test_open_file_ignore_errors_stdin(runner)
+- `tests/test_utils/test_open_file.py` `test_open_file_pathlib_dash` (cli/click): def test_open_file_pathlib_dash(runner)
+- `tests/test_utils/test_open_file.py` `test_open_file` (cli/click): def test_open_file(runner, tmp_path)
+
+Calls not resolved statically on its threads, by the file they are written in:
+
+- `src/click/_compat.py`: 13 dynamic, 1 unresolved
+- `src/click/_winconsole.py`: 5 dynamic, 0 unresolved
+- `src/click/core.py`: 13 dynamic, 3 unresolved
+- `src/click/decorators.py`: 4 dynamic, 0 unresolved
+- `src/click/shell_completion.py`: 10 dynamic, 0 unresolved
+- `src/click/testing.py`: 20 dynamic, 2 unresolved
+- `src/click/utils.py`: 5 dynamic, 0 unresolved
+- `tests/test_abort_interrupt.py`: 5 dynamic, 1 unresolved
+- `tests/test_arguments.py`: 76 dynamic, 0 unresolved
+- `tests/test_basic.py`: 83 dynamic, 0 unresolved
+- `tests/test_chain.py`: 19 dynamic, 0 unresolved
+- `tests/test_command_decorators.py`: 2 dynamic, 0 unresolved
+- `tests/test_commands.py`: 30 dynamic, 2 unresolved
+- `tests/test_context.py`: 30 dynamic, 3 unresolved
+- `tests/test_custom_classes.py`: 1 dynamic, 0 unresolved
+- `tests/test_defaults.py`: 35 dynamic, 2 unresolved
+- `tests/test_formatting.py`: 32 dynamic, 1 unresolved
+- `tests/test_normalization.py`: 6 dynamic, 0 unresolved
+- `tests/test_options.py`: 128 dynamic, 4 unresolved
+- `tests/test_shell_completion.py`: 1 dynamic, 0 unresolved
+- `tests/test_stream_lifecycle.py`: 22 dynamic, 2 unresolved
+- `tests/test_termui.py`: 40 dynamic, 1 unresolved
+- `tests/test_testing.py`: 14 dynamic, 2 unresolved
+- `tests/test_utils/test_confirm.py`: 6 dynamic, 0 unresolved
+- `tests/test_utils/test_echo.py`: 3 dynamic, 1 unresolved
+- `tests/test_utils/test_open_file.py`: 11 dynamic, 0 unresolved
+<!-- vibegraph:end -->

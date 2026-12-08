@@ -78,6 +78,8 @@ import { ledgerPage } from "../../src/shared/coverage_ledger.ts";
 import { formatCoverage } from "../../src/server/coverage.ts";
 import { rememberRoot, takeRootFlag } from "./root_arg.mjs";
 import { cmdPull } from "./pull.mjs";
+import { runContextFile } from "./context_file.mjs";
+import { runReadme, addMarkers } from "./readme.mjs";
 
 const USAGE = `${COMMAND} — what VibeGraph derives from a codebase and what its operators stated, on disk for a plain Claude.
 
@@ -141,7 +143,16 @@ usage:
                                                line for .vibegraph/knowledge/. --print shows the block only.
                                                The block names \`${COMMAND}\` when it is on PATH, else this
                                                machine's paths; --no-claude-md leaves CLAUDE.md as it is.
-      --hooks              also install four Claude Code hooks in .claude/settings.local.json (per user,
+      --readme             also add the empty vibegraph markers to the root CLAUDE.md (else AGENTS.md;
+                           AGENTS.md is created when neither exists), for \`readme sync\`
+  ${COMMAND} readme sync [<root>] [--check] [--force] [--cap=<bytes>|none]
+                                               write what is derived from the code and the stated rules
+                                               between those markers, and one file of the same name in each
+                                               folder an architecture group governs. Zero tokens; a second
+                                               run changes nothing. --check writes nothing, exits 1 when
+                                               stale and prints what changed; a block edited by hand is
+                                               refused (exit 2) unless --force. Exit 3: no markers.
+      --hooks            also install four Claude Code hooks in .claude/settings.local.json (per user,
                            never committed): each session starts with an orientation (re-sent after a
                            compaction); each prompt gets its threads' contracts, rules and skills;
                            each edit and the end of each turn re-check every stated rule, and a NEW
@@ -424,7 +435,7 @@ function cmdInit(args) {
       options: {
         print: { type: "boolean" }, hooks: { type: "boolean" }, windows: { type: "boolean" }, "remove-hooks": { type: "boolean" }, "no-claude-md": { type: "boolean" },
         skill: { type: "boolean" }, skills: { type: "string" }, "remove-skill": { type: "boolean" }, user: { type: "boolean" },
-        mod: { type: "boolean" }, "remove-mod": { type: "boolean" },
+        mod: { type: "boolean" }, "remove-mod": { type: "boolean" }, readme: { type: "boolean" },
       },
     });
   } catch (e) {
@@ -471,6 +482,8 @@ function cmdInit(args) {
   const initCli = onPath(COMMAND) ? null : { invocation: cliInvocation(process.argv, process.execPath, process.execArgv, packageVersion(loc)), version: packageVersion(loc) };
   const r = applyInit({ root: absRoot, print: parsed.values.print === true, cli: initCli, claudeMd: parsed.values["no-claude-md"] !== true });
   if (r.claudeMd === "printed") { process.stdout.write(pointerFor(initCli) + "\n"); return 0; }
+  // vg-readme: the marker pair `readme sync` writes between
+  if (parsed.values.readme) { const m = addMarkers(absRoot); process.stdout.write(`${m.path}: vibegraph markers ${m.state} (${COMMAND} readme sync writes between them)\n`); }
   process.stdout.write(`${r.paths.claudeMd}: ${r.claudeMd} (the block between ${"<!-- vibegraph-knowledge:begin/end -->"} is replaced on re-run)\n`);
   process.stdout.write(`${r.paths.gitignore}: ${r.gitignore} (.vibegraph/knowledge/ is generated; never commit it)\n`);
   const sharing = sharingAdvice(decisionSharing(absRoot));
@@ -882,6 +895,8 @@ function dispatch(command, rest) {
   if (command === "coverage") return cmdCoverage(rest);
   if (command === "hook") return cmdHook(rest);
   if (command === "pull") return cmdPull(rest); // the bench tools arm (pull.mjs)
+  if (command === "readme") { const r = runReadme(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; } // vg-readme
+  if (command === "context-file") { const r = runContextFile(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; } // h029
   if (command === "doctor") return cmdDoctor(rest);
   if (command === "config") { const r = runConfig(rest); (r.exitCode === 2 ? process.stderr : process.stdout).write(r.text); return r.exitCode; }
   if (command === "lessons") return cmdLessons(rest);

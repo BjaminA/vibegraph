@@ -3,6 +3,24 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## Unreleased
+
+- **`readme sync`: the derived part of a context file, kept current by a
+  script.** `init --readme` adds an empty marker pair to the root `CLAUDE.md`
+  (else `AGENTS.md`). `readme sync` writes between the markers, with no model:
+  the stated rules with the places their words name, the architecture groups,
+  boundaries and single writers. It also writes one nested file per group
+  folder with its entry points. `--check` exits 1 when stale. A hand edit
+  inside a block is refused without `--force`. Each file is capped at 32,768
+  bytes (Codex reads no further; `--cap=none` lifts it for an agent that reads
+  a file whole), and what does not fit is named. Nothing changes for a project that
+  does not run it. On one task, with Claude Code and `--cap=none`, files it
+  wrote from the stated rules and the code were clean in 13 of 14 runs against
+  5 of 16 for the maintainers' own file, in a batch added after the first
+  (2 of 16) left the pre-registered comparison uninformative; files written
+  from the code alone, without rules, were no better than no file
+  (`bench/hypotheses/h030-generated-context-file.md`).
+
 ## 0.60.1 (2026-12-08): affected says how to run each test
 
 - **`affected` says how to run each test it lists.** Each test in `--json`

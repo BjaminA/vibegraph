@@ -106,6 +106,14 @@ def arm_files(task: dict, arm: dict) -> dict:
     if "claudemd" in arm.get("rules", []):
         # claudemd_file: a variant of the task's context file (h028's pointer arm); default the task's own
         files["CLAUDE.md"] = (task["dir"] / arm.get("claudemd_file", "claudemd.md")).read_text(encoding="utf-8")
+    if arm.get("context_tree"):
+        # a tree of context files, each at its own path (h030: what `readme sync` wrote, root and nested)
+        src = task["dir"] / arm["context_tree"]
+        if not src.is_dir():
+            raise SystemExit(f"{task.get('id')}: context_tree {src} is not a folder")
+        for p in sorted(src.rglob("*")):
+            if p.is_file():
+                files[str(p.relative_to(src))] = p.read_text(encoding="utf-8")
     if "vibegraph" in arm.get("rules", []):
         files[".vibegraph/constraints.json"] = (task["dir"] / "constraints.json").read_text(encoding="utf-8")
         # what VibeGraph leaves out of a tree too large for its hooks: said with every result

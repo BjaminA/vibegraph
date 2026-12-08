@@ -1,0 +1,181 @@
+\section{System Description}
+\label{sec:system}
+
+VibeGraph maintains three separate layers.
+
+\paragraph{Derived layer (what the code is).} Six language frontends (Python,
+TypeScript, bash, C++, Rust and SQL) parse source code into an intermediate
+representation (IR) of structural paths. From the IR, scripts trace each entry
+point forward across files as a \emph{thread}, and write a per-thread
+\emph{contract} recording data in and out, external effects, and the point at
+which static knowledge ends. They also construct an architecture map of
+processes, tools and the protocols between them (Figure~\ref{fig:map}). All of
+this is deterministic and consumes no model tokens.
+
+\paragraph{Stated layer (what the code must do).} Rules are written in English,
+each optionally accompanied by a \emph{check}: a verb over IR facts. Examples are
+\code{callers-only} (only the named files or functions may call a target),
+\code{import-only} (only the named files may import a module) and
+\code{calls-through} (every caller of a target also calls a guard). Seven
+further verbs cover layering, ordering, loops, failure handling and similar
+properties.
+
+\paragraph{Planned layer (what the code will become).} A plan holds an
+objective, planned processes, data boundaries and threads, each compared with
+the code as it is built. This layer played no part in the experiments reported
+here.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{arch-map-fleet.png}
+\caption{VibeGraph's architecture map (Overview lens) of
+\code{examples/fleet-telemetry}, a constructed example comprising a Python Flask
+API, a TypeScript Express gateway, bash operations scripts and a C++
+command-line tool (32 source files). Solid boxes and edges are derived from the
+IR without any model call. Boxes on the left and centre are the code's entry
+points, clustered by framework family; boxes on the right are the tools through
+which the code leaves the project. Each edge carries the protocol read from a
+fact (HTTP, SQL, SSH) and, where known, the direction of access, with a count of
+call sites. Dashed regions are deployment and trust groups; these, and the box
+names, were \emph{proposed} by a single Claude Code call. Each proposed group
+must cite material shown to the model; uncited groups are marked INFERRED, and
+the gate refused 13 items. A proposal is not used until a person ratifies it,
+and this one has not been ratified.}
+\label{fig:map}
+\end{figure}
+
+Every check returns one of three verdicts: \code{pass}; \code{violated}, naming
+the offending file and call; or \code{unverifiable}. An \code{unverifiable}
+verdict is never counted as a pass, and a pass also reports what it could not
+follow. Four Claude Code hooks connect the layers to a session
+(Table~\ref{tab:hooks}); the same rules can instead be written into a context
+file, which is the comparison at the centre of Section~\ref{sec:channel}.
+Figure~\ref{fig:vocab} illustrates the terminology used in the remainder of the
+paper on a single thread of the example in Figure~\ref{fig:map}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Claude Code hooks through which VibeGraph acts on a session.}
+\label{tab:hooks}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+Hook & Kind & Function\\
+\midrule
+Session start & Delivery & Supplies an orientation and the stated rules\\
+Prompt & Delivery & Routes the prompt to the threads it names and adds their
+contracts and rules\\
+Post-edit & Gate & Re-checks every rule after each edit; a new violation of a
+gating verb stops the edit, reporting the rule and its reason\\
+Stop & Gate & Checks once more before the turn may end\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{vocabulary.pdf}
+\caption{Terminology, illustrated on the thread of the Python API's
+\code{POST /ingest} route in \code{examples/fleet-telemetry}. \emph{Derived:}
+the route is the thread's \emph{entry point} (its seed), and the thread follows
+its \emph{steps} across files. A \emph{funnel} is a project module that wraps a
+tool, through which the rest of the code reaches that tool. A \emph{data
+boundary} is a call that leaves the project; it carries its effect (a
+\code{db} write, \code{http}) and the tool through which it leaves. A call
+resolved only at run time is \emph{dynamic}; VibeGraph reports it as such and
+does not guess. Each call is an \emph{IR node}, addressed by its structural path
+instead of a line number. The \emph{contract} is the thread written out for a
+reader (one abridged line shown). \emph{Stated:} rule c1 in English, its
+\emph{check} (a verb over IR facts) and its \emph{verdict}. The \emph{anchor} is
+the location in the code that the rule governs, of the kind named by the single
+added line in experiment h028 (Section~\ref{sec:pointer}). \emph{Delivered:} the
+four hooks, or the same text in a context file. Names, node identifier and
+verdict are taken from the example; the figure is generated by
+\code{paper/scripts/make\_vocab\_figure.py}.}
+\label{fig:vocab}
+\end{figure}
+
+\subsection{A visual platform beside the agent}
+\label{sec:gui}
+
+VibeGraph was also built to give the person directing an agent a live view of
+what the agent is working on. A local web application, run beside a Claude Code
+session and sharing its \code{.vibegraph/} folder, presents the same derived,
+stated and planned layers as slices a person can move between
+(Figure~\ref{fig:gui}).
+\begin{itemize}
+\item \emph{Threads.} Each entry point traced across files and languages, drawn
+at three levels: \emph{Primary} (the calls that leave the project and the steps
+on the way to them), \emph{Secondary} and \emph{All}. Chips list the tests that
+reach the thread and the configuration it reads.
+\item \emph{Code.} The source with each line's rank along the threads that reach
+it in the gutter, environment reads marked, and code no entry point reaches
+dimmed with its reason.
+\item \emph{Architecture.} The map of Figure~\ref{fig:map} under several lenses
+(tools, flows, payloads, trust, configuration, data, journeys).
+\item \emph{Plan.} A hypothetical project beside the real one: its objective,
+processes, boundaries and threads, each compared with the code as realised,
+drifted or not yet built, and drawn over the map.
+\end{itemize}
+Control stays with the person. Proposals made by the agent (rules, groups, plan
+items) wait in an inbox until a person agrees to them, and the Agent Manager runs
+one Claude Code session with the hooks, streams its tool calls and hook blocks,
+collects the evidence of what changed, and restores the tree byte for byte on
+Reject.
+
+Debugging proceeds along the thread axis (Figure~\ref{fig:debug}).
+\emph{Run to here} executes the real code up to a chosen node in a throwaway
+copy of the project, behind a consent gate that lists the external effects the run
+could cause, and reports the value it captured. \emph{Observe} runs the
+enclosing function to a dynamic call and reports what the receiver actually
+was, and a \emph{trace run} records every call site one consented run of an
+entry point touched, as an overlay beside the IR and never in it. An
+investigation board collects nodes pinned from several threads, each with a
+question and a note, and hands them to the agent as a single brief. None of the
+visual platform was evaluated with users; Section~\ref{sec:open} lists the test.
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.92\textwidth]{02-thread.png}
+\caption{A thread at the Primary level: the ingest route, the batch it accepts,
+the rows it writes and the four database calls it makes.}
+\end{subfigure}\par\medskip
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{06-code-insight.png}
+\caption{The code view: rank bars in the gutter, environment reads marked.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{17-plan-map.png}
+\caption{A plan drawn on the architecture map.}
+\end{subfigure}\par\medskip
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{16-plan-panel.png}
+\caption{The Plan panel: each item's status against the code.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{12-agent-manager.png}
+\caption{The Agent Manager: a hook's block, the newly violated rule, Accept
+and Reject.}
+\end{subfigure}
+\caption{Slices of the visual platform on the constructed examples, captured by
+\code{scripts/docs\_screenshots.sh} from the application as released.}
+\label{fig:gui}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{run-to-here.png}
+\caption{Run to here on a step that reads a data file: the run used a
+synthesised example file in a throwaway copy, and says so.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{09-investigation.png}
+\caption{The investigation board: two pins from the ingest route, a question
+and a note.}
+\end{subfigure}
+\caption{Debugging along a thread. Panel (a) was captured in August 2026 on an
+earlier version, whose toolbar has since changed; panel (b) is from the current
+release.}
+\label{fig:debug}
+\end{figure}

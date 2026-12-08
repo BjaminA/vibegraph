@@ -21,6 +21,12 @@
 # claudemd-pointer is h028's arm: the claudemd arm with one line after the rule
 # naming where its words name code, worded as h013's anchor (a task file
 # claudemd-pointer.md beside claudemd.md).
+# claudemd-stale and claudemd-tool are h029's arms: the claudemd arm with a
+# stale hand pointer, and with the block 'vibegraph context-file' writes.
+# claudemd-gen and claudemd-derived are h030's arms: no maintainer file, only the
+# files 'vibegraph readme sync' wrote (root and nested), installed from the
+# task's gen/ or derived/ folder (context_tree): from the stated rules plus the
+# code, or from the code alone.
 # hooks-anchor is h013's arm: the hooks arm with VG_ANCHORS=1 (a delivered rule
 # says where its subject is defined); its control is hooks on the same image.
 # tools and tools+claudemd are PULL: VibeGraph as tools the model calls, nothing
@@ -39,6 +45,10 @@
     "plain": {"rules": [], "hooks": false},
     "claudemd": {"rules": ["claudemd"], "hooks": false},
     "claudemd-pointer": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-pointer.md"},
+    "claudemd-stale": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-stale.md"},
+    "claudemd-tool": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-tool.md"},
+    "claudemd-gen": {"rules": [], "hooks": false, "context_tree": "gen"},
+    "claudemd-derived": {"rules": [], "hooks": false, "context_tree": "derived"},
     "hooks": {"rules": ["vibegraph"], "hooks": true},
     "hooks-noscope": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_PUSH_SCOPE": "0"}},
     "hooks-anchor": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_ANCHORS": "1"}},

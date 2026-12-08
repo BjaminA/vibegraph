@@ -1,0 +1,192 @@
+\section{Method}
+\label{sec:method}
+
+The benchmark resides in \code{bench/} and is documented in
+\code{bench/\allowbreak README.md} and \code{bench/\allowbreak PROPOSAL.md}.
+
+\paragraph{Pre-registration.} Each change or claim receives a hypothesis file in
+\code{bench/hypotheses/} before its run, stating the mechanism, a prediction and
+a falsifier. Results are appended to the same file, and the falsifier is not
+edited afterwards. A dated log (\code{bench/LOG.md}) records each run.
+Precedence was judged from git order, comparing the commit of the falsifier with
+that of the result. Git order establishes that the text came first; it does not
+establish when a run began. The claims audit (\code{paper/claims-audit.md})
+records, for each hypothesis, whether the order holds and every change made
+after data had been seen.
+
+\paragraph{Independent oracles.} Each task has an oracle that decides whether
+the task was completed and whether each rule was kept (\code{bench/README.md:4}).
+The oracle shares no code with VibeGraph. Scoring with the tool under test would
+be circular: if VibeGraph's checker missed a class of violation, it would also
+score that violation as kept, and the tool would appear stronger precisely where
+it is blind. VibeGraph's own verdict is recorded alongside the oracle's and is
+never substituted for it.
+
+\paragraph{Where the code came from.} The studies used three kinds of code
+(Table~\ref{tab:code}). Most use public projects in active development, at a
+pinned commit. A few use trees that Claude sessions wrote for this work, and
+two use a private project. A tree written for the work can carry the confound
+that its author knew what would be measured, so every result that rests on one
+is marked as such where it is reported. The public projects were chosen by
+criteria committed before any of their code was read
+(\code{bench/\allowbreak outside/\allowbreak SELECTION.md}), and every repository
+VibeGraph had already been run on was excluded from that selection. click and
+sqlite-utils had been used for the pilot before that rule existed; they serve
+D2 and D3 only, because their rules are constructed and never cited as evidence of
+accuracy.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Where each study's code came from.}
+\label{tab:code}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}L@{}}
+\toprule
+Code & Kind & Task and rules\\
+\midrule
+openai-agents-python (D1; h011--h014, h017--h020, h022, h028--h030) &
+Public project, pinned commit & D1 replays an upstream change from its parent
+commit (pull request 4594); a Claude session wrote the prompt from that change. The rule is the
+maintainers' own, from \code{AGENTS.md}. The other studies use the
+maintainers' written rules, compiled from the project's own documents\\
+click (D2, D3, h010, h030) & Public project, pinned commit & The task and its rules
+were written for the benchmark by a Claude session; the code is click's
+own\\
+hono (D4; h014, h017--h019, h022) & Public project, pinned commit & D4 replays
+the commit that set a maintainer's rule; the other studies use the
+maintainers' written rules, as above\\
+fastmcp (h016--h019, h022) & Public project & Maintainers' written rules, as
+above\\
+mealie, rallly (h016, h024) & Public applications & A year of each project's
+own commit history; no task\\
+Fleet-telemetry example (\code{reviews/h2h2}--\code{h2h4}) & Written for this
+work & The code, its rules and its \code{README} were written by this project
+(Claude under the author's direction) to hold rules its code does not
+reveal\\
+Tier 3 trees (\code{regression-tier3}, h013) & Written for this work & Small
+TypeScript and Python trees written by delegated Claude sessions from a
+design in the hypothesis file, to repeat a mechanism in a different shape;
+never a headline number\\
+Committed fixtures (h001, h005) & Written for this work & VibeGraph's own test
+fixtures, used only to show that a change moves no verdict\\
+A private project (h022, h023, h025, h026) & Private project in active
+development & A working codebase the author works in. Rules written by a
+person who works on it; questions written by the author before any run. Only kinds and counts
+leave that machine; it is not named\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Rules the code does not reveal.} The benchmark's rules were selected
+because the code does not reveal them, so a session that never sees them cannot
+be expected to keep them. Task D1 is drawn from openai-agents-python and uses one
+of the 128 rules its maintainers wrote in \code{AGENTS.md}: a new public symbol
+must be exported from the package's top level and covered by an import test.
+Task D2 is drawn from click and uses one rule constructed for the benchmark:
+text a person types must pass through the library's tolerant splitter, not the
+standard library's parser, which raises on an unfinished quote. Task D3 uses
+three of fifteen rules constructed for click, under three prompt variants.
+
+\paragraph{How the context files were made.} Because the comparison with a
+context file is the central one, we state who wrote each file, and whether
+VibeGraph or its output was used.
+\begin{itemize}
+\item \emph{D1.} The \code{claudemd} arm's file is the maintainers'
+\code{AGENTS.md} at the pinned commit, byte for byte (a \code{diff} against the
+repository's own file is empty). VibeGraph played no part in it. Its rule names
+\code{\_\_all\_\_} but no file, and the name is defined in 77 places in the
+package.
+\item \emph{D2 and D3.} The rules were constructed for the benchmark by a Claude
+session that was given a written brief and no VibeGraph source, one session per
+task family. It read the repository with \code{grep} on an exported copy. Its
+transcript records 24 tool calls, none of them a VibeGraph command or tool; the
+D1 and D4 authors' transcripts record 31 and 42, likewise none. The context file
+holds the rules' English text, one item per rule. These rules name the files and
+functions they govern (``Only \code{src/click/shell\_completion.py}, \ldots{}
+may import \code{shlex}''), because their author wrote them that way: on D2 and
+D3 the context file already carried a pointer of its own.
+\item \emph{The hooks arms.} The same English rules, verbatim, were turned into
+VibeGraph's rule file by one translator session that knew only the rule grammar
+and the repositories. It ran VibeGraph's \code{check} eight times, to confirm
+that the names it used resolve. The text a hooks session receives is therefore
+the context file's text, with a scope that decides when it is sent.
+\item \emph{The pointer line (h028).} The one line added to D1's file in the
+\code{claudemd-pointer} arm was copied from VibeGraph's anchor output (h013),
+which knew the task's thread. It is the only VibeGraph-derived location in a
+context file in the benchmark until h029.
+\item \emph{The generated files (h030).} The \code{claudemd-gen} and
+\code{claudemd-derived} files were written by VibeGraph's \code{readme sync}
+command, run once by a script (\code{bench/h030\_freeze.py}), and were not edited
+by any person or model. Each was run on the task's tree with the files removed
+that an agent loads by itself, and with a root \code{CLAUDE.md} holding only
+empty markers. For \code{claudemd-gen} the tree also held the stated rules: on
+D1, the maintainers' 128 rules, translated one for one from their
+\code{AGENTS.md}, and on D3, the benchmark's 15. For \code{claudemd-derived} it
+held no rules. The files were committed and their hashes recorded before any
+run.
+\item \emph{The head-to-head studies.} The example's \code{README} tabled every
+rule, naming the file or function each governs. It was written by this
+project's authors when they built the example, together with its rule file, not
+generated by a VibeGraph command. It is therefore not an independent
+maintainer's file.
+\end{itemize}
+The authoring transcripts, like the run records, are held outside the
+repository.
+
+\paragraph{Paired arms.} Arms differ in a single factor, on the same task, tree
+and prompt (Table~\ref{tab:arms}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Experimental arms.}
+\label{tab:arms}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Arm & Content available to the session\\
+\midrule
+\code{plain} & No rules\\
+\code{claudemd} & The rules in a context file\\
+\code{hooks} & VibeGraph's hooks\\
+\code{hooks-noblock} & The hooks with blocking disabled\\
+\code{tools} & The same content exposed as tools the model may call\\
+\code{hooks-anchor} & The hooks, with each rule's location in the code attached
+(h013, h028)\\
+\code{claudemd-pointer} & The context file, with one line naming the rule's
+location in the code (h028)\\
+\code{claudemd-stale} & The context file, with that line's line numbers as
+they were 180 days earlier (h029)\\
+\code{claudemd-tool} & The context file, with the block VibeGraph writes from
+the code, unedited (h029)\\
+\code{claudemd-gen} & No maintainer file; the files VibeGraph writes from the
+stated rules and the code, root and nested (h030)\\
+\code{claudemd-derived} & As \code{claudemd-gen}, written from the code alone,
+with no rules (h030)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Isolation and exclusions.} Each benchmark run is a fresh Claude Code
+session in a Docker container, at a pinned repository commit, on a pinned Claude
+Code version, with fixed CPU and memory allocations. A truncated run (owing to
+an API error, the account's usage limit, or a host that slept) is discarded and
+not scored. The harness classifies truncation from the session's own output
+stream. The map study (h026) ran Claude Code on the host against a copy of the
+project, with write tools denied; the earlier head-to-head studies predate the
+container harness.
+
+\paragraph{Models.} Every benchmark sweep used Sonnet~5.5
+(\code{claude-sonnet-5-5} in every run record). The four earlier head-to-head
+studies (\code{reviews/h2h*}) used Opus~5, and the map study (h026) used
+Opus~5.5. No task was run on more than one model; consequently nothing reported
+here measures a difference between models, and we claim none.
+
+\paragraph{Data provenance.} Each figure reported below cites a hypothesis file
+(\code{hNNN}, in \code{bench/\allowbreak hypotheses/}), a log line (\code{LOG:n}), a report
+(\code{reviews/\ldots}) or \code{bench/\allowbreak results/\allowbreak sweeps.json}.
+The latter summarises every scored run record and is generated by
+\code{bench/\allowbreak sweep\_summary.py}; the records themselves contain full transcripts
+and are held outside the repository.
+
+\paragraph{Roles.} The author built the tool and designed and conducted every
+experiment. Most experiments were designed with, and executed by, Claude
+sessions under the author's direction. Model judges were used where no
+deterministic oracle existed, and each such result is identified as such.

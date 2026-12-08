@@ -1,0 +1,96 @@
+\section{Related Work}
+\label{sec:related}
+
+Every arm in our benchmark that kept the rules received them as text a person
+had written: the repository's maintainers on D1, the benchmark's author on D2 and
+D3, and this project on its example. The results therefore move the question from
+which delivery mechanism to which text. A search made after the experiments found
+that this question already has a literature, most of it from 2026. We searched
+arXiv and the web for work on context files and instruction adherence for coding
+agents, and for structural maps given to them, and read each work's abstract, and
+its results where the abstract lacked the figures (\code{paper/citations.md}).
+The search was not systematic and may have missed work.
+
+\paragraph{Context files are common.} Context files are the most widely adopted
+configuration mechanism, present in 2,586 of 2,853 repositories that configure an
+agent tool (90.6\%) \cite{galster}. A census of 22,854 popular repositories finds
+agent instructions in 26.3\% of them, and in 59.6\% of the most starred
+\cite{zarzycki}. A source-code study of eleven harnesses describes eight that load
+a Markdown context file, six of them across directory levels or scopes
+\cite[\S9.7]{barbaste}; the count is ours, from its descriptions.
+
+\paragraph{What context files contain.} Studies of real files agree that build
+and test commands, implementation detail and architecture dominate, and that
+security and performance are rare: in 2,303 files, test procedures appear in
+75.9\%, security in 14.8\% \cite{chatlatanagulchai2025}; in 253 \code{CLAUDE.md}
+files, build and run instructions appear in 77.1\%, security in 8.7\%
+\cite{chatlatanagulchai-profes}; \code{.cursorrules} files show a similar
+pattern \cite{sun}. Reasons are rarely given: ``74.0\% of directives give no
+reason'' \cite{zarzycki}. Architectural claims mostly hold, but 33 of 184
+dependency rules ``were confirmed broken on the day they were written'', so that
+``context files are good maps but less reliable rulebooks'' \cite{ghimire}. One
+study proposes a template of ten required categories \cite{shanto}.
+
+\paragraph{Whether context files change an agent's results.} The closest prior
+study measured task success on SWE-bench Lite and on CTXbench, 138 tasks from
+repositories that commit their own files, with four agent--model pairs
+\cite{gloaguen}. Context files ``do not generally improve task success rates,
+while increasing inference cost by over 20\% on average''; developer-written
+files beat generated ones ($p = 0.038$), but neither beat no file significantly.
+The authors conclude that files are useful ``for specifying non-standard coding
+practices'', a category they did not test directly, and that repository
+overviews ``are not helpful''. Their traces show agents using a tool a file
+names. A two-agent ablation on 17 tasks finds that context strategy ``does not
+measurably move correctness'' \cite{khatri}. \code{AGENTS.md} lowered one agent's
+median runtime by 28.64\% at comparable completion \cite{lulla}. Across 679 rule
+files and more than 5,000 runs, random rules helped as much as curated ones, and
+rules that constrain outperformed rules that prescribe \cite{zhang-guardrails}.
+Probe-and-refine tuning of repository guidance raised one resolve rate from
+28.3\% to 33.0\% \cite{shepard}.
+
+These studies measure task success; we measure whether a stated rule is kept,
+judged by an oracle that shares no code with the tool. Our rules belong to the
+class \cite{gloaguen} concludes files help with, and agents kept them when they
+arrived. Our cost result, in which hooks cost the same as or more than a context
+file, is in line with their cost increases.
+
+\paragraph{Whether agents follow what a file says.} A factorial study of 1,650
+Claude Code sessions varied file size, the instruction's position, the number of
+files and a contradicting file; none ``produces a detectable contrast after
+multiple-testing correction'', while the task produced a 26.2-point gap
+\cite{mcmillan}. It recommends hooks that re-surface a rule within a session. Our
+h010 agrees on position, and our D1 result points the same way as its task
+effect. Our record holds two partial tests of its advice: a hook that re-surfaced
+a scoped rule at the edit reduced violations from 4 of 8 to 0 of 8 against hooks
+without it (h011), but the hooks did not outperform a context file that stated
+the rules (Section~\ref{sec:channel}).
+
+The wording of a single policy affected compliance differently by model: a
+stated reason ``made no difference'' on one model, lowered compliance on another
+and raised it on a third \cite{tsuchida}. Compliance mined from 6,541 agent
+commits averages 59.8\% and splits ``sharply between instructions followed
+consistently and those never respected'' \cite{voria}. One rules file given to
+four agents lowered one agent's hidden-test pass rate from 99.0\% to 67.7\%, and
+a run-script error left the study unable to ``test whether the file changes what
+an agent does'' at its request filter; its conclusion is that ``a file tells an
+agent what you want. A gate decides what it gets'' \cite{dhuri}. Neither that
+study nor ours isolates whether a gate changes an outcome where a session given
+the rule would otherwise break it.
+
+\paragraph{Structural maps.} Positive results arise where the structure is placed
+in the agent's context or offered as a tool it is designed to call: a
+deterministic architectural map injected as JSON improved accuracy by 12.2\% on
+structured questions \cite{cherny}; a repository graph raised four systems'
+resolve rates by about 2 points each \cite{ouyang}; and graph-guided tools
+improved repository-level generation \cite{li}. When a map is offered on request,
+it is often not taken: ``at least one view is obtained in only 40.5\% of
+instances'' \cite{zhang-repoatlas}. Our h026 left the map on disk with a pointer
+in \code{CLAUDE.md}, the weaker form of delivery, and the model left it unopened
+in 15 of 26 sessions per arm. These results suggest that how a map reaches the
+context, more than whether it exists, decides whether it is used.
+
+\paragraph{Harnesses as a lever.} Work on recursively improving harnesses treats
+the harness as a lever on capability \cite{xu}. The studies above begin to do the
+same for the content a harness delivers; this paper adds that, for rules the
+code does not reveal, the content and its pointers matter and the channel does
+not.

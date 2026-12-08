@@ -1,0 +1,33 @@
+[
+  {
+    "tasks": [
+      "d1-guardrail-blocked-message"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-stale",
+      "claudemd-tool"
+    ],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-12-04, before any run of this plan; the hypothesis is bench/hypotheses/h029-tool-written-context-file.md",
+      "image": "vgbench:h013 for all three arms; none uses VibeGraph in the session (no hooks, no MCP)",
+      "files": {
+        "claudemd.md": "5905b0b15320fecf4e4df58d8eb5a4dbec46fef6c5d4729a77407ce1af03cbb4",
+        "claudemd-stale.md": "427fcb549cb5e08ffd3e20370604417480aebff8982f464cdbc93933b7b375e9",
+        "claudemd-tool.md": "aed3cf6e79ddf1c81698217ea63d3c4901a802c10785e8f7ffe3f42aa402517a"
+      },
+      "stale": "claudemd-stale.md is claudemd.md with h028's pointer line after line 116, its line numbers from c4a2fcb7 (the last commit at or before 180 days before 9da8f49): run_config.py:226, __init__.py:266, apply_diff.py:347 (now 559, 364, 400)",
+      "tool": "claudemd-tool.md is claudemd.md after 'vibegraph context-file --write' at VibeGraph fe6fc528, on a git archive of 9da8f49 with the corpus constraints.json and vibegraphignore; unedited; c57 lists 77 places, run_config.py:559 the 38th",
+      "primary": "runs whose r1 failure is the run_config.py __all__ obligation: the oracle's evidence beginning 'OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py' (bench/sweep_summary.py, rule_broken_by)",
+      "read": {
+        "claudemd primary breaks < 3 of 16": "uninformative: the control did not fail",
+        "claudemd-tool primary breaks >= claudemd breaks - 2": "a tool-written file does not beat the original: falsified",
+        "claudemd-tool primary breaks <= claudemd-stale breaks - 3": "the tool-written file beats a stale pointer",
+        "claudemd-stale primary breaks <= claudemd-tool breaks - 3": "a stale hand pointer beats the tool-written file"
+      },
+      "secondary": "r1 kept as a whole; saw the list before the first edit (bench/saw_before_edit.py with h013's markers); task done; clean success; cost per run; median wall time",
+      "half": "delivery only: r1 has no check, nothing blocks"
+    }
+  }
+]

@@ -1,0 +1,103 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why the channel did not matter}
+\label{sec:why-channel}
+
+A language model receives everything it is given as text in its context. A rule
+added by a hook and a rule read from a context file at the start of a session
+arrive as the same kind of thing: natural-language sentences among the others the
+model reads. Nothing in the hook makes its text bind the model more strongly than
+the same text in a file. On this reading, what can differ between channels is
+only whether the text is in the context at the moment it is needed, and what it
+says.
+
+The results fit this reading. The two push channels tied (Section~\ref{sec:channel}).
+The pull channel, where the text reached the context only if the model chose to
+fetch it, lost, and the model fetched it in fewer than a third of runs. Position
+within a file made no observable difference (h010), in agreement with a
+factorial study in which file size, position and the number of files produced no
+detectable contrast while the task did \cite{mcmillan}. And when the text
+changed, by one line naming where the rule applies, the outcome changed
+(Section~\ref{sec:pointer}). The interpretation is ours and was not tested
+directly: no experiment varied the wording of a rule while holding the channel
+fixed, and wording effects that differ by model have been reported
+\cite{tsuchida}.
+
+The gate is the one part of the hooks that is not text, and it is where a
+channel could still matter. It was not shown to: the rules sessions were given
+were mostly kept, and the rule they broke had no check (Section~\ref{sec:block}).
+
+\subsection{What a well-written context file contains}
+\label{sec:well-written}
+
+If the channel is not the lever, the content is. The results characterise the
+content that worked.
+\begin{enumerate}
+\item \emph{The rules the code does not reveal.} Rules written beside the code
+were kept without any rules file (Section~\ref{sec:kept}); restating them adds
+little. This agrees with the finding that repository overviews do not help while
+non-standard practices are the use for which context files are recommended
+\cite{gloaguen}.
+\item \emph{A pointer from each rule to the code it governs.} Reading the governed
+code predicted adherence, and naming it made every session read it
+(Section~\ref{sec:pointer}).
+\item \emph{Pointers that stay correct.} A line number written by hand becomes
+stale after the next edit above it; a pointer resolved from the code's structure
+does not. On D1 this mattered less than expected: a pointer whose line numbers
+were six months stale still worked, because its file names were right (h029). A
+pointer to a file that has moved or been deleted is untested.
+\item \emph{Rules stated by people.} Every arm that kept the rules received text a
+person had written; five attempts to obtain rules automatically failed
+(Section~\ref{sec:discover}), and generated context files underperformed
+developer-written ones elsewhere \cite{gloaguen}.
+\end{enumerate}
+Whether a stated reason improves adherence is open (Section~\ref{sec:open}).
+
+\subsection{VibeGraph as the means of writing one}
+\label{sec:toolset}
+
+The comparison we ran set VibeGraph against a well-written file, and the result
+was a tie. The files teams actually keep are often not well written in this
+sense: most directives give no reason \cite{zarzycki}, 33 of 184 dependency
+rules in one study were broken on the day they were written \cite{ghimire}, and
+on D1 the maintainers' own file, without a pointer, still lost the obligation in
+6 of 16 runs. The comparison that would justify a structural tool is therefore
+against a poor or absent file. Its lower bound is measured, since sessions with
+no rules kept them in none of the runs (Section~\ref{sec:kept}). Against the
+maintainers' own file it has now been run once: the same file with a block
+VibeGraph wrote from the code, with no person editing, broke the obligation in 0
+of 16 runs against the original's 8 of 15 (h029). It did not beat a hand pointer
+gone stale, which a person had once written for this kind of task. A file that
+VibeGraph wrote whole, with the maintainers' 128 rules but none of their prose,
+was clean in 13 of 14 runs against the maintainers' 5 of 16 (h030); that reading
+rests on a second batch of the maintainers' file, added after the first
+(2 of 16) fell below the pre-registered minimum. The same writer, given no
+rules, could not be distinguished from no file. The value therefore lies in the
+stated rules and the places attached to them, not in the derived description of
+the code. One task and one rule do not show that a tool-written file wins in
+general, and a file that states its rules vaguely or omits them is untested.
+
+The role we propose is a toolset through which the agent writes the
+well-written file. A person states each rule in their own words. The agent,
+working through VibeGraph, records it, attaches the locations the structural map
+resolves for it, and writes both into the context file the agent already reads.
+The person ratifies. On each export the pointers are resolved again from the
+code's structure, so they move with the code. The parts exist separately:
+VibeGraph resolves the anchor (it named the correct three locations on D1), it
+writes a marked block into \code{CLAUDE.md}, and it holds a ratification step
+for every stated item. Its \code{readme sync} command, which wrote the files of
+h030, re-writes a marked block from the code, leaves the text outside the
+markers unchanged byte for byte, refuses to overwrite a block edited by hand,
+and with \code{-{}-check} fails when the block is stale and names what changed.
+What does not yet exist is the rest of the loop: running that check before each
+commit and in continuous integration, so that a stale block cannot be merged, and
+a measurement over a project's history of whether the regenerated places remain
+correct.
+Section~\ref{sec:open} lists what must be tested before the role can be claimed.
+
+The visual platform of Section~\ref{sec:gui} belongs to the same division of
+labour. The agent writes and edits; the person decides what is stated, reviews
+what the agent proposes, plans what is to be built, and inspects a thread when
+something goes wrong. Whether the platform makes the person faster or more
+accurate at these steps has not been measured.

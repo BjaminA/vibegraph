@@ -1,0 +1,8 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message"],
+    "arms": ["claudemd"],
+    "n": 16,
+    "preregistered": {"written": "2026-12-07, after h030 and before this batch; the reading is in bench/hypotheses/h030-generated-context-file.md, A second M batch", "image": "vgbench:h013"}
+  }
+]

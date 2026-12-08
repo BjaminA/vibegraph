@@ -1,0 +1,113 @@
+\section{Open Questions}
+\label{sec:open}
+
+The literature answers parts of the questions our results raise. It does not
+answer the following, which our benchmark is placed to test. Each is a hypothesis
+we have not run.
+
+\begin{enumerate}
+\item \emph{A tool-written context file against a poor or absent one, beyond one
+task.} The working hypothesis of Section~\ref{sec:toolset}: on rules the code
+does not reveal, a context file written through VibeGraph, with each rule stated
+by a person and its locations resolved from the code, keeps more rules than a
+file that states them without locations, states them vaguely, or omits them. On
+D1 it beat the maintainers' file without locations (h029), and a file written
+whole from the stated rules beat it too (h030). Other tasks, a file with vague
+or missing rules, and a name defined in hundreds of places or in none are
+untested.
+
+\item \emph{A tool that writes and maintains the pointers.} Experiment h028
+showed, on one task, that a pointer to the governed code helps. Three questions
+follow. \emph{Finding}: across other rules and repositories, does the tool name
+the right locations and miss few? The anchor did so on D1; its two regression
+tasks could not test it, because their controls never failed. \emph{Keeping}:
+over months of commits, do generated pointers remain correct where hand-written
+ones drift? A replay of a project's history would answer this at no token cost.
+\emph{Scale}: does a file with many rules, each with its pointers, retain the
+gain one rule showed? A rule was kept as often among sixteen as alone (h010), and
+generated files did worse than developer-written ones elsewhere
+\cite{gloaguen}; a generated file of pointers beside a maintainer's rules is a
+different artefact from either; on D1 it helped both beside the maintainers'
+rules (h029) and in place of their prose (h030).
+Against the idea: a check that stops a stale block from being merged is not
+built, rules could not be
+found automatically (Section~\ref{sec:discover}),
+the refined map added false statements (Section~\ref{sec:map}), and on one public
+repository a single rule check loaded more than 6\,GB (\code{bench/LOG.md},
+2026-11-20).
+
+\item \emph{A context file derived from the code against a maintainer's, beyond
+one task and one agent.} No study we read compared a file derived from a
+structural analysis of the code against a maintainer's, on whether stated rules
+are kept. h030 ran this comparison on D1 and D3 with Claude Code, on a second
+batch of the maintainers' file added after the first. Three questions remain.
+First, whether the result holds on other repositories. Second, whether it holds
+for an agent that reads only the first 32\,KiB of a file, such as Codex, where
+the writer must leave rules out. Third, whether a file written from the code
+alone helps once more runs are made: at 16 runs, h030 could not distinguish it
+from no file.
+
+\item \emph{Injected against on-request structure, on one tool.}
+\cite{cherny} injected its map; our h026 left the map on disk;
+\cite{zhang-repoatlas} offered views on request. A paired test of the same map,
+delivered both ways, would separate delivery from content.
+
+\item \emph{Reasons, on rules an oracle checks.} A stated reason made no
+difference, or differences in opposite directions by model, for one trivial
+annotation \cite{tsuchida}, and most directives give none \cite{zarzycki}.
+Whether a reason raises adherence to rules the code does not reveal, where a
+violation has consequences an oracle can check, is open.
+
+\item \emph{Where a gate on edits earns its place.} The open case is a rule that
+sessions given the rule break often, with a check that can decide it. D1's rule
+was such a rule and had no check; with a pointer it was no longer broken often
+(Section~\ref{sec:pointer}), which narrows the case further. A test of
+re-surfacing at the edit against a context file, on a rule that is often broken,
+is also open.
+
+\item \emph{Invented structure on broad questions.} The preliminary observation
+of Section~\ref{sec:map} needs questions written by the project's people, more
+runs, and an answer key written against the tree the arms see.
+
+\item \emph{A model comparison.} No task in our record ran on two models, and the
+literature reports that results vary by agent and model \cite{tsuchida,voria}.
+
+\item \emph{The visual platform with people.} Whether the views of
+Section~\ref{sec:gui} make a person faster or more accurate at stating rules,
+reviewing an agent's run, planning, or locating a fault along a thread has not
+been measured. A within-subjects study on tasks with known answers, timed and
+scored against a terminal-only control, would test it.
+\end{enumerate}
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item \emph{One codebase per study, and small samples.} Delivery was measured
+with 6 to 16 runs per arm on three tasks in two repositories; the Opus studies
+with one run per arm on one example we wrote with its rules; the map on one
+private project; and the pointer (h028) on one task and one rule with 16 runs per
+arm. The pointer was written from locations the tool had already found, so h028
+shows that a pointer works once written, not that a person would write it.
+\item \emph{One model per sweep.} No task ran on two models, and nothing here
+supports a statement about models in general.
+\item \emph{The author built the tool and conducted the tests.} Pre-registration,
+independent oracles and the public record limit this; they do not remove it.
+\item \emph{Model judges} decided several results: h016's precision, h017, h022,
+h024, the replay's labels and h026's grades. The author had not checked h026's
+grades line by line when this draft was written.
+\item \emph{h026's questions were written by a Claude session}, not by the
+project's owner as the design first required; the answer key held an error, and
+the judge could sometimes infer the arm. During h026 the arms had 126 shell
+commands refused (plain 35, export 41, refined 50), each costing a turn or two.
+\item \emph{Changes after data were seen.} Some designs changed after data were
+seen, each recorded in its file: h016 dropped a repository and named two new
+ones; h018 changed a classification; h014's measure was revised during its runs;
+h022 closed on a criterion its falsifier did not list; h030 lifted the file size
+cap after the size of D1's rules had been seen, and added a second batch of the
+maintainers' file after its first result was known. Nine hypothesis files
+carry a status line older than their result; cite results, not status lines.
+\item \emph{The visual platform is not evaluated.} Section~\ref{sec:gui}
+describes what exists. No claim in this paper rests on it, and none of its
+benefits to a person has been measured.
+\end{itemize}

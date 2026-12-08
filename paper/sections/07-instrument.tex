@@ -1,0 +1,73 @@
+\section{Threats to Instrument Validity}
+\label{sec:instrument}
+
+The defects described in this section were found in our own instrument. Each
+would have altered a result without any visible sign, and their documentation may
+prove to be a durable contribution of this work.
+
+\subsection{A log that recorded an omitted rule as delivered}
+
+The prompt hook routed rules within a character budget, and recorded every routed
+rule as sent, including those the budget had excluded. An excluded rule was
+consequently never sent again, while the hook log reported it as delivered. On
+D1, the rule on which the task depends was among those excluded, so ten failed
+hooks runs appeared to show the model ignoring a rule it had received, when it
+had never received it. The defect was found by replaying the hooks in the runs'
+image: the replay produced byte-identical payloads, none of which contained the
+rule (\code{LOG:18-19}; h012, Mechanism). It affected the D1 hooks results from 6
+to 10 November 2026 and every release prior to the fix (\code{CHANGELOG.md},
+0.56.0).
+
+\subsection{A gating check that passed on code it had not read}
+
+The result contract was designed so that a check can never pass over code it was
+unable to read (h001 to h005). Nevertheless, \code{import-only} passed over two
+forms of module load: a load written as an assignment
+(\code{(\{ a \} = await import("pkg"))}) and a load through
+\code{createRequire}. The defect was found during the private project's replay
+(\code{LOG:52-53}). The contract did not prevent it because the fault lay outside
+verdict formation, in the parser's classification of which expressions count as
+imports, one layer below the contract. Such loads were never recorded as facts, so
+the contract had nothing to mark as unread. A separate false pass in
+\code{callers-only} was found by a regression task (\code{regression-tier3},
+T4).
+
+\subsection{An agent able to approve its own way past a block}
+
+In the autonomous mode built for one experiment, steps normally reserved for a
+person were delegated to the agent. One delegated step was the acceptance of a
+change to a rule. A session blocked by a rule could therefore propose a narrower
+check and then accept its own proposal. This was found and corrected before the
+experiment was re-run (h014, Amendment~1). Changes to a rule in force now remain
+a step reserved for a person.
+
+\subsection{A terminated hook that disabled enforcement without record}
+
+In the first pilot, on one repository, the session-start and prompt hooks were
+terminated at the host's 60-second timeout in all 4 hooked runs, during a cold
+parse. A terminated hook writes nothing, so those runs proceeded without their
+rules under arm names indicating otherwise. The defect was found by counting
+terminated hooks from three independent sources (\code{LOG:8};
+\code{bench/hook-completion.md}). Because a host can end an extension's process
+without notifying it, the extension cannot guarantee its own effect. The harness
+now records the start of each hook, verifies completion from three sources and
+reports terminated hooks per run.
+
+\subsection{Minor defects}
+
+Three smaller defects were each found in the course of running experiments.
+\begin{enumerate}
+\item \emph{Hosts that slept.} A laptop that entered sleep mid-run made the run
+resemble a timeout. Ten scored runs across five sweeps had slept without
+detection (\code{LOG:27}). Recomputed without them, no recorded conclusion
+changes (h013, Result); the harness now records awake and suspended time and
+discards a run suspended for 30\,s or more.
+\item \emph{A default that refused the baseline's tools.} A headless session
+cannot approve a permission prompt, so the first arm runner for h026 refused
+every shell command in every arm. This was found when a review session exhausted
+its turns, and fixed before any arm ran (h026, seventh amendments).
+\item \emph{An answer key written against the wrong tree.} The h026 answer key
+was written from a working folder with uncommitted changes, whereas the arms saw
+the last commit. On two questions, every arm was marked incorrect for the correct
+answer (h026, Result).
+\end{enumerate}

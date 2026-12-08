@@ -37,6 +37,8 @@ CLI) and says so; everything else is deterministic.
 | Command | What it does | What it writes | Tokens |
 |---|---|---|---|
 | `init [--print]` | Points Claude Code at the knowledge folder | a marked block in `CLAUDE.md`; a line in `.gitignore` | — |
+| `init --readme` | Adds the empty `vibegraph` markers that `readme sync` writes between | the root `CLAUDE.md`, else `AGENTS.md` | — |
+| `readme sync [--check] [--force] [--cap]` | Writes what is derived from the code and the stated rules into the project's context file, and one file per group folder | between the markers; nested `CLAUDE.md`/`AGENTS.md` | — |
 | `init --hooks [--windows]` / `--remove-hooks` | Installs (removes) the four Claude Code hooks; `--windows` writes them as `wsl.exe` commands for a Windows-side Claude | `.claude/settings.local.json` (per user, never committed) | — |
 | `hook install [--target posix\|wsl] [--remove]` | The same hooks without the `CLAUDE.md` block; `--target wsl` = `--windows` | `.claude/settings.local.json` | — |
 | `hook run <event> --file <path>` / `--command "<sh>"` / `--prompt "<text>"` | Fires a hook by hand: builds the payload Claude Code would send; the hook's exit codes (0, or 2 blocked) | nothing (a session record under `~/.cache`) | — |
@@ -346,6 +348,54 @@ VibeGraph version → a full rebuild. The result is the same as a full parse
 (`test:envelope-cache` compares them after every kind of edit). On a
 1,128-file project `check` went from 17 s to 3 s with nothing changed and
 about 8 s after an edit. `--no-cache` or `VG_NO_CACHE=1` turns it off.
+
+### `readme sync`: the derived part of a context file
+
+```bash
+vibegraph init --readme          # once: an empty marker pair in CLAUDE.md (else AGENTS.md)
+vibegraph readme sync            # write between the markers
+vibegraph readme sync --check    # write nothing; exit 1 and say what changed when stale
+```
+
+A context file has two parts. A person writes the intent: the objective, the
+boundaries, why each rule exists. `readme sync` writes the rest between the
+markers, from the code and `.vibegraph/constraints.json`, with no model and
+no tokens. The same tree gives the same bytes, and a second run changes
+nothing.
+
+- **The top-level file** gets the stated rules, each with the places in the
+  code its words name, and the calls to those names that could not be resolved
+  statically. It also gets the objective, the architecture groups, the
+  boundaries with their payload keys, and data that one file alone writes. A
+  rule an agent stated and no person reviewed is counted, not listed.
+- **One nested file per architecture group** goes in the folder the group's
+  code sits in, named like the top-level file. It holds the group's entry
+  points with their purposes, its boundaries, and per file the calls on its
+  threads not resolved statically. A group with no folder of its own (all its
+  code at the root) gets no nested file and is counted. Claude Code loads a
+  nested `CLAUDE.md` when a file below it is read or written. Codex reads no
+  file below the folder it starts in, so rules are never placed only in a
+  nested file (`bench/results/vg-readme-nested-loading.md`). When a group
+  goes away, sync deletes its nested file if the file holds only the block,
+  and otherwise empties the block and leaves the rest.
+- **Nothing outside the markers changes.** With no markers, sync writes
+  nothing and exits 3. A nested file that exists without markers is left as it
+  is.
+- **A hand edit inside a block is refused** (exit 2). Sync prints the
+  difference and overwrites only with `--force`.
+- **A cap of 32,768 bytes a file** applies, Codex's default read limit. Whole
+  rules and sections are added in order. The first one that would pass the cap,
+  and everything after it, is left out and named in the block (exit 4). Nothing
+  is cut part-way. `--cap=<bytes>` sets another limit; `--cap=none` lifts it
+  for a project whose agents read a file whole, such as Claude Code. `--check`
+  needs the `--cap` the file was written with.
+- **`--check`** exits 0 when current, 1 when stale, and prints, by section, the
+  lines that would be added and removed. An edit that moves nothing the block
+  says (a comment at the end of a file) does not make it stale.
+
+Whether a file written this way keeps rules as well as one a maintainer wrote
+is **not yet measured**. The comparison is pre-registered as
+`bench/hypotheses/h030-generated-context-file.md` and has not run.
 
 ### `export` — write the knowledge folder
 

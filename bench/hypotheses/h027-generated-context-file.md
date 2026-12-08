@@ -1,6 +1,6 @@
 # h027-generated-context-file
 
-- **Status**: recorded 2026-12-02, **not run**. Written for the paper's future work. Nothing is built for it.
+- **Status**: recorded 2026-12-02, **not run**. Written for the paper's future work. Nothing is built for it. **Superseded 2026-12-06 by h030** (`h030-generated-context-file.md`), which keeps the question and replaces the design: G is written by `readme sync` from the stated rules plus the code, not by `export` plus an unreviewed harvest, and a code-only arm is added. This file is kept as it was; it will not be run.
 - **Origin**: the claims audit (`paper/claims-audit.md`). Every context-file arm in the bench used rules written by people: the repository's maintainers on D1, the bench's author on D2 and D3, this project on the head-to-head example. No arm compared a context file VibeGraph produced with one a person wrote.
 
 ## Related work found after this was recorded (2026-12-02)

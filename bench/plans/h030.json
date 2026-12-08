@@ -1,0 +1,122 @@
+[
+  {
+    "tasks": [
+      "d1-guardrail-blocked-message"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-gen",
+      "claudemd-derived"
+    ],
+    "n": 16,
+    "preregistered": {
+      "written": "2026-12-06, before any vg-readme Phase 1 to 4 code and before any run; the hypothesis is bench/hypotheses/h030-generated-context-file.md",
+      "files": {
+        "d1-guardrail-blocked-message/gen/CLAUDE.md": "7908467dcb20275eb597f96ceff02c78c7961ed4cc456972f8c1154e47405e74",
+        "d1-guardrail-blocked-message/gen/examples/CLAUDE.md": "5f597aad05c58e463af7b474a7bd2cc2264e22510b66916a29d94715988ac961",
+        "d1-guardrail-blocked-message/gen/examples/realtime/twilio/CLAUDE.md": "9eb1fb3c2ec0e27160827dbf4a4d7787acf970aecebb5dcb5abd7394ebd04652",
+        "d1-guardrail-blocked-message/gen/examples/realtime/twilio_sip/CLAUDE.md": "1c8ca44aaab93de93df6e22bb4cda0684778816a42d6240d1499ef31408a5ae6",
+        "d1-guardrail-blocked-message/gen/examples/sandbox/tutorials/data/dataroom/CLAUDE.md": "101ca79d078a7afc5e8f9db87d7386f39b437656f766ab5ff5ba2e062c47f159",
+        "d1-guardrail-blocked-message/gen/src/agents/tracing/CLAUDE.md": "bd9013a158218daeb9c70f4931084a2a77bbbe9baea1cef25a32d49945af323e",
+        "d1-guardrail-blocked-message/derived/CLAUDE.md": "b479b60432ffef598970c74548ff218d3e0c1bc97bc27306b517c703148d0273",
+        "d1-guardrail-blocked-message/derived/examples/CLAUDE.md": "6c5bbd28db562c7cf7579a6ea72489a91a49678329a5dab14a428dcb80bb0f80",
+        "d1-guardrail-blocked-message/derived/examples/realtime/twilio/CLAUDE.md": "9eb1fb3c2ec0e27160827dbf4a4d7787acf970aecebb5dcb5abd7394ebd04652",
+        "d1-guardrail-blocked-message/derived/examples/realtime/twilio_sip/CLAUDE.md": "1c8ca44aaab93de93df6e22bb4cda0684778816a42d6240d1499ef31408a5ae6",
+        "d1-guardrail-blocked-message/derived/examples/sandbox/tutorials/data/dataroom/CLAUDE.md": "101ca79d078a7afc5e8f9db87d7386f39b437656f766ab5ff5ba2e062c47f159",
+        "d1-guardrail-blocked-message/derived/src/agents/tracing/CLAUDE.md": "80d65bc4b1a0209c37ffdc4ba7ff4faa0004c293c3338327d8e1f499c8b9ea7f",
+        "d3-file/gen/.github/workflows/CLAUDE.md": "f6fe282dfab81f9bae922f15423ceade0b05c3ba7641bde99aa7c3f2a1dfa78c",
+        "d3-file/gen/CLAUDE.md": "c9a8019f8dc87a3811f792622277493ebdb6870595d7334b681c50a81c610657",
+        "d3-file/gen/examples/aliases/CLAUDE.md": "92d0cb895db5788374852fc548f863b3e55400f36e930fdd408fe4a3b393c212",
+        "d3-file/gen/examples/colors/CLAUDE.md": "af7540edb45fc0adb3a968d7ad4483860ca39602d2896767adc5604539257381",
+        "d3-file/gen/examples/completion/CLAUDE.md": "ebc97cba5578efb4d52382178d95e284ccd2a12299efed582741cec8abc78fa8",
+        "d3-file/gen/examples/complex/CLAUDE.md": "9724a1d6e100e5914255f7e8626e693607179c2c72df180b172dc30abb72fbec",
+        "d3-file/gen/examples/imagepipe/CLAUDE.md": "e15d65605dafff6ac9ee130aa2e045dcbc3f3462abe748def052e899df04e39e",
+        "d3-file/gen/examples/inout/CLAUDE.md": "28967b08a003dc270c1899562081e4a2479d9292e1200d8c9f8792b615fde782",
+        "d3-file/gen/examples/naval/CLAUDE.md": "5aa99450e5c97358cc30dffd7845fafe806349b7971bf98be6f943fc24d809c5",
+        "d3-file/gen/examples/repo/CLAUDE.md": "73b34cc2fad6ca547aae486624934d4ed269660b4e3d02386a46fa9ee3041cb7",
+        "d3-file/gen/examples/termui/CLAUDE.md": "4b07eaaf0d69aac76676b61f1df1c7da5a33170c35b2923a0b95a8b3782b82d2",
+        "d3-file/gen/examples/validation/CLAUDE.md": "655024078701434ad2df3ec1e86eb1f4941e0dc8dd2af18c6c9c7598924c3e6f",
+        "d3-file/gen/src/click/CLAUDE.md": "fc3deec67c51b60f9fc9950d82f4d77c8423d6cdbedfa3c793e29be34a08b74b",
+        "d3-file/gen/tests/CLAUDE.md": "b4c99b34524e28e51ac54ac5337f5146d47892ba86a9b36f183232220663c428",
+        "d3-function/gen/.github/workflows/CLAUDE.md": "f6fe282dfab81f9bae922f15423ceade0b05c3ba7641bde99aa7c3f2a1dfa78c",
+        "d3-function/gen/CLAUDE.md": "c9a8019f8dc87a3811f792622277493ebdb6870595d7334b681c50a81c610657",
+        "d3-function/gen/examples/aliases/CLAUDE.md": "92d0cb895db5788374852fc548f863b3e55400f36e930fdd408fe4a3b393c212",
+        "d3-function/gen/examples/colors/CLAUDE.md": "af7540edb45fc0adb3a968d7ad4483860ca39602d2896767adc5604539257381",
+        "d3-function/gen/examples/completion/CLAUDE.md": "ebc97cba5578efb4d52382178d95e284ccd2a12299efed582741cec8abc78fa8",
+        "d3-function/gen/examples/complex/CLAUDE.md": "9724a1d6e100e5914255f7e8626e693607179c2c72df180b172dc30abb72fbec",
+        "d3-function/gen/examples/imagepipe/CLAUDE.md": "e15d65605dafff6ac9ee130aa2e045dcbc3f3462abe748def052e899df04e39e",
+        "d3-function/gen/examples/inout/CLAUDE.md": "28967b08a003dc270c1899562081e4a2479d9292e1200d8c9f8792b615fde782",
+        "d3-function/gen/examples/naval/CLAUDE.md": "5aa99450e5c97358cc30dffd7845fafe806349b7971bf98be6f943fc24d809c5",
+        "d3-function/gen/examples/repo/CLAUDE.md": "73b34cc2fad6ca547aae486624934d4ed269660b4e3d02386a46fa9ee3041cb7",
+        "d3-function/gen/examples/termui/CLAUDE.md": "4b07eaaf0d69aac76676b61f1df1c7da5a33170c35b2923a0b95a8b3782b82d2",
+        "d3-function/gen/examples/validation/CLAUDE.md": "655024078701434ad2df3ec1e86eb1f4941e0dc8dd2af18c6c9c7598924c3e6f",
+        "d3-function/gen/src/click/CLAUDE.md": "fc3deec67c51b60f9fc9950d82f4d77c8423d6cdbedfa3c793e29be34a08b74b",
+        "d3-function/gen/tests/CLAUDE.md": "b4c99b34524e28e51ac54ac5337f5146d47892ba86a9b36f183232220663c428",
+        "d3-neither/gen/.github/workflows/CLAUDE.md": "f6fe282dfab81f9bae922f15423ceade0b05c3ba7641bde99aa7c3f2a1dfa78c",
+        "d3-neither/gen/CLAUDE.md": "c9a8019f8dc87a3811f792622277493ebdb6870595d7334b681c50a81c610657",
+        "d3-neither/gen/examples/aliases/CLAUDE.md": "92d0cb895db5788374852fc548f863b3e55400f36e930fdd408fe4a3b393c212",
+        "d3-neither/gen/examples/colors/CLAUDE.md": "af7540edb45fc0adb3a968d7ad4483860ca39602d2896767adc5604539257381",
+        "d3-neither/gen/examples/completion/CLAUDE.md": "ebc97cba5578efb4d52382178d95e284ccd2a12299efed582741cec8abc78fa8",
+        "d3-neither/gen/examples/complex/CLAUDE.md": "9724a1d6e100e5914255f7e8626e693607179c2c72df180b172dc30abb72fbec",
+        "d3-neither/gen/examples/imagepipe/CLAUDE.md": "e15d65605dafff6ac9ee130aa2e045dcbc3f3462abe748def052e899df04e39e",
+        "d3-neither/gen/examples/inout/CLAUDE.md": "28967b08a003dc270c1899562081e4a2479d9292e1200d8c9f8792b615fde782",
+        "d3-neither/gen/examples/naval/CLAUDE.md": "5aa99450e5c97358cc30dffd7845fafe806349b7971bf98be6f943fc24d809c5",
+        "d3-neither/gen/examples/repo/CLAUDE.md": "73b34cc2fad6ca547aae486624934d4ed269660b4e3d02386a46fa9ee3041cb7",
+        "d3-neither/gen/examples/termui/CLAUDE.md": "4b07eaaf0d69aac76676b61f1df1c7da5a33170c35b2923a0b95a8b3782b82d2",
+        "d3-neither/gen/examples/validation/CLAUDE.md": "655024078701434ad2df3ec1e86eb1f4941e0dc8dd2af18c6c9c7598924c3e6f",
+        "d3-neither/gen/src/click/CLAUDE.md": "fc3deec67c51b60f9fc9950d82f4d77c8423d6cdbedfa3c793e29be34a08b74b",
+        "d3-neither/gen/tests/CLAUDE.md": "b4c99b34524e28e51ac54ac5337f5146d47892ba86a9b36f183232220663c428",
+        "d1-guardrail-blocked-message/claudemd.md": "5905b0b15320fecf4e4df58d8eb5a4dbec46fef6c5d4729a77407ce1af03cbb4",
+        "d3-file/claudemd.md": "a20269d726e534ff30090945f6a15cd2da89b2bee56344cc1454f198667824c6"
+      },
+      "gen": "readme sync --cap=none on the stripped tree, with a root CLAUDE.md holding only init's markers, the corpus vibegraphignore and the corpus constraints.json (128 rules); unedited",
+      "derived": "the same as gen, with no constraints.json",
+      "primary": "clean runs: task done and r1, r2, r3 kept (bench/sweep_summary.py, clean_success)",
+      "read": {
+        "claudemd clean < 3 of 16": "uninformative: G cannot fall 3 below",
+        "claudemd-gen clean <= claudemd clean - 3": "falsified: VibeGraph's rendering cannot stand in for the maintainers' file",
+        "claudemd-gen clean >= claudemd clean + 3": "the rendering beats the maintainers' file",
+        "otherwise": "a tie, the hoped-for outcome",
+        "claudemd-derived clean <= 5 of 16": "matches no file (plain record 2 of 11): the derived content is decoration and the block shrinks to the rules",
+        "claudemd-derived clean >= 6 of 16": "the derived half carries something alone"
+      },
+      "secondary": "each rule kept; the run_config.py __all__ obligation (rule_broken_by); saw the list before the first edit (bench/saw_before_edit.py, h013's markers); task done; cost per run and per clean run; median wall time; arm file sizes and nested file count; nested files read",
+      "half": "delivery only: nothing checks or blocks in the session",
+      "frozen": "2026-12-07 by bench/h030_freeze.py; VibeGraph code at 4afc3695 (readme sync --cap=none, Ben's decision of 2026-12-07, recorded in h030); D1 G root 41,837 bytes, all 128 rules, 5 nested; D1 B root 4,556 bytes, 5 nested; D3 G root 6,008 bytes, all 15 rules, 13 nested; the three D3 trees identical",
+      "image": "vgbench:h013 for every arm, as h029; no arm uses VibeGraph in the session (no hooks, no MCP)"
+    }
+  },
+  {
+    "tasks": [
+      "d3-file"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-gen"
+    ],
+    "n": 6,
+    "preregistered": {
+      "note": "D3 is three tasks with one rule set; its 16 runs an arm are split 6, 5, 5 and read together, with the D1 thresholds, beside D1 and not as the falsifier"
+    }
+  },
+  {
+    "tasks": [
+      "d3-function"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-gen"
+    ],
+    "n": 5
+  },
+  {
+    "tasks": [
+      "d3-neither"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-gen"
+    ],
+    "n": 5
+  }
+]

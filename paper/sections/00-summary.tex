@@ -1,0 +1,59 @@
+% Table 1: the claims, in the order the paper argues them.
+\begin{table}[ht]
+\centering\small
+\caption{Summary of claims, verdicts and supporting evidence. All agent results
+are counts of runs; samples are small throughout. The final column gives the
+section in which each claim is examined.}
+\label{tab:summary}
+\begin{tabularx}{\textwidth}{@{}L>{\raggedright\arraybackslash}p{2.6cm}Lr@{}}
+\toprule
+Claim & Verdict & Evidence & \S\\
+\midrule
+An agent given the stated rules keeps them & \verdict{Supported} &
+Sonnet~5.5: 4 of 6 and 8 of 8 with the rules, 0 of 6 and 0 of 8 without; Opus~5:
+7 of 7 rules with them, 6 of 7 without & \ref{sec:kept}\\
+Keeping a rule goes with reading the code it governs & \verdict{Supported} &
+Runs that read the governed code kept the rule in 18 of 18; the rest in 3 of 14 &
+\ref{sec:pointer}\\
+Naming the location the rule governs makes a context file reliable &
+\verdict{Supported, one task} & Context file 6 of 16 broke the obligation; the
+same file plus one pointer line 0 of 16; hooks with the pointer 0 of 15 &
+\ref{sec:pointer}\\
+VibeGraph's hooks deliver rules better than a \code{CLAUDE.md} &
+\verdict{Not supported} & 10 vs.\ 11 of 16, 8 vs.\ 8 of 8, 11 vs.\ 12 of 12;
+equal or greater cost & \ref{sec:channel}\\
+Rules offered as tools the agent may call & \verdict{Worse} & Lost to both push
+arms; the tools were called in 16 of 52 runs & \ref{sec:channel}\\
+Blocking an edit changes the outcome & \verdict{Not shown} & The single direct
+test: 8 of 8 with blocking, 8 of 8 without & \ref{sec:block}\\
+The check detects genuine mistakes & \verdict{Supported, not unique} & 8 caught,
+2 false, 2 uncertain; Semgrep found all 6 on which it was compared &
+\ref{sec:detect}\\
+Rules can be discovered or translated automatically & \verdict{Not supported} &
+Five approaches failed; best results 1 of 37, 7 of 199, 2 of 199, 1 of 120, 0 of 3
+& \ref{sec:discover}\\
+An exported map improves a frontier model's answers & \verdict{Uninformative} &
+6 of 10 correct in every arm; the map unopened in 15 of 26 sessions &
+\ref{sec:map}\\
+A map reduces unsupported claims on broad questions & \verdict{Preliminary} & 7
+claims contradicted by the code without the map, 1 and 2 with it & \ref{sec:map}\\
+A tool-written context file beats the maintainers' own & \verdict{Supported,
+one task} & Maintainers' file 8 of 15 broke the obligation; the same file with
+VibeGraph's written block 0 of 16; a six-months-stale hand pointer 1 of 15 &
+\ref{sec:pointer}\\
+A context file VibeGraph writes whole, from stated rules and the code, keeps
+the rules as well as the maintainers' own & \verdict{Supported, one task,
+Claude Code} & Clean 13 of 14 against 5 of 16, in an M batch added after a first
+batch (2 of 16) too weak for the pre-registered reading; D3 16 of 16 each &
+\ref{sec:pointer}\\
+The content derived from the code helps on its own & \verdict{Not shown} & 6 of
+16 clean without rules; not distinguishable from no file (2 of 11) &
+\ref{sec:pointer}\\
+Generated pointers stay correct as the code changes & \verdict{Untested} &
+Hypothesis; a stale pointer still worked on the one task, because its file names
+were right & \ref{sec:toolset}\\
+The visual platform helps a person plan, control and debug & \verdict{Untested}
+& Built; not evaluated with users & \ref{sec:gui}\\
+\bottomrule
+\end{tabularx}
+\end{table}

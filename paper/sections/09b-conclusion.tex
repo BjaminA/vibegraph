@@ -1,0 +1,52 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+VibeGraph was built so that a coding agent can work through a codebase without
+breaking the rules its team holds and its code does not reveal. It joins two
+parts. A deterministic part parses the code into an IR of structural paths,
+traces each entry point as a thread and builds an architecture map, without any
+model call. Claude is attached to that IR to do what the IR cannot: it proposes
+how the map is grouped and named, and it translates rules that people write in
+English into checks over the IR. Every proposal must cite the material the model
+was shown, and a person ratifies it before it is used. The result is a refined
+map and a set of rules, each tied to the places in the code it governs, which
+the agent receives before it edits and against which each edit is checked.
+
+The experiments support the aim. Where a rule was not visible in the code,
+sessions given the stated rules broke them less often than sessions without
+them, on both models on which this was tested (Section~\ref{sec:kept}). The
+experiments did not support the mechanism we expected to matter. VibeGraph's
+hooks did no better than a \code{CLAUDE.md} holding the same rules
+(Section~\ref{sec:channel}), and blocking an edit was not shown to change an
+outcome (Section~\ref{sec:block}). We read the tie as a consequence of how a
+model receives instructions: a rule from a hook and a rule from a file reach it
+as the same natural-language text. What separated a kept rule from a broken one
+was content, namely whether the session read the code the rule governs
+(Section~\ref{sec:pointer}). A context file that states the rules the code does
+not reveal, and names the code each one governs, is on our evidence as effective
+as VibeGraph's hooks.
+
+Such a file is what VibeGraph can write. A block it wrote from the code into the
+maintainers' file, with no person editing it, removed the violations the
+original left (0 of 16 against 8 of 15; h029), although it did no better than a
+hand-written pointer whose line numbers had gone stale. A file it wrote whole,
+from the maintainers' rules as stated checks and from the code, with none of
+their prose, was clean in 13 of 14 runs where the maintainers' own file was
+clean in 5 of 16 (h030, Table~\ref{tab:h030}). Files written from the code
+alone, without the rules, could not be distinguished from having no file. In
+these results VibeGraph's contribution is therefore neither the derived
+description of the code on its own nor the hooks, but the stated rules joined to
+the places the structural map resolves for them, written into the file the agent
+already reads.
+
+These results rest on one task for each context-file comparison, on Claude Code
+alone, and on small samples. The h030 comparison uses a batch of the
+maintainers' file added after the pre-registered batch proved uninformative.
+Rules must still come from people, since five approaches to finding them
+automatically failed (Section~\ref{sec:discover}). It remains to be shown that
+the result holds on other repositories and agents, including agents that read
+only part of a long file, and that generated pointers stay correct as a
+project's code changes (Section~\ref{sec:open}). We propose VibeGraph as the
+toolset through which an agent writes and maintains a well-written context file,
+with a person stating and ratifying the rules, and its visual platform as the
+place where that person plans, reviews and debugs along a thread.

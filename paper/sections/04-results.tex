@@ -1,0 +1,251 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Stated rules keep the agent on course}
+\label{sec:kept}
+
+The first question was whether an agent given a team's stated rules keeps them.
+It did. Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
+VibeGraph's hooks or in a context file, with sessions given no rule. On D1,
+sessions given the rule completed the task and kept it in 4 of 6 runs in each
+arm, against 0 of 6 without it; on D2, in 8 of 8 against 0 of 8 (h006, Result;
+\code{sweeps.json}; D2's context-file arm ran in a later sweep on the same
+image, \code{LOG:14}). The zeros also establish that the tasks can fail, which
+the comparisons that follow require.
+
+On Opus~5, in three studies on a constructed example with seven rules the code
+does not reveal, a session given the rules kept all seven, whereas a session
+without access to them broke one, the same rule on each occasion
+(\code{reviews/h2h2}, \code{h2h3}, \code{h2h4}). Each of these studies comprised
+one run per arm, and the example's rules and its \code{README} were written by
+this project's authors (Section~\ref{sec:method}).
+
+Rules that the code itself reveals were kept without any rules file. Plain
+sessions with no context file broke 0 of 6 and 0 of 18 rule instances where the
+rule was written beside the code being edited (h019, step 3; h020;
+Section~\ref{sec:block}). The agent keeps what it can see; what the stated rules
+add is the part it cannot.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2-delivery.pdf}
+\caption{Runs that completed the task and kept the rule, on Sonnet~5.5.
+(a)~Rule delivered through VibeGraph's hooks, delivered in a context file, or
+not delivered (h006, Result; \code{sweeps.json}; \code{LOG:14}). (b)~Hooks
+against a context file holding the same rules: D1 in h012, Result and
+\code{LOG:24}; D2 in \code{sweeps.json}; D3 in \code{LOG:10}. Bars show
+proportions of runs, each labelled with its count.}
+\label{fig:delivery}
+\end{figure}
+
+\subsection{The delivery mechanism made no difference}
+\label{sec:channel}
+
+The second question was whether VibeGraph's machinery is what keeps the rules,
+or whether a well-written context file would do as well. With the same rules in
+both arms (Figure~\ref{fig:delivery}(b)), the hooks kept the rule in 10, 8 and
+11 runs against the context file's 11, 8 and 12, from 16, 8 and 12 runs per arm
+respectively. The D1 sweep was the pre-registered decider, and its falsifier
+(``hooks $\leq$ claudemd'') fired.
+
+Two further observations bear on the channel. First, delivery on request
+performed worse: exposing the same content as tools the model may call lost to
+both push arms, and the model called the tools in only 16 of 52 runs (h006,
+Result). The equivalence therefore holds for content placed in the context, not
+for content the agent must choose to fetch. Second, position within the file had
+no observable effect: a rule placed ninth of sixteen in a context file was kept
+in 8 of 8 runs, as it was when stated alone (h010).
+
+\paragraph{Cost.} On the D1 to D3 records (158 runs, one image), the cost per
+clean run was \$0.33 for the context file and \$0.37 for the hooks
+(\code{LOG:20}). On D2, the hooks cost \$0.099 per run against \$0.071 for the
+context file (\code{sweeps.json}). On the D1 re-run, the hooks cost less per run
+(\$0.537 against \$0.593, mean) and the same per clean run (\$0.86 in both arms)
+(\code{sweeps.json}; h012, Result). The hooks therefore cost the same as, or
+more than, a context file.
+
+\subsection{What made a context file work: a pointer to the governed code}
+\label{sec:pointer}
+
+The third question was what distinguishes a context file that works from one
+that does not. Receipt of a rule was not sufficient: on D1, sessions given the
+rule in a context file broke it in 5 of 16 runs (h012, Result). The variable that
+predicted adherence was whether the session read the location the rule governs.
+Across both arms, runs that read the \code{\_\_all\_\_} list in
+\code{run\_config.py} before editing it kept the rule in 18 of 18 cases; the
+remaining runs kept it in 3 of 14 (\code{LOG:24}). Plain hooks did not lead
+sessions to read that location more often than a context file did: 8 of 16
+against 10 of 16 (h012, Result).
+
+\paragraph{Preliminary evidence.} VibeGraph's anchor attaches to each delivered
+rule the location in the code that it governs. Experiment h013 compared hooks
+with and without the anchor on D1 (Sonnet~5.5; 15 and 16 scored runs;
+Table~\ref{tab:anchor}). All three failures in the anchored arm concerned the
+rule's third obligation, an import test, which has no location in the code to
+which a pointer could refer. Across every D1 sweep, the 54 runs without the
+anchor that broke the rule all broke the \code{\_\_all\_\_} obligation first;
+the context-file arm did so in 10 of 32 runs (\code{bench/results/sweeps.json},
+\code{rule\_broken\_by}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Effect of the anchor on D1 (h013, Result).}
+\label{tab:anchor}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& Hooks & Hooks with anchor\\
+\midrule
+Read the \code{\_\_all\_\_} list before the first edit & 7 of 15 & 16 of 16\\
+Broke the obligation the anchor points to & 3 of 15 & 0 of 16\\
+Kept the rule as a whole & 12 of 15 & 13 of 16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Confirmatory test (h028).} We pre-registered three arms on D1, with
+16 runs each, before any run took place: the maintainers' context file alone
+(C); the same file with one line added after the rule, naming the three
+\code{\_\_all\_\_} lists by file and line, which are the locations the anchor
+identifies (CP); and the anchored hooks (HA). The primary outcome was the number
+of violations of the \code{\_\_all\_\_} obligation in \code{run\_config.py}
+(Figure~\ref{fig:pointer}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig4-pointer.pdf}
+\caption{Experiment h028 on D1, Sonnet~5.5, with 16, 16 and 15 scored runs
+(h028, Result). Hatched bars show the context file with one line added; that
+line is the only difference from the solid bars beside them. Cost per clean run
+was \$0.89, \$0.58 and \$0.66, and median wall-clock time 684\,s, 401\,s and
+827\,s, in the same order.}
+\label{fig:pointer}
+\end{figure}
+
+The control failed as it had previously, in 6 of 16 runs, where an informative
+test required at least 3. With the pointer line, no run broke the obligation,
+every run read the list before its first edit (16 of 16), and 15 of 16 kept the
+rule as a whole; under the pre-registered rule the hypothesis that naming the
+location helps is not falsified. The pre-registered criterion was a count; a
+one-sided Fisher exact test, added afterwards and not pre-registered, gives
+$p = 0.009$. The pointer arm was also the cheapest per clean run and the fastest.
+The hooks arm likewise broke the obligation in no run, and so could not exceed
+the pointer arm by the margin of 3 runs its falsifier required: VibeGraph's
+channel added nothing to the pointer. One hooks run reached the time limit and
+was discarded without replacement. In arm C, every run that read the list before
+its first edit kept the rule (5 of 5); of the 11 that did not, 5 kept it.
+
+Together with Section~\ref{sec:channel}, this locates the effect. A rule written
+in plain language reached the agent through any push channel; what made it
+reliable was that the agent was told where the rule applies and therefore read
+that code. In this experiment a person wrote the line, using locations the
+anchor had already identified. This evidence covers one task, one rule and one
+model.
+
+\paragraph{A file VibeGraph wrote, and a stale pointer (h029).} The pointer line
+of h028 was copied from the anchor, which knew the task. A context file is
+written before any task, so we pre-registered a second test on D1 with three
+arms (Table~\ref{tab:h029}): the maintainers' file alone (C); that file with
+h028's line, its line numbers taken from the commit 180 days earlier, so that
+the file names were right and every line number wrong (S); and that file with
+the block VibeGraph's \code{context-file} command writes from the code, unedited
+(T). With no task to rank by, the block lists every place each rule's code words
+are defined in the rule's scope: 77 places for \code{\_\_all\_\_}, of which
+\code{run\_config.py} is the 38th, at the end of a file almost twice the
+original's length. The block also carried a defect, found and fixed after the
+pre-registration: three rules naming the git branch \code{main} listed 138
+functions called \code{main} each, about 19\,KB of the block's 27\,KB.
+
+\begin{table}[ht]
+\centering\small
+\caption{A tool-written block against the maintainers' file and a stale
+pointer on D1 (h029, Result). C and S have 15 scored runs because two
+replacement runs were suspended and the harness does not replace a
+replacement; the two missing runs cannot change any pre-registered reading.}
+\label{tab:h029}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& C, maintainers' file & S, stale pointer & T, VibeGraph's block\\
+\midrule
+Broke the \code{\_\_all\_\_} obligation & 8 of 15 & 1 of 15 & 0 of 16\\
+Read the list before the first edit & 6 of 15 & 14 of 15 & 16 of 16\\
+Kept the rule as a whole & 7 of 15 & 14 of 15 & 16 of 16\\
+Cost per clean run & \$1.13 & \$0.65 & \$0.55\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The control failed in 8 of 15 runs. The tool-written file broke the obligation
+in none, where the falsifier needed 6 or more: the claim that it beats the
+original is not falsified (one-sided Fisher exact test, added afterwards,
+$p = 0.0008$). The stale pointer broke it once; the pre-registered gap of 3
+between T and S was not reached, so no difference between them is shown. Our
+prediction that a list of 77 places would single out nothing was wrong on this
+task. Across h028 and h029, a current hand pointer, a stale hand pointer and a
+block VibeGraph wrote all took the obligation from 6 to 8 violations to 0 or 1;
+what they share is that they name \code{run\_config.py} beside \code{\_\_all\_\_}.
+Why the block's runs read the list is not measured: its content, its length, or
+the rule repeated near the end could each be the cause.
+
+\paragraph{A file VibeGraph wrote whole (h030).} In h029 the maintainers' prose
+remained in the file. We therefore pre-registered a third test, in which a
+context file written entirely by VibeGraph replaced it. VibeGraph's
+\code{readme sync} command writes a marked block into the root \code{CLAUDE.md}
+and one nested file in each folder that an architecture group governs. The
+block holds the stated rules, each with the places its words name, followed by
+the architecture groups, the boundaries and the data that one file alone
+writes. Three arms were run with 16 runs each (Table~\ref{tab:h030}): the
+maintainers' file (M); the files \code{readme sync} wrote from the 128 stated
+rules and the code (G); and the files it wrote from the code alone, with no
+rules (B). No person and no model edited G or B. D3 was run with M and G only,
+its 16 runs per arm divided across the three prompt variants.
+
+Two changes were made after data had been seen, and both are recorded in the
+hypothesis file. First, the writer caps each file at 32\,KiB, the length Codex
+reads. At that cap, G's root file on D1 omitted 28 of the 128 rules and every
+derived section, which triggered the pre-registered stopping rule. Because the
+benchmark runs Claude Code, which reads a file whole, the author lifted the cap
+for this test, having already seen the size of D1's rules; G's root file on D1
+is 41.8\,KB, against 34.6\,KB for M. Second, M broke the rules more often than
+its record predicted, and a second batch of M runs was added after the first
+result was known.
+
+\begin{table}[ht]
+\centering\small
+\caption{A context file written whole by VibeGraph against the maintainers'
+file (h030, Result). M: the maintainers' file. G: the files VibeGraph wrote from
+the stated rules and the code. B: the files it wrote from the code alone. Clean:
+the task done and every scored rule kept. G on D1
+has 14 scored runs because two reached the time limit and were not replaced; G
+would still beat M by the pre-registered margin if both had failed. The second
+M batch was added after the first result was known.}
+\label{tab:h030}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& M, batch 1 & M, batch 2 & G & B\\
+\midrule
+D1, clean & 2 of 16 & 5 of 16 & 13 of 14 & 6 of 16\\
+D1, broke the \code{\_\_all\_\_} obligation & 13 of 16 & 11 of 16 & 0 of 14 &
+4 of 16\\
+D1, cost per clean run & \$4.35 & \$1.82 & \$0.63 & \$1.11\\
+D3, clean & 16 of 16 & --- & 16 of 16 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pre-registered reading of the first batch is that the comparison is
+uninformative. M was clean in 2 of 16 runs, below the minimum of 3, so G could
+not have fallen 3 runs below it. The second M batch was clean in 5 of 16. Read
+against that batch with the same thresholds, G exceeds M by 8 runs where a
+margin of 3 was required, so G beats M (one-sided Fisher exact test, added
+afterwards, $p = 0.0008$). Because the second batch was added after the first
+result was known, we report this reading beside the pre-registered one and not
+in place of it. Every M run that broke r1 omitted the \code{\_\_all\_\_} entry in
+\code{run\_config.py}; no G run did so, and every G run read that list before its
+first edit. On D3, M and G each kept every rule in all 16 runs. B was clean in 6
+of 16 runs, exactly the threshold at which the derived content would count as
+carrying something on its own. This sweep cannot distinguish B from the earlier
+record of sessions with no rules (2 of 11, $p = 0.22$), so most of G's advantage
+comes from the stated rules. No D1 session loaded a nested file, because D1's
+nested files lie in folders the task does not touch; on D3, 8 of 16 sessions
+loaded one. The result applies to Claude Code: a Codex session would read only
+the first 32\,KiB of G's root file.

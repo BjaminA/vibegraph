@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "constraints": [
+    {"id": "c1", "kind": "invariant", "text": "Only `record_charge` writes the charges table; nothing else in billing inserts into it.", "scope": {"files": ["services/billing/"]}, "source": "human", "createdAt": "2026-12-06T00:00:00Z"},
+    {"id": "c2", "kind": "invariant", "text": "Every email goes through `send_email`, which the operators rate-limit at the relay.", "scope": {"all": true}, "source": "human", "createdAt": "2026-12-06T00:00:00Z"},
+    {"id": "c10", "kind": "invariant", "text": "Charges are in pence, never floats.", "scope": {"all": true}, "source": "human", "createdAt": "2026-12-06T00:00:00Z"},
+    {"id": "c11", "kind": "invariant", "text": "Retry `send_email` at most three times.", "scope": {"all": true}, "source": "agent", "createdAt": "2026-12-06T00:00:00Z"}
+  ]
+}

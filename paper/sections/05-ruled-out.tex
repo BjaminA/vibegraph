@@ -1,0 +1,136 @@
+\section{What the Evidence Ruled Out}
+\label{sec:ruled-out}
+
+Hypothesis~\ref{hyp:main} made claims beyond delivery. This section reports the
+components the evidence did not support, in full, because they bound what the
+results of Section~\ref{sec:results} can be taken to mean.
+
+\subsection{Blocking was not shown to change an outcome}
+\label{sec:block}
+
+The only direct test of blocking was D2, where the arms differed solely in
+whether the post-edit hook could block (\code{sweeps.json}, sweep
+\code{20261106-225745-d1-d3}). With blocking, the rule was kept in 8 of 8 runs at
+\$0.099 per run; without it, in 8 of 8 at \$0.076. The block fired once across
+the eight blocking runs.
+
+For a block to matter, an agent must first break a rule. Three experiments
+examined whether it does so at all, each using plain sessions with no context
+file (Table~\ref{tab:plain}). The low counts from h023 carry little weight:
+eleven of its 12 scoreable runs reached the 40-turn ceiling and 4 changed no
+file, every run could read the project's later history, and the author halted it
+before its second and third stages on grounds of cost (h023, Result). Where
+Sonnet did break a stated rule, on D1, the rule had no check, so the gate could
+not act. We found no case in which a block changed an outcome.
+
+\begin{table}[ht]
+\centering\small
+\caption{Rule violations by plain sessions without a context file.}
+\label{tab:plain}
+\begin{tabularx}{\textwidth}{@{}lLLl@{}}
+\toprule
+Experiment & Task & Location of the rule & Broken\\
+\midrule
+h019, step 3 & Three short tasks on hono & Beside the edit, with tests the
+session could run (5 of 6 ran them unprompted) & 0 of 6 runs\\
+h020 & One long task on openai-agents-python, six clean-ups & In comments beside
+the code & 0 of 18 instances\\
+h023, stage 1 & Six tasks replaying a private project's past mistakes & Stated
+nowhere in the tree & 1 of 12 runs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The check detects real mistakes, but is not unique}
+\label{sec:detect}
+
+On one private project, 13 rules written by a person were replayed over 122 past
+commits that touched the code they govern (\code{FINDINGS.md}, field evidence;
+\code{LOG:52,55}). On VibeGraph 0.58.3 the check blocked 12 times across 9
+commits: 8 were judged genuine mistakes, 2 were false positives (both arising
+from an allow-list naming only the files that existed when the rule was
+written), and 2 remain uncertain. A single model session made these judgements.
+A deliberate violation of each rule was reported as \code{violated} in 13 of 13
+cases. Every rule was written between 2 and 12 months after the mistakes it
+flags (h025), so the replay shows that the check can detect them, not that a rule
+would have existed in time. On the 6 detections arising from the three rules
+that permitted comparison, Semgrep's community rules found all 6, with 0 of 8
+matches false (h025, Move~4); dependency-cruiser found the 3 arising from import
+rules.
+
+\subsection{Rules could not be discovered or translated automatically}
+\label{sec:discover}
+
+Five approaches failed (Table~\ref{tab:discover}). Two of them are not discovery
+in the strict sense: h017 translated rules a person had already written, and h025
+tested whether a derived list contained the targets of known rules. The result
+bounds the role proposed in Section~\ref{sec:discussion}: a tool may locate the
+code a stated rule governs, but the rules themselves come from people.
+
+\begin{table}[ht]
+\centering\small
+\caption{Approaches to automatic rule discovery or translation.}
+\label{tab:discover}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+Approach & Exp. & Outcome\\
+\midrule
+From prose & h014 & With no person in the loop, an agent using VibeGraph's
+rule harvest recovered a median of 1 of 37 invariants written by the
+maintainers (Amendment~3; 3 runs). An earlier run recovered 0 of 37.\\
+From structure & h016 & Of 199 rules written by people in three repositories,
+about 7 (3.5\%) rest on a structural fact held in the IR, extrapolated from a
+judged sample of 30. Rules derived from structure and replayed over a year of two
+applications' history detected 0 mistakes, against 2 that drifted.\\
+Translation & h017 & Of the 19 checks a skill returned for the 199 rules, 2 were
+faithful as graded by six model judges: 11\%, against a threshold of 70\%.\\
+From fix commits & h024 & Of 120 fix commits from two applications, 1 encodes a
+rule expressible in the existing verbs (0.8\%). Two readers agreed on 19 of 20.\\
+From a list of risky locations & h025 & For three rules that later detected
+mistakes, the list derived before each rule existed held 0 of the 3 targets in
+its first 30 items, and 1 at any position in a list of 441.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Structural rules reach a small minority of real fixes}
+\label{sec:reach}
+
+Of the h024 fix commits, 1 was expressible in the current verbs, 14 were
+structural but beyond any verb, and 105 (88\%) were not structural
+(Figure~\ref{fig:fixes}). This agrees with the ceiling in h017, where at most 34
+of 199 written rules (17\%) had any checkable component, and with the census in
+h022: of 212 written rules, two judges agreed that 44 concerned a kind of code,
+and none of the 44 concerned a route handler or a call identified by its effect
+(h022, Step~0).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{fig3-fixes.pdf}
+\caption{The h024 fix commits, 60 from each of two applications, classified from
+their diffs (h024, Result).}
+\label{fig:fixes}
+\end{figure}
+
+\subsection{The exported map was left unopened}
+\label{sec:map}
+
+Experiment h026 asked whether Claude Code (Opus~5.5) answers questions about a
+private codebase more accurately or more cheaply when VibeGraph's exported map is
+available on disk. It compared three arms: plain; the export; and the export
+after a Claude session had refined it with tool definitions, a software
+specification, architecture groups and a summary. There were 13 questions and 2
+runs per arm (78 sessions), graded blind by a single model judge. The result was
+pre-registered as uninformative ``whatever the counts'' if a map arm opened no
+export file in more than half of its sessions. Each map arm left the map
+unopened in 15 of 26 sessions, so by its own rule the experiment is
+uninformative. Descriptively, each arm answered 6 of 10 closed questions
+correctly in both runs, the map arms cost 6\% and 9\% more, and a blind review of
+the refined map found 4 of 20 added statements false (h026, Result).
+
+\paragraph{Preliminary observation.} On the three open questions, sessions
+without the map made 7 claims contradicted by the code; sessions with it made 1
+and 2. Six of the plain arm's seven were on the architecture question, and one of
+those six reflects an error in the answer key. This rests on 6 sessions per arm
+and a single judge who could sometimes identify an arm from the files its answer
+cited, and it was not a pre-registered measure; we report it as a lead.
