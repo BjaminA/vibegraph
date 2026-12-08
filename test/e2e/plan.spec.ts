@@ -226,6 +226,44 @@ test.describe("the hypothetical plan", () => {
     }
   });
 
+  // 2026-12-08 (autonomous mode, once turned on): what the agent agreed waits on
+  // nobody, says whose it was, and a person may still reject it
+  test("agreed by the agent: labelled, and Reject drops it or brings the person's version back", async ({ page }) => {
+    const plan = JSON.parse(original);
+    plan.processes = plan.processes.map((p: { id: string }) =>
+      p.id === "dashboard" ? { ...p, status: "agreed", agreedBy: "agent" }
+      : p.id === "forecaster" ? { ...p, label: "Forecast service", status: "agreed", agreedBy: "agent", agreedAs: { ...p } }
+      : p);
+    writeFileSync(PLAN, JSON.stringify(plan, null, 2) + "\n");
+    try {
+      await boot(page);
+      await page.click("[data-plan-toggle]");
+      const panel = page.locator("[data-plan-panel]");
+      const dash = panel.locator('[data-plan-item="processes:dashboard"]');
+      const fore = panel.locator('[data-plan-item="processes:forecaster"]');
+      await expect(dash.locator('[data-plan-agreed-by="agent"]')).toContainText("agreed by the agent", { timeout: 10_000 });
+      await expect(fore.locator('[data-plan-agreed-by="agent"]')).toBeVisible();
+      await expect(panel.locator('[data-plan-item="processes:api"] [data-plan-agreed-by]')).toHaveCount(0);
+      // never counted as waiting: Agree all offers only the real proposals
+      await expect(dash).toHaveAttribute("data-plan-status", "agreed");
+      const waiting = await panel.locator('[data-plan-status="proposed"]').count();
+      await expect(panel.locator("[data-plan-agree-all]")).toContainText(`Agree all ${waiting}`);
+
+      await dash.locator("[data-plan-reject]").click();
+      await expect.poll(() => JSON.parse(readFileSync(PLAN, "utf-8")).processes.find((p: { id: string }) => p.id === "dashboard").status).toBe("dropped");
+      await fore.locator("[data-plan-reject]").click();
+      await expect.poll(() => JSON.parse(readFileSync(PLAN, "utf-8")).processes.find((p: { id: string }) => p.id === "forecaster").label).toBe("Forecaster");
+      const onDisk = JSON.parse(readFileSync(PLAN, "utf-8"));
+      const f = onDisk.processes.find((p: { id: string }) => p.id === "forecaster");
+      expect(f).toMatchObject({ status: "agreed" });
+      expect(f.agreedBy).toBeUndefined();
+      expect(f.agreedAs).toBeUndefined();
+      await expect(fore.locator("[data-plan-agreed-by]")).toHaveCount(0);
+    } finally {
+      writeFileSync(PLAN, original);
+    }
+  });
+
   // 2026-10-27 (src/server/plan_grounding.ts): a drafted item's quote, read again from its source
   test("an item whose quote has left its document says so", async ({ page }) => {
     const readme = join(process.cwd(), FIXTURE, "README.md");

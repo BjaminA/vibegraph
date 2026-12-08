@@ -69,12 +69,12 @@ export function parsePlanDraftReply(text: string): { ops?: unknown[]; error?: st
  *  refused the WHOLE draft, "nothing written", and the session paid for four
  *  drafts to land one). An item the plan refuses is dropped with its reason;
  *  the rest land together in one revision. */
-export function applyDraftOps(plan: Plan, ops: PlanOp[], by: PlanActor, now: Date = new Date()): { plan?: Plan; applied: PlanOp[]; refused: string[] } {
+export function applyDraftOps(plan: Plan, ops: PlanOp[], by: PlanActor, now: Date = new Date(), autonomous = false): { plan?: Plan; applied: PlanOp[]; refused: string[] } {
   const applied: PlanOp[] = [];
   const refused: string[] = [];
   let trial = plan;
   for (const op of ops) {
-    const r = applyPlanOps(trial, [op], by, now);
+    const r = applyPlanOps(trial, [op], by, now, { autonomous });
     if (r.error || !r.plan) {
       // name the item by what it says ("add policies undefined: …" named nothing)
       const it = (op as { section?: string; item?: Record<string, unknown> });
@@ -86,7 +86,7 @@ export function applyDraftOps(plan: Plan, ops: PlanOp[], by: PlanActor, now: Dat
     trial = r.plan;
   }
   if (!applied.length) return { applied, refused };
-  const all = applyPlanOps(plan, applied, by, now);
+  const all = applyPlanOps(plan, applied, by, now, { autonomous });
   return { plan: all.plan ?? trial, applied, refused };
 }
 
@@ -137,7 +137,7 @@ export function gatePlanDraft(rawOps: unknown[], sourceTexts: ReadonlyArray<stri
 /** A model's reply, read through the gate into the plan (shared by `plan draft`
  *  and the Plan panel's "Suggest the objective", 2026-10-26): the plan to save
  *  and what to say, or why nothing was written. Saving is the caller's. */
-export function planDraftOutcome(plan: Plan, reply: string, sourceTexts: ReadonlyArray<string | Source>): { plan: Plan; lines: string[] } | { error: string } {
+export function planDraftOutcome(plan: Plan, reply: string, sourceTexts: ReadonlyArray<string | Source>, opts: { autonomous?: boolean } = {}): { plan: Plan; lines: string[] } | { error: string } {
   const p = parsePlanDraftReply(reply);
   if (p.error) return { error: p.error };
   const g = gatePlanDraft(p.ops ?? [], sourceTexts);
@@ -147,12 +147,13 @@ export function planDraftOutcome(plan: Plan, reply: string, sourceTexts: Readonl
   const shaped = draftAsStores(plan, g.ops);
   const ops = fillAbout(plan, shaped.ops);
   // item by item: one item the plan refuses is dropped and named, never the whole draft
-  const r = applyDraftOps(plan, ops, "agent");
+  // 2026-12-08: in autonomous mode the drafted items land agreed, the agent's (plan_ops.ts)
+  const r = applyDraftOps(plan, ops, "agent", new Date(), opts.autonomous === true);
   if (!r.plan) return { error: `nothing written: the plan refused every item:\n${r.refused.map((x) => `  refused: ${x}`).join("\n")}` };
   return {
     plan: r.plan,
     lines: [
-      `plan rev ${r.plan.revision}: ${r.applied.length} item(s) proposed: agree each in the Plan panel or with \`plan agree\``,
+      opts.autonomous ? `plan rev ${r.plan.revision}: ${r.applied.length} item(s) agreed by the agent (autonomous mode): reject what does not belong in the Plan panel or with \`plan review --reject\`` : `plan rev ${r.plan.revision}: ${r.applied.length} item(s) proposed: agree each in the Plan panel or with \`plan agree\``,
       `citation gate: ${g.dropped.length} dropped (quote not in the documents or specs), ${g.inferred.length} inferred (no quote)`,
       ...g.dropped.map((d) => `  dropped: ${d}`), ...g.inferred.map((d) => `  inferred: ${d}`),
       ...shaped.notes.map((n) => `  note: ${n}`),

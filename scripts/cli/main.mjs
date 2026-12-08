@@ -53,7 +53,7 @@ import { runImportRoots, IMPORT_ROOTS_USAGE } from "./import_roots.mjs";
 import { runIoEffects, IO_EFFECTS_USAGE } from "./io_effects.mjs";
 import { runSchedule, SCHEDULE_USAGE } from "./schedule.mjs";
 import { paneDoor, personOnlyStep, personRefusal, wslMarkAdvice } from "./actor.mjs";
-import { AUTONOMOUS_USAGE, afterLift, autonomousLift, liftRefusal, runAutonomous } from "./autonomous.mjs";
+import { AUTONOMOUS_USAGE, afterLift, autonomousLift, liftRefusal, runAutonomous, stepRoot } from "./autonomous.mjs";
 import { pipelineFor, pipelineHere } from "./pipeline.mjs";
 import { SOFTWARE_USAGE, runSoftware } from "./software.mjs";
 import { BRIEF_USAGE, runBrief } from "./brief.mjs";
@@ -866,10 +866,12 @@ export function main(argv) {
   // stamped and logged as the agent's (autonomous.mjs); with it off, refused as before
   // 2026-11-13: only for a session started after the mode was turned on, read
   // from the process tree, not the command's environment (session_origin.mjs)
-  const lifted = refusal ? autonomousLift(personsStep, process.cwd()) : false;
-  const why = refusal && !lifted ? liftRefusal(personsStep, process.cwd()) : null;
+  // 2026-12-08: read at the project the step acts on, not the command's folder
+  const liftAt = refusal ? stepRoot(rest) : null;
+  const lifted = refusal ? autonomousLift(personsStep, liftAt) : false;
+  const why = refusal && !lifted ? liftRefusal(personsStep, liftAt) : null;
   if (refusal && !lifted) return fail(`refused: \`${personsStep}\` — ${refusal}.${why ? ` Autonomous mode did not lift it: ${why}.` : ""}`, 1);
-  if (lifted) return afterLift(dispatch(command, rest), personsStep, process.cwd(), [command, ...rest]);
+  if (lifted) return afterLift(dispatch(command, rest), personsStep, liftAt, [command, ...rest]);
   return dispatch(command, rest);
 }
 

@@ -30,16 +30,22 @@ export interface Backlog {
   objective: Array<{ id: string; text: string }>;
   /** constraint changes agents proposed (constraints.json) */
   constraintProposals: Array<{ constraint: string; id: string; why: string; by: string }>;
+  /** 2026-12-08 — items the agent agreed in autonomous mode: nothing waits on
+   *  them, listed so a person may reject one (never counted as waiting) */
+  agentAgreed: PendingProposal[];
 }
 
-const SKIP = new Set(["status", "agreedAs"]);
+const SKIP = new Set(["status", "agreedAs", "agreedBy"]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export function planBacklog(plan: Plan, rec?: PlanReconcile | null, constraints: Array<{ id: string; proposals?: Array<{ id: string; why: string; by?: string; status?: string }> }> = []): Backlog {
   const proposals: PendingProposal[] = [];
+  const agentAgreed: PendingProposal[] = [];
   for (const section of SECTIONS) {
     for (const it of sectionItems(plan, section)) {
-      if (it.status !== "proposed") continue;
+      const byAgent = it.status === "agreed" && it.agreedBy === "agent";
+      if (it.status !== "proposed" && !byAgent) continue;
+      const into = byAgent ? agentAgreed : proposals;
       const id = planItemId(section, it);
       const f = rec?.findings.find((x) => x.section === section && x.id === id);
       const evidence = [
@@ -51,16 +57,16 @@ export function planBacklog(plan: Plan, rec?: PlanReconcile | null, constraints:
       if (it.agreedAs) {
         const keys = new Set([...Object.keys(it), ...Object.keys(it.agreedAs)].filter((k) => !SKIP.has(k)));
         const diff = [...keys].filter((k) => !same(it[k], it.agreedAs[k])).map((k) => ({ field: k, from: it.agreedAs[k], to: it[k] }));
-        proposals.push({ section, id, kind: "change", diff, evidence });
+        into.push({ section, id, kind: "change", diff, evidence });
       } else {
-        const { status: _s, ...item } = it;
-        proposals.push({ section, id, kind: "new", diff: [], item, evidence });
+        const { status: _s, agreedBy: _b, ...item } = it;
+        into.push({ section, id, kind: "new", diff: [], item, evidence });
       }
     }
   }
   const objective = plan.open.filter((q) => q.text.startsWith("Proposed objective:")).map((q) => ({ id: q.id, text: q.text }));
   const constraintProposals = constraints.flatMap((c) => (c.proposals ?? []).filter((p) => !p.status || p.status === "open").map((p) => ({ constraint: c.id, id: p.id, why: p.why, by: p.by ?? "agent" })));
-  return { proposals, objective, constraintProposals };
+  return { proposals, objective, constraintProposals, agentAgreed };
 }
 
 export function backlogCount(b: Backlog): number {
@@ -69,9 +75,22 @@ export function backlogCount(b: Backlog): number {
 
 const show = (v: unknown) => (v === undefined ? "(absent)" : JSON.stringify(v));
 
+/** What the agent agreed in autonomous mode, one line each, for a person who
+ *  wants to look (nothing waits on it). */
+function agentAgreedLines(b: Backlog): string[] {
+  const list = b.agentAgreed ?? [];
+  if (!list.length) return [];
+  const out = [`## Agreed by the agent (autonomous mode): ${list.length}`, "",
+    "Nothing waits on these. Reject any (a change goes back to the version you agreed; a new item is dropped): `vibegraph-knowledge plan review --reject <section:id,…>`; or edit one, which makes it yours.", ""];
+  for (const p of list) out.push(`- ${p.section}:${p.id} — ${p.kind === "new" ? "new" : `changed ${p.diff.map((d) => d.field).join(", ") || "it"}`}`);
+  out.push("");
+  return out;
+}
+
 export function formatBacklog(b: Backlog): string {
   const n = backlogCount(b);
-  if (!n) return "Nothing awaits review: no proposed plan item, no proposed objective, no proposed rule change.";
+  const agreed = agentAgreedLines(b);
+  if (!n) return ["Nothing awaits review: no proposed plan item, no proposed objective, no proposed rule change.", ...(agreed.length ? ["", ...agreed] : [])].join("\n");
   const out: string[] = [`# Review — ${n} proposal${n === 1 ? "" : "s"} await a person`, "",
     "Decide each with one command, or several at once: `vibegraph-knowledge plan review --agree <section:id,…> --reject <section:id,…>`.",
     "Rejecting a CHANGE to an agreed item restores the agreed version; rejecting a NEW item drops it.", ""];
@@ -94,12 +113,16 @@ export function formatBacklog(b: Backlog): string {
     for (const c of b.constraintProposals) out.push(`- ${c.constraint} ${c.id} (by ${c.by}): ${c.why} — \`constraint show ${c.constraint}\`, then \`constraint accept|reject ${c.constraint} ${c.id}\``);
     out.push("");
   }
+  out.push(...agreed);
   return out.join("\n");
 }
 
 /** `--agree a:b,c:d --reject e:f` → plan ops, refusing what is not pending. */
 export function reviewOps(b: Backlog, agree: string[], reject: string[]): { ops: Array<{ op: "agree" | "reject"; section: PlanSection; id: string }>; error?: string } {
   const pending = new Map(b.proposals.map((p) => [`${p.section}:${p.id}`, p]));
+  // what the agent agreed may be rejected (or agreed, making it the person's)
+  // by name; `all` and `section:*` still mean what waits
+  const byAgent = new Map((b.agentAgreed ?? []).map((p) => [`${p.section}:${p.id}`, p]));
   const ops: Array<{ op: "agree" | "reject"; section: PlanSection; id: string }> = [];
   // 2026-10-07 — `all` and `<section>:*` stand for every pending proposal (in
   // that section); what the OTHER list names explicitly is left to it
@@ -111,7 +134,7 @@ export function reviewOps(b: Backlog, agree: string[], reject: string[]): { ops:
   if (agree.includes("all") && reject.includes("all")) return { ops: [], error: "agree all and reject all at once" };
   for (const [op, keys] of [["agree", expand(agree)], ["reject", expand(reject)]] as const) {
     for (const k of keys) {
-      const p = pending.get(k);
+      const p = pending.get(k) ?? byAgent.get(k);
       if (!p) return { ops: [], error: `${k} is not a pending proposal (see \`plan review\`)` };
       ops.push({ op, section: p.section, id: p.id });
     }

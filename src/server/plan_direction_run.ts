@@ -12,6 +12,7 @@ import { loadPlan, savePlan } from "./plan_store.ts";
 import { applyPlanOps } from "./plan_ops.ts";
 import { ratifiedSpecs, readSources } from "./software_store.ts";
 import { buildPlanDraftPrompt, planDraftOutcome } from "./plan_draft.ts";
+import { autonomousMode } from "./autonomy.ts";
 import { textSources } from "./sources.ts";
 import { unconfirmedNote } from "./doc_trust.ts";
 import { OBSERVED_OBJECTIVE } from "./plan_observe.ts";
@@ -38,7 +39,7 @@ export async function planDirectionRun(root: string, run: (prompt: string) => Pr
   if (reply === null) return { ok: false, error: "the model returned nothing; nothing was written" };
   // 2026-10-27: as named sources (sources.ts), so each item records which one it quotes
   const texts = [...textSources(docs, "doc"), ...specs.flatMap((s) => textSources(readSources(root, s), "spec", s.tool))];
-  const out = planDraftOutcome(plan, reply, texts);
+  const out = planDraftOutcome(plan, reply, texts, { autonomous: autonomousMode(root) });
   if ("error" in out) return { ok: false, error: out.error };
   const saved = savePlan(root, out.plan);
   if (saved.error) return { ok: false, error: saved.error };

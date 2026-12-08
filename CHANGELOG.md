@@ -3,8 +3,30 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
-## Unreleased
+## 0.61.0 (2026-12-08): in autonomous mode, the plan has no review queue; readme sync
 
+Autonomous mode stays off by default; `vibegraph autonomous on` in a terminal
+outside Claude Code turns it on, as before.
+
+- **In autonomous mode the plan has no review queue.** An agent's plan edits
+  (MCP `vibegraph_plan_edit`, `plan edit` from Claude Code, `plan observe`,
+  `plan draft`, `software plan`) land **agreed**, marked `agreedBy: "agent"`,
+  instead of proposed; an agent's change to an agreed item stays agreed and
+  keeps the version you agreed in `agreedAs`. The agent may also agree
+  proposals already waiting (`plan agree`, `plan review --agree`, the inbox),
+  and its decisions in the ledger are agreed as they are recorded. Nothing
+  waits for you. You can still reject any of it: `plan review` lists what the
+  agent agreed (never counted as waiting), `plan review --reject <section:id>`
+  or the Plan panel's **Reject** brings back your version or drops a new item,
+  and editing an item makes it yours. `autonomous report` counts them.
+- **Still yours with the mode on:** the plan's objective (an agent's is still
+  an open question), starting, closing or reopening the plan, closing or
+  dropping its questions, and promoting a planned rule into constraints.json.
+  With the mode off, everything above works as in 0.60.
+- **Fixed:** a person's step Claude ran was checked against the autonomous
+  mode of the folder the command ran from, not the project it named, so a
+  project turned on lifted steps aimed at a project left off. The mode (and
+  the log) are now read at the project the step acts on.
 - **`readme sync`: the derived part of a context file, kept current by a
   script.** `init --readme` adds an empty marker pair to the root `CLAUDE.md`
   (else `AGENTS.md`). `readme sync` writes between the markers, with no model:

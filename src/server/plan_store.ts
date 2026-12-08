@@ -154,6 +154,8 @@ export function validateItem(section: PlanSection, raw: unknown): string | null 
   if (assumed) return assumed;
   // 2026-10-01 — the agreed version an agent's change replaced (plan review's diff).
   if (o.agreedAs !== undefined && (!o.agreedAs || typeof o.agreedAs !== "object" || Array.isArray(o.agreedAs) || (o.agreedAs as any).agreedAs !== undefined)) return "agreedAs must be the agreed version of the item";
+  // 2026-12-08 — the agent agreed it in autonomous mode (plan_ops.ts)
+  if (o.agreedBy !== undefined && o.agreedBy !== "agent") return "agreedBy is only ever \"agent\": the agent agreed it in autonomous mode";
   // 2026-10-27: the sources a quote was found in (sources.ts)
   if (o.groundedBy !== undefined && !(Array.isArray(o.groundedBy) && o.groundedBy.length <= 8 && o.groundedBy.every((x: unknown) => typeof x === "string" && x.length > 0 && x.length <= 200))) return "groundedBy must be up to 8 source ids";
   if ((section === "open" || section === "policies") && o.about !== undefined

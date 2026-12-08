@@ -55,18 +55,23 @@ export function describeDecisionOp(op: DecisionOp): string {
 const nextId = (plan: Plan) => `d${1 + Math.max(0, ...(plan.decisions ?? []).map((d) => Number(d.id.slice(1)) || 0))}`;
 
 /** Apply one decision op. `applyEffect` applies an ordinary op to THIS plan
- *  as a person (plan_ops' own applyOne); `tryEffects` dry-runs on a copy. */
+ *  as a person (plan_ops' own applyOne); `tryEffects` dry-runs on a copy.
+ *  `auto` (2026-12-08): the agent, with the project's autonomous mode on, so
+ *  its decision is agreed as it is recorded and it may decide a pending one;
+ *  the ledger keeps `by: "agent"`, and a person may supersede what it did. */
 export function applyDecisionOp(
   plan: Plan, op: DecisionOp, by: PlanActor, changes: string[], now: Date,
   applyEffect: (eff: Record<string, unknown>) => string | null,
   tryEffects: (effects: Array<Record<string, unknown>>) => string | null,
+  auto = false,
 ): string | null {
+  const decides = by === "human" || auto;
   const ledger = (plan.decisions ??= []);
   const keep = () => { plan.decisions = ledger.slice(-PLAN_CAPS.decisions); };
   if (op.op === "supersede") {
     if (by !== "human") {
-      // an agent's supersede is a decision a person takes
-      return applyDecisionOp(plan, { op: "decide", said: op.why, effects: [{ op: "supersede", section: op.section, id: op.id, why: op.why }], evidence: [], ...(op.by ? { from: op.by } : {}) }, by, changes, now, applyEffect, tryEffects);
+      // an agent's supersede is a decision a person takes (agreed at once in autonomous mode)
+      return applyDecisionOp(plan, { op: "decide", said: op.why, effects: [{ op: "supersede", section: op.section, id: op.id, why: op.why }], evidence: [], ...(op.by ? { from: op.by } : {}) }, by, changes, now, applyEffect, tryEffects, auto);
     }
     const list = ((plan as any)[op.section] ?? []) as any[];
     const item = list.find((i) => planItemId(op.section, i) === op.id);
@@ -86,17 +91,17 @@ export function applyDecisionOp(
     const bad = tryEffects(op.effects);
     if (bad) return `its effects do not apply: ${bad}`;
     const d: PlanDecision = { id: nextId(plan), ...(op.from ? { from: op.from } : {}), said: op.said, effects: op.effects, evidence: op.evidence, status: "proposed", at: now.toISOString(), by };
-    if (by === "human" && op.status === "rejected") { d.status = "rejected"; d.decidedAt = d.at; }
-    else if (by === "human") {
+    if (decides && op.status === "rejected") { d.status = "rejected"; d.decidedAt = d.at; }
+    else if (decides) {
       const err = agree(plan, d, now, applyEffect);
       if (err) return err;
     }
     ledger.push(d);
     keep();
-    changes.push(`${describeDecisionOp(op)} as ${d.id} (${d.status})`);
+    changes.push(`${describeDecisionOp(op)} as ${d.id} (${d.status}${auto && d.status === "agreed" ? ": by the agent, autonomous mode" : ""})`);
     return null;
   }
-  if (by !== "human") return "only a person agrees or rejects a decision — the agent proposes";
+  if (!decides) return "only a person agrees or rejects a decision — the agent proposes";
   const d = ledger.find((x) => x.id === op.id);
   if (!d) return `no decision ${op.id}`;
   if (d.status !== "proposed") return `${op.id} is already ${d.status}`;

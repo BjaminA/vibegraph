@@ -11,14 +11,14 @@
     { "id": "p-postgres", "kind": "db", "label": "Postgres: identity and portal schemas", "serves": "publish posts", "at": "to settle: the Dell or a hosted machine", "status": "proposed" }
   ],
   "stack": [
-    { "tool": "private-codebase", "role": "platform", "why": "scripts run on the Wave host", "status": "proposed" },
+    { "tool": "taskrelay", "role": "platform", "why": "scripts run on the Wave host", "status": "proposed" },
     { "tool": "wave4", "role": "platform", "why": "identity, credentials and policy", "status": "proposed" },
     { "tool": "postgres", "role": "db", "why": "portal state", "status": "proposed" }
   ],
   "boundaries": [
     { "id": "b1", "from": "p-browser", "to": "p-relay", "protocol": "HTTPS (Wave web client)", "carries": ["did", "proof", "action", "payload"], "status": "proposed" },
     { "id": "b2", "from": "p-relay", "to": "p-wave", "protocol": "gRPC", "status": "proposed" },
-    { "id": "b3", "from": "p-wave", "to": "p-cmd-host", "protocol": "CommandSocket", "carries": ["script", "args", "caller"], "groundedIn": "the Portal API forwards every call to the node", "groundedBy": ["software:private-codebase"], "status": "proposed" },
+    { "id": "b3", "from": "p-wave", "to": "p-cmd-host", "protocol": "CommandSocket", "carries": ["script", "args", "caller"], "groundedIn": "the Portal API forwards every call to the node", "groundedBy": ["software:taskrelay"], "status": "proposed" },
     { "id": "b4", "from": "p-cmd-host", "to": "p-postgres", "protocol": "SQL", "status": "proposed" }
   ],
   "threads": [

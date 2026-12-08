@@ -87,7 +87,7 @@ export async function runInbox(args) {
     if (parsed.values.json) return done(JSON.stringify({ person: who, items }, null, 2));
     const decidable = items.filter((i) => i.decidable);
     if (!items.length) return done("Nothing waits for a decision.");
-    const lines = [`${decidable.length} decision${decidable.length === 1 ? " waits" : "s wait"} ${whoDecidesText(inSessionAutonomous(root), "for a person", "for you (autonomous mode: the plan's own items and a change to a rule in force stay a person's)")}${items.length > decidable.length ? ` (and ${items.length - decidable.length} to look at)` : ""}:`, ""];
+    const lines = [`${decidable.length} decision${decidable.length === 1 ? " waits" : "s wait"} ${whoDecidesText(inSessionAutonomous(root), "for a person", "for you (autonomous mode: the plan's objective and a change to a rule in force stay a person's)")}${items.length > decidable.length ? ` (and ${items.length - decidable.length} to look at)` : ""}:`, ""];
     // 2026-12-04 (plan feedback 12: 33 of 46 lines were plan proposals, one a
     // line): more than PLAN_GROUP of them are one line here, pointing at
     // `plan review`; `inbox --kind plan` (or --json) lists each

@@ -117,8 +117,10 @@ test("mode on: other decisions are stamped as the agent's (a document, the inbox
   assert.equal(c2.ratified.via, "autonomous");
 });
 
-test("mode on: taking down what is in force, the plan's items and the mode itself stay a person's", () => {
-  for (const args of [["constraints", "remove", "c1"], ["autonomous", "off"], ["trace", "enable"], ["init", "--remove-hooks"], ["plan", "agree", "threads", "t1"]]) {
+// 2026-12-08: the plan's items became the agent's in autonomous mode
+// (test:autonomous-plan); promoting a planned rule stays a person's
+test("mode on: taking down what is in force, promoting a planned rule and the mode itself stay a person's", () => {
+  for (const args of [["constraints", "remove", "c1"], ["autonomous", "off"], ["trace", "enable"], ["init", "--remove-hooks"], ["plan", "promote", "p1"]]) {
     const r = claude(...args);
     assert.equal(r.status, 1, `${args.join(" ")} should be refused`);
     assert.match(r.stderr, /refused:/);

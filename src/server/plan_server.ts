@@ -16,6 +16,7 @@ import { formatPlanMd } from "./plan_render.ts";
 import { reconcilePlanMemo } from "./reconcile_memo.ts";
 import { promotePolicy } from "./plan_promote.ts";
 import { fileSharing, type FileSharing } from "./stated_files.ts";
+import { autonomousMode, whoDecidesText } from "./autonomy.ts";
 
 export interface PlanEnv { files: Record<string, any>; entryPoints: any[]; threads: any[] }
 export interface PlanReply { plan: Plan | null; reconcile: PlanReconcile | null; error?: string; message?: string; sharing?: FileSharing }
@@ -34,7 +35,8 @@ function stateOf(root: string, env: PlanEnv | null, stack: StackIndex | null, ex
 }
 
 function applyAndSave(root: string, ops: PlanOp[], by: "human" | "agent"): { error?: string; message?: string } {
-  const r = applyPlanOps(loadPlan(root), ops, by);
+  // 2026-12-08: an agent's edit in autonomous mode lands agreed, the agent's (plan_ops.ts)
+  const r = applyPlanOps(loadPlan(root), ops, by, undefined, { autonomous: by === "agent" && autonomousMode(root) });
   if (r.error || !r.plan) return { error: r.error ?? "nothing applied" };
   const saved = savePlan(root, r.plan);
   if (saved.error) return { error: saved.error };
@@ -71,7 +73,7 @@ export function planToolText(root: string, env: PlanEnv | null, stack: StackInde
   return formatPlanMd(s.plan, s.reconcile);
 }
 
-/** MCP write: a model's edits — always proposals. */
+/** MCP write: a model's edits — proposals, or agreed in autonomous mode. */
 export function planToolEdit(root: string, rawOps: unknown): { text: string; error?: string } {
   const list = Array.isArray(rawOps) ? rawOps : [rawOps];
   const ops: PlanOp[] = [];
@@ -81,5 +83,8 @@ export function planToolEdit(root: string, rawOps: unknown): { text: string; err
     ops.push(p.op);
   }
   const r = applyAndSave(root, ops, "agent");
-  return r.error ? { text: "", error: `refused: ${r.error}` } : { text: `${r.message} — recorded as PROPOSED; a person agrees or drops it (the Plan panel, or \`vibegraph-knowledge plan agree\`).` };
+  if (r.error) return { text: "", error: `refused: ${r.error}` };
+  return { text: `${r.message} — ${whoDecidesText(autonomousMode(root),
+    "recorded as PROPOSED; a person agrees or drops it (the Plan panel, or `vibegraph-knowledge plan agree`).",
+    "AGREED (autonomous mode): nothing waits; it may be rejected or edited later in the Plan panel or with `vibegraph-knowledge plan review --reject`.")}` };
 }

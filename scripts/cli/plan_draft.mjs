@@ -11,6 +11,7 @@ import { spawnClassifier } from "./classify.mjs";
 import { readFrom } from "./software.mjs";
 import { cacheDirFor } from "../cache_dir.mjs";
 import { loadPlan, savePlan } from "../../src/server/plan_store.ts";
+import { autonomousMode } from "../../src/server/autonomy.ts";
 import { ratifiedSpecs, readSources } from "../../src/server/software_store.ts";
 import { buildPlanDraftPrompt, planDraftOutcome, planRoom } from "../../src/server/plan_draft.ts";
 import { PLAN_CAPS } from "../../src/shared/plan_types.ts";
@@ -102,7 +103,7 @@ export async function runPlanDraft(args) {
   // Quotes may come from the documents handed over, or from a spec's own sources.
   // 2026-10-27: as named sources (src/server/sources.ts), so each item records which one it quotes
   const texts = [...textSources(docs, "doc"), ...specs.flatMap((s) => textSources(readSources(root, s), "spec", s.tool))];
-  const out = planDraftOutcome(plan, reply, texts);
+  const out = planDraftOutcome(plan, reply, texts, { autonomous: autonomousMode(root) });
   if ("error" in out) return keep(out.error);
   const s = savePlan(root, out.plan);
   if (s.error) return done(`refused: ${s.error}`, 1);

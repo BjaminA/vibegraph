@@ -50,7 +50,7 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test("1: a spec's client package used by an unrelated integration is not 'realised'; another tool in the role is not 'drifted'", () => {
   const rec = reconcilePlan(plan, env, stack, FIXTURE);
-  const cmd = find(rec, "stack", "private-codebase");
+  const cmd = find(rec, "stack", "taskrelay");
   assert.equal(cmd.verdict, "not-built", cmd.detail);
   assert.match(cmd.detail, /not used as planned: its software spec names @acme\/orbit-client/);
   assert.match(cmd.detail, /used by no planned process/);
@@ -60,8 +60,8 @@ test("1: a spec's client package used by an unrelated integration is not 'realis
   assert.match(wave.detail, /the code's 2 other platform tool\(s\) are not named like this one/);
   assert.doesNotMatch(wave.detail, /orbit-client/);
   // with a planned user, only that process's files count
-  const used = applyPlanOps(plan, [{ op: "update", section: "stack", id: "private-codebase", fields: { usedBy: ["p-cmd-host"] } }], "human").plan;
-  const f = find(reconcilePlan(used, env, stack, FIXTURE), "stack", "private-codebase");
+  const used = applyPlanOps(plan, [{ op: "update", section: "stack", id: "taskrelay", fields: { usedBy: ["p-cmd-host"] } }], "human").plan;
+  const f = find(reconcilePlan(used, env, stack, FIXTURE), "stack", "taskrelay");
   assert.equal(f.verdict, "not-built");
   assert.match(f.detail, /not reached from p-cmd-host \(it has no code yet\); @acme\/orbit-client is used elsewhere \(integrations\/corp\/feed\.ts, integrations\/corp\/sync\.ts\), which is not counted/);
   assert.deepEqual(f.usedBy, ["p-cmd-host"]);
@@ -89,8 +89,8 @@ test("2: a draft's database process lands as a store; the map draws one card for
   assert.ok(!m.nodes.some((n) => n.id === "plan:tool:postgres"), "postgres is drawn on the p-postgres card, not as a second box");
   assert.match(m.nodes.find((n) => n.id === "plan:p-postgres").sublabel, /via postgres/);
   assert.ok(m.edges.some((e) => e.id === "plan:uses:p-wave>wave4" && e.from === "plan:p-wave"), "a uses edge from each usedBy process");
-  assert.match(m.nodes.find((n) => n.id === "plan:tool:private-codebase").sublabel, /used by no planned process/);
-  assert.ok(m.nodes.find((n) => n.id === "plan:tool:private-codebase").notes.some((x) => /^software spec: 3 rule\(s\); core: /.test(x)));
+  assert.match(m.nodes.find((n) => n.id === "plan:tool:taskrelay").sublabel, /used by no planned process/);
+  assert.ok(m.nodes.find((n) => n.id === "plan:tool:taskrelay").notes.some((x) => /^software spec: 3 rule\(s\); core: /.test(x)));
 });
 
 test("3: a planned edge's label is routed whole; a planned card's long title wraps and the card grows", () => {
@@ -168,7 +168,7 @@ test("9: a direction draft with no room for rules is refused before spending; th
 test("10: a reworded item's quote is flagged; a software: source is checked against its saved pages", () => {
   const root = copy();
   const p0 = loadPlan(root);
-  // b3's quote is not in the private-codebase spec's saved page
+  // b3's quote is not in the taskrelay spec's saved page
   assert.equal(staleQuotes(p0, root).find((q) => q.id === "b3")?.state, "moved");
   const quoted = applyPlanOps(p0, [{ op: "update", section: "boundaries", id: "b3", fields: { groundedIn: "the node checks the caller's credential against its policy" } }], "human").plan;
   assert.equal(staleQuotes(quoted, root).find((q) => q.id === "b3"), undefined, "a quote on the saved page passes");
@@ -184,13 +184,17 @@ test("11: a greenfield thread is offered no unrelated entry point and no test", 
   for (const t of plan.threads) assert.deepEqual(suggestEntries(t, plan, eps), [], t.id);
 });
 
-test("12: no plan → a ready `plan init`; the autonomous help says plan items stay the person's; the inbox groups plan proposals", async () => {
+// 2026-12-08: with autonomous mode on, plan items land agreed; the inbox
+// grouping is the mode-off view (the default), where proposals wait
+test("12: no plan → a ready `plan init`; the autonomous help says where plan items land; the inbox groups plan proposals", async () => {
   const root = mkdtempSync(join(tmp, "noplan-"));
   writeFileSync(join(root, "README.md"), "# Portal\n\nCompanies on the map sign in and publish posts, with identity held by a Wave.\n");
   const r = await runPlanDraft(["--from", "README.md", "--root", root]);
   assert.equal(r.exitCode, 1);
   assert.match(r.text, /vibegraph plan init "Companies on the map sign in and publish posts, with identity held by a Wave\."/);
-  assert.match(AUTONOMOUS_USAGE, /plan's own items stay the person's/);
+  assert.match(AUTONOMOUS_USAGE, /off until you turn it on/);
+  assert.match(AUTONOMOUS_USAGE, /plan items\s+land AGREED/);
+  assert.match(AUTONOMOUS_USAGE, /Still yours: the\s+plan's objective/);
   const inbox = await runInbox(["--root", copy()]);
   assert.match(inbox.text, /• plan: \d+ proposals → `vibegraph-knowledge plan review`/);
   assert.ok(!/^• plan:processes:/m.test(inbox.text), "each proposal is not a line of its own");
@@ -221,7 +225,7 @@ test("addendum: related tools by name, a test thread offered tests, a path with 
   // 1: only a same-role tool NAMED like the planned one is offered as its stand-in
   assert.ok(namedLike(nameWords(["wave4"]), nameWords(["@wavehub/wave-client-web"])), "wave4 ~ wavehub");
   assert.ok(namedLike(nameWords(["wave-sqlite"]), nameWords(["sqlite3"])));
-  assert.ok(!namedLike(nameWords(["private-codebase"]), nameWords(["gh"])), "an unrelated CLI is not offered");
+  assert.ok(!namedLike(nameWords(["taskrelay"]), nameWords(["gh"])), "an unrelated CLI is not offered");
   assert.ok(!namedLike(nameWords(["acme-client"]), nameWords(["other-client"])), "generic words do not relate two tools");
   // 11: a test thread is offered only tests, by a word of its id, wherever the tests sit
   const p = { processes: [{ id: "p-x", at: "src/portal" }] };

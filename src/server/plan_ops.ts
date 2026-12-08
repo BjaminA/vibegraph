@@ -8,6 +8,16 @@
 //     `proposed`, because an agreement a model can quietly edit is not one;
 //     it can never `agree`, and never promote a rule into constraints.json;
 //   - a HUMAN (the CLI, the Plan panel) may do all of it.
+// 2026-12-08 (Ben: "when autonomous, I don't want to have to review or approve
+// anything; I can just reject and change"): with the project's AUTONOMOUS mode
+// on (autonomy.ts; a person turns it on), the caller passes `autonomous` and an
+// agent's add, change, rename and agree LAND AGREED, marked `agreedBy:
+// "agent"`, with the version a person last agreed kept in `agreedAs`. Nothing
+// waits for a person; a person may still reject such an item (the agreed
+// version comes back, or a new item is dropped) or edit it, which makes it
+// theirs. Still a person's with the mode on: starting the plan and changing
+// its objective (an agent's is still an open question), closing the plan,
+// reopening or closing questions, and promoting a rule into constraints.json.
 // A batch applies whole or not at all: the result is validated (caps
 // included) before anything is written, and a refusal says why.
 
@@ -103,8 +113,20 @@ const describe = (op: PlanOp, id?: string) =>
 
 export interface ApplyResult { plan?: Plan; error?: string; changes: string[] }
 
-/** Apply a batch of ops as `by`. Pure: the caller saves the result. */
-export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, now: Date = new Date(), meta: { who?: string; via?: PlanChange["via"] } = {}): ApplyResult {
+/** An item without the who-agreed bookkeeping: the version a person agreed to. */
+const unmarked = (item: Record<string, unknown>): Record<string, unknown> => {
+  const { agreedAs: _a, agreedBy: _b, ...rest } = item;
+  return rest;
+};
+
+/** The words an agent's change in autonomous mode carries in the changelog. */
+const AUTO_AGREED = "agreed by the agent: autonomous mode; a person may reject it";
+
+/** Apply a batch of ops as `by`. Pure: the caller saves the result.
+ *  `meta.autonomous`: the project's autonomous mode is on, so an agent's
+ *  changes land agreed (see the header); ignored for a person. */
+export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, now: Date = new Date(), meta: { who?: string; via?: PlanChange["via"]; autonomous?: boolean } = {}): ApplyResult {
+  const auto = by === "agent" && meta.autonomous === true;
   if (!ops.length) return { error: "no ops", changes: [] };
   const first = ops[0];
   const changes: string[] = [];
@@ -127,7 +149,7 @@ export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, n
   for (const [i, op] of rest.entries()) {
     const trial = structuredClone(plan);
     const ch: string[] = [];
-    const err = applyOne(trial, op, by, ch, now, plan.revision + 1);
+    const err = applyOne(trial, op, by, ch, now, plan.revision + 1, auto);
     if (err) { errors.push(ops.length === 1 ? `${describe(op)}: ${err}` : `op ${i + offset + 1} (${describe(op)}): ${err}`); continue; }
     plan = trial;
     changes.push(...ch);
@@ -176,7 +198,7 @@ function resolveQuestion(plan: Plan, id: string, state: "closed" | "dropped", by
   return null;
 }
 
-function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now: Date, rev: number = plan.revision + 1): string | null {
+function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now: Date, rev: number = plan.revision + 1, auto = false): string | null {
   if (isDecisionOp(op)) {
     // an effect applies to THIS plan as a person; a dry run uses a copy
     const asPerson = (target: Plan, ch: string[]) => (eff: Record<string, unknown>) => {
@@ -188,7 +210,7 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
       for (const e of effects) { const err = asPerson(copy, [])(e); if (err) return `${String(e.op)}: ${err}`; }
       return null;
     };
-    return applyDecisionOp(plan, op, by, changes, now, asPerson(plan, changes), tryEffects);
+    return applyDecisionOp(plan, op, by, changes, now, asPerson(plan, changes), tryEffects, auto);
   }
   if (op.op === "close-question" || op.op === "drop-question") {
     const err = resolveQuestion(plan, op.id, op.op === "close-question" ? "closed" : "dropped", by, now, op.note);
@@ -233,7 +255,7 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
     changes.push(describe(op));
     return null;
   }
-  if (op.op === "to-store") return processToStore(plan, op, by, changes);
+  if (op.op === "to-store") return processToStore(plan, op, by, changes, auto);
   if (op.op === "rename-symbol") {
     const n = renameSymbolRefs(plan, op.from, op.to);
     if (!n) return `the plan names no function "${op.from}"`;
@@ -242,16 +264,19 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
   }
   // An optional section (stores, …) a plan written before it lacks.
   const list = ((plan as any)[op.section] ??= []) as any[];
-  if (op.op === "rename") return renameItem(plan, op, by, changes);
+  if (op.op === "rename") return renameItem(plan, op, by, changes, auto);
   if (op.op === "add") {
-    const item: any = { ...op.item };
+    // who agreed it is the ops' to record, never the payload's
+    const item: any = unmarked({ ...op.item });
     if (op.section === "open") {
       if (!item.id) item.id = nextId(plan, "open");
       delete item.status;
     } else {
       if (!["stack", "processes", "threads", "stores", "principals", "modules"].includes(op.section) && !item.id) item.id = nextId(plan, op.section);
-      // An agent proposes; only a person may add something already agreed.
-      if (by === "agent" || !item.status) item.status = "proposed";
+      // An agent proposes (in autonomous mode its item lands agreed, marked
+      // as the agent's); only a person may add something already agreed.
+      if (auto) { item.status = "agreed"; item.agreedBy = "agent"; }
+      else if (by === "agent" || !item.status) item.status = "proposed";
       if (item.status === "promoted") return "an item cannot be added as promoted — promote it with `plan promote`";
     }
     const id = planItemId(op.section, item);
@@ -259,7 +284,7 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
     const bad = validateItem(op.section, item);
     if (bad) return bad;
     list.push(item);
-    changes.push(describe(op, id));
+    changes.push(`${describe(op, id)}${auto && op.section !== "open" ? ` (${AUTO_AGREED})` : ""}`);
     return null;
   }
   const idx = list.findIndex((i) => planItemId(op.section, i) === op.id);
@@ -278,31 +303,45 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
     return null;
   }
   if (op.op === "reject") {
-    if (by !== "human") return "only a person rejects a proposal";
+    if (by !== "human" && !auto) return "only a person rejects a proposal";
     if (op.section === "open") return "a question is answered by dropping it";
-    if (item.status !== "proposed") return `${op.id} is ${item.status}, not a proposal`;
+    // what the agent agreed in autonomous mode a person may still reject
+    const byAgent = item.status === "agreed" && item.agreedBy === "agent";
+    if (item.status !== "proposed" && !byAgent) return `${op.id} is ${item.status}, not a proposal`;
+    const what = byAgent ? "what the agent agreed for" : "the proposed change to";
     if (item.agreedAs) {
       // A change to an agreed item: the agreed version comes back.
-      list[idx] = { ...item.agreedAs, status: "agreed" };
-      changes.push(`reject the proposed change to ${op.section} ${op.id} (back to the agreed version)`);
+      list[idx] = { ...unmarked(item.agreedAs), status: "agreed" };
+      changes.push(`reject ${what} ${op.section} ${op.id} (back to the agreed version)`);
     } else {
       item.status = "dropped";
-      changes.push(`reject ${op.section} ${op.id} (dropped)`);
+      delete item.agreedBy;
+      changes.push(`reject ${byAgent ? "what the agent agreed: " : ""}${op.section} ${op.id} (dropped)`);
     }
     return null;
   }
   if (op.op === "agree") {
-    if (by !== "human") return "only a person agrees to a planned item — the agent proposes";
+    if (by !== "human" && !auto) return "only a person agrees to a planned item — the agent proposes";
     if (op.section === "open") return "a question is answered by dropping it (and recording the answer as an item)";
     if (item.status === "promoted") return "already promoted";
+    if (auto) {
+      // the agent agrees in autonomous mode: marked as its, and the version a
+      // person last agreed (if any) is kept, so a rejection brings it back
+      if (item.status === "agreed") return null;
+      item.status = "agreed";
+      item.agreedBy = "agent";
+      changes.push(`${describe(op)} (${AUTO_AGREED})`);
+      return null;
+    }
     item.status = "agreed";
     delete item.agreedAs;
+    delete item.agreedBy;
     changes.push(describe(op));
     return null;
   }
   // update
   const fields = { ...op.fields };
-  for (const k of ["id", "tool", "constraintId", "agreedAs", "quoteBeforeEdit"]) delete (fields as any)[k];
+  for (const k of ["id", "tool", "constraintId", "agreedAs", "agreedBy", "quoteBeforeEdit"]) delete (fields as any)[k];
   if ("status" in fields) {
     if (by === "agent") return "an agent cannot set a status — it proposes; a person agrees or drops";
     if (fields.status === "promoted") return "promote a rule with `plan promote`";
@@ -315,17 +354,30 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
   else if (typeof item.groundedIn === "string" && WORDING.some((k) => k in fields && JSON.stringify(item[k]) !== JSON.stringify((fields as any)[k]))) next.quoteBeforeEdit = rev;
   // An agreement a model can quietly edit is not one. The agreed version is
   // kept, so a person reviewing the change sees the diff and can reject it.
-  if (by === "agent" && item.status === "agreed") {
+  const personAgreed = item.status === "agreed" && item.agreedBy !== "agent";
+  if (auto && item.status !== "dropped") {
+    // autonomous mode: the change lands agreed, as the agent's; the version a
+    // person last agreed stays in agreedAs (a rejection brings it back)
+    next.status = "agreed";
+    next.agreedBy = "agent";
+    if (personAgreed) next.agreedAs = unmarked(item);
+  } else if (by === "agent" && item.status === "agreed") {
     next.status = "proposed";
-    const { agreedAs: _, ...agreed } = item;
-    next.agreedAs = agreed;
+    if (personAgreed) next.agreedAs = unmarked(item);
+    delete next.agreedBy;
+  } else if (by === "human" && item.agreedBy === "agent") {
+    // a person editing what the agent agreed makes it theirs
+    delete next.agreedBy;
+    delete next.agreedAs;
   }
   const bad = validateItem(op.section, next);
   if (bad) return bad;
   list[idx] = next;
   // Say WHY an agreement went back to proposed, and which field did it.
   const changedFields = Object.keys(fields).filter((k) => JSON.stringify(item[k]) !== JSON.stringify((next as any)[k]));
-  changes.push(`${describe(op)}${by === "agent" && item.status === "agreed" ? ` (was agreed — back to proposed: an agent changed ${changedFields.join(", ") || "it"}; a person agrees again)` : ""}`);
+  const note = auto && item.status !== "dropped" ? ` (${AUTO_AGREED})`
+    : by === "agent" && item.status === "agreed" ? ` (was agreed — back to proposed: an agent changed ${changedFields.join(", ") || "it"}; a person agrees again)` : "";
+  changes.push(`${describe(op)}${note}`);
   return null;
 }
 
@@ -334,7 +386,7 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
  *  ends, a boundary in the threads' `b1:step`s, anything in the rules' and
  *  questions' `about` — so a thread's human name can change without
  *  re-keying the plan by hand. */
-function renameItem(plan: Plan, op: Extract<PlanOp, { op: "rename" }>, by: PlanActor, changes: string[]): string | null {
+function renameItem(plan: Plan, op: Extract<PlanOp, { op: "rename" }>, by: PlanActor, changes: string[], auto = false): string | null {
   const list = plan[op.section] as any[];
   const item = list.find((i) => planItemId(op.section, i) === op.from);
   if (!item) return `no "${op.from}" in ${op.section}`;
@@ -373,8 +425,10 @@ function renameItem(plan: Plan, op: Extract<PlanOp, { op: "rename" }>, by: PlanA
     if (!x.about) continue;
     x.about = Array.isArray(x.about) ? x.about.map(swapAbout) : swapAbout(x.about);
   }
-  const demoted = by === "agent" && item.status === "agreed";
-  if (demoted) item.status = "proposed";
+  // autonomous mode: a rename keeps the item's status (a proposed one lands agreed)
+  if (auto && item.status === "proposed") { item.status = "agreed"; item.agreedBy = "agent"; }
+  const demoted = !auto && by === "agent" && item.status === "agreed";
+  if (demoted) { item.status = "proposed"; delete item.agreedBy; }
   changes.push(`${describe(op)}${refs ? ` (${refs} reference${refs === 1 ? "" : "s"} updated)` : ""}${demoted ? " (was agreed — back to proposed: an agent renamed it; a person agrees again)" : ""}`);
   return null;
 }
@@ -386,7 +440,7 @@ const STORE_KIND_OF: Record<string, string> = { db: "database", cache: "cache" }
  *  at the store), live again if it had been dropped. What it is reached
  *  through is given, or read off the plan: the tools its boundaries already
  *  name, else the planned tools whose role matches its kind. */
-function processToStore(plan: Plan, op: Extract<PlanOp, { op: "to-store" }>, by: PlanActor, changes: string[]): string | null {
+function processToStore(plan: Plan, op: Extract<PlanOp, { op: "to-store" }>, by: PlanActor, changes: string[], auto = false): string | null {
   const idx = plan.processes.findIndex((p) => p.id === op.id);
   if (idx < 0) return `no process "${op.id}"`;
   const p = plan.processes[idx];
@@ -400,7 +454,8 @@ function processToStore(plan: Plan, op: Extract<PlanOp, { op: "to-store" }>, by:
     ...(p.groundedIn !== undefined ? { groundedIn: p.groundedIn } : {}),
     // A dropped db process was dropped because it was never a process: as a
     // store it is live again, for a person to agree.
-    status: p.status === "dropped" || by === "agent" ? "proposed" : p.status,
+    status: auto ? "agreed" : p.status === "dropped" || by === "agent" ? "proposed" : p.status,
+    ...(auto ? { agreedBy: "agent" } : {}),
   };
   const bad = validateStore(store);
   if (bad) return bad;

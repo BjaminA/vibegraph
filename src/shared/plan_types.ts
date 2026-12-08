@@ -32,6 +32,11 @@ export interface PlanGrounding {
    *  person agreed to, so `plan review` shows the diff and a rejection
    *  restores it. Cleared when a person agrees. */
   agreedAs?: Record<string, unknown>;
+  /** 2026-12-08 — set when the AGENT agreed the item in autonomous mode (it
+   *  landed agreed, with no person in the loop). A person may still reject it:
+   *  `agreedAs` comes back, or a new item is dropped. Cleared when a person
+   *  agrees, edits or rejects it. */
+  agreedBy?: "agent";
   /** 2026-12-04 (plan feedback 10) — the revision at which the item's wording
    *  changed while its `groundedIn` quote stayed: the quote is from BEFORE the
    *  edit, said as such until a new quote (or `groundedIn: null`) replaces it */

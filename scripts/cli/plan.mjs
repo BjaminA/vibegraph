@@ -24,6 +24,7 @@ import { importGraph, workspacePackages } from "../../src/server/import_graph.ts
 import { promotePolicy } from "../../src/server/plan_promote.ts";
 import { OBJECTIVE_QUESTION, PLAN_SECTIONS } from "../../src/shared/plan_types.ts";
 import { actorOf, personRefusal } from "./actor.mjs";
+import { autonomousMode } from "../../src/server/autonomy.ts";
 import { fileSharing } from "../../src/server/stated_files.ts";
 import { observeSkeleton, OBSERVED_OBJECTIVE } from "../../src/server/plan_observe.ts";
 import { buildCrossingIndex } from "../../src/server/crossings.ts";
@@ -103,9 +104,13 @@ export function runPlan(args) {
   const root = resolve(cliPath(parsed.values.root ?? "."));
   // Claude Code running this is a model, whatever it asks for (actor.mjs).
   const by = parsed.values.as === "agent" ? "agent" : actorOf();
+  // 2026-12-08: with the project's autonomous mode on, an agent's edits land
+  // agreed, marked as the agent's (plan_ops.ts); a person may reject them
+  const auto = by === "agent" && autonomousMode(root);
+  const proposalWords = auto ? " (agreed by the agent: autonomous mode)" : " (as a proposal)";
   const done = (text, exitCode = 0) => ({ exitCode, text: text.endsWith("\n") ? text : `${text}\n` });
   const apply = (ops, { dry = false } = {}) => {
-    const r = applyPlanOps(loadPlan(root), ops, by);
+    const r = applyPlanOps(loadPlan(root), ops, by, undefined, { autonomous: auto });
     if (r.error) return done(`refused: ${r.error}`, 1);
     // 2026-12-04 (plan feedback 10): a quote an edit carries is checked against
     // the sources it names now, not only at the next `plan check`
@@ -115,7 +120,7 @@ export function runPlan(args) {
     if (dry) return done([`dry run — nothing written; it would make plan rev ${r.plan.revision}: ${r.changes.join("; ")}`, ...quoteNotes].join("\n"));
     const saved = savePlan(root, r.plan);
     if (saved.error) return done(`refused: ${saved.error}`, 1);
-    return done([`plan rev ${r.plan.revision}: ${r.changes.join("; ")}${by === "agent" ? " (as a proposal)" : ""}`, ...quoteNotes].join("\n"));
+    return done([`plan rev ${r.plan.revision}: ${r.changes.join("; ")}${by === "agent" ? proposalWords : ""}`, ...quoteNotes].join("\n"));
   };
 
   if (!sub || sub === "help" || sub === "--help") return done(HELP, sub ? 0 : 2);
@@ -134,12 +139,14 @@ export function runPlan(args) {
       base = r0.plan;
     }
     if (!ops.length) { if (!existing) savePlan(root, base); return done(`nothing new observed${notes.length ? `\n${notes.join("\n")}` : ""}`); }
-    const r = applyPlanOps(base, ops, "agent");
+    // observed items are the agent's: agreed at once in autonomous mode
+    const observedAuto = autonomousMode(root);
+    const r = applyPlanOps(base, ops, "agent", undefined, { autonomous: observedAuto });
     if (r.error) return done(`refused: ${r.error}`, 1);
     const saved = savePlan(root, r.plan);
     if (saved.error) return done(`refused: ${saved.error}`, 1);
     const sharing = existing ? null : fileSharing(root, ".vibegraph/plan.json", "the plan");
-    return done([`plan rev ${r.plan.revision}: observed from the code, zero tokens — ${ops.length} item(s) PROPOSED (agree the few that matter; the rest stays proposed)`,
+    return done([`plan rev ${r.plan.revision}: observed from the code, zero tokens — ${ops.length} item(s) ${observedAuto ? "AGREED by the agent (autonomous mode: drop or reject what does not belong)" : "PROPOSED (agree the few that matter; the rest stays proposed)"}`,
       ...ops.map((o) => `  ${o.section} ${o.item.id ?? o.item.tool}: ${o.item.label ?? ""}${o.item.runsAs ? ` · runs as ${o.item.runsAs}` : ""}`), ...notes.map((n) => `  note: ${n}`),
       ...(existing ? [] : ["the objective is not stated: state it (plan edit '{\"op\":\"set-objective\",\"text\":\"…\"}') or draft it: plan draft --direction"]),
       ...(sharing ? [`note: ${sharing.text}`] : [])].join("\n"));
@@ -211,7 +218,7 @@ export function runPlan(args) {
     const agree = (parsed.values.agree ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     const reject = (parsed.values.reject ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     if (!agree.length && !reject.length) return done(parsed.values.json ? JSON.stringify(backlog, null, 2) : formatBacklog(backlog));
-    if (by === "agent") return done("refused: only a person decides a proposal", 1);
+    if (by === "agent" && !auto) return done("refused: only a person decides a proposal (or the agent, in autonomous mode: `vibegraph-knowledge autonomous status`)", 1);
     const r = reviewOps(backlog, agree, reject);
     return r.error ? done(`refused: ${r.error}`, 1) : apply(r.ops);
   }

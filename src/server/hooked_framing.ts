@@ -67,7 +67,7 @@ export function runFraming(f: FramingFacts): string {
     "THE PROJECT NOW",
     `- Objective: ${f.objective ? `"${f.objective}"` : "none stated (no plan)"}.`,
     `- ${f.rules} stated rule${f.rules === 1 ? "" : "s"}${f.rules ? " — the hooks send each one with the thread it applies to" : ""}.`,
-    f.waiting ? `- ${f.waiting} decision${f.waiting === 1 ? " waits" : "s wait"} ${whoDecidesText(f.auto === true, "for a person (proposals, drafts). Do not decide them; mention one only if your work depends on it.", "(proposals, drafts). Autonomous mode is on, so they are yours to decide, but decide one only if this task depends on it; the plan's own items stay a person's.")}` : "",
+    f.waiting ? `- ${f.waiting} decision${f.waiting === 1 ? " waits" : "s wait"} ${whoDecidesText(f.auto === true, "for a person (proposals, drafts). Do not decide them; mention one only if your work depends on it.", "(proposals, drafts). Autonomous mode is on, so they are yours to decide, but decide one only if this task depends on it; the plan's objective stays a person's.")}` : "",
     f.openQuestions.length ? `- Open plan questions — if your work answers one, say so (the person closes it):\n${f.openQuestions.slice(0, 6).map((q) => `  - ${q.id}: ${q.text.replace(/\s+/g, " ").slice(0, 160)}`).join("\n")}` : "",
     f.direction.length ? `- Direction enabled: ${f.direction.join(", ")} — its rule headlines arrive with the threads they apply to.` : "",
     f.projectDirection ? `- ${f.projectDirection} agreed rule${f.projectDirection === 1 ? "" : "s"} of this project's own direction — each arrives with the threads it is about; going against one brings a note with its why.` : "",

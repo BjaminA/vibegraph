@@ -67,12 +67,16 @@ const STAYS = [
   ["scripts/cli/hook_findings.mjs", "propose a re-scope for a person to accept", "a block comes from a rule in force, whose change stays a person's"],
   ["scripts/cli/init_mod.mjs", "", "the pane: the person-in-the-loop surface"],
   ["scripts/cli/main.mjs", "--remove-mod", "taking the pane out stays a person's"],
-  ["scripts/cli/plan.mjs", "", "the plan's own items stay a person's"],
-  ["scripts/cli/plan_draft.mjs", "starting one is a person's step", "the plan's own items stay a person's"],
+  // 2026-12-08: with the mode on an agent's plan items land agreed (plan_ops.ts);
+  // what these files still give a person is the mode-off path and the plan's
+  // objective, starting, closing and promoting
+  ["scripts/cli/plan.mjs", "", "the mode-off plan path, and the plan's objective, close and promote, stay a person's"],
+  ["scripts/cli/plan_draft.mjs", "starting one is a person's step", "starting the plan stays a person's"],
+  ["scripts/cli/readme_render.mjs", "for a person's review and", "the synced context file describes the stated layer: rules no one ratified are not listed"],
   ["scripts/cli/rule_ledger_cli.mjs", "constraints restore", "restore stays a person's"],
-  ["src/server/plan_decisions.ts", "", "the plan's own items stay a person's"],
-  ["src/server/plan_ops.ts", "", "the plan's own items stay a person's"],
-  ["src/server/plan_render.ts", "", "the plan's own items stay a person's"],
+  ["src/server/plan_decisions.ts", "", "the mode-off plan path stays a person's"],
+  ["src/server/plan_ops.ts", "", "the mode-off plan path, and the plan's objective, close and promote, stay a person's"],
+  ["src/server/plan_render.ts", "", "the mode-off plan path stays a person's"],
   ["src/server/setup_build.ts", "a proposed objective waits for a person", "the plan's objective stays a person's"],
   ["src/server/roadmap_check.ts", "", "the plan's roadmap check (a person's plan surface)"],
   ["src/server/arch_drift.ts", "re-state the path (a person's step)", "no command the agent can run restates the primary path"],
@@ -130,13 +134,15 @@ test("mode on: the agent is told the decisions are its own, and what stays a per
   const on = inboxLine(ITEMS, true);
   assert.doesNotMatch(on, /do not decide|await the person/i);
   assert.match(on, /Autonomous mode is on, so they are yours/);
-  assert.match(on, /plan's own items and a change to a rule in force stay a person's/);
+  assert.match(on, /plan's objective and a change to a rule in force stay a person's/);
   assert.match(pendingReviewRefusal(5, true), /wait for you/);
-  const state = { done: 0, of: 1, next: { id: "rules", title: "Rules" }, steps: [{ id: "rules", title: "Rules", status: "todo", facts: [], commands: [{ run: "vibegraph-knowledge constraints ratify <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge constraints remove <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge setup grant github o", who: "you", why: "w" }, { run: "vibegraph-knowledge plan agree processes <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge plan scope agree <line|all>", who: "you", why: "w" }] }] };
+  const state = { done: 0, of: 1, next: { id: "rules", title: "Rules" }, steps: [{ id: "rules", title: "Rules", status: "todo", facts: [], commands: [{ run: "vibegraph-knowledge constraints ratify <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge constraints remove <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge setup grant github o", who: "you", why: "w" }, { run: "vibegraph-knowledge plan agree processes <id>", who: "you", why: "w" }, { run: "vibegraph-knowledge plan promote p1", who: "you", why: "w" }, { run: "vibegraph-knowledge plan scope agree <line|all>", who: "you", why: "w" }] }] };
   const text = setupText(state, "/p", null, [], true);
   assert.match(text, /Claude \(auto\):\s+vibegraph-knowledge constraints ratify/);
   assert.match(text, /Claude \(auto\):\s+vibegraph-knowledge plan scope agree/);
-  for (const stays of ["constraints remove", "setup grant github", "plan agree processes"]) assert.match(text, new RegExp(`you:\\s+vibegraph-knowledge ${stays}`), stays);
+  // 2026-12-08: the plan's items are the agent's in autonomous mode; promoting a rule is not
+  assert.match(text, /Claude \(auto\):\s+vibegraph-knowledge plan agree processes/);
+  for (const stays of ["constraints remove", "setup grant github", "plan promote"]) assert.match(text, new RegExp(`you:\\s+vibegraph-knowledge ${stays}`), stays);
   assert.match(text, /starts no second Claude/);
   assert.ok(staysPersonsCommand("vibegraph-knowledge inbox agree objective:q1"));
   assert.ok(!staysPersonsCommand("vibegraph-knowledge inbox agree store:data/**"));

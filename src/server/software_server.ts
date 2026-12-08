@@ -11,6 +11,7 @@ import { formatSpecMd, specUsage, specToPlan } from "./software_apply.ts";
 import { PLAN_CAPS } from "../shared/plan_types.ts";
 import { loadPlan, savePlan } from "./plan_store.ts";
 import { applyPlanOps } from "./plan_ops.ts";
+import { autonomousMode } from "./autonomy.ts";
 import { byPerson, type DecisionDoor } from "../shared/decision_door.ts";
 
 export interface SoftwareReply { specs: SoftwareSpec[]; error?: string; message?: string }
@@ -44,10 +45,12 @@ export function specIntoPlan(root: string, tool: string, params: Record<string, 
   if (!ops.length) return fit.omitted.length ? { error: `the plan has no room for ${tool}'s rules.${left}` } : { message: `${tool} and its rules are already in the plan, up to date` };
   // A model may not set a status; its update to an agreed rule makes it proposed anyway.
   if (by === "agent") ops = ops.map((o) => (o.op === "update" ? { ...o, fields: Object.fromEntries(Object.entries(o.fields).filter(([k]) => k !== "status")) } : o));
-  const r = applyPlanOps(plan, ops, by);
+  // 2026-12-08: in autonomous mode the agent's items land agreed (plan_ops.ts)
+  const auto = by === "agent" && autonomousMode(root);
+  const r = applyPlanOps(plan, ops, by, undefined, { autonomous: auto });
   if (r.error || !r.plan) return { error: r.error };
   const s = savePlan(root, r.plan);
-  return s.error ? { error: s.error } : { message: `plan rev ${r.plan.revision}: ${r.changes.join("; ")} — all proposed.${left}` };
+  return s.error ? { error: s.error } : { message: `plan rev ${r.plan.revision}: ${r.changes.join("; ")} — ${auto ? "agreed by the agent (autonomous mode)" : "all proposed"}.${left}` };
 }
 
 /** WS: software-list | software-ratify {tool} | software-plan {tool}. The sender is a person. */

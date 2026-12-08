@@ -17,6 +17,9 @@
 // When the mode lifts a step, the CLI also checks the file was turned on
 // BEFORE the session asking began (scripts/cli/autonomous.mjs liftCheck), so
 // a session cannot turn it on for itself.
+//
+// 2026-12-08: with the mode on, an agent's plan edits land agreed too, with no
+// review queue (plan_ops.ts); a person may still reject or edit any of them.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -141,17 +144,21 @@ export const whoDecidesText = (auto: boolean, person: string, agent: string): st
 
 /** The person's steps that stay a person's even with the mode on: taking
  *  down what is already in force (or the checks themselves), a person's
- *  GitHub login, running the project's code, the mode itself, and the plan's
- *  own items (the plan scope is the agent's; the plan's agree / promote are
- *  refused to an agent by the plan's own ops, which this mode does not open). */
+ *  GitHub login, running the project's code, the mode itself, and starting,
+ *  closing or reopening the plan, promoting a planned rule, and dropping an
+ *  open question. Since 2026-12-08 the plan's items are the agent's to agree
+ *  (`plan agree`, `plan review --agree/--reject`; plan_ops.ts lets an agent
+ *  in autonomous mode agree), as the plan scope already was. */
 export function staysPersons(step: string): boolean {
-  return /\b(remove|waive|restore|grant)\b|--remove|^trace\b|^autonomous\b|^plan (?!scope\b)/.test(step);
+  return /\b(remove|waive|restore|grant)\b|--remove|^trace\b|^autonomous\b|^plan (?!scope\b|agree\b|review\b)/.test(step);
 }
 
 /** A whole command line (`vibegraph-knowledge inbox agree objective:q1`) that
  *  stays a person's with the mode on: `staysPersons`, and an inbox decision on
- *  the plan's own items (the plan's ops refuse an agent those, mode or not). */
+ *  the plan's objective or its open questions (an agent's objective is an open
+ *  question, mode or not). Plan items, decisions and sensor findings are the
+ *  agent's in autonomous mode since 2026-12-08. */
 export function staysPersonsCommand(run: string): boolean {
   const step = run.replace(/^\S*vibegraph(-knowledge)?\s+/, "");
-  return staysPersons(step) || /^inbox (agree|reject) (objective|plan|decision|questions|sensor)[:\s]/.test(step);
+  return staysPersons(step) || /^inbox (agree|reject) (objective|questions)[:\s]/.test(step);
 }

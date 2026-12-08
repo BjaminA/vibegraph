@@ -7,11 +7,15 @@
 // who decided and through which door. A lifted step is the agent through
 // "autonomous"; anything else is the person in a terminal, as it always was.
 
+import { statSync } from "node:fs";
+import path from "node:path";
 import { parseArgs } from "node:util";
 import { autonomyState, logAutonomous, modeFileId, readAutonomyLog, setAutonomousMode, staysPersons } from "../../src/server/autonomy.ts";
 import { withdrawAgentRatifications } from "../../src/server/constraint_edit.ts";
 import { loadConstraints } from "../../src/server/constraint_store.ts";
 import { personName } from "../../src/server/person.ts";
+import { loadPlan } from "../../src/server/plan_store.ts";
+import { planBacklog } from "../../src/server/plan_review.ts";
 import { sessionOrigin } from "./session_origin.mjs";
 
 const LIFTED_ENV = "VG_AUTONOMOUS_STEP";
@@ -34,6 +38,22 @@ export function liftCheck(root, origin = sessionOrigin()) {
   const id = modeFileId(root);
   if (!id || id.ctimeMs >= origin.startMs - BEFORE_SESSION_MS) return { ok: false, reason: "autonomous mode was turned on after this Claude Code session started, and a session cannot turn it on for itself (turn it on before you start the session)" };
   return { ok: true };
+}
+
+/** The project a step acts on, where its mode is read and its lift logged
+ *  (2026-12-08). Each command parses its own root, so this is the one rule for
+ *  the lift: the last argument that is an existing directory, else the folder
+ *  the command runs in (`--root` has already changed into it). Read at the
+ *  command's folder, a step on another project was decided by the WRONG mode:
+ *  a project turned on lifted steps aimed at one left off. */
+export function stepRoot(args, cwd = process.cwd()) {
+  for (let i = args.length - 1; i >= 0; i--) {
+    const a = args[i];
+    if (typeof a !== "string" || a.startsWith("-")) continue;
+    const p = path.resolve(cwd, a);
+    try { if (statSync(p).isDirectory()) return p; } catch { /* not a path */ }
+  }
+  return cwd;
 }
 
 /** The person's step `step`, run where Claude Code's mark refused it: may it
@@ -78,14 +98,15 @@ export function afterLift(out, step, root, argv) {
 }
 
 export const AUTONOMOUS_USAGE = `autonomous [status|on|off|report] [<root>] [--keep-ratified] [--json]
-                                  autonomous mode: with it on, Claude may take the steps that decide what is stated
-                                  (ratify rules, specs, groups, the Brief, the plan scope; agree stores; trust documents),
-                                  each stamped as the agent's and logged. The plan's own items stay the person's even
-                                  with it on: \`plan agree|drop|close|promote\`, \`plan review --agree\` and an inbox
-                                  decision on a plan item are refused; Claude may only propose them.
-                                  on / off are a person's steps, taken in a
-                                  terminal outside any Claude Code session; the mode lifts steps only for a session
-                                  started after it was turned on, so a session cannot turn it on for itself. off takes the
+                                  autonomous mode, off until you turn it on: with it on, Claude may take the steps that
+                                  decide what is stated (ratify rules, specs, groups, the Brief, the plan scope; agree
+                                  stores; trust documents), each stamped as the agent's and logged, and its plan items
+                                  land AGREED (marked as the agent's) instead of waiting for you: nothing waits on you;
+                                  you may reject or edit any of it later (\`plan review\` lists them). Still yours: the
+                                  plan's objective, starting, closing or reopening the plan, closing its questions, and
+                                  promoting a planned rule. on / off are a person's steps, taken in a terminal outside
+                                  any Claude Code session; the mode lifts steps only for a session started after it
+                                  was turned on, so a session cannot turn it on for itself. off takes the
                                   agent's rule ratifications back (they wait for a person again) unless --keep-ratified.
                                   report: everything the agent decided, for a review after the fact
                                   The agent may add and tighten what constrains it, never loosen it: a rule in force
@@ -118,6 +139,10 @@ export function runAutonomous(args, origin = sessionOrigin()) {
     for (const e of log) lines.push(`${e.at}  ${e.step}  — ${e.argv.join(" ")}`);
     lines.push("", `Rules in force on the agent's ratification: ${rules.length}`);
     for (const c of rules) lines.push(`  ${c.id}  ${c.check || c.checks?.length ? "[checked] " : ""}${c.text}${c.cite ? `  (from ${c.cite.file}:${c.cite.line})` : ""}`);
+    // 2026-12-08: the plan items the agent agreed (plan_ops.ts)
+    const plan = (() => { try { return loadPlan(root); } catch { return null; } })();
+    const planAgreed = plan ? planBacklog(plan).agentAgreed : [];
+    lines.push("", `Plan items the agent agreed: ${planAgreed.length}${planAgreed.length ? ` (${planAgreed.slice(0, 8).map((p) => `${p.section}:${p.id}`).join(", ")}${planAgreed.length > 8 ? ", …" : ""}; \`plan review\` lists each, \`plan review --reject <section:id>\` takes one back)` : ""}`);
     lines.push("", "Review is yours and optional: `constraints remove <id>` takes a rule out; `autonomous off` hands every agent ratification back to you.",
       "The agent cannot loosen a rule in force, its own included: a wrong one above blocks it until you remove it.");
     return { exitCode: 0, text: lines.join("\n") + "\n" };
