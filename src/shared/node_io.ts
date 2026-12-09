@@ -73,6 +73,12 @@ export interface ScopeBody {
   /** TRANSPORT ONLY: the box's code / edges / spec changed since — worked
    *  out where scopes are read (withScopeStaleness), never stored */
   stale?: boolean;
+  /** 2026-12-09 — a PURPOSE line only (the Brief, brief_validate.ts): the
+   *  code already says what the box does (its In → Process → Out), so the
+   *  model gave one sentence of what it is FOR and no words or rows */
+  purposeOnly?: true;
+  /** the citations behind `summary` (the Brief keeps them; empty = INFERRED) */
+  summaryCites?: string[];
 }
 export interface NodeScopeRecord { node: string; ratified?: ScopeBody; proposed?: ScopeBody }
 export interface IoRow {

@@ -7,11 +7,11 @@ import * as fs from "fs";
 import * as path from "path";
 import type { ArchModelRecord } from "../shared/protocol.ts";
 import type { SdkCall } from "../shared/data_arch_types.ts";
-import { mergeBriefVocabulary, BRIEF_LIMITS, type BriefVocabulary, type BriefRecord } from "../shared/brief_types.ts";
-import type { Vocabulary } from "../shared/node_io.ts";
+import { mergeBriefVocabulary, BRIEF_LIMITS, type BriefVocabulary, type BriefRecord, type BriefScope } from "../shared/brief_types.ts";
+import type { NodeScopeRecord, Vocabulary } from "../shared/node_io.ts";
 import { buildBriefFacts, silentBoxes, BRIEF_FACT_LIMITS, type BriefFacts, type RuleCode } from "./brief_facts.ts";
 import { linesReader } from "./node_scope.ts";
-import { loadVocabulary } from "./operation_vocab.ts";
+import { loadVocabulary, scopesNow } from "./operation_vocab.ts";
 import { loadPlan } from "./plan_store.ts";
 import { loadConstraints } from "./constraint_store.ts";
 import { listSpecs } from "./software_store.ts";
@@ -44,9 +44,11 @@ export function loadBriefVocabulary(root: string): { vocab: BriefVocabulary; err
 
 export interface BriefInputs { facts: BriefFacts; vocab: BriefVocabulary; opVocab: Vocabulary; absolutes: string[]; errors: string[] }
 
-/** `only: "scopes"` — the next batch of silent boxes not yet scoped. `notes` —
- *  the person's corrections, for "brief again with notes". */
-export function briefInputs(root: string, model: ArchModelRecord, opts: { only?: string; pending?: BriefRecord["proposed"]; notes?: string[]; focus?: { boxes: Set<string>; cites: Set<string> } } = {}): BriefInputs {
+/** `only: "scopes"` — the next batch: silent boxes with no full scope yet, and
+ *  a purpose line for every box with no scope at all (so a box the code grows
+ *  later gets one too); `rescope` names the boxes instead (stale scopes).
+ *  `notes` — the person's corrections, for "brief again with notes". */
+export function briefInputs(root: string, model: ArchModelRecord, opts: { only?: string; pending?: BriefRecord["proposed"]; notes?: string[]; focus?: { boxes: Set<string>; cites: Set<string> }; rescope?: string[] } = {}): BriefInputs {
   const { vocab, errors, absolutes, excludeDocs } = loadBriefVocabulary(root);
   const op = loadVocabulary(root);
   let specs: ReturnType<typeof listSpecs> = [];
@@ -55,22 +57,49 @@ export function briefInputs(root: string, model: ArchModelRecord, opts: { only?:
   try { constraints = loadConstraints(root); } catch { constraints = []; }
   let topology = null;
   try { const m = loadTopology(root); topology = m.status.length ? m.topology : null; } catch { topology = null; }
-  let silentOnly: string[] | undefined;
+  let silentOnly: string[] | undefined, purposeOnly: string[] | undefined;
   if (opts.only === "scopes") {
-    const done = new Set([...Object.keys(loadArchStore(root).scopes ?? {}), ...(opts.pending?.scopes ?? []).map((s) => s.box)]);
-    silentOnly = silentBoxes(model, op.vocab).filter((id) => !done.has(id)).slice(0, BRIEF_LIMITS.scopes);
+    const silent = silentBoxes(model, op.vocab);
+    if (opts.rescope) {
+      silentOnly = silent.filter((id) => opts.rescope!.includes(id)).slice(0, BRIEF_LIMITS.scopes);
+      purposeOnly = opts.rescope.filter((id) => !silent.includes(id));
+    } else {
+      const { any, full } = scopedBoxes(loadArchStore(root).scopes, opts.pending?.scopes ?? []);
+      silentOnly = silent.filter((id) => !full.has(id)).slice(0, BRIEF_LIMITS.scopes);
+      purposeOnly = model.nodes.filter((n) => isPurposeBox(n) && !any.has(n.id) && !silent.includes(n.id)).map((n) => n.id);
+    }
   }
   let stale: ReturnType<typeof staleLabels> = [];
   try { stale = staleLabels(model, loadArchStore(root), declaredTopology(root)); } catch { stale = []; }
   const readLines = linesReader(root);
   const source = modelSource(model);
   const facts = buildBriefFacts(model, {
-    root, readLines, plan: loadPlan(root), topology, constraints, specs, vocab: op.vocab, silentOnly, staleLabels: stale, focus: opts.focus,
+    root, readLines, plan: loadPlan(root), topology, constraints, specs, vocab: op.vocab, silentOnly, purposeOnly, staleLabels: stale, focus: opts.focus,
     ruleCode: ruleCodeReader(source, readLines), source, grantCalls: grantCalls(source), docExclude: excludeDocs, notes: opts.notes,
     claims: (() => { try { return liveClaims(root, readLines); } catch { return []; } })(),
     feeds: (() => { try { return declaredFeeds(topology, model, loadPlan(root), source?.files ?? null); } catch { return []; } })(),
   });
   return { facts, vocab, opVocab: op.vocab, absolutes, errors: [...errors, ...op.errors] };
+}
+
+/** A box a purpose line is asked for: not a zone, a store or an outside caller. */
+export const isPurposeBox = (n: ArchModelRecord["nodes"][number]) => !n.id.startsWith("zone:") && !n.id.startsWith("store:") && n.kind !== "actor";
+
+/** Boxes with any scope (ratified or waiting), and with a FULL one (words or
+ *  rows: more than a purpose line). */
+export function scopedBoxes(stored: Record<string, NodeScopeRecord> | undefined, pending: BriefScope[]): { any: Set<string>; full: Set<string> } {
+  const any = new Set<string>(), full = new Set<string>();
+  for (const [id, r] of Object.entries(stored ?? {})) {
+    any.add(id);
+    if ([r.ratified, r.proposed].some((b) => b && !b.purposeOnly)) full.add(id);
+  }
+  for (const s of pending) { any.add(s.box); if (!s.purposeOnly) full.add(s.box); }
+  return { any, full };
+}
+
+/** The ratified scopes whose code moved since: the boxes a `--stale` re-scope asks about. */
+export function staleScopeBoxes(root: string, model: ArchModelRecord): string[] {
+  return Object.values(scopesNow(root, model) ?? {}).filter((r) => r.ratified?.stale).map((r) => r.node);
 }
 
 /** The grant / admin calls the code makes: where an access rule is APPLIED.
@@ -121,13 +150,14 @@ function ruleCodeReader(src: ModelSource | null, readLines: (f: string) => strin
   };
 }
 
-/** How many calls a full brief takes, and roughly how many input tokens. */
-export function briefEstimate(root: string, model: ArchModelRecord): { calls: number; tokens: number; silent: number } {
+/** How many calls a full brief takes, and roughly how many input tokens. The
+ *  silent boxes past the first call's are scoped in batches in the same run. */
+export function briefEstimate(root: string, model: ArchModelRecord): { calls: number; tokens: number; silent: number; purposes: number } {
   const first = briefInputs(root, model);
   const rest = first.facts.silentRest.length;
   const batches = Math.ceil(rest / BRIEF_LIMITS.scopes);
   // a scopes batch repeats the facts pack, with its own silent boxes
-  return { calls: 1 + batches, tokens: first.facts.estimate * (1 + batches), silent: first.facts.silent.length + rest };
+  return { calls: 1 + batches, tokens: first.facts.estimate * (1 + batches), silent: first.facts.silent.length + rest, purposes: first.facts.purposeBoxes?.length ?? 0 };
 }
 
 /** The ratified Brief's lines whose citations changed (text, then what changed). */

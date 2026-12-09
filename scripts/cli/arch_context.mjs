@@ -20,6 +20,7 @@ import { loadArchStore } from "../../src/server/arch_store.ts";
 import { archModelForEnvelope } from "../../src/server/arch_envelope.ts";
 import { buildStackIndex } from "../../src/server/stack.ts";
 import { buildCrossingIndex } from "../../src/server/crossings.ts";
+import { purposeForPrompt } from "./purpose_context.mjs";
 
 /** The stated half, or null when there is nothing a person decided. */
 export function statedArchitecture(absRoot) {
@@ -60,7 +61,9 @@ export function archForPrompt(absRoot, env, routedEps, state, constraints) {
   const sent = new Set(state.arch?.threads ?? []);
   const placement = store && routedEps.some((ep) => !sent.has(ep)) ? archPlacement(env, absRoot) : null;
   const ruleTexts = constraints.map((k) => k.text ?? "");
-  return (ep) => (placement ? archLinesFor(ep, { store, placement, state, ruleTexts }) : null);
+  // 2026-12-09 — and what each part the thread touches is FOR (purpose_context.mjs)
+  const purposeFor = purposeForPrompt(absRoot, env, routedEps, state);
+  return (ep) => [placement ? archLinesFor(ep, { store, placement, state, ruleTexts }) : null, purposeFor(ep)].filter(Boolean).join("\n") || null;
 }
 
 /** Outermost first: the stated groups that hold a node, through `parent`. */

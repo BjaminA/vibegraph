@@ -54,7 +54,10 @@ const reply = {
     { op: "add", id: "g-uncited", label: "No evidence", members: ["tool:fetch"], cites: [] },
   ],
   names: { "tool:fetch": { name: "Ledger HTTP client", cites: ["tool:fetch"] } },
-  scopes: [{ box: "tool:fetch", summary: "an HTTP client", words: [{ word: "call", cites: [] }], cites: [] }],
+  scopes: [
+    { box: "tool:fetch", summary: "an HTTP client", words: [{ word: "call", cites: [] }], cites: [] },
+    { box: "zone:ledger/status", summary: "the order status zone of the ledger", cites: [] },
+  ],
   primaryPath: { steps: ["tools/appoint.ts:main", "decider/bin/decider.ts:main", "nowhere:main"], cites: ["plan:processes:decider"] },
   omitted: ["the archiver: planned, not built"],
 };
@@ -86,11 +89,13 @@ test("B5: only what the facts support is kept, and the refusals say why", () => 
   assert.deepEqual(b.groups.map((g) => g.id), ["g-ledger-writers"]);
   assert.deepEqual(b.groups[0].members, ["cluster:scripts:.", "cluster:scripts:decider"]);
   assert.deepEqual(b.names["tool:fetch"].cites, [], "a box's own id is no evidence for its name");
-  assert.deepEqual(b.scopes, [], "tool:fetch is not a silent box");
+  // 2026-12-09: tool:fetch is not silent, so it gets a PURPOSE line: its words are
+  // left out (its In → Process → Out says them), and it is stamped with its basis
+  assert.deepEqual(b.scopes.map((x) => [x.box, x.purposeOnly, x.words.length, typeof x.basis]), [["tool:fetch", true, 0, "string"]]);
   assert.deepEqual(b.primaryPath.steps, ["tools/appoint.ts:main", "decider/bin/decider.ts:main"]);
   assert.ok(b.omitted.includes("the archiver: planned, not built"));
   const reasons = b.refused.map((x) => `${x.item}: ${x.reason}`).join("\n");
-  for (const re of [/over the limit of 3 function lines/, /uses no method word/, /not in the method vocabulary: levitates/, /no group g-missing to rename/, /g-uncited: no valid citation/, /member no:such:box is not a box/, /not one of the silent boxes/, /step nowhere:main/]) assert.match(reasons, re);
+  for (const re of [/over the limit of 3 function lines/, /uses no method word/, /not in the method vocabulary: levitates/, /no group g-missing to rename/, /g-uncited: no valid citation/, /member no:such:box is not a box/, /operation words for tool:fetch left out/, /zone:ledger\/status is neither a silent box shown nor a box a purpose line was asked for/, /step nowhere:main/]) assert.match(reasons, re);
   assert.match(r.stdout, /brief PROPOSED/);
   assert.ok(Object.keys(b.hashes).length > 0);
 });
@@ -108,11 +113,17 @@ test("a person ratifies; an agent cannot; groups land in architecture.json; arch
   assert.deepEqual(g.wraps, ["cluster:scripts:.", "cluster:scripts:decider"]);
   assert.match(g.note, /from the brief/);
   assert.equal(arch.names["tool:fetch"], "Ledger HTTP client");
+  const scopes = cli(["brief", "codebase", "ratify", "scopes", proj]);
+  assert.equal(scopes.status, 0, scopes.stderr);
+  const sc = JSON.parse(readFileSync(join(proj, ".vibegraph/architecture.json"), "utf-8")).scopes["tool:fetch"].ratified;
+  assert.equal(sc.summary, "an HTTP client");
+  assert.equal(sc.purposeOnly, true);
+  assert.match(sc.basis, /^s2:[0-9a-f]{16}$/, "a ratified scope carries its basis, so it can go STALE");
   const rejected = cli(["brief", "codebase", "reject", "path", proj]);
   assert.equal(rejected.status, 0, rejected.stderr);
   const rec = JSON.parse(readFileSync(join(proj, ".vibegraph/brief.json"), "utf-8"));
   assert.equal(rec.proposed, undefined, "every section decided");
-  assert.deepEqual(rec.history.map((h) => `${h.section}:${h.decision}`), ["spec:ratify", "groups:ratify", "path:reject"]);
+  assert.deepEqual(rec.history.map((h) => `${h.section}:${h.decision}`), ["spec:ratify", "groups:ratify", "scopes:ratify", "path:reject"]);
   const exp = cli(["export", proj]);
   assert.equal(exp.status, 0, exp.stderr);
   const md = readFileSync(join(proj, ".vibegraph/knowledge/architecture.md"), "utf-8");

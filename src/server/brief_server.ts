@@ -10,12 +10,13 @@ import { reviewBrief } from "./brief_review.ts";
 import { gapDossier, gapList, gapPrompt, parseGapReply } from "./gap_explain.ts";
 import { proposeClaim } from "./claim_store.ts";
 import { linesReader } from "./node_scope.ts";
-import { briefInputs, briefEstimate } from "./brief_inputs.ts";
+import { briefInputs, briefEstimate, staleScopeBoxes, type BriefInputs } from "./brief_inputs.ts";
 import { buildBriefPrompt, type BriefOnly } from "./brief_prompt.ts";
 import { groupsStep } from "./brief_groups_first.ts";
 import { reaffirmBrief, setBriefSync, staleBriefLineList, staleFocus, syncDue, markSyncRun } from "./brief_sync.ts";
 import { parseBrief } from "./brief_validate.ts";
 import { loadBrief, saveBrief, proposeBrief, decideBrief, sectionSummary, briefWithStaleness, allLines } from "./brief_store.ts";
+import { BRIEF_SCOPE_BATCHES } from "../shared/brief_types.ts";
 import { modelNothingText } from "./model_failure_state.ts";
 
 export interface BriefCtx {
@@ -62,7 +63,9 @@ export function briefEstimateFor(ctx: BriefCtx): { ok: boolean; calls?: number; 
   return { ok: true, ...briefEstimate(root, model) };
 }
 
-/** One call: a draft (or `only` a section, or `stale` lines), stored PROPOSED. */
+/** A draft (or `only` a section, or `stale` lines and scopes), stored
+ *  PROPOSED. After a full draft (or `only: "scopes"`) the silent boxes past the
+ *  first call's, and any box still with no scope, are scoped in batches. */
 export async function briefDraft(ctx: BriefCtx, opts: { only?: BriefOnly; stale?: boolean; guidance?: string; notes?: string[]; skipGroups?: boolean } = {}): Promise<{ ok: boolean; error?: string; detail?: string }> {
   const root = ctx.root(), model = ctx.model();
   if (!root || !model) return { ok: false, error: "the map is not built yet" };
@@ -71,31 +74,58 @@ export async function briefDraft(ctx: BriefCtx, opts: { only?: BriefOnly; stale?
   // groups first (brief_groups_first.ts)
   const gs = groupsStep(root, rec, model, { only: opts.only, stale: opts.stale, skip: opts.skipGroups });
   if (gs.step === "wait") return { ok: false, error: gs.why };
-  const only: BriefOnly | undefined = opts.stale ? "spec" : gs.step === "groups" ? "groups" : opts.only;
+  const only: BriefOnly | undefined = gs.step === "groups" ? "groups" : opts.stale ? undefined : opts.only;
   const skipGroups = gs.step === "brief" && gs.skipGroups;
   const notes = (opts.notes ?? []).filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim().slice(0, 400)).slice(0, 12);
-  let inp = briefInputs(root, model, { only, pending: rec.proposed, notes });
-  let restate: string[] | undefined;
-  if (opts.stale) {
-    const lines = staleBriefLineList(rec, inp.facts);
-    restate = lines.map((l) => l.text);
-    if (!restate.length) return { ok: false, error: "no ratified line of the Brief is stale" };
+  const asks = (inp: BriefInputs) => inp.facts.silent.length + (inp.facts.purposeBoxes?.length ?? 0);
+  const runs: Array<{ only?: BriefOnly; inp: BriefInputs; restate?: string[] }> = [];
+  if (opts.stale && gs.step !== "groups") {
+    const lines = staleBriefLineList(rec, briefInputs(root, model, { only: "spec", pending: rec.proposed, notes }).facts);
+    const boxes = staleScopeBoxes(root, model);
+    if (!lines.length && !boxes.length) return { ok: false, error: "no ratified line or scope of the Brief is stale" };
     // 2026-10-12 — a SCOPED pack: only what those lines rest on, not the project
-    inp = briefInputs(root, model, { only, pending: rec.proposed, notes, focus: staleFocus(model, lines) });
+    if (lines.length) runs.push({ only: "spec", restate: lines.map((l) => l.text), inp: briefInputs(root, model, { only: "spec", pending: rec.proposed, notes, focus: staleFocus(model, lines) }) });
+    if (boxes.length) runs.push({ only: "scopes", inp: briefInputs(root, model, { only: "scopes", pending: rec.proposed, rescope: boxes }) });
+  } else {
+    const inp = briefInputs(root, model, { only, pending: rec.proposed, notes });
+    if (only === "scopes" && !asks(inp)) return { ok: false, error: "every box has a scope already" };
+    runs.push({ only, inp });
   }
-  if (only === "scopes" && !inp.facts.silent.length) return { ok: false, error: "every silent box is scoped already" };
-  const current = rec.proposed && allLines(rec.proposed.spec).length ? rec.proposed.spec : rec.ratified?.spec ?? null;
-  const text = await ctx.run(buildBriefPrompt(inp.facts, inp.vocab, inp.opVocab, { only, skipGroups, guidance: opts.guidance?.slice(0, 400), restate, current, absolutes: inp.absolutes }));
-  if (text === null) return { ok: false, error: modelNothingText() };
-  const parsed = parseBrief(text, inp.facts, inp.vocab, inp.opVocab, { model: ctx.modelLabel(), only, absolutes: inp.absolutes });
-  if (!parsed.brief) return { ok: false, error: parsed.error };
-  if (restate) parsed.brief.restates = restate;
-  const next = proposeBrief(rec, parsed.brief, only);
-  if (restate && next.proposed) next.proposed.restates = restate;
-  saveBrief(root, next);
-  ctx.changed();
-  if (gs.step === "groups") return { ok: true, detail: `groups first — ${sectionSummary(next.proposed!, "groups") ?? "no group change proposed"}; decide them, then draft the brief` };
-  return { ok: true, detail: `${allLines(parsed.brief.spec).length} spec line(s), ${parsed.brief.refused.length} refused${gs.step === "brief" && gs.note ? ` — ${gs.note}` : ""}` };
+  const once = async (r: (typeof runs)[number]): Promise<{ ok: boolean; error?: string; brief?: NonNullable<ReturnType<typeof parseBrief>["brief"]> }> => {
+    const now = loadBrief(root);
+    const current = now.proposed && allLines(now.proposed.spec).length ? now.proposed.spec : now.ratified?.spec ?? null;
+    const text = await ctx.run(buildBriefPrompt(r.inp.facts, r.inp.vocab, r.inp.opVocab, { only: r.only, skipGroups, guidance: opts.guidance?.slice(0, 400), restate: r.restate, current, absolutes: r.inp.absolutes }));
+    if (text === null) return { ok: false, error: modelNothingText() };
+    const parsed = parseBrief(text, r.inp.facts, r.inp.vocab, r.inp.opVocab, { model: ctx.modelLabel(), only: r.only, absolutes: r.inp.absolutes });
+    if (!parsed.brief) return { ok: false, error: parsed.error };
+    if (r.restate) parsed.brief.restates = r.restate;
+    const next = proposeBrief(now, parsed.brief, r.only);
+    if (r.restate && next.proposed) next.proposed.restates = r.restate;
+    saveBrief(root, next);
+    ctx.changed();
+    return { ok: true, brief: parsed.brief };
+  };
+  let first: Awaited<ReturnType<typeof once>> | null = null;
+  for (const r of runs) { const x = await once(r); if (!x.ok) return { ok: false, error: x.error }; first ??= x; }
+  if (gs.step === "groups") return { ok: true, detail: `groups first — ${sectionSummary(loadBrief(root).proposed!, "groups") ?? "no group change proposed"}; decide them, then draft the brief` };
+  // the silent boxes past the first call's, in batches (system_brief.mjs has
+  // the same loop): purpose lines alone are not worth a call; a batch that
+  // fails leaves the proposal as it is and says so
+  let batches = 0, batchNote = "";
+  if (!opts.stale && (!only || only === "scopes")) {
+    let asked = "";
+    for (let b = 1; b <= BRIEF_SCOPE_BATCHES; b++) {
+      const inp = briefInputs(root, model, { only: "scopes", pending: loadBrief(root).proposed });
+      const ask = [...inp.facts.silent, ...(inp.facts.purposeBoxes ?? [])].join(",");
+      if (!inp.facts.silent.length || ask === asked) break;
+      asked = ask;
+      const x = await once({ only: "scopes", inp });
+      if (!x.ok) { batchNote = ` — scopes batch ${b} failed (${x.error}); the rest: \`brief codebase --only scopes\``; break; }
+      batches++;
+    }
+  }
+  const scopes = loadBrief(root).proposed?.scopes ?? [];
+  return { ok: true, detail: `${allLines(first!.brief!.spec).length} spec line(s), ${scopes.filter((x) => !x.purposeOnly).length} scope(s), ${scopes.filter((x) => x.purposeOnly).length} purpose line(s), ${first!.brief!.refused.length} refused${batches ? `, ${batches} scopes batch(es)` : ""}${batchNote}${gs.step === "brief" && gs.note ? ` — ${gs.note}` : ""}` };
 }
 
 /** "Explain this gap" (2026-10-08): the estimate, or the one model call on gap

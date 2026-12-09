@@ -60,7 +60,7 @@ export function buildBriefPrompt(facts: BriefFacts, vocab: BriefVocabulary, opVo
   if (want("spec")) shape.push(`  "spec": { "function": [ { "text": "…", "words": ["…"], "cites": ["…"], "boxes": ["…"], "claims": [ { "subject": "<box id>", "verb": "watches", "object": "<zone id>" } ] } ], "method": [ … ], "feature": [ … ] },`);
   if (want("groups")) shape.push(`  "groups": [ { "op": "keep|rename|add|move", "id": "g-…", "label": "…", "kind": "${GROUP_KINDS.join("|")}", "members": ["<box id>"], "cites": ["…"] } ],`,
     `  "names": { "<box id>": { "name": "…", "cites": ["…"] } },`);
-  if (want("scopes")) shape.push(`  "scopes": [ { "box": "<silent box id>", "summary": "…", "words": [ { "word": "<operation word>", "cites": ["file:line"] } ], "cites": ["…"] } ],`);
+  if (want("scopes")) shape.push(`  "scopes": [ { "box": "<silent box id>", "summary": "…", "words": [ { "word": "<operation word>", "cites": ["file:line"] } ], "cites": ["…"] }, { "box": "<box id from PURPOSE LINES>", "summary": "<what it is for, one sentence>", "cites": ["…"] } ],`);
   if (want("path")) shape.push(`  "primaryPath": { "steps": ["<entry point or box id>", "…"], "cites": ["…"] },`);
   shape.push(`  "omitted": ["what you did not cover, and why (name rule ids, processes, notes as note:<n>)"]`, "}");
   L.push(
@@ -68,7 +68,8 @@ export function buildBriefPrompt(facts: BriefFacts, vocab: BriefVocabulary, opVo
     ...shape,
     "",
     want("groups") ? "Groups: `keep` a group as it is; `rename` it (new label); `move` boxes into it (members = the boxes to move); `add` a new one. Every box sits in at most one group. Propose no group without a citation. A `process` group holds this project's own code (cluster or hub boxes): a library loaded in process goes in the group of the process that loads it, and a service the code reaches is a zone or trust group." : "",
-    want("scopes") ? "Scopes: only for the SILENT BOXES listed; cite the code lines shown for them, not only spec lines." : "",
+    want("scopes") && facts.silent.length ? "Scopes: a full scope (summary and words) only for the SILENT BOXES listed; cite the code lines shown for them, not only spec lines." : "",
+    want("scopes") && facts.purposeBoxes?.length ? `PURPOSE LINES: for each of these boxes, one scope with only \`box\`, \`summary\` and \`cites\`: what the box is FOR in this system, in one plain sentence under ${BRIEF_LIMITS.purpose} characters (not its name again, and not a list of its calls: its In → Process → Out above already says those). Give no \`words\` for them. Cite the box's own id (its In → Process → Out), its edges, docs or rules. Boxes: ${facts.purposeBoxes.join(", ")}` : "",
     facts.notes.length ? "Notes: answer each one — a line that follows it cites note:<n>; if the facts contradict a note, say so in `omitted` (note:<n> — why)." : "",
   );
   return L.filter((x, i, a) => !(x === "" && a[i - 1] === "")).join("\n");

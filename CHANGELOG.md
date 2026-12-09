@@ -3,6 +3,44 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.63.0 (2026-12-09): every box scoped when the Brief runs
+
+- **One Brief run now says what every box on the map is for.** A box whose
+  code already shows what it does (an In → Process → Out from the code) gets
+  a **purpose line**: one sentence under 140 characters, no operation words,
+  cited. The gate refuses a purpose line that only repeats the box's name, and
+  leaves out operation words given for it (the code says them). A **silent**
+  box (the code says little) still gets a full scope. Before, one Brief call
+  scoped at most 6 silent boxes and no other box. Now the same run scopes
+  every silent box in batches of up to 15 (at most 8 batches), and the
+  estimate counts the batches first. Missing purpose lines alone do not cost
+  another call: the run says how many and `brief codebase --only scopes` asks
+  again. `--only scopes` asks only about boxes with no scope yet, so new code
+  is scoped without re-asking the rest. On a copy of a 27-box project: 6 of 27
+  boxes scoped before, 27 of 27 now, for +846 characters on the main prompt
+  and one more call.
+- **A scope from the Brief now goes STALE.** Each scope carries a basis: the
+  text of its call-site lines, its edges and their payloads, and its ratified
+  spec. A Brief scope had no basis, so it could never go stale. `brief
+  codebase --stale` (and the Brief sync) now re-asks the stale scopes too.
+  **Behaviour change for every scope:** the basis is the call-site lines'
+  text only, without line numbers or the lines around them. Code that moves,
+  or a new line beside a call, no longer marks the scope STALE. The basis now
+  names its scheme (`s2:`). A scope saved with the older basis is not judged,
+  as a scope with no basis never was: it is not shown STALE, and scoping the
+  box again gives it the new basis.
+- **Where a purpose line reaches.** The prompt hook adds "What its parts are
+  for" to a routed thread: the process first, at most 6 boxes a thread, each
+  box once a session, a stale one marked. `architecture.md` puts the purpose
+  first in a box's row, `vibegraph_node_io` returns it, and the inspector
+  labels it `purpose`.
+- **Fixed on the way.** Ratifying the Brief's scopes replaced a scope a person
+  had written by hand when it had a summary but no operation words. A full
+  scope is now any scope that is not purpose-only, everywhere. A batch's
+  refusals cover only the section it asked for. Before, a scopes batch listed
+  the spec's refusals a second time. In the GUI, a failed batch no longer
+  fails a draft whose main call was saved.
+
 ## 0.62.0 (2026-12-09): the Explain page, the edge grammar and a describing vocabulary
 
 - **The tests give the same result inside Claude Code as in a terminal.** A

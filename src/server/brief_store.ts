@@ -17,11 +17,11 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import type { BriefBody, BriefHashes, BriefLine, BriefRecord, BriefSection } from "../shared/brief_types.ts";
+import type { BriefBody, BriefHashes, BriefLine, BriefRecord, BriefScope, BriefSection } from "../shared/brief_types.ts";
 import { loadArchStore, saveArchStore, type ArchBaseline, type ArchStore, type StatedGroup } from "./arch_store.ts";
 import { hash16, type BriefFacts } from "./brief_facts.ts";
 import { planSansStatus } from "./brief_anchor.ts";
-import type { DecisionDoor } from "../shared/decision_door.ts";
+import { byPerson, type DecisionDoor } from "../shared/decision_door.ts";
 
 export const BRIEF_FILE = path.join(".vibegraph", "brief.json");
 
@@ -47,8 +47,7 @@ export function proposeBrief(rec: BriefRecord, proposed: NonNullable<BriefRecord
     anchors: { ...(a.anchors ?? {}), ...(b.anchors ?? {}) }, scheme: b.scheme,
   });
   if (only === "scopes" && rec.proposed) {
-    const have = new Set(rec.proposed.scopes.map((s) => s.box));
-    return { ...rec, proposed: { ...rec.proposed, scopes: [...rec.proposed.scopes, ...proposed.scopes.filter((s) => !have.has(s.box))], refused: [...rec.proposed.refused, ...proposed.refused], ...mergeHashes(rec.proposed, proposed) } };
+    return { ...rec, proposed: { ...rec.proposed, scopes: mergeScopes(rec.proposed.scopes, proposed.scopes), refused: [...rec.proposed.refused, ...proposed.refused], ...mergeHashes(rec.proposed, proposed) } };
   }
   if (only && rec.proposed) {
     // one section re-asked: replace that section, keep the rest of the pending proposal
@@ -65,11 +64,28 @@ export function proposeBrief(rec: BriefRecord, proposed: NonNullable<BriefRecord
   return { ...rec, proposed };
 }
 
+/** A scopes batch added to a pending list: a box keeps the scope it has,
+ *  except that a full scope (a silent box, with its words) replaces a purpose
+ *  line the first call gave it while its code waited for a batch. */
+export function mergeScopes(have: BriefScope[], next: BriefScope[]): BriefScope[] {
+  const out = [...have];
+  for (const s of next) {
+    const at = out.findIndex((x) => x.box === s.box);
+    if (at < 0) out.push(s);
+    else if (out[at].purposeOnly && !s.purposeOnly) out[at] = s;
+  }
+  return out;
+}
+
 /** What a section of the pending proposal holds, in one line (for the inbox and the CLI). */
 export function sectionSummary(p: NonNullable<BriefRecord["proposed"]>, s: BriefSection): string | null {
   if (s === "spec") { const n = p.spec.function.length + p.spec.method.length + p.spec.feature.length; return n ? `${p.spec.function.length} function · ${p.spec.method.length} method · ${p.spec.feature.length} feature line(s)` : null; }
   if (s === "groups") { const n = p.groups.filter((g) => g.op !== "keep").length + Object.keys(p.names).length; return n ? `${p.groups.filter((g) => g.op !== "keep").length} group change(s) · ${Object.keys(p.names).length} name(s)` : null; }
-  if (s === "scopes") return p.scopes.length ? `${p.scopes.length} scope(s): ${p.scopes.map((x) => x.box).slice(0, 4).join(", ")}${p.scopes.length > 4 ? ", …" : ""}` : null;
+  if (s === "scopes") {
+    if (!p.scopes.length) return null;
+    const full = p.scopes.filter((x) => !x.purposeOnly), purpose = p.scopes.length - full.length;
+    return [full.length ? `${full.length} scope(s): ${full.map((x) => x.box).slice(0, 4).join(", ")}${full.length > 4 ? ", …" : ""}` : "", purpose ? `${purpose} purpose line(s)` : ""].filter(Boolean).join(" · ");
+  }
   return p.primaryPath ? `start here: ${p.primaryPath.steps.join(" → ")}` : null;
 }
 
@@ -138,8 +154,22 @@ export function decideBrief(root: string, section: BriefSection | "all", decisio
       if (s === "scopes") {
         arch ??= loadArchStore(root);
         arch.scopes = { ...(arch.scopes ?? {}) };
+        const ratifiedBy = byPerson(who, opts.via);
         for (const sc of p.scopes) {
-          arch.scopes[sc.box] = { node: sc.box, ratified: { at: p.at, model: p.model, summary: sc.summary, words: sc.words.map((w) => ({ word: w.word, evidence: w.cites })), in: [], out: [], refused: [], ratifiedAt: at } };
+          const prev = arch.scopes[sc.box];
+          // a purpose line never replaces a full scope a person ratified (from
+          // the inspector or a silent-box scope; full = not purpose-only, the
+          // one rule scopedBoxes and mergeScopes use, even with no words)
+          const cur = prev?.ratified;
+          if (sc.purposeOnly && cur && !cur.purposeOnly) continue;
+          arch.scopes[sc.box] = {
+            node: sc.box, ...(prev?.proposed ? { proposed: prev.proposed } : {}),
+            ratified: {
+              at: p.at, model: p.model, summary: sc.summary, words: sc.words.map((w) => ({ word: w.word, evidence: w.cites })), in: [], out: [], refused: [], ratifiedAt: at,
+              summaryCites: sc.cites, ...(sc.purposeOnly ? { purposeOnly: true as const } : {}), ...(sc.basis ? { basis: sc.basis } : {}),
+              ...(Object.keys(ratifiedBy).length ? { ratifiedBy } : {}),
+            },
+          };
         }
         ratified.scopes = p.scopes;
       }

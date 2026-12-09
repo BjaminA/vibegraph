@@ -38,6 +38,7 @@
     "test:defs-layout": "node --experimental-strip-types --no-warnings --test test/defs_layout.test.mjs",
     "test:code-layout": "node --experimental-strip-types --no-warnings --test test/code_layout.test.mjs",
     "test:brief": "node --experimental-strip-types --no-warnings --test test/brief.test.mjs",
+    "test:brief-purpose": "node --experimental-strip-types --no-warnings --test test/brief_purpose.test.mjs",
     "test:field-map": "node --experimental-strip-types --no-warnings --test test/field_map.test.mjs",
     "test:plan-answered": "node --experimental-strip-types --no-warnings --test test/plan_answered.test.mjs",
     "test:historical-copies": "node --experimental-strip-types --no-warnings --test test/historical_copies.test.mjs",

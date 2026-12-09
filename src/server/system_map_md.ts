@@ -293,7 +293,10 @@ export function renderSystemMapMd(map: SystemMap, vocab: Vocabulary = CORE_VOCAB
       const io = nodeIO(ioModel, n.id, vocab, scopes);
       const l = ioLines(io);
       const sc = io.scope?.ratified;
-      push(`- **${n.label}** — in: ${l.in} · **${l.process}** · out: ${l.out}${sc ? ` _(scoped by ${sc.model}, ratified${sc.stale ? ", STALE — the code under it changed since; re-scope" : ""}${sc.summary ? `: ${sc.summary}` : ""})_` : ""}`);
+      // 2026-12-09: a purpose line (what the box is FOR) leads; a full scope stays a note after the rows
+      const stale = sc?.stale ? ", STALE — the code under it changed since; re-scope" : "";
+      const purpose = sc?.purposeOnly && sc.summary ? ` — ${sc.summary} _(purpose, ${sc.model}, ratified${stale})_` : "";
+      push(`- **${n.label}**${purpose} — in: ${l.in} · **${l.process}** · out: ${l.out}${sc && !sc.purposeOnly ? ` _(scoped by ${sc.model}, ratified${stale}${sc.summary ? `: ${sc.summary}` : ""})_` : ""}`);
     }
     push("");
   }

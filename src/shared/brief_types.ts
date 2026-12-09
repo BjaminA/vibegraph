@@ -19,7 +19,11 @@ export type BriefPart = "function" | "method" | "feature";
 export interface BriefVocabulary { version: "1"; function: Record<string, string>; method: Record<string, string>; feature: Record<string, string> }
 export const CORE_BRIEF_VOCABULARY = core as BriefVocabulary;
 
-export const BRIEF_LIMITS = { function: 3, method: 6, feature: 6, text: 200, groups: 12, names: 16, scopes: 15, path: 8, omitted: 12 };
+/** `scopes` = full scopes (silent boxes) per call; `purpose` = a purpose line's
+ *  characters (every other box gets one: what it is FOR, in one sentence). */
+/** Scopes batches a draft runs after its first call, at most (each one repeats the facts pack). */
+export const BRIEF_SCOPE_BATCHES = 8;
+export const BRIEF_LIMITS = { function: 3, method: 6, feature: 6, text: 200, groups: 12, names: 16, scopes: 15, purpose: 140, path: 8, omitted: 12 };
 
 /** What a piece of evidence IS (B8, 2026-10-08): where a rule is applied
  *  (enforce), a test / probe / refused attempt (verify), a runtime call (use),
@@ -75,7 +79,17 @@ export interface BriefGroupOp {
   cites: string[];
 }
 
-export interface BriefScope { box: string; summary: string; words: Array<{ word: string; cites: string[] }>; cites: string[] }
+/** What one box does. A SILENT box (the code says little) gets a full scope:
+ *  its summary and its operation words. Every other box gets a PURPOSE line
+ *  only (`purposeOnly`): one sentence of what it is for, since its words and
+ *  rows are already derived from the code, exactly and at no cost. */
+export interface BriefScope {
+  box: string; summary: string; words: Array<{ word: string; cites: string[] }>; cites: string[];
+  purposeOnly?: true;
+  /** the box's dossier hash when it was drafted (node_scope.ts): the ratified
+   *  scope reads STALE when the box's code, edges or spec move */
+  basis?: string;
+}
 
 export interface BriefBody {
   spec: { function: BriefLine[]; method: BriefLine[]; feature: BriefLine[] };

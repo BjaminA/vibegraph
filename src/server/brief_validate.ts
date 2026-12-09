@@ -6,8 +6,9 @@
 //   words       a spec line needs at least one word from its part of the
 //               vocabulary; unknown words are refused; a line with none left
 //               is refused; scope words must be operation words
-//   boxes       every box, member and scope target must exist; a scope only
-//               for a SILENT box the model was shown
+//   boxes       every box, member and scope target must exist; a full scope
+//               only for a SILENT box the model was shown, a purpose line
+//               (one sentence, no words) only for a box one was asked for
 //   groups      every member once; a group with no valid citation is refused
 //   limits      3 function / 6 method / 6 feature lines, short text
 //   left out    the model's own `omitted`, plus what the facts pack left out
@@ -137,20 +138,40 @@ export function parseBrief(text: string, facts: BriefFacts, vocab: BriefVocabula
     names[box] = { name, cites: keepCites((n as any)?.cites, item, box).cites };
   }
 
-  // scopes — silent boxes only
+  // scopes — a full scope for a SILENT box shown with its code; a purpose line
+  // (one sentence, no words) for every other box asked about. A purpose may
+  // cite the box's own id: what that id cites is the box's derived In →
+  // Process → Out, real evidence of what it does (a silent box has none, so
+  // there the own id stays circular). Each scope is stamped with the box's
+  // dossier hash, so a ratified one goes STALE when its code moves.
   const ops = new Set(opVocab.words.map((w) => w.id));
+  const purposeAsked = new Set(facts.purposeBoxes ?? []);
   const scopes: BriefScope[] = [];
+  let full = 0;
+  const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
   (Array.isArray(raw.scopes) ? raw.scopes : []).forEach((s: any, i: number) => {
     const item = `scopes[${i}]`;
     const box = str(s?.box, 200);
-    if (!facts.silent.includes(box)) { refused.push({ item, reason: `${box || "(no box)"} is not one of the silent boxes shown` }); return; }
-    if (scopes.length >= BRIEF_LIMITS.scopes) { refused.push({ item, reason: `over the limit of ${BRIEF_LIMITS.scopes} scopes` }); return; }
+    const silent = facts.silent.includes(box);
+    if (!silent && !purposeAsked.has(box)) { refused.push({ item, reason: `${box || "(no box)"} is neither a silent box shown nor a box a purpose line was asked for` }); return; }
+    if (scopes.some((x) => x.box === box)) { refused.push({ item, reason: `${box} has a scope already in this reply` }); return; }
+    const basis = facts.scopeBasis?.(box);
+    if (!silent) {
+      const summary = str(s?.summary, BRIEF_LIMITS.purpose + 40);
+      const label = facts.labels.get(box) ?? "";
+      if (summary.length < 12 || flat(summary) === flat(label) || flat(summary) === flat(box)) { refused.push({ item, reason: `the purpose of ${box} says no more than its name` }); return; }
+      if (Array.isArray(s?.words) && s.words.length) refused.push({ item, reason: `operation words for ${box} left out: its In → Process → Out already says them, from the code` });
+      scopes.push({ box, summary: summary.length > BRIEF_LIMITS.purpose ? boundLabelTo(summary, BRIEF_LIMITS.purpose) : summary, words: [], cites: keepCites(s?.cites, item).cites, purposeOnly: true, ...(basis ? { basis } : {}) });
+      return;
+    }
+    if (full >= BRIEF_LIMITS.scopes) { refused.push({ item, reason: `over the limit of ${BRIEF_LIMITS.scopes} scopes` }); return; }
     const words = (Array.isArray(s?.words) ? s.words : []).flatMap((w: any) => {
       const word = str(w?.word, 40).toLowerCase();
       if (!ops.has(word)) { refused.push({ item, reason: `operation word "${word}" is not in the vocabulary` }); return []; }
       return [{ word, cites: keepCites(w?.cites, `${item}.${word}`, box).cites }];
     });
-    scopes.push({ box, summary: str(s?.summary, 240), words, cites: keepCites(s?.cites, item, box).cites });
+    full++;
+    scopes.push({ box, summary: str(s?.summary, 240), words, cites: keepCites(s?.cites, item, box).cites, ...(basis ? { basis } : {}) });
   });
 
   // path and omitted
@@ -166,7 +187,14 @@ export function parseBrief(text: string, facts: BriefFacts, vocab: BriefVocabula
   const omitted = [...strs(raw.omitted).map((o) => (o.length > 300 ? boundLabelTo(o, 300) : o)).slice(0, BRIEF_LIMITS.omitted), ...facts.leftOut];
 
   const asked = (s: BriefOnly) => !meta.only || meta.only === s;
-  const empty = !spec.function.length && !spec.method.length && !spec.feature.length && !groups.length && !Object.keys(names).length && !scopes.length && !primaryPath;
+  // 2026-12-09 — a reply to one section is judged on that section only: what
+  // it says about the others was not asked for and is dropped, not refused
+  // (a scopes batch would otherwise list the spec's refusals a second time)
+  if (meta.only) {
+    const sectionOf = (item: string): BriefOnly => (item.startsWith("spec.") || item.startsWith("note:") ? "spec" : item.startsWith("groups[") || item.startsWith("names.") ? "groups" : item.startsWith("scopes[") ? "scopes" : "path");
+    for (let i = refused.length - 1; i >= 0; i--) if (!asked(sectionOf(refused[i].item))) refused.splice(i, 1);
+  }
+  const empty =!spec.function.length && !spec.method.length && !spec.feature.length && !groups.length && !Object.keys(names).length && !scopes.length && !primaryPath;
   if (empty) return { brief: null, error: `nothing in the reply survived the checks${refused.length ? `: ${refused.slice(0, 3).map((r) => `${r.item} — ${r.reason}`).join("; ")}` : ""}` };
   // a note no line follows and `omitted` does not answer
   if (facts.notes.length && asked("spec")) {

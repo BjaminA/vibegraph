@@ -81,6 +81,12 @@ export interface BriefFacts {
   /** the silent boxes shown with their code, and the ones left for a batch */
   silent: string[];
   silentRest: string[];
+  /** 2026-12-09 — the boxes this call asks a PURPOSE line for (one sentence
+   *  of what each is for; the silent boxes above get a full scope instead) */
+  purposeBoxes?: string[];
+  /** a box's dossier hash now (node_scope.ts scopeDossier): stamped on each
+   *  scope, so a ratified one goes STALE when the code under it moves */
+  scopeBasis?: (box: string) => string | undefined;
   /** a rough token count of `text` (chars / 4) */
   estimate: number;
   leftOut: string[];
@@ -125,6 +131,9 @@ export function buildBriefFacts(model: ArchModelRecord, opts: {
   vocab?: Vocabulary;
   /** only these silent boxes (a scopes batch); default: the first N */
   silentOnly?: string[];
+  /** only these boxes get a purpose line (a scopes batch); default: every box
+   *  shown that is not silent, a zone, a store or an outside caller */
+  purposeOnly?: string[];
   /** ratified group labels the facts no longer support (arch_label_drift.ts) */
   staleLabels?: Array<{ group: string; why: string }>;
   /** what each rule's check guards (brief_inputs.ts reads it from the IR) */
@@ -393,7 +402,7 @@ export function buildBriefFacts(model: ArchModelRecord, opts: {
       L.push(body, "");
     }
   }
-  if (silentRest.length) leftOut.push(`${silentRest.length} silent box(es) not scoped in this call (${silentRest.slice(0, 6).join(", ")}${silentRest.length > 6 ? ", …" : ""}) — \`brief codebase --only scopes\` runs them in batches`);
+  if (silentRest.length) leftOut.push(`${silentRest.length} silent box(es) not scoped in this call (${silentRest.slice(0, 6).join(", ")}${silentRest.length > 6 ? ", …" : ""}) — the next batch (\`brief codebase --only scopes\`) scopes them`);
   // 2026-10-27: documents nobody confirmed are not facts (doc_trust.ts); said, not silently missing
   const unconfirmed = unconfirmedNote(opts.root);
   if (unconfirmed) leftOut.push(unconfirmed);
@@ -414,12 +423,24 @@ export function buildBriefFacts(model: ArchModelRecord, opts: {
     }
   }
   const humans = new Set(humanRules(rules).map((c) => c.id));
+  // purpose lines: what each box is FOR (none in a re-brief of stale spec lines).
+  // Never for a silent box, shown here or not: a later batch gives it a full
+  // scope, whose summary says the same (asking twice wastes the reply)
+  const shownBoxes = new Set(boxes.filter(isBox).map((n) => n.id));
+  const anySilent = new Set(allSilent);
+  const purposeBoxes = focus ? [] : opts.purposeOnly ? opts.purposeOnly.filter((id) => shownBoxes.has(id) && !anySilent.has(id))
+    : opts.silentOnly ? [] : [...shownBoxes].filter((id) => !anySilent.has(id));
+  const basisMemo = new Map<string, string | undefined>();
+  const scopeBasis = (box: string) => {
+    if (!basisMemo.has(box)) basisMemo.set(box, scopeDossier(model, box, { readLines: opts.readLines, specs: opts.specs, vocab })?.basis);
+    return basisMemo.get(box);
+  };
   return {
     text, cites, roles, code, legacy, labels, data, salient, notes,
     rules: rules.map((c) => ({ id: c.id, text: c.text, human: humans.has(c.id) })),
     boxes: new Set(model.nodes.map((n) => n.id)), entries: new Set(model.nodes.flatMap((n) => n.entryPoints ?? [])),
     boxEntries: new Map(model.nodes.filter((n) => n.entryPoints?.length).map((n) => [n.id, n.entryPoints!])),
-    groups, silent, silentRest, estimate: Math.ceil(text.length / 4), leftOut,
+    groups, silent, silentRest, purposeBoxes, scopeBasis, estimate: Math.ceil(text.length / 4), leftOut,
     ...(model.incomplete?.length ? { incomplete: [...model.incomplete] } : {}),
     anchorAt: (c) => anchorOf(c, opts.source?.files as never, opts.readLines),
     anchorNow: (a) => anchorChange(a, opts.source?.files as never, opts.readLines),

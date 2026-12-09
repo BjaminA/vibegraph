@@ -52,6 +52,33 @@ export interface Dossier {
   basis: string;
 }
 
+type ArchNode = ArchModelRecord["nodes"][number];
+const touchingEdges = (model: ArchModelRecord, nodeId: string) => model.edges.filter((e) => e.from === nodeId || e.to === nodeId).slice(0, 24);
+
+/** The files a box's dossier reads code from: its call sites (file → the
+ *  called names) and its entry files. One list for the dossier and for a
+ *  reader that only asks "did anything under this scope change?" */
+function dossierSources(model: ArchModelRecord, n: ArchNode, touching: ArchModelRecord["edges"]): { sites: Map<string, Set<string>>; entryFiles: string[] } {
+  const sites = new Map<string, Set<string>>(); // file → call texts
+  for (const r of [...n.refs, ...touching.flatMap((e) => [...e.refs, ...(e.payloads ?? []).flatMap((p) => (p.where ? [{ ...p.where, text: p.text }] : []))])]) {
+    if (!r.file) continue;
+    const head = /([A-Za-z_$][\w$.]*)\s*\(/.exec(r.text ?? "")?.[1]?.split(".").pop();
+    if (!sites.has(r.file)) sites.set(r.file, new Set());
+    if (head) sites.get(r.file)!.add(head);
+  }
+  return { sites, entryFiles: [...new Set((n.entryPoints ?? []).map((ep) => ep.replace(/:[^:]*$/, "")))] };
+}
+
+/** Every project file whose content a box's scope basis can rest on (2026-12-09,
+ *  the prompt hook's freshness check: re-hash these, rebuild the map only when
+ *  one moved). A superset of what the dossier shows, never a subset. */
+export function scopeFiles(model: ArchModelRecord, nodeId: string): string[] {
+  const n = model.nodes.find((x) => x.id === nodeId);
+  if (!n) return [];
+  const { sites, entryFiles } = dossierSources(model, n, touchingEdges(model, nodeId));
+  return [...new Set([...sites.keys(), ...entryFiles])].sort();
+}
+
 /** Everything the model may see and cite about one box. */
 export function scopeDossier(model: ArchModelRecord, nodeId: string, opts: {
   readLines: (file: string) => string[] | null; specs?: SoftwareSpec[]; vocab?: Vocabulary;
@@ -69,7 +96,7 @@ export function scopeDossier(model: ArchModelRecord, nodeId: string, opts: {
   L.push(`WHAT THE CODE ALREADY SHOWS (zero-token derivation): in: ${io.in} | process: ${io.process} | out: ${io.out}`, "");
 
   // the edges that touch it — citable by id
-  const touching = model.edges.filter((e) => e.from === nodeId || e.to === nodeId).slice(0, 24);
+  const touching = touchingEdges(model, nodeId);
   if (touching.length) L.push("EDGES (cite by id):");
   for (const e of touching) {
     cites.add(e.id);
@@ -79,30 +106,29 @@ export function scopeDossier(model: ArchModelRecord, nodeId: string, opts: {
   }
 
   // code: lines around each call site, and the head of each entry file
-  const sites = new Map<string, Set<string>>(); // file → call texts
-  for (const r of [...n.refs, ...touching.flatMap((e) => [...e.refs, ...(e.payloads ?? []).flatMap((p) => (p.where ? [{ ...p.where, text: p.text }] : []))])]) {
-    if (!r.file) continue;
-    const head = /([A-Za-z_$][\w$.]*)\s*\(/.exec(r.text ?? "")?.[1]?.split(".").pop();
-    if (!sites.has(r.file)) sites.set(r.file, new Set());
-    if (head) sites.get(r.file)!.add(head);
-  }
-  const entryFiles = [...new Set((n.entryPoints ?? []).map((ep) => ep.replace(/:[^:]*$/, "")))];
+  const { sites, entryFiles } = dossierSources(model, n, touching);
   let shown = 0;
-  const show = (file: string, from: number, to: number, why: string) => {
+  // 2026-12-09 — the basis is the TEXT of the call-site lines (or a head
+  // shown in their place), never a line number and never the context window
+  // around them: code moved, or a line added near a call, is not a change to
+  // the box (the Brief's own rule, B7), and a scope on every box made the
+  // old window basis mark neighbours STALE on every edit
+  const show = (file: string, from: number, to: number, why: string, anchor?: number) => {
     const lines = opts.readLines(file);
     if (!lines || shown >= SCOPE_LIMITS.totalLines) return;
     L.push(`CODE ${file} (${why}):`);
     for (let i = Math.max(0, from); i < Math.min(lines.length, to) && shown < SCOPE_LIMITS.totalLines; i++, shown++) {
       cites.add(`${file}:${i + 1}`);
       L.push(`${file}:${i + 1}: ${lines[i].slice(0, 200)}`);
-      B.push(`${file}:${i + 1}|${lines[i]}`);
+      if (anchor === undefined || i === anchor) B.push(`${file}|${lines[i].trim()}`);
     }
   };
   for (const [file, heads] of [...sites].slice(0, SCOPE_LIMITS.files)) {
     const lines = opts.readLines(file);
     if (!lines) continue;
     const hits = lines.map((l, i) => ([...heads].some((h) => l.includes(`${h}(`)) ? i : -1)).filter((i) => i >= 0).slice(0, 3);
-    for (const i of hits.length ? hits : [0]) show(file, i - 3, i + 4, hits.length ? "around a call site" : "its head");
+    if (hits.length) for (const i of hits) show(file, i - 3, i + 4, "around a call site", i);
+    else show(file, -3, 4, "its head");
   }
   for (const f of entryFiles.slice(0, 3)) if (!sites.has(f)) show(f, 0, SCOPE_LIMITS.headLines, "an entry file's head");
 
@@ -121,18 +147,27 @@ export function scopeDossier(model: ArchModelRecord, nodeId: string, opts: {
   }
   L.push("", "OTHER BOXES (ids you may name in in / out):");
   for (const x of model.nodes.filter((x) => x.id !== nodeId).slice(0, 60)) L.push(`- ${x.id}: ${x.label}`);
-  return { text: L.join("\n"), cites, basis: createHash("sha256").update(B.join("\n")).digest("hex").slice(0, 16) };
+  return { text: L.join("\n"), cites, basis: `${BASIS_SCHEME}${createHash("sha256").update(B.join("\n")).digest("hex").slice(0, 16)}` };
 }
 
+/** 2026-12-09 — the basis names its scheme. The first scheme (16 hex, no
+ *  prefix) hashed line numbers and the lines around each call; a basis in it
+ *  cannot be compared with one made now, so it is not judged (as a scope
+ *  from before the basis existed), never shown STALE for a change that is
+ *  only the scheme's. */
+export const BASIS_SCHEME = "s2:";
+export const basisJudged = (basis?: string): boolean => !!basis && basis.startsWith(BASIS_SCHEME);
+
 /** Scopes as they are read: each body whose basis no longer matches the
- *  box's dossier is marked `stale` (a body from before the basis existed is
- *  not judged). A box gone from the map is stale too. */
+ *  box's dossier is marked `stale` (a body from before the basis existed,
+ *  or from an older basis scheme, is not judged). A box gone from the map is
+ *  stale too. */
 export function withScopeStaleness(scopes: Record<string, NodeScopeRecord> | undefined, model: ArchModelRecord, opts: { readLines: (file: string) => string[] | null; specs?: SoftwareSpec[] }): Record<string, NodeScopeRecord> | undefined {
   if (!scopes) return scopes;
   const out: Record<string, NodeScopeRecord> = {};
   for (const [id, rec] of Object.entries(scopes)) {
     const d = scopeDossier(model, id, opts);
-    const judge = (b?: ScopeBody) => (b ? { ...b, stale: b.basis ? !d || d.basis !== b.basis : false } : undefined);
+    const judge = (b?: ScopeBody) => (b ? { ...b, stale: basisJudged(b.basis) ? !d || d.basis !== b.basis : false } : undefined);
     const ratified = judge(rec.ratified), proposed = judge(rec.proposed);
     out[id] = { node: id, ...(ratified ? { ratified } : {}), ...(proposed ? { proposed } : {}) };
   }
@@ -226,6 +261,8 @@ export function validScopes(raw: unknown): Record<string, NodeScopeRecord> {
       ...(typeof x.ratifiedAt === "string" ? { ratifiedAt: x.ratifiedAt } : {}),
       ...(x.ratifiedBy && typeof x.ratifiedBy === "object" ? { ratifiedBy: byPerson(typeof (x.ratifiedBy as any).who === "string" ? (x.ratifiedBy as any).who : undefined, isDecisionDoor((x.ratifiedBy as any).via) ? (x.ratifiedBy as any).via : undefined) } : {}),
       ...(typeof x.basis === "string" ? { basis: x.basis } : {}),
+      ...(x.purposeOnly === true ? { purposeOnly: true as const } : {}),
+      ...(Array.isArray(x.summaryCites) ? { summaryCites: strs(x.summaryCites) } : {}),
     };
   };
   for (const [id, rec] of Object.entries(raw as Record<string, unknown>)) {

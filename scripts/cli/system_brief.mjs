@@ -10,19 +10,21 @@
 //
 // THE ONE TOKEN-SPENDING STEP is the draft; it says so, and --estimate says
 // how much first. (`brief <entry id>` is the thread brief, brief.mjs.)
-// --only scopes runs the silent boxes not yet scoped, one
-// batch per call, adding to the pending brief.
+// Every box gets a scope: a full one for a silent box, a purpose line (what
+// it is for) for the rest. Silent boxes past the first call's are scoped in
+// batches in the same run; --only scopes runs just the batches (any box with
+// no scope yet); --stale re-drafts the stale lines AND the stale scopes.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadEnvelope } from "../quality_check.mjs";
 import { buildStackIndex } from "../../src/server/stack.ts";
 import { buildCrossingIndex } from "../../src/server/crossings.ts";
 import { archModelForEnvelope } from "../../src/server/arch_envelope.ts";
-import { briefInputs, briefEstimate } from "../../src/server/brief_inputs.ts";
+import { briefInputs, briefEstimate, staleScopeBoxes } from "../../src/server/brief_inputs.ts";
 import { buildBriefPrompt } from "../../src/server/brief_prompt.ts";
 import { parseBrief } from "../../src/server/brief_validate.ts";
 import { loadBrief, saveBrief, proposeBrief, decideBrief, sectionSummary, briefWithStaleness, allLines } from "../../src/server/brief_store.ts";
-import { BRIEF_SECTIONS } from "../../src/shared/brief_types.ts";
+import { BRIEF_SECTIONS, BRIEF_SCOPE_BATCHES } from "../../src/shared/brief_types.ts";
 import { reviewBrief, reviewText } from "../../src/server/brief_review.ts";
 import { personName } from "../../src/server/person.ts";
 import { isLifted } from "./autonomous.mjs";
@@ -40,7 +42,8 @@ import { inSessionAutonomous, whoDecidesText } from "../../src/server/autonomy.t
 
 export const SYSTEM_BRIEF_USAGE = `brief codebase [<root>] [--estimate] [--dry-run] [--only spec|groups|scopes|path] [--stale] [--note "<correction>"]… [--reply <file>] [--skip-groups] [--anyway]
                                   THE BRIEF: one model call (SPENDS TOKENS; --estimate says how many first) writes the system's
-                                  function / method / key features, names, scopes and a start-here path — cited,
+                                  function / method / key features, names, what each box does (a purpose line for every box, a full scope
+                                  for the silent ones, in batches in the same run) and a start-here path — cited,
                                   vocabulary-checked, its data claims checked against the map, PROPOSED with a review sheet;
                                   GROUPS FIRST: with no settled groups the call is the architecture proposal (architecture
                                   --propose) — decide the groups, then draft again and the brief reads the codebase through
@@ -136,60 +139,100 @@ export function runSystemBrief({ root, sub, section, values, pipeline, env = pro
   const skipGroups = gs.step === "brief" && gs.skipGroups;
   if (values.estimate && !values.stale) {
     const e = briefEstimate(absRoot, model);
-    lines.push(`a full brief: ≈ ${e.calls} call${e.calls === 1 ? "" : "s"}, ~${Math.round(e.tokens / 1000)}k input tokens (${e.silent} silent box(es) to scope); the reply adds a few thousand`);
+    lines.push(`a full brief: ≈ ${e.calls} call${e.calls === 1 ? "" : "s"}, ~${Math.round(e.tokens / 1000)}k input tokens (${e.silent} silent box(es) to scope, a purpose line for ${e.purposes} more); the reply adds a few thousand`);
     return done(0);
   }
   const rec = loadBrief(absRoot);
   // B13 — brief again with notes: the person's corrections, stated input the model must answer
   const notes = [].concat(values.note ?? []).filter((n) => typeof n === "string" && n.trim());
-  let inp = briefInputs(absRoot, model, { only: values.stale ? "spec" : only, pending: rec.proposed, notes });
-  for (const e of inp.errors) messages.push(`vocabulary: ${e}`);
-  if (only === "scopes" && !inp.facts.silent.length) { lines.push("every silent box is scoped already (pending or ratified)"); return done(0); }
-  // --stale: re-brief only the ratified lines whose citations changed (a small call)
-  let restate;
+  const asks = (inp) => inp.facts.silent.length + (inp.facts.purposeBoxes?.length ?? 0);
+
+  // the calls this run makes: { only, inp, restate?, what }
+  const runs = [];
   if (values.stale) {
-    const staleLines = staleBriefLineList(rec, inp.facts);
-    restate = staleLines.map((l) => l.text);
-    if (!restate.length) { lines.push("no ratified line of the Brief is stale"); return done(0); }
+    // --stale: the ratified lines and scopes whose code changed, each a small call
+    const staleLines = staleBriefLineList(rec, briefInputs(absRoot, model, { only: "spec", pending: rec.proposed, notes }).facts);
+    const staleScopes = staleScopeBoxes(absRoot, model);
+    if (!staleLines.length && !staleScopes.length) { lines.push("no ratified line or scope of the Brief is stale"); return done(0); }
     // 2026-10-12 — a SCOPED pack: only what those lines rest on, not the project
-    inp = briefInputs(absRoot, model, { only: "spec", pending: rec.proposed, notes, focus: staleFocus(model, staleLines) });
+    if (staleLines.length) runs.push({ only: "spec", restate: staleLines.map((l) => l.text), what: `re-briefing ${staleLines.length} stale line${staleLines.length === 1 ? "" : "s"}`,
+      inp: briefInputs(absRoot, model, { only: "spec", pending: rec.proposed, notes, focus: staleFocus(model, staleLines) }) });
+    if (staleScopes.length) runs.push({ only: "scopes", what: `re-scoping ${staleScopes.length} stale box${staleScopes.length === 1 ? "" : "es"} (${staleScopes.slice(0, 4).join(", ")}${staleScopes.length > 4 ? ", …" : ""})`,
+      inp: briefInputs(absRoot, model, { only: "scopes", pending: rec.proposed, rescope: staleScopes }) });
     if (values.estimate) {
-      lines.push(`re-briefing ${restate.length} stale line${restate.length === 1 ? "" : "s"}: 1 call, ~${Math.round(inp.facts.estimate / 1000)}k input tokens (a scoped pack: only what those lines rest on); the reply is a few lines`);
+      for (const r of runs) lines.push(`${r.what}: 1 call, ~${Math.round(r.inp.facts.estimate / 1000)}k input tokens; the reply is a few lines`);
       return done(0);
     }
-  }
-  const current = rec.proposed && allLines(rec.proposed.spec).length ? rec.proposed.spec : rec.ratified?.spec ?? null;
-  const prompt = buildBriefPrompt(inp.facts, inp.vocab, inp.opVocab, { only: restate ? "spec" : only, skipGroups, guidance: values.guidance, restate, current, absolutes: inp.absolutes });
-  if (values["dry-run"]) { lines.push(prompt); return done(0); }
-  let text, label = "saved reply";
-  if (values.reply) {
-    // autonomous mode in a session: the agent's reply spends tokens as a spawn would, so the same evidence gate
-    const short = values.anyway || !inSessionAutonomous(absRoot, env) ? null : evidenceShort(evidenceOf(absRoot, envelope));
-    if (short) { messages.push(...short); return done(4); }
-    text = readFileSync(resolve(values.reply), "utf-8");
   } else {
-    // 2026-11-03 (M-DECLARED.2): count what the model will be given first (evidence_check.ts)
-    const short = values.anyway ? null : evidenceShort(evidenceOf(absRoot, envelope));
-    if (short) { messages.push(...short); return done(4); }
-    messages.push(`asking a model — this SPENDS TOKENS: ~${Math.round(inp.facts.estimate / 1000)}k input tokens, ${inp.facts.boxes.size} boxes, ${inp.facts.silent.length} silent box(es) to scope`);
-    const r = spawnClassifier({ prompt, model: values.model, cwd: absRoot, env });
-    if (!r.ok) { messages.push(r.error); return done(3); }
-    text = r.text; label = r.model;
+    const inp = briefInputs(absRoot, model, { only, pending: rec.proposed, notes });
+    if (only === "scopes" && !asks(inp)) { lines.push("every box has a scope already (pending or ratified)"); return done(0); }
+    runs.push({ only, inp, what: "the brief" });
   }
-  const parsed = parseBrief(text, inp.facts, inp.vocab, inp.opVocab, { model: label, only: restate ? "spec" : only, absolutes: inp.absolutes });
-  if (!parsed.brief) { messages.push(parsed.error ?? "the reply was not a usable brief"); return done(3); }
-  if (restate) parsed.brief.restates = restate;
-  const next = proposeBrief(rec, parsed.brief, restate ? "spec" : only);
-  if (restate && next.proposed) next.proposed.restates = restate;
-  saveBrief(absRoot, next);
-  const p = next.proposed;
-  lines.push(`brief PROPOSED in .vibegraph/brief.json (from ${label}):`);
-  for (const s of BRIEF_SECTIONS) { const t = sectionSummary(p, s); if (t) lines.push(`  ${s}: ${t}`); }
-  for (const l of allLines(parsed.brief.spec)) lines.push(`    [${l.words.join(", ")}] ${l.text}${l.cites.length ? ` (${l.cites.length} citation${l.cites.length === 1 ? "" : "s"})` : " (INFERRED — no citation)"}`);
-  if (parsed.brief.refused.length) lines.push(`  refused ${parsed.brief.refused.length}:`, ...parsed.brief.refused.slice(0, 12).map((r) => `    ${r.item}: ${r.reason}`));
-  if (parsed.brief.omitted.length) lines.push(`  left out: ${parsed.brief.omitted.slice(0, 4).join("; ")}`);
-  if (inp.facts.silentRest.length && only !== "scopes") lines.push(`  ${inp.facts.silentRest.length} silent box(es) left for \`brief --only scopes\``);
-  if (allLines(p.spec).length) lines.push(...reviewText(reviewBrief(p.spec, inp.facts, { omitted: p.omitted, absolutes: inp.absolutes, scheme: p.scheme })).map((l) => `  ${l}`));
+  for (const r of runs) for (const e of r.inp.errors) messages.push(`vocabulary: ${e}`);
+  if (values["dry-run"]) {
+    for (const r of runs) lines.push(buildBriefPrompt(r.inp.facts, r.inp.vocab, r.inp.opVocab, { only: r.only, skipGroups, guidance: values.guidance, restate: r.restate, current: currentSpec(rec), absolutes: r.inp.absolutes }));
+    return done(0);
+  }
+  // 2026-11-03 (M-DECLARED.2): count what the model will be given first (evidence_check.ts);
+  // in autonomous mode a saved reply spends tokens as a spawn would, so the same gate
+  const short = values.anyway || (values.reply && !inSessionAutonomous(absRoot, env)) ? null : evidenceShort(evidenceOf(absRoot, envelope));
+  if (short) { messages.push(...short); return done(4); }
+
+  /** One call: prompt, reply, the gate, stored PROPOSED. Returns an exit code. */
+  const draft = (r, batch) => {
+    const now = loadBrief(absRoot);
+    const prompt = buildBriefPrompt(r.inp.facts, r.inp.vocab, r.inp.opVocab, { only: r.only, skipGroups, guidance: values.guidance, restate: r.restate, current: currentSpec(now), absolutes: r.inp.absolutes });
+    let text, label = "saved reply";
+    if (values.reply && !batch) text = readFileSync(resolve(values.reply), "utf-8");
+    else {
+      messages.push(`asking a model — this SPENDS TOKENS: ~${Math.round(r.inp.facts.estimate / 1000)}k input tokens${batch ? ` (scopes batch ${batch})` : ""}, ${r.inp.facts.boxes.size} boxes, ${r.inp.facts.silent.length} silent box(es) to scope, ${r.inp.facts.purposeBoxes?.length ?? 0} purpose line(s)`);
+      const s = spawnClassifier({ prompt, model: values.model, cwd: absRoot, env });
+      if (!s.ok) { messages.push(s.error); return 3; }
+      text = s.text; label = s.model;
+    }
+    const parsed = parseBrief(text, r.inp.facts, r.inp.vocab, r.inp.opVocab, { model: label, only: r.only, absolutes: r.inp.absolutes });
+    if (!parsed.brief) { messages.push(parsed.error ?? "the reply was not a usable brief"); return 3; }
+    if (r.restate) parsed.brief.restates = r.restate;
+    const next = proposeBrief(now, parsed.brief, r.only);
+    if (r.restate && next.proposed) next.proposed.restates = r.restate;
+    saveBrief(absRoot, next);
+    const p = next.proposed;
+    if (batch) {
+      const got = parsed.brief.scopes.filter((x) => !x.purposeOnly).length;
+      lines.push(`  scopes batch ${batch}: ${got} scope(s), ${parsed.brief.scopes.length - got} purpose line(s), ${parsed.brief.refused.length} refused`);
+      return 0;
+    }
+    lines.push(`brief PROPOSED in .vibegraph/brief.json (from ${label}):`);
+    for (const s of BRIEF_SECTIONS) { const t = sectionSummary(p, s); if (t) lines.push(`  ${s}: ${t}`); }
+    for (const l of allLines(parsed.brief.spec)) lines.push(`    [${l.words.join(", ")}] ${l.text}${l.cites.length ? ` (${l.cites.length} citation${l.cites.length === 1 ? "" : "s"})` : " (INFERRED — no citation)"}`);
+    if (parsed.brief.refused.length) lines.push(`  refused ${parsed.brief.refused.length}:`, ...parsed.brief.refused.slice(0, 12).map((x) => `    ${x.item}: ${x.reason}`));
+    if (parsed.brief.omitted.length) lines.push(`  left out: ${parsed.brief.omitted.slice(0, 4).join("; ")}`);
+    if (allLines(p.spec).length) lines.push(...reviewText(reviewBrief(p.spec, r.inp.facts, { omitted: p.omitted, absolutes: r.inp.absolutes, scheme: p.scheme })).map((x) => `  ${x}`));
+    return 0;
+  };
+
+  for (const r of runs) { const code = draft(r, 0); if (code) return done(code); }
+  // 2026-12-09 — the rest in the SAME run: the silent boxes past the first
+  // call's, in batches (each repeats the facts pack; a batch also asks any
+  // purpose line still missing). Purpose lines alone are not worth a call: the
+  // main call asked for them all. A batch that scopes nothing new ends it.
+  // A saved reply is one call.
+  if (!values.reply && !values.stale && (!only || only === "scopes")) {
+    let asked = "";
+    for (let b = 1; b <= BRIEF_SCOPE_BATCHES; b++) {
+      const inp = briefInputs(absRoot, model, { only: "scopes", pending: loadBrief(absRoot).proposed });
+      const ask = [...inp.facts.silent, ...(inp.facts.purposeBoxes ?? [])].join(",");
+      if (!inp.facts.silent.length || ask === asked) { if (ask) lines.push(`  ${asks(inp)} box(es) the model left unscoped: \`brief codebase --only scopes\` asks again`); break; }
+      asked = ask;
+      const code = draft({ only: "scopes", inp }, b);
+      if (code) return done(code);
+    }
+  } else if (values.reply && !values.stale) {
+    const left = asks(briefInputs(absRoot, model, { only: "scopes", pending: loadBrief(absRoot).proposed }));
+    if (left) lines.push(`  ${left} box(es) still without a scope: \`brief codebase --only scopes\` (a saved reply is one call)`);
+  }
   lines.push(`  decide: vibegraph-knowledge brief codebase ratify|reject [section], or the inbox — ${whoDecidesText(inSessionAutonomous(absRoot, env), "a person's step", "yours in autonomous mode: ratify what the code or documents bear out, reject the rest")}`);
   return done(0);
 }
+
+const currentSpec = (rec) => (rec.proposed && allLines(rec.proposed.spec).length ? rec.proposed.spec : rec.ratified?.spec ?? null);
