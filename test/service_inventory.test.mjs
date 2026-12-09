@@ -6,6 +6,7 @@
 // default; a credential; a wrangler deploy file and a workflow.
 //
 //   npm run test:service-inventory
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -107,7 +108,7 @@ test("`services` prints the inventory and the export writes services.md", () => 
   const proj = join(tmp, "svc");
   cpSync(join(ROOT, SVC), proj, { recursive: true });
   const cli = (args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-    { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_NO_CACHE: "1" } });
+    { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_NO_CACHE: "1" }) });
   const s = cli(["services", proj]);
   assert.equal(s.status, 0, s.stderr);
   assert.ok(s.stdout.startsWith("# External services in svc"), s.stdout.slice(0, 200));

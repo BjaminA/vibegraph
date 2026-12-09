@@ -14,7 +14,7 @@ import { docFromComments } from "../doc_comments.mjs";
 import { hasNestedCall, directCallArgs } from "../nests.mjs";
 import { collectEnv } from "./env_reads.mjs";
 import { collectKeyAccess } from "./key_paths.mjs";
-import { literalTable, objectProps, satisfiedType } from "./literal_table.mjs";
+import { literalTable, objectProps, satisfiedType, structuredLiteral } from "./literal_table.mjs";
 import { namePattern } from "./name_pattern.mjs";
 import { callbackRuns, paramRunsOf } from "./callbacks.mjs";
 import { inlineScripts, isHtmlPath, pageScriptSource } from "../inline_scripts.mjs";
@@ -563,6 +563,11 @@ export class JstsGraphBuilder {
         if (posNode.parent?.type === "export_statement") table.exported = true;
         node.table = table;
       }
+    }
+    // PLAN-M-EXPLAIN E2: a structured object literal in any scope (a request body)
+    if (value && !node.table) {
+      const lit = structuredLiteral(value, (x) => this.text(x), (x) => x.startPosition.row + 1);
+      if (lit) node.literal = lit;
     }
     this.emit(node, parentId, posNode);
     if (node.valueKind === "call" && value) {
@@ -1467,8 +1472,10 @@ export class JstsGraphBuilder {
     };
     for (const n of this.nodes) {
       // 2026-10-28: a tool's handler is minted under the TOOL's name, which binds
-      // nothing; counted, `financials(…)` inside the `financials` tool linked to itself
-      if (n.type === "function_def" && n.name && !n.mcpTool && !(n.parentId ?? "").endsWith(".class")) {
+      // nothing; counted, `financials(…)` inside the `financials` tool linked to itself.
+      // 2026-12-08: a member of `export default { … }` binds no name either: a
+      // bare `fetch(url)` in a Worker is the global, not its `fetch` handler.
+      if (n.type === "function_def" && n.name && !n.mcpTool && !n.defaultExportMember && !(n.parentId ?? "").endsWith(".class")) {
         const scope = scopeOf(n.id);
         // The module level is exactly what it was: top-level functions only.
         if (scope === "module" && n.parentId) continue;

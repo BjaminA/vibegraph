@@ -7,6 +7,7 @@
 //      (scripts/cli/arch_context.mjs), once each, never repeating a rule.
 //
 //   npm run test:hooks-arch-policy
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ import { derivedPolicyClauses, moduleFileOf } from "../src/server/policy_check.t
 import { loadEnvelope } from "../scripts/quality_check.mjs";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 let base, root;
 const EP = "telemetry/alerts.py:evaluate";

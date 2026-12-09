@@ -372,6 +372,8 @@ export interface VibegraphMcpContext {
    * (a hop's kind, a tool's role) and refs to the call sites.
    */
   architecture(): { model: import("../shared/protocol").ArchModelRecord | null; error?: string };
+  /** 2026-12-08 (PLAN-M-EXPLAIN E8) - the Explain page, the app's builder (src/server/explain_server.ts). */
+  explainPage(subsystem?: string): import("../server/explain_server").ExplainReply;
   /** 2026-09-28 - per file: parsed?, reached?, tested?, configured?, changed since export? (src/server/coverage.ts). */
   coverage(paths: string[]): { rows: import("../server/coverage").PathCoverage[] | null; error?: string };
   /** 2026-09-29 - a thread's contract plus the verbatim source of its PRIMARY functions (src/server/thread_brief.ts). */

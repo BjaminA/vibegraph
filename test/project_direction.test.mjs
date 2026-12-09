@@ -6,6 +6,7 @@
 // threads it is about; one with a check is checked after edits AS ADVICE.
 //
 //   npm run test:project-direction
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -26,7 +27,7 @@ import { personOnlyStep } from "../scripts/cli/actor.mjs";
 import { runHook } from "../scripts/cli/hooks.mjs";
 import { runProjectDirection } from "../scripts/cli/project_direction_context.mjs";
 
-delete process.env.CLAUDECODE; // the tests act as a person
+actAsPerson(); // the tests act as a person
 let base, fleet;
 before(() => {
   base = mkdtempSync(join(tmpdir(), "vg-pdir-"));

@@ -18,6 +18,9 @@
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord } from "../shared/protocol.ts";
 import { ARCH_LENSES, buildArchLayout, cardHeight, CARD_W, LEGIBLE_LABEL_PX } from "../webview/system/archLayout.ts";
 import { storyBeats, toDrawn } from "../webview/system/arch_trace.ts";
+import { roundedPath } from "../webview/system/arch_route.ts";
+import { edgeMarks, markSwatch, SWATCH_H, SWATCH_W } from "../shared/edge_marks.ts";
+import { channelLines, legendMarks } from "../shared/edge_grammar.ts";
 
 export interface ArchHtmlOptions { title: string; commit?: string | null; tool?: string }
 
@@ -36,10 +39,16 @@ const edgeRec = (e: ArchEdgeRecord) => ({
   id: e.id, from: e.from, to: e.to, kind: e.kind, protocol: e.protocol, basis: e.protocolBasis,
   presence: !!e.protocolPresence, confidence: e.confidence, count: e.count, via: e.via ?? [],
   threads: e.threads, refs: e.refs, payloads: e.payloads ?? [], members: e.members ?? [],
+  grammar: e.channels ? channelLines(e.channels) : [],
 });
 
 export interface ArchLensNode { id: string; g?: string; x: number; y: number; w?: number; h: number }
-export interface ArchLensEdge { id: string; s: string; t: string; label: string; full: string; weak: boolean; hop: boolean; p: [number, number][]; at: { cx: number; cy: number } | null }
+export interface ArchLensEdge {
+  id: string; s: string; t: string; label: string; full: string; weak: boolean; hop: boolean; p: [number, number][]; at: { cx: number; cy: number } | null;
+  /** 2026-12-08 (PLAN-M-EXPLAIN E4) — the edge grammar, drawn once by edge_marks.ts:
+   *  the status dash, whether the marks own the ends, the marks by channel */
+  g?: { dash: string | null; cap: string | null; own: boolean; double: string; ends: string; badges: Array<{ ch: string; svg: string }> };
+}
 
 /** One lens laid out and routed: what the HTML embeds for it, and the node and
  *  edge records it draws (a folded box is a record the model does not hold).
@@ -61,7 +70,17 @@ export function archLensData(model: ArchModelRecord, lens: (typeof ARCH_LENSES)[
     const d = e.data as { points: [number, number][]; labelAt: { cx: number; cy: number } | null; weak: boolean; hop: boolean };
     // A label the router found no free spot for is not drawn; the edge's
     // title and the panel still carry it.
-    return { id: e.id, s: e.source, t: e.target, label: typeof e.label === "string" ? e.label : "", full: (d as { fullLabel?: string }).fullLabel ?? "", weak: d.weak, hop: d.hop, p: d.points, at: (d as { labelClear?: boolean }).labelClear === false ? null : d.labelAt };
+    const label = typeof e.label === "string" ? e.label : "";
+    const at = (d as { labelClear?: boolean }).labelClear === false ? null : d.labelAt;
+    const rec = (e.data as { edge: ArchEdgeRecord }).edge;
+    const k = d.points.length >= 2 ? edgeMarks(rec.channels, d.points, {
+      d: roundedPath(d.points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as [number, number])),
+      avoid: at && label ? { cx: at.cx, cy: at.cy, w: label.length * 6.6 + 12, h: 22 } : null,
+    }) : null;
+    return {
+      id: e.id, s: e.source, t: e.target, label, full: (d as { fullLabel?: string }).fullLabel ?? "", weak: d.weak, hop: d.hop, p: d.points, at,
+      ...(k ? { g: { dash: k.dash, cap: k.linecap, own: k.ownEnds, double: k.parts.double, ends: k.parts.ends, badges: k.parts.badges } } : {}),
+    };
   });
   return { nodes, edges, hidden: l.hiddenTools, story, records, edgeRecords };
 }
@@ -77,7 +96,9 @@ export function archHtmlData(model: ArchModelRecord): Record<string, unknown> {
     const d = archLensData(model, lens);
     for (const r of d.records) if (!known.has(r.id)) extraNodes.set(r.id, r);
     for (const r of d.edgeRecords) if (!knownE.has(r.id)) extraEdges.set(r.id, r);
-    lenses[lens] = { nodes: d.nodes, edges: d.edges, hidden: d.hidden, story: d.story };
+    // the edge grammar's legend: only the marks this lens draws
+    const marks = legendMarks(d.edgeRecords).map((m) => ({ id: m.id, ch: m.channel, words: m.words, sw: markSwatch(m) }));
+    lenses[lens] = { nodes: d.nodes, edges: d.edges, hidden: d.hidden, story: d.story, ...(marks.length ? { marks } : {}) };
   }
   return {
     lenses,
@@ -92,13 +113,16 @@ export function archHtmlData(model: ArchModelRecord): Record<string, unknown> {
 const CSS = `
 :root{--bg:hsl(222 18% 9%);--panel:hsl(222 16% 13%);--node:hsl(222 15% 15%);--border:hsl(222 12% 26%);
 --text:hsl(220 20% 92%);--text2:hsl(220 12% 72%);--muted:hsl(220 9% 52%);--thread:hsl(172 55% 50%);
---config:hsl(38 35% 55%);--io:hsl(212 70% 64%);--iow:hsl(268 55% 70%);--iom:hsl(212 25% 55%);--proposed:hsl(190 20% 58%)}
+--config:hsl(38 35% 55%);--io:hsl(212 70% 64%);--iow:hsl(268 55% 70%);--iom:hsl(212 25% 55%);--proposed:hsl(190 20% 58%);--alarm:hsl(0 70% 62%)}
 @media (prefers-color-scheme: light){:root:not([data-theme=dark]){--bg:hsl(220 20% 98%);--panel:hsl(0 0% 100%);--node:hsl(0 0% 100%);
 --border:hsl(220 14% 84%);--text:hsl(222 25% 14%);--text2:hsl(222 12% 34%);--muted:hsl(220 9% 48%);--thread:hsl(172 60% 32%);
---config:hsl(34 60% 38%);--io:hsl(212 70% 44%);--iow:hsl(268 45% 48%);--iom:hsl(212 25% 45%);--proposed:hsl(190 25% 40%)}}
+--config:hsl(34 60% 38%);--io:hsl(212 70% 44%);--iow:hsl(268 45% 48%);--iom:hsl(212 25% 45%);--proposed:hsl(190 25% 40%);--alarm:hsl(0 65% 42%)}}
 :root[data-theme=light]{--bg:hsl(220 20% 98%);--panel:hsl(0 0% 100%);--node:hsl(0 0% 100%);--border:hsl(220 14% 84%);
 --text:hsl(222 25% 14%);--text2:hsl(222 12% 34%);--muted:hsl(220 9% 48%);--thread:hsl(172 60% 32%);--config:hsl(34 60% 38%);
---io:hsl(212 70% 44%);--iow:hsl(268 45% 48%);--iom:hsl(212 25% 45%);--proposed:hsl(190 25% 40%)}
+--io:hsl(212 70% 44%);--iow:hsl(268 45% 48%);--iom:hsl(212 25% 45%);--proposed:hsl(190 25% 40%);--alarm:hsl(0 65% 42%)}
+svg{--em-bg:var(--bg);--em-badge:var(--thread);--em-muted:var(--muted);--em-alarm:var(--alarm);--em-line:var(--text2)}
+#grammar label{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0;cursor:pointer;color:var(--text2)}
+#grammar .mk{display:flex;align-items:center;gap:8px;color:var(--text2)}#grammar .mk svg{width:${SWATCH_W}px;height:${SWATCH_H}px;flex:none;cursor:default}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
@@ -143,27 +167,38 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+"\\u2026":s;
 let lens=(()=>{try{return localStorage.getItem("vg-arch-html-lens")||"overview"}catch{return "overview"}})();if(!D.lenses[lens])lens="overview";
 let vb=null,sel=null,trace=null,pick=null,beat=-1,timer=null;
+const off=new Set((()=>{try{return JSON.parse(localStorage.getItem("vg-arch-html-off")||"[]")}catch{return []}})());
 function rounded(p){let d="M"+p[0][0]+","+p[0][1];for(let i=1;i<p.length-1;i++){const[a,b]=p[i-1],[x,y]=p[i],[c,e]=p[i+1];const r=Math.min(8,Math.hypot(x-a,y-b)/2,Math.hypot(c-x,e-y)/2);d+=" L"+(x-Math.sign(x-a)*r)+","+(y-Math.sign(y-b)*r)+" Q"+x+","+y+" "+(x+Math.sign(c-x)*r)+","+(y+Math.sign(e-y)*r);}const l=p[p.length-1];return d+" L"+l[0]+","+l[1];}
 function draw(){
   const L=D.lenses[lens];const pos={};for(const n of L.nodes)if(!n.g)pos[n.id]=n;
   let o="";
-  for(const n of L.nodes)if(n.g){const g=grp[n.g];const prop=g.source==="proposed",inf=prop&&!(g.evidence||[]).length;const c=prop?"var(--proposed)":"var(--config)";
-    o+=\`<g class="grp" data-id="\${E(g.id)}" tabindex="0" role="button" aria-label="\${E(g.kind+" "+g.label)}" opacity="\${inf?.6:1}"><rect x="\${n.x}" y="\${n.y}" width="\${n.w}" height="\${n.h}" rx="16" fill="color-mix(in oklab,\${c} 5%,transparent)" stroke="\${c}" stroke-dasharray="\${prop?"6 4":""}"/><text x="\${n.x+12}" y="\${n.y+20}">\${E(g.label)} <tspan class="k">\${E(g.kind)}\${prop?(inf?" \\u00b7 proposed \\u00b7 INFERRED":" \\u00b7 proposed"):""}</tspan></text></g>\`;}
+  for(const n of L.nodes)if(n.g){const g=grp[n.g];const plan=g.source==="planned",prop=plan||g.source==="proposed",inf=!plan&&prop&&!(g.evidence||[]).length;const c=prop?"var(--proposed)":"var(--config)";
+    o+=\`<g class="grp" data-id="\${E(g.id)}" tabindex="0" role="button" aria-label="\${E(g.kind+" "+g.label)}" opacity="\${inf?.6:1}"><rect x="\${n.x}" y="\${n.y}" width="\${n.w}" height="\${n.h}" rx="16" fill="color-mix(in oklab,\${c} 5%,transparent)" stroke="\${c}" stroke-dasharray="\${prop?"6 4":""}"/><text x="\${n.x+12}" y="\${n.y+20}">\${E(g.label)} <tspan class="k">\${E(g.kind)}\${plan?" \\u00b7 planned":prop?(inf?" \\u00b7 proposed \\u00b7 INFERRED":" \\u00b7 proposed"):""}</tspan></text></g>\`;}
   for(const e of L.edges){if(!e.p||e.p.length<2)continue;
     const c=e.hop?"var(--thread)":\`var(\${ACC[(node[e.t]||{}).category]||"--muted"})\`;
     const lw=e.label?e.label.length*6.6+12:0;
-    o+=\`<g class="e\${e.weak?" weak":""}" data-id="\${E(e.id)}" tabindex="0" role="button" aria-label="\${E(((node[e.s]||{}).label||e.s)+" to "+((node[e.t]||{}).label||e.t)+": "+(e.full||e.label))}"><path d="\${rounded(e.p)}" stroke="\${c}" stroke-width="\${e.hop?2:1.5}" opacity="\${e.weak?.55:.85}" stroke-dasharray="\${e.weak?"5 4":""}" marker-end="url(#m)"/>\${e.label&&e.at?\`<rect class="lb" x="\${e.at.cx-lw/2}" y="\${e.at.cy-10}" width="\${lw}" height="20" rx="4"/><text x="\${e.at.cx}" y="\${e.at.cy+4}" text-anchor="middle">\${E(e.label)}</text>\`:""}<title>\${E(e.full||e.label)}</title></g>\`;}
+    const g=e.g,own=!!g&&g.own&&on("interaction");
+    const dash=g?(on("status")?g.dash||"":""):(e.weak?"5 4":""),cap=g&&on("status")&&g.cap?\` stroke-linecap="\${g.cap}"\`:"";
+    const mk=g?(on("protection")?g.double:"")+(own?g.ends:"")+g.badges.filter(b=>on(b.ch)).map(b=>b.svg).join(""):"";
+    o+=\`<g class="e\${e.weak?" weak":""}" data-id="\${E(e.id)}" style="--em-line:\${c}" tabindex="0" role="button" aria-label="\${E(((node[e.s]||{}).label||e.s)+" to "+((node[e.t]||{}).label||e.t)+": "+(e.full||e.label))}"><path d="\${rounded(e.p)}" stroke="\${c}" stroke-width="\${e.hop?2:1.5}" opacity="\${e.weak?.55:.85}" stroke-dasharray="\${dash}"\${cap}\${own?"":' marker-end="url(#m)"'}/>\${mk}\${e.label&&e.at?\`<rect class="lb" x="\${e.at.cx-lw/2}" y="\${e.at.cy-10}" width="\${lw}" height="20" rx="4"/><text x="\${e.at.cx}" y="\${e.at.cy+4}" text-anchor="middle">\${E(e.label)}</text>\`:""}<title>\${E(e.full||e.label)}</title></g>\`;}
   for(const id in pos){const n=node[id],p=pos[id];const c=\`var(\${ACC[n.category]||"--muted"})\`;
     const chips=[n.dispatches.length?n.dispatches.reduce((k,g)=>k+g.scripts.length,0)+" scripts":"",n.members.length?n.members.length+" tools":"",n.roleStatedBy?"role \\u00b7 "+n.roleStatedBy:"",n.labelSource?"named \\u00b7 "+n.labelSource:"",n.source!=="derived"?n.source:""].filter(Boolean).join("  ");
-    o+=\`<g class="n \${n.kind}" data-id="\${E(id)}" tabindex="0" role="button" aria-label="\${E(n.label+", "+n.sublabel)}"><rect x="\${p.x}" y="\${p.y}" width="\${W}" height="\${p.h}" rx="\${n.kind==="tool"?8:14}" stroke="\${c}" stroke-dasharray="\${n.source==="proposed"?"5 4":""}"/><text x="\${p.x+16}" y="\${p.y+23}">\${E(cut(n.label,30))}</text><text class="sub" x="\${p.x+16}" y="\${p.y+41}">\${E(cut(n.sublabel,40))}</text>\${chips&&p.h>60?\`<text class="chip" x="\${p.x+16}" y="\${p.y+66}">\${E(chips)}</text>\`:""}<title>\${E(n.label+"\\n"+n.sublabel)}</title></g>\`;}
+    o+=\`<g class="n \${n.kind}" data-id="\${E(id)}" tabindex="0" role="button" aria-label="\${E(n.label+", "+n.sublabel)}"><rect x="\${p.x}" y="\${p.y}" width="\${W}" height="\${p.h}" rx="\${n.kind==="tool"?8:14}" stroke="\${c}" stroke-dasharray="\${n.source==="proposed"||n.source==="planned"?"5 4":""}"/><text x="\${p.x+16}" y="\${p.y+23}">\${E(cut(n.label,30))}</text><text class="sub" x="\${p.x+16}" y="\${p.y+41}">\${E(cut(n.sublabel,40))}</text>\${chips&&p.h>60?\`<text class="chip" x="\${p.x+16}" y="\${p.y+66}">\${E(chips)}</text>\`:""}<title>\${E(n.label+"\\n"+n.sublabel)}</title></g>\`;}
   svg.innerHTML=\`<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--text2)"/></marker></defs><g id="vp">\${o}</g>\`;
   if(!vb)fit();else apply();
   document.querySelectorAll("[data-lens]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lens===lens)));
   document.getElementById("empty").style.display=lens==="trust"&&!D.groups.length?"block":"none";
   const h=document.getElementById("hidden");h.textContent=L.hidden.length?L.hidden.length+" unclassified tool"+(L.hidden.length===1?"":"s")+" not drawn here (Tools lens): "+L.hidden.map(x=>x.replace(/^tool:/,"")).join(", "):"";
   document.getElementById("story").style.display=L.story.length?"":"none";
+  grammar(L);
   highlight();
 }
+function on(ch){return !off.has(ch);}
+function grammar(L){const el=document.getElementById("grammar"),M=(L.marks||[]).filter(m=>on(m.ch));
+  document.getElementById("plain").style.display=L.marks?"none":"";
+  el.innerHTML=L.marks?["status","protection","interaction","checks"].map(c=>\`<label><input type="checkbox" data-ch-toggle="\${c}"\${on(c)?" checked":""}>\${c}</label>\`).join("")
+    +M.map(m=>\`<div class="mk" data-mark="\${E(m.id)}"><svg viewBox="0 0 ${SWATCH_W} ${SWATCH_H}" aria-hidden="true">\${m.sw}</svg>\${E(m.words)}</div>\`).join(""):"";
+  el.querySelectorAll("[data-ch-toggle]").forEach(b=>b.onchange=()=>{const c=b.dataset.chToggle;if(b.checked)off.delete(c);else off.add(c);try{localStorage.setItem("vg-arch-html-off",JSON.stringify([...off]))}catch{}draw();});}
 function fit(){const b=svg.querySelector("#vp").getBBox(),r=svg.getBoundingClientRect(),pad=24;const aw=Math.max(1,r.width-2*pad),ah=Math.max(1,r.height-2*pad);
   const all=Math.min(aw/b.width,ah/b.height,1.2);let z,x,y;
   if(all>=FLOOR){z=all;x=b.x-(aw/z-b.width)/2;y=b.y-(ah/z-b.height)/2;}else{z=Math.max(Math.min(aw/b.width,1.2),FLOOR);x=b.x;y=b.y;}
@@ -196,6 +231,7 @@ function show(id){if(pick){const a=pick;pick=null;const t=route(a,id);aside.clas
   if(n){h=\`<h2>\${E(n.label)}</h2><div>\${E(n.sublabel)}</div>\`+(n.members.length?\`<h3>\${n.members.length} tools in this box (the Tools lens draws each)</h3>\`+n.members.map(m=>\`<div><code>\${E(m.replace(/^tool:/,""))}</code></div>\`).join(""):"")+(n.dispatches.length?\`<h3>dispatches \${n.dispatches.reduce((k,g)=>k+g.scripts.length,0)} scripts</h3>\`+n.dispatches.map(g=>\`<details\${n.dispatches.length<=3?" open":""}><summary><code>\${E(g.dir)}/</code> (\${g.scripts.length})</summary>\`+g.scripts.map(s=>\`<div><code>\${E(s.file)}</code></div>\`).join("")+\`</details>\`).join("")+(n.callers.length?\`<details><summary>named by \${n.callers.length} files</summary>\`+n.callers.map(c=>\`<div><code>\${E(c)}</code></div>\`).join("")+\`</details>\`:""):"")+(n.labelSource?\`<div>name \${E(n.labelSource)}; the code calls it \${E(n.derivedLabel)}</div>\`:"")+(n.roleStatedBy?\`<div>role stated by \${E(n.roleStatedBy)}, not a table</div>\`:"")+(n.wrappedBy.length?\`<div>project funnels: <code>\${E(n.wrappedBy.join(", "))}</code></div>\`:"")
     +\`<div class="acts"><button data-act="up">Upstream</button><button data-act="down">Downstream</button><button data-act="route">Route from here\\u2026</button></div>\`+threads(n.threads)+refs(n.refs);}
   else if(e){h=\`<h2>\${E(lbl(e.from))} \\u2192 \${E(lbl(e.to))}</h2><div><code>\${E(e.protocol)}</code></div><div>why: \${E(e.basis)}</div><div>\${e.kind==="uses"?"calls":e.kind+" hops"} \\u00b7 \${e.count} \\u00b7 confidence \${E(e.confidence)}\${e.via.length?" \\u00b7 via "+E(e.via.join(", ")):""}</div>\`;
+    if(e.grammar.length)h+=\`<h3>what the line says</h3>\`+e.grammar.map(l=>\`<div data-edge-grammar-line>\${E(l)}</div>\`).join("");
     if(e.payloads.length)h+=\`<h3>what crosses it</h3>\`+e.payloads.map(p=>\`<div><span class="chip">\${p.side==="caller"?"sends":p.side==="callee"?"accepts":E(p.side)}</span><span class="chip">\${E(p.source)}</span><code>\${E(p.text)}</code>\${p.keys&&p.keys.length?\`<div>keys: <code>\${E(p.keys.join(", "))}</code></div>\`:""}\${p.note?\`<div>\${E(p.note)}</div>\`:""}</div>\`).join("");
     h+=threads(e.threads)+refs(e.refs);}
   else if(g){h=\`<h2>\${E(g.label)}</h2><div>\${E(g.kind)} \\u00b7 \${g.source==="stated"?"stated in .vibegraph/architecture.json":(g.evidence||[]).length?"proposed, not ratified":"proposed, INFERRED \\u2014 no evidence cited"}</div><h3>wraps</h3>\`+g.wraps.map(w=>\`<div><code>\${E((node[w]||grp[w]||{label:w}).label)}</code></div>\`).join("")+((g.evidence||[]).length?\`<h3>evidence</h3>\`+g.evidence.map(x=>\`<div><code>\${E(x)}</code></div>\`).join(""):"");}
@@ -255,7 +291,8 @@ export function renderArchHtml(model: ArchModelRecord, opts: ArchHtmlOptions): s
 <aside id="panel" aria-live="polite"></aside>
 <div id="trace" role="status"></div>
 <div id="legend">
-<div>solid = seen called · dashed = ambiguous, presence-only or unclassified</div>
+<div id="plain">solid = seen called · dashed = ambiguous, presence-only or unclassified</div>
+<div id="grammar"></div>
 <div>boxes around cards: solid = stated · dashed = proposed · faint = INFERRED</div>
 ${primary}${left.length ? `<div>not drawn: ${esc(left.join(" · "))}</div>` : ""}
 <div id="hidden"></div>

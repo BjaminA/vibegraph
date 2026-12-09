@@ -45,7 +45,12 @@ export function linkFiles(files) {
     const classes = new Map();
     for (const n of ir.nodes ?? []) {
       // a tool's handler, minted under the tool's name, is not an export (2026-10-28)
-      if (n.type === "function_def" && n.parentId === null && !n.mcpTool) {
+      // 2026-12-08: nor is a member of `export default { … }` a name in scope.
+      // A Worker's `async fetch()` handler is called by the platform as
+      // `obj.fetch`; a bare `fetch(url)` in the same file is the GLOBAL, and
+      // linking it to the handler made every outbound call of the Worker read
+      // as the handler calling itself (FieldMap: the OpenAI call left the map).
+      if (n.type === "function_def" && n.parentId === null && !n.mcpTool && !n.defaultExportMember) {
         m.set(n.name, n.id);
         // M-FLOW.5 — `import X from "./f"` binds X to f's DEFAULT export,
         // whatever that function is called (the builder spells the import

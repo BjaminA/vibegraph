@@ -5,6 +5,7 @@
 // regex's .exec() that is not a shell exec.
 //
 //   npm run test:dataflow
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ import { exportKnowledge } from "../scripts/export_knowledge.mjs";
 import { runHook } from "../scripts/cli/hooks.mjs";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const ROOT = "test/fixtures/dataflow/taint_demo";
 let env, report, cache;

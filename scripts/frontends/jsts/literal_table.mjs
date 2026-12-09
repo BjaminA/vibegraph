@@ -99,6 +99,25 @@ export function objectFields(obj, text, line, depth = 1) {
   return out;
 }
 
+/**
+ * 2026-12-08 (PLAN-M-EXPLAIN E2): a STRUCTURED object literal bound to a name
+ * in any scope, as `{fields}` in this file's encoding, or null. Structured =
+ * one of its values is an object, or an array holding an object: the shape of
+ * a request body (`{model, messages: [{…}], tool_choice: {…}}`). A flat
+ * `{a: 1}` is not stamped, so most assignments are unchanged. Literal_table's
+ * `table` is for module constants; this is for what a function builds.
+ */
+export function structuredLiteral(value, text, line) {
+  const v = unwrapLiteral(value);
+  if (!v || v.type !== "object") return null;
+  const nested = v.namedChildren.some((p) => {
+    if (p.type !== "pair") return false;
+    const val = unwrapLiteral(p.childForFieldName("value"));
+    return val?.type === "object" || (val?.type === "array" && val.namedChildren.some((c) => unwrapLiteral(c)?.type === "object"));
+  });
+  return nested ? { fields: objectFields(v, text, line) } : null;
+}
+
 const isScalar = (n) => ["string", "number", "true", "false", "null", "undefined"].includes(n.type)
   || (n.type === "template_string" && !n.namedChildren.some((c) => c.type === "template_substitution"));
 

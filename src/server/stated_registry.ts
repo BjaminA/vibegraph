@@ -8,6 +8,8 @@
 //   io-effects     a call that reads or writes a file the shipped catalogue
 //                  does not know (.vibegraph/io-effects.json)
 //   schedule       a process that runs on a schedule (.vibegraph/schedule.json)
+//   fact           a stated fact quoted from a document: the goal, who decides
+//                  what, the repositories (.vibegraph/facts.json, E7 2026-12-08)
 //
 // Every entry is cited: a project `file:line` is hashed when the entry is
 // written, so an edit to the cited line makes it STALE (said, never silently
@@ -21,8 +23,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { createHash } from "node:crypto";
 
-export type RegistryKind = "import-roots" | "io-effects" | "schedule";
-export const REGISTRY_KINDS: RegistryKind[] = ["import-roots", "io-effects", "schedule"];
+export type RegistryKind = "import-roots" | "io-effects" | "schedule" | "fact";
+export const REGISTRY_KINDS: RegistryKind[] = ["import-roots", "io-effects", "schedule", "fact"];
 
 export interface RegistryEntry<W = Record<string, unknown>> {
   id: string;

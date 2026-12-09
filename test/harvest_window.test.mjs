@@ -5,6 +5,7 @@
 // VG_HARVEST_WINDOW=1: unset, `constraints harvest` prints what it did.
 //
 //   npm run test:harvest-window
+import { actAsPerson } from "./helpers/person.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -15,7 +16,7 @@ import { buildStackIndex } from "../src/server/stack.ts";
 import { harvestRules } from "../src/server/rule_harvest.ts";
 import { formatHarvestWindow, WINDOW_CHARS } from "../src/server/harvest_window.ts";
 import { runConstraints } from "../scripts/cli/constraints.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FLEET = "examples/fleet-telemetry";
 const env = buildPolyglotEnvelope(FLEET, { skipSystem: true }).envelope;

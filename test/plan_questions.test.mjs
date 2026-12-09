@@ -1,6 +1,7 @@
 // A plan's open questions are closed or dropped by a PERSON, kept on the
 // record with when, who and why, and reopenable (2026-10-05). A dropped
 // question used to be deleted; only open ones count against the cap.
+import { personEnv } from "./helpers/person.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -65,7 +66,7 @@ test("the CLI: plan close / drop / reopen open qN with --note; refused from Clau
   try {
     cpSync(FIX, dir, { recursive: true });
     const cli = (args, env = {}) => {
-      try { return { code: 0, out: execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", resolve("scripts/cli/main.mjs"), ...args], { cwd: dir, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env }, stdio: ["ignore", "pipe", "pipe"] }) }; }
+      try { return { code: 0, out: execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", resolve("scripts/cli/main.mjs"), ...args], { cwd: dir, encoding: "utf-8", env: personEnv(env), stdio: ["ignore", "pipe", "pipe"] }) }; }
       catch (e) { return { code: e.status, out: `${e.stdout ?? ""}${e.stderr ?? ""}` }; }
     };
     assert.equal(cli(["plan", "close", "open", "q5", "--note", "UUIDv7, per the API owner"]).code, 0);

@@ -6,6 +6,7 @@
 // waived, and when either moves the site is reported again, saying why.
 //
 //   npm run test:rule-waivers
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, appendFileSync, readFileSync } from "node:fs";
@@ -22,7 +23,7 @@ const C1 = { id: "c1", kind: "invariant", text: "Only store.py runs raw queries;
   check: { rule: "callers-only", target: "raw_query", files: ["store.py"] } };
 let root;
 before(() => {
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   root = mkdtempSync(join(tmpdir(), "vg-waive-"));
   cpSync(FIX, root, { recursive: true });
   mkdirSync(join(root, ".vibegraph"));

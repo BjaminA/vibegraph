@@ -4,6 +4,7 @@
 // operation reaches — never the names — and the map marks what it saw.
 //
 //   npm run test:recorded-runs
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -32,7 +33,7 @@ writeFileSync(join(proj, "bin/demo.ts"), [
   "",
 ].join("\n"));
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv(env) });
 const runFiles = () => { try { return readdirSync(join(proj, ".vibegraph/traces")).filter((f) => f.startsWith("run-")); } catch { return []; } };
 
 test("a hole matches any run of characters; the rest is literal", () => {

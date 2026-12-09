@@ -6,6 +6,7 @@
 // with one reader that waits for READY and one that does not.
 //
 //   npm run test:software
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -30,7 +31,7 @@ import { checkConstraint } from "../src/server/constraint_grammar.ts";
 import { buildQualityFacts } from "../src/server/quality/facts.ts";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FIXTURE = "test/fixtures/software/sw_demo";
 let tmp, cache;

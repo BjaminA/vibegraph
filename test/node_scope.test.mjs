@@ -9,6 +9,7 @@
 // In → Process → Out and architecture.md.
 //
 //   npm run test:node-scope
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -78,7 +79,7 @@ test("proposed changes nothing; ratified joins In → Process → Out, marked sc
 });
 
 test("the CLI: scope proposes from a saved reply; ratify is a person's step; architecture.md carries the ratified scope", () => {
-  const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+  const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: personEnv(env) });
   const replyFile = join(tmp, "reply.txt");
   writeFileSync(replyFile, reply);
   const r = cli(["scope", BOX, "--reply", replyFile, "--root", root]);

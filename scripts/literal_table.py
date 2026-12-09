@@ -107,6 +107,25 @@ def fields(d: cst.Dict, code: Code, line: Line, depth: int = 1) -> dict:
     return out
 
 
+def structured_literal(n: cst.BaseExpression, code: Code, line: Line) -> Optional[dict]:
+    """2026-12-08 (PLAN-M-EXPLAIN E2): a STRUCTURED dict literal bound to a name
+    in any scope, as {"fields": …}, or None. Structured = one of its values is a
+    dict, or a list holding a dict: the shape of a request body
+    ({"model": m, "messages": [{…}], "tool_choice": {…}}). A flat {"a": 1} is
+    not stamped, so most assignments are unchanged. The counterpart of
+    jsts/literal_table.mjs structuredLiteral."""
+    if not isinstance(n, cst.Dict):
+        return None
+    def nested(v: cst.BaseExpression) -> bool:
+        if isinstance(v, cst.Dict):
+            return True
+        return isinstance(v, (cst.List, cst.Tuple)) and any(
+            isinstance(e, cst.Element) and isinstance(e.value, cst.Dict) for e in v.elements)
+    if not any(isinstance(e, cst.DictElement) and nested(e.value) for e in n.elements):
+        return None
+    return {"fields": fields(n, code, line)}
+
+
 def literal_table(n: cst.BaseExpression, code: Code, line: Line) -> Optional[dict]:
     """The table a module-level constant holds, or None."""
     if isinstance(n, (cst.List, cst.Tuple)):

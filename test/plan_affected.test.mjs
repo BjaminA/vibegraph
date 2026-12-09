@@ -7,6 +7,7 @@
 // thread reads realised again.
 //
 //   npm run test:plan-affected
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,7 +26,7 @@ import { runHook } from "../scripts/cli/hooks.mjs";
 let base, root;
 const LIB = "packages/rules/src/index.ts";
 before(() => {
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   base = mkdtempSync(join(tmpdir(), "vg-affected-"));
   root = join(base, "deploy");
   process.env.VG_CACHE_DIR = join(base, "cache");

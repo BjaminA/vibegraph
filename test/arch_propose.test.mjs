@@ -8,6 +8,7 @@
 // reply comes from the same stub the e2e uses.
 //
 //   npm run test:arch-propose
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -26,7 +27,7 @@ import { buildProposePrompt, docExcerpts, parseProposal } from "../src/server/ar
 import { applyArchStore, emptyStore, loadArchStore, saveArchStore, ratifyProposal, rejectProposal, processGroupRefusal } from "../src/server/arch_store.ts";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NEXT = join(ROOT, "test/fixtures/webstack/next_demo");

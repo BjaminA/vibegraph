@@ -3,6 +3,7 @@
 // A real project, the real hooks, compared line by line, both ways.
 //
 //   npm run test:pull
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import { pullTool } from "../scripts/cli/pull.mjs";
 import { runSoftware } from "../scripts/cli/software.mjs";
 import { applyPlanOps } from "../src/server/plan_ops.ts";
 import { savePlan } from "../src/server/plan_store.ts";
-delete process.env.CLAUDECODE; // the seeding acts as a person (scripts/cli/actor.mjs)
+actAsPerson(); // the seeding acts as a person (scripts/cli/actor.mjs)
 
 const LONG = "Every read of a blob waits until it is READY, because a blob is readable only once its upload has finished and an early read returns a partial document that the caller would then cache for the rest of the session, which has happened in production more than once and cost a day each time it did so.";
 const FIXTURE = "test/fixtures/software/sw_demo";

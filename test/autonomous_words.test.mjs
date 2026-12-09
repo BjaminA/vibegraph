@@ -13,6 +13,7 @@
 //      blocked it.
 // A person's steps (turning the mode on) are written in memory.
 
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -26,6 +27,8 @@ import { spawnClassifier } from "../scripts/cli/classify.mjs";
 import { setupText } from "../scripts/cli/setup.mjs";
 import { pendingReviewRefusal } from "../src/server/rule_draft.ts";
 import { runAutonomous } from "../scripts/cli/autonomous.mjs";
+
+actAsPerson(); // these tests act as a person; an agent's steps set a mark themselves
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAIN = join(ROOT, "scripts/cli/main.mjs");

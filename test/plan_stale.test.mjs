@@ -7,6 +7,7 @@
 // test/plan_thread_match.test.mjs.)
 //
 //   npm run test:plan-stale
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +23,7 @@ import { removeConstraintAndDemote } from "../src/server/constraint_store.ts";
 const ROOT = "test/fixtures/plan/map_demo";
 let env, stack, base, tmp;
 before(() => {
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   env = buildPolyglotEnvelope(ROOT, { skipSystem: true }).envelope;
   stack = buildStackIndex(env, ROOT);
   base = loadPlan(ROOT);

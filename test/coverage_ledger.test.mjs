@@ -7,6 +7,7 @@
 // until 0.50 read them).
 //
 //   npm run test:coverage-ledger
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -123,7 +124,7 @@ test("`coverage` with no files prints the ledger; the export writes coverage.md 
   const proj = join(tmp, "site");
   cpSync(join(ROOT, SITE), proj, { recursive: true });
   const cli = (args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-    { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_NO_CACHE: "1" } });
+    { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_NO_CACHE: "1" }) });
   const c = cli(["coverage", proj]);
   assert.equal(c.status, 0, c.stderr);
   assert.match(c.stdout, /^# What VibeGraph read in site/);

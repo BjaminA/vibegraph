@@ -15,6 +15,7 @@
 //       changes makes the line STALE
 //
 //   npm run test:brief
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -31,7 +32,7 @@ const proj = join(tmp, "p");
 cpSync(join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv(env) });
 
 const reply = {
   spec: {

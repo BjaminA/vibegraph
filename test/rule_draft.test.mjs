@@ -11,6 +11,7 @@
 // scope names nothing the project has (refused).
 //
 //   npm run test:rule-draft
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +23,7 @@ import { loadConstraints } from "../src/server/constraint_store.ts";
 import { buildRuleDossier, buildRuleDraftPrompt } from "../src/server/rule_draft.ts";
 import { gateRuleDraft, replyJson } from "../src/server/rule_draft_gate.ts";
 import { runRuleDraft, gateContext } from "../scripts/cli/rule_draft.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FLEET = "examples/fleet-telemetry";
 const STUB = resolve("test/fixtures/rules/fake_claude_rule_draft.mjs");

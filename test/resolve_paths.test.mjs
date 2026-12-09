@@ -5,6 +5,7 @@
 // command carries the variable, and a re-install keeps it.
 //
 //   npm run test:resolve-paths
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -73,7 +74,7 @@ test("with VG_CACHE_DIR set, setup, hook install and the Claude check write noth
   const proj = join(tmp, "p4");
   cpSync(join(ROOT, "test/fixtures/env/platform_demo"), proj, { recursive: true });
   const cache = join(tmp, "vgcache");
-  const env = { ...process.env, HOME, VG_CACHE_DIR: cache, CLAUDECODE: "", VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VG_CLAUDE_BIN: `node ${join(ROOT, "test/fixtures/claude/echo_claude.mjs")}` };
+  const env = personEnv({ HOME, VG_CACHE_DIR: cache, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VG_CLAUDE_BIN: `node ${join(ROOT, "test/fixtures/claude/echo_claude.mjs")}` });
   delete env.XDG_CACHE_HOME;
   const cli = (args, e = env) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args], { cwd: ROOT, encoding: "utf-8", env: e });
   const s = cli(["setup", proj]);

@@ -465,6 +465,15 @@
         }
       }
     },
+    "Channel": {
+      "type": "object",
+      "required": ["value", "kind", "evidence"],
+      "properties": {
+        "value": { "type": "string" },
+        "kind": { "enum": ["DERIVED", "STATED", "PLANNED", "OBSERVED"] },
+        "evidence": { "type": "string", "minLength": 1 }
+      }
+    },
     "Edge": {
       "type": "object",
       "required": [
@@ -550,6 +559,30 @@
         },
         "source": {
           "$ref": "#/$defs/Source"
+        },
+        "channels": {
+          "description": "PLAN-M-EXPLAIN E4, the edge grammar: four independent channels, each a value with its kind and evidence (src/shared/edge_grammar.ts)",
+          "type": "object",
+          "required": ["status", "interaction", "checks"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "$ref": "#/$defs/Channel", "properties": { "value": { "enum": ["built", "planned", "observed"] } } },
+            "protection": { "$ref": "#/$defs/Channel", "properties": { "value": { "enum": ["none", "tls", "mtls", "mixed", "unknown"] } } },
+            "interaction": {
+              "$ref": "#/$defs/Channel",
+              "required": ["opener"],
+              "properties": {
+                "value": { "enum": ["call", "message", "stream", "command"] },
+                "opener": { "type": "string" },
+                "schedule": { "type": "string" }
+              }
+            },
+            "checks": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Channel", "properties": { "value": { "enum": ["auth", "credential", "policy", "schema", "allowlist", "handshake"] } } }
+            },
+            "alarm": { "type": "string" }
+          }
         },
         "payloads": {
           "type": "array",

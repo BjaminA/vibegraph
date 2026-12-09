@@ -18,6 +18,8 @@ import { StoreStructure } from "./StoreStructure";
 import { VocabTrees } from "./VocabTrees";
 import { ClassifyTools } from "./ClassifyTools";
 import { AccessGrid } from "./AccessGrid";
+import { EdgeGrammarLegend } from "./EdgeGrammarLegend";
+import { channelLines } from "../../shared/edge_grammar";
 import { driftSummary } from "./drift_summary";
 import type { Vocabulary } from "../../shared/node_io";
 import { ledgerHeadline, type CoverageLedger } from "../../shared/coverage_ledger";
@@ -156,9 +158,11 @@ export function ArchLegend({ model, hiddenTools = [], hiddenClusters = [], lens,
           );
         })}
       </div>
-      <div style={{ marginTop: 8, color: "var(--text-muted)" }}>
-        solid = seen called · dashed = ambiguous, presence-only or unclassified
-      </div>
+      {model.edges.some((e) => e.channels) ? <EdgeGrammarLegend edges={model.edges} /> : (
+        <div style={{ marginTop: 8, color: "var(--text-muted)" }}>
+          solid = seen called · dashed = ambiguous, presence-only or unclassified
+        </div>
+      )}
       {model.primaryPath && (
         <div data-arch-primary-path={model.primaryPath.source} style={{ marginTop: 4 }}
           title={model.primaryPath.source === "proposed" ? `proposed; evidence: ${(model.primaryPath.evidence ?? []).join(", ") || "none — INFERRED"}` : "stated"}>
@@ -407,6 +411,11 @@ export function ArchInspector({ selected, model, ioModel, vocab, onLight, onClos
           <div data-arch-inspector-protocol style={{ ...mono, color: "var(--text-primary)" }}>{edgeLabel(selected.edge)}</div>
           <div data-arch-inspector-basis style={{ marginTop: 4 }}>{`why: ${selected.edge.protocolBasis}`}</div>
           <div style={{ marginTop: 4 }}>{`${selected.edge.kind === "uses" ? "calls" : `${selected.edge.kind} hops`} · confidence ${selected.edge.confidence}${selected.edge.via?.length ? ` · via ${selected.edge.via.join(", ")}` : ""}`}</div>
+          {selected.edge.channels && (
+            <div data-arch-inspector-channels style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+              {channelLines(selected.edge.channels).map((l, i) => <div key={i}>{l}</div>)}
+            </div>
+          )}
         </div>
       )}
       {!isNode && (selected.edge.payloads?.length ?? 0) > 0 && (

@@ -42,6 +42,8 @@ import {
   type PayloadConstraintLike, type PayloadNodeLike,
 } from "./arch_payloads.ts";
 import { planSplit, type PlanOwner } from "./arch_plan_split.ts";
+import { edgeChannels } from "./edge_channels.ts";
+import { cronWords } from "../shared/cron_words.ts";
 
 const MAX_REFS = 8;
 
@@ -65,6 +67,11 @@ export interface ArchInputs {
   signalsOf?: (file: string) => string[];
   /** 2026-11-03 (M-DECLARED.4): the agreed schedules a file runs on (schedules.ts) */
   scheduledOf?: (file: string) => Array<{ schedule: string; source: string }>;
+  /** 2026-12-08 (PLAN-M-EXPLAIN E3): the schedules a committed file declares
+   *  for itself (a workflow's `on.schedule`), in words; said on the box only */
+  committedSchedulesOf?: (file: string) => string[];
+  /** 2026-12-08 (PLAN-M-EXPLAIN E4): the project's model calls (model_calls.ts), for the schema check on an edge */
+  modelCalls?: readonly import("./model_calls.ts").ModelCall[];
   /** M-ARCH.3 — a file's IR nodes (a module-seeded script's argv signature). */
   fileNodes?: (file: string) => Array<{ type?: string; name?: string; preview?: string; parentId?: string | null }> | null;
   /** M-ARCH.3 — the IR node at (file, id), for a call site's text and keys. */
@@ -121,12 +128,29 @@ export function familyOf(e: EntryPoint, language?: string | null): Family | null
     case "cli":
     case "manual":
     default:
+      // 2026-12-08 (PLAN-M-EXPLAIN E3): a workflow runs on GitHub's runners,
+      // not beside the scripts it calls: its own place on the map (a field
+      // proposal on FieldMap: 8 workflows ran there and no box said so)
+      if (fw === "github-actions" || e.file.startsWith(".github/")) {
+        return { family: "ci", label: "GitHub Actions", category: "scripts" };
+      }
       if ((fw && SCRIPT_FRAMEWORKS.has(fw)) || lang === "bash" || (e.kind === "manual" && lang === "jsts")) {
         return { family: "scripts", label: "Scripts", category: "scripts" };
       }
       // No framework: the language names it (a C++ `main`, a Rust bin).
       return { family: fw ? `cli-${fw}` : `cli-${lang || "?"}`, label: fw ? `CLI (${fw})` : `CLI (${lang || "unknown language"})`, category: "pipeline" };
   }
+}
+
+/** The GitHub Actions box's sublabel: its workflows, and which run on a
+ *  schedule, said once each ("2 workflows · 1 on a schedule: every 15 minutes …"). */
+function ciSublabel(files: string[], schedulesOf?: (file: string) => string[]): string {
+  const wf = [...new Set(files)];
+  const timed = wf.map((f) => schedulesOf?.(f) ?? []).filter((s) => s.length);
+  const words = [...new Set(timed.flat())];
+  const head = `${wf.length} workflow${wf.length === 1 ? "" : "s"}`;
+  if (!timed.length) return head;
+  return `${head} · ${timed.length} on a schedule${words.length === 1 ? `: ${words[0]}` : ""}`;
 }
 
 /** The nearest manifest directory containing `file` ("" = project root). */
@@ -444,7 +468,11 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
   }
 
   // ── edges ──────────────────────────────────────────────────────────────
-  const edges = new Map<string, ArchEdgeRecord & { _threads: Set<string>; _confs: Set<string>; _details: Set<string>; _via: Set<string>; _pay: Map<string, import("../shared/protocol.ts").ArchPayloadRecord> }>();
+  const edges = new Map<string, ArchEdgeRecord & { _threads: Set<string>; _confs: Set<string>; _details: Set<string>; _via: Set<string>; _pay: Map<string, import("../shared/protocol.ts").ArchPayloadRecord>; _sites: Map<string, { file: string; nodeId: string }> }>();
+  // PLAN-M-EXPLAIN E4: every distinct call site an edge stands for (refs are capped)
+  const addSite = (e: { _sites: Map<string, { file: string; nodeId: string }> }, file: string | null, nodeId: string | null | undefined) => {
+    if (file && nodeId && e._sites.size < 200) e._sites.set(`${file}|${nodeId}`, { file, nodeId });
+  };
   // M-ARCH.3 — one caller/observed record per distinct text, capped.
   const addPayload = (e: { _pay: Map<string, import("../shared/protocol.ts").ArchPayloadRecord> }, p: import("../shared/protocol.ts").ArchPayloadRecord | null) => {
     if (!p) return;
@@ -470,7 +498,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         id, from, to, kind, protocol: proto.protocol, protocolBasis: proto.basis,
         ...(proto.presence ? { protocolPresence: true as const } : {}), count: 0,
         threads: [], confidence: "called", refs: [], source: "derived",
-        _threads: new Set(), _confs: new Set(), _details: new Set(), _via: new Set(), _pay: new Map(),
+        _threads: new Set(), _confs: new Set(), _details: new Set(), _via: new Set(), _pay: new Map(), _sites: new Map(),
       };
       edges.set(id, e);
     }
@@ -512,6 +540,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         e._confs.add("called");
         if (a.via) e._via.add(a.via);
         if (file && e.refs.length < MAX_REFS) e.refs.push(ref);
+        addSite(e, file, x.irNodeId);
         if (file && x.irNodeId) {
           addPayload(e, callerPayload(nodeAt(file, x.irNodeId), ref));
           if (input.observedFor) addPayload(e, observedPayload(input.observedFor(file, x.irNodeId), ref));
@@ -561,6 +590,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
           if (kind === "tool") e._details.add(h.path);
           if (kind === "command" && h.invokedAs && leg.side !== "caller") e._details.add(`as ${h.invokedAs}`);
           if (e.refs.length < MAX_REFS) e.refs.push(hopRef);
+          if (leg.side !== "callee") addSite(e, h.file, h.nodeId);
           // an AMBIGUOUS hop's call carries keys for one of its targets, not all
           // (2026-10-07: one spawn's env keys were drawn into three boxes)
           if (leg.side !== "callee" && h.targets.length === 1) addPayload(e, callerPayload(nodeAt(h.file, h.nodeId, h.line), hopRef));
@@ -576,8 +606,25 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
 
   // ── finalise ───────────────────────────────────────────────────────────
   const RANK: Record<string, number> = { ambiguous: 0, path: 1, "path+method": 2, called: 3 };
-  const edgeList: ArchEdgeRecord[] = [...edges.values()].map(({ _threads, _confs, _details, _via, _pay, ...e }) => {
+  const roleOfBox = new Map<string, string>();
+  for (const t of tools.values()) if (t.role) roleOfBox.set(t.id, t.role);
+  const boxSchedule = (boxId: string): string | null => {
+    const s = clusters.get(boxId)?.runtime?.schedule;
+    return s?.length ? s.join(", ") : null;
+  };
+  const edgeList: ArchEdgeRecord[] = [...edges.values()].map(({ _threads, _confs, _details, _via, _pay, _sites, ...e }) => {
     const threads = [..._threads].sort();
+    // PLAN-M-EXPLAIN E4: the edge grammar's four channels (edge_channels.ts)
+    const channels = edgeChannels(e, [..._sites.values()], {
+      nodeAt: (f, id) => nodeAt(f, id) as never,
+      fileNodes: (f) => (input.fileNodes?.(f) as never) ?? null,
+      toolRole: roleOfBox.get(e.to) ?? null,
+      scheduleOf: (file) => {
+        const own = [...(input.committedSchedulesOf?.(file) ?? []), ...(input.scheduledOf?.(file) ?? []).map((x) => cronWords(x.schedule) ?? `on ${x.schedule}`)];
+        return own.length ? [...new Set(own)].join("; ") : boxSchedule(e.from);
+      },
+      modelCalls: input.modelCalls ?? [],
+    });
     const files = [...new Set([...e.refs.map((r) => r.file), ...(_pay.size ? [..._pay.values()].map((p) => p.where?.file ?? "") : [])])].filter(Boolean);
     const payloads = [..._pay.values(), ...statedPayloads(input.constraints ?? [], threads, files)];
     const summary = payloadSummary(payloads, e.kind === "uses" ? e.to.replace(/^tool:/, "") : undefined);
@@ -589,6 +636,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
     confidence: [..._confs].sort((a, b) => RANK[a] - RANK[b])[0] as ArchEdgeRecord["confidence"],
     ...(_details.size ? { details: [..._details].sort() } : {}),
     ...(_via.size ? { via: [..._via].sort() } : {}),
+    channels,
   }; }).sort((a, b) => a.id.localeCompare(b.id));
 
   const nodes: ArchNodeRecord[] = [];
@@ -600,6 +648,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         // 2026-10-07 (field review: "started by server.ts" when three files are
         // called that) — every starter, by its path
         ? `process · ${c.runtime.how.map((h) => (h === "spawned" ? `started by ${(c.runtime!.by ?? []).join(", ")}` : h === "scheduled" ? `on ${(c.runtime!.schedule ?? []).join(", ")}` : "listens")).join(" · ")} · ${_files.size} file${_files.size === 1 ? "" : "s"}`
+        : c.family === "ci" ? ciSublabel(c.entryPoints!.map((ep) => epById.get(ep)?.file).filter((f): f is string => !!f), input.committedSchedulesOf)
         : `${n} entry point${n === 1 ? "" : "s"} · ${_files.size} file${_files.size === 1 ? "" : "s"}${c.frameworks!.length ? ` · ${c.frameworks!.join(", ")}` : ""}${c.runtime?.schedule?.length ? ` · on ${c.runtime.schedule.join(", ")}` : ""}`,
     });
   }

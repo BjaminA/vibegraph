@@ -25,6 +25,8 @@ import type { ArchCategory } from "../../shared/arch_protocol";
 import type { Plan, PlanFinding, PlanReconcile, PlanSection } from "../../shared/plan_types";
 import { aboutIds, stepPlace } from "../../shared/plan_types.ts";
 import { planLabelBits } from "./archLayout.ts";
+import { trustZones } from "../../shared/arch_trust.ts";
+import { plannedChannels } from "./arch_plan_channels.ts";
 import { boxTraffic, cutPoints, pivotalWhy, planThreadPaths, toolHome, toolUsersOf, usesEdges, type PlanPath } from "./arch_plan_paths.ts";
 
 export type PlanView = "real" | "plan" | "overlay";
@@ -44,7 +46,6 @@ const STORE_CATEGORY: Record<string, ArchCategory> = {
   database: "database", "document-store": "database", "object-store": "storage", queue: "queue", cache: "cache", sync: "platform", kv: "database", other: "storage",
 };
 const EMPTY_UNPLACED: ArchModelRecord["unplaced"] = { tests: 0, unmatchedHops: 0, toolsPresentNotCalled: [], unattributedBoundaries: 0 };
-const TRUST_KINDS = new Set(["trust", "zone"]);
 
 export interface PlanDrawOpts {
   /** box ids whose planned threads are shown open */
@@ -123,18 +124,6 @@ export function realisedTargets(plan: Plan, rec: PlanReconcile | null, real: Arc
 export const locatedOnly = (p: { entryPoints?: string[] }) => !(p.entryPoints ?? []).length;
 
 /** node id → the label of the stated/proposed trust zone around it. */
-function trustZones(real: ArchModelRecord | null): Map<string, string> {
-  const out = new Map<string, string>();
-  if (!real) return out;
-  const byId = new Map(real.groups.map((g) => [g.id, g]));
-  const cover = (gid: string, seen = new Set<string>()): string[] => {
-    if (seen.has(gid)) return [];
-    seen.add(gid);
-    return (byId.get(gid)?.wraps ?? []).flatMap((w) => (byId.has(w) ? cover(w, seen) : [w]));
-  };
-  for (const g of real.groups) if (TRUST_KINDS.has(g.kind)) for (const n of cover(g.id)) if (!out.has(n)) out.set(n, g.label);
-  return out;
-}
 
 /**
  * The plan as map records. With `real` (the Overlay), realised items decorate
@@ -314,7 +303,7 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
   }
 
   // ── boundaries ──
-  const zones = trustZones(real);
+  const zones = trustZones(real, { proposed: true });
   const edges: ArchEdgeRecord[] = [];
   const decorateEdges = new Map<string, Partial<ArchEdgeRecord>>();
   const edgeOf = new Map<string, string>(); // boundary id → the edge id it is drawn as
@@ -427,7 +416,17 @@ export function planRecords(plan: Plan, rec: PlanReconcile | null, real: ArchMod
   for (const [id, d] of decorate) if (d.planFlows?.length) d.planFlowsOpen = !!opts.expanded?.has(id);
   // Ghosts carry their own decorations; the real boxes get theirs in overlayModel.
   const ghosts = nodes.map((n) => ({ ...n, ...(decorate.get(n.id) ?? {}) }));
-  const ghostEdges = edges.map((e) => ({ ...e, ...(decorateEdges.get(e.id) ?? {}) }));
+  // a planned boundary speaks the edge grammar too: dashed, its planned protocol and rules (arch_plan_channels.ts)
+  const bById = new Map(live(plan.boundaries).map((b) => [b.id, b]));
+  const ghostEdges = edges.map((e) => {
+    const d = { ...e, ...(decorateEdges.get(e.id) ?? {}) };
+    const b = d.planBoundary ? bById.get(d.planBoundary) : undefined;
+    if (!b) return d;
+    const ch = plannedChannels(b, d.from, d.planRules ?? [], finding(rec, "boundaries", b.id)?.verdict);
+    const enc = ch.protection?.value === "tls" || ch.protection?.value === "mtls";
+    if (d.crossesTrust && !ch.checks.length && !enc) ch.alarm = `the plan crosses the trust zones ${d.crossesTrust} with no planned check`;
+    return { ...d, channels: ch };
+  });
   return { nodes: ghosts, edges: ghostEdges, groups, decorate, decorateEdges, unplaced, where, edgeOf, paths };
 }
 

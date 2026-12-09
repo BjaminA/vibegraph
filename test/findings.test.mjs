@@ -6,6 +6,7 @@
 // input section to the inline limit.
 //
 //   npm run test:findings
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -17,7 +18,7 @@ import { projectFindings, runFindings } from "../scripts/findings.mjs";
 import { findingsOn } from "../src/shared/findings.ts";
 import { fitContract } from "../scripts/cli/contract_fit.mjs";
 import { runHook } from "../scripts/cli/hooks.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const cache = mkdtempSync(join(tmpdir(), "vg-findings-cache-"));
 process.env.VG_CACHE_DIR = cache;

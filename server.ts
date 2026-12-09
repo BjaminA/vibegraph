@@ -55,6 +55,7 @@ import { projectSources } from "./src/server/project_sources";
 import { cacheDirFor } from "./scripts/cache_dir.mjs";
 import { watchLiveSessions } from "./src/server/live_sessions";
 import { dataLayoutNow } from "./src/server/data_layout";
+import { explainNow } from "./src/server/explain_server";
 import { dataLensNow } from "./src/server/data_lens";
 import { vocabTree } from "./src/server/data_vocab_tree";
 import { framingFacts, runFraming } from "./src/server/hooked_framing";
@@ -8137,6 +8138,8 @@ const mcpContext: VibegraphMcpContext = {
     if (!isDirectory) return { model: null, error: "the architecture model needs a project directory" };
     return latestArch ? { model: latestArch } : { model: null, error: "no architecture model yet (the project has not finished parsing, or the model failed - see the server log)" };
   },
+  // 2026-12-08 (PLAN-M-EXPLAIN E8): the Explain page, as the panel reads it
+  explainPage: (subsystem) => explainNow(isDirectory ? analyzedRoot() : null, { files: relativeProjectFiles() as never, entryPoints: latestEntryPoints }, latestStack, archFresh() && latestArch, subsystem),
   // 2026-09-29 - one call: a thread's contract + its PRIMARY functions' source.
   threadBrief: (entryPointId, maxChars) => {
     const thread = latestThreads.find((t: any) => t.entryPointId === entryPointId) as any;
@@ -8811,6 +8814,9 @@ function setupWebSocket() {
         } else if (msg.type === "data-layout-get") {
           // 2026-10-27: the project's data and cache folders, read on demand (data_layout.ts)
           ws.send(JSON.stringify({ type: "data-layout", payload: { layout: isDirectory ? dataLayoutNow(analyzedRoot(), Object.keys(projectParse).map((f) => relativize(f))) : null } }));
+        } else if (msg.type === "explain-get") {
+          // 2026-12-08 (PLAN-M-EXPLAIN E8): the Explain page, read on demand (explain_server.ts)
+          ws.send(JSON.stringify({ type: "explain-page", payload: explainNow(isDirectory ? analyzedRoot() : null, { files: relativeProjectFiles() as never, entryPoints: latestEntryPoints }, latestStack, archFresh() && latestArch, msg.payload?.subsystem) }));
         } else if (msg.type === "data-lens-get") {
           // 2026-10-30: the Data lens's record, read on demand like the folders (data_lens.ts)
           ws.send(JSON.stringify({ type: "data-lens", payload: { lens: isDirectory ? dataLensNow(analyzedRoot(), { files: relativeProjectFiles() as never, threads: latestThreads }) : null } }));

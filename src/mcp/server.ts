@@ -18,6 +18,9 @@ import { z } from "zod";
 import type { VibegraphMcpContext, RewriteOp } from "./context.js";
 import { registerShowTool } from "./show_tool.js";
 import { registerPlanScopeTool } from "./plan_scope_tool.js";
+import { registerObserveTool } from "./observe_tool.js";
+import { registerFactTool } from "./fact_tool.js";
+import { registerExplainTool } from "./explain_tool.js";
 import { registerRoadmapTools } from "./roadmap_tool.js";
 // M-NEST L3 — the agent-facing thread projection. Pure logic (no DOM/React),
 // shared with the webview so `projection == collapse(full)` holds by construction.
@@ -256,6 +259,12 @@ function registerTools(server: McpServer, ctx: VibegraphMcpContext): void {
   registerShowTool(server, ctx);
   // 2026-10-27: the plan scope, read or proposed to (plan_scope_tool.ts)
   registerPlanScopeTool(server, ctx);
+  // 2026-12-08 (E6): dated observations of a live system, read or recorded (observe_tool.ts)
+  registerObserveTool(server, ctx);
+  // 2026-12-08 (E7): stated facts quoted from documents, read or proposed (fact_tool.ts)
+  registerFactTool(server, ctx);
+  // 2026-12-08 (E8): the Explain page, how the project is set up (explain_tool.ts)
+  registerExplainTool(server, ctx);
   // 2026-10-27: the roadmap from a conversation, a stage prepared for a person to start (roadmap_tool.ts)
   registerRoadmapTools(server, ctx);
 

@@ -6,6 +6,7 @@
 // ones are the panels' own functions, each tested where it lives.
 //
 //   npm run test:setup-run
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -19,7 +20,7 @@ import { saveSpec } from "../src/server/software_store.ts";
 import { runSetup, setupActions, setupRunSummary } from "../src/server/setup_run.ts";
 import { softwareAddRun } from "../src/server/software_add.ts";
 
-delete process.env.CLAUDECODE;
+actAsPerson();
 let base, root, stack;
 const restack = () => { stack = buildStackIndex(loadEnvelope(root, null, {}, { cache: false }).envelope, root); };
 before(() => {

@@ -44,6 +44,7 @@ import { waitingEntries, loadRegistry, saveRegistry, decideEntry, REGISTRY_KINDS
 import "./import_roots.ts"; // defines the import-roots registry kind
 import "./io_effects.ts"; // defines the io-effects registry kind
 import "./schedules.ts"; // defines the schedule registry kind
+import "./stated_facts.ts"; // defines the fact registry kind (E7)
 
 export type InboxKind = "plan" | "objective" | "decision" | "sensor" | "rule-change" | "rule" | "scope" | "groups" | "skill" | "spec" | "questions" | "drift" | "brief" | "claim" | "direction" | "plan-scope" | "document" | "store" | "database" | "registry";
 
@@ -189,9 +190,9 @@ export function buildInbox(root: string, opts: { rec?: PlanReconcile | null; mod
   // 2026-11-03 (M-DECLARED): what the parser cannot read and a person can say (stated_registry.ts)
   const reg = waitingEntries(root);
   for (const w of reg.slice(0, DOC_ASK)) {
-    out.push({ id: `registry:${w.kind}:${w.entry.id}`, kind: "registry", decidable: true, title: `${w.kind} (PROPOSED): ${w.line}`, detail: [...(w.entry.why ? [w.entry.why] : []), ...w.entry.cite.slice(0, 3)] });
+    out.push({ id: `registry:${w.kind}:${w.entry.id}`, kind: "registry", decidable: true, title: `${w.kind} (PROPOSED): ${w.line}`, detail: [...(w.entry.why ? [w.entry.why] : []), ...(w.kind === "fact" ? [`"${w.entry.what.quote}"`] : []), ...w.entry.cite.slice(0, 3)] });
   }
-  if (reg.length > DOC_ASK) out.push({ id: "registry:more", kind: "registry", decidable: false, title: `${reg.length - DOC_ASK} more proposed registry entries`, detail: ["`vibegraph-knowledge import-roots` (and io-effects, schedule) list them and answer in a terminal"] });
+  if (reg.length > DOC_ASK) out.push({ id: "registry:more", kind: "registry", decidable: false, title: `${reg.length - DOC_ASK} more proposed registry entries`, detail: ["`vibegraph-knowledge import-roots` (and io-effects, schedule, fact) list them and answer in a terminal"] });
   // 2026-10-27: the plan scope's lines waiting for a person (plan_scope_store.ts); a roadmap waits for them
   for (const l of (loadScope(root)?.lines ?? []).filter((x) => x.status === "proposed")) {
     out.push({

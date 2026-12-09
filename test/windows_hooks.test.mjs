@@ -11,6 +11,7 @@
 // sends (no wsl.exe needed, so it runs anywhere).
 //
 //   npm run test:windows-hooks
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,7 +20,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { windowsHookCommand, HOOK_MARKER } from "../scripts/cli/init.mjs";
 import { fromWindowsPath, hookInputFromWindows } from "../scripts/cli/winpath.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 test("the command is one executable with arguments: no shell syntax, every absolute path spelled // for Git Bash", () => {
   const c = windowsHookCommand("/home/u/proj", "post-edit", { VG_PYTHON: "/usr/bin/python3" }, "Ubuntu",

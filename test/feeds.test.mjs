@@ -6,6 +6,7 @@
 // names makes the declaration STALE.
 //
 //   npm run test:feeds
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -61,6 +62,6 @@ test("renaming the function a feed names makes it STALE — on the sheet, in the
   assert.match(gaps, /topology:feed:0 \(a feed the project declares for decider\) is STALE: it names applyTransition, which the code no longer defines/);
   assert.match(gaps, GAP, "a stale declaration answers nothing: the plan's gap is open again");
   assert.ok(!model.edges.some((e) => e.id.includes(":feed:")), "nor is it drawn");
-  const inbox = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "inbox", "--root", proj, "--sensors"], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+  const inbox = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "inbox", "--root", proj, "--sensors"], { encoding: "utf-8", env: personEnv() });
   assert.match(inbox.stdout, /declared feed 0 \(decider reads requests\) is STALE: it names applyTransition, which the code no longer defines/);
 });

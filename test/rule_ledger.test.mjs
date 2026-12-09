@@ -7,6 +7,7 @@
 // ratified rules to be offered back, and an unreadable entry to be named.
 //
 //   npm run test:rule-ledger
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -74,7 +75,7 @@ test("ratified rules a re-init lost are offered back, and restoring is a person'
   const p = copy("reinit");
   const cache = join(tmp, "cache");
   const cli = (args, extra = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-    { cwd: ROOT, encoding: "utf-8", env: { ...process.env, VG_CACHE_DIR: cache, CLAUDECODE: "", VG_NO_CACHE: "1", ...extra } });
+    { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_CACHE_DIR: cache, VG_NO_CACHE: "1", ...extra }) });
   const prev = process.env.VG_CACHE_DIR;
   process.env.VG_CACHE_DIR = cache;
   try { addConstraint(p, { kind: "invariant", text: "Only lib/db/ imports sqlite3.", scope: { files: ["lib/db/"] }, check: { rule: "import-only", tool: "sqlite3", files: ["lib/db/"] } }, "human"); }
@@ -101,7 +102,7 @@ test("an entry constraints.json holds that this version cannot read is named, by
     { id: "c2", kind: "a-kind-from-later", text: "Something newer.", scope: { all: true }, source: "human", createdAt: "" },
   ] }));
   assert.deepEqual(droppedConstraints(p).map((d) => d.id), ["c2"]);
-  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "check", p], { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_NO_CACHE: "1" } });
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "check", p], { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_NO_CACHE: "1" }) });
   assert.match(r.stdout, /constraints\.json holds 1 entry this version could not read, so not checked: c2 \(kind must be one of/);
   assert.ok(readFileSync(join(p, ".vibegraph", "constraints.json"), "utf-8").includes("a-kind-from-later"), "kept in the file");
 });

@@ -16,6 +16,7 @@
 
 import type { ArchEdgeRecord, ArchModelRecord, ArchNodeRecord } from "../../shared/protocol.ts";
 import { stampHierarchy } from "../../shared/arch_hierarchy.ts";
+import { foldChannels } from "../../shared/edge_grammar.ts";
 
 export const TOOL_CAP = 8;
 export const HUB_CAP = 3;
@@ -175,6 +176,8 @@ export function birdseyeModel(input: ArchModelRecord): BirdseyeResult {
       protocolBasis: `${list.length} kinds of hop merged; the label is the one carrying most (${top.protocol}, ${top.count}): ${top.protocolBasis}`,
       members: list.map((e) => e.id),
       details: undefined,
+      // the merged line claims only what holds for every member (edge grammar)
+      channels: list.slice(1).reduce<ArchEdgeRecord["channels"]>((c, e) => foldChannels(c, e.channels), list[0].channels),
     };
   });
 

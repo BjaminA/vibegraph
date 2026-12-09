@@ -4,6 +4,7 @@
 // breaks a stated rule, a compaction — read back through the log.
 //
 //   npm run test:hook-log
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -15,7 +16,7 @@ import { offenderIdentity } from "../scripts/cli/hook_findings.mjs";
 import { runConstraintChecks } from "../scripts/cli/check.mjs";
 import { loadEnvelope } from "../scripts/quality_check.mjs";
 import { hookLogPath, hookLogText, programOf, readHookLog, summarise } from "../scripts/cli/hook_log.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 let base, root;
 before(() => {

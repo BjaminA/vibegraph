@@ -12,6 +12,7 @@
 // principle keeps its checkable half for `plan promote`.
 //
 //   npm run test:plan-direction
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -26,7 +27,7 @@ import { saveBrief } from "../src/server/brief_store.ts";
 import { loadArchStore, saveArchStore } from "../src/server/arch_store.ts";
 
 let tmp, root;
-const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args, "--root", root], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args, "--root", root], { encoding: "utf-8", env: personEnv(env) });
 const README = `# Order ledger
 
 Orders are released only by the runner, each run under an account made for that run.

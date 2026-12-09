@@ -5,6 +5,7 @@
 // no code yet it leads and is counted, and the steps that read the code wait.
 //
 //   npm run test:setup-build
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +20,7 @@ import { persistBuildPlan } from "../src/server/build_plan.ts";
 import { emptyPlan } from "../src/server/plan_store.ts";
 import { setupText } from "../scripts/cli/setup.mjs";
 
-delete process.env.CLAUDECODE; // acts as a person
+actAsPerson(); // acts as a person
 const plan0 = JSON.parse(readFileSync("test/fixtures/plan/map_demo/.vibegraph/plan.json", "utf-8"));
 // the fixture's plan with nothing left to decide: its proposed process dropped, its proposed principle gone
 const settled = { ...plan0, processes: plan0.processes.map((p) => ({ ...p, status: p.status === "proposed" ? "dropped" : p.status })), policies: plan0.policies.filter((p) => p.status !== "proposed") };

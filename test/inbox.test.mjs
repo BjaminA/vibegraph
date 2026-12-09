@@ -8,6 +8,7 @@
 // saying how many wait and where.
 //
 //   npm run test:inbox
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -22,7 +23,7 @@ import { loadPlan } from "../src/server/plan_store.ts";
 import { runHook } from "../scripts/cli/hooks.mjs";
 
 let tmp, root;
-const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args, "--root", root], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args, "--root", root], { encoding: "utf-8", env: personEnv(env) });
 before(() => {
   tmp = mkdtempSync(join(tmpdir(), "vg-inbox-"));
   root = join(tmp, "p");

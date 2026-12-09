@@ -9,6 +9,7 @@
 // The stub Claude (fake_claude_json.mjs) answers; nothing real is spawned.
 //
 //   npm run test:software-add
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -19,7 +20,7 @@ import { loadSpec } from "../src/server/software_store.ts";
 import { specCoverage } from "../src/server/software_draft.ts";
 import { setupState } from "../src/server/setup_state.ts";
 
-delete process.env.CLAUDECODE; // the tests act as a person
+actAsPerson(); // the tests act as a person
 const FIXTURE = "test/fixtures/software/sw_demo";
 const STUB = resolve("test/fixtures/run_effects/fake_claude_json.mjs");
 const FENCE = "```";

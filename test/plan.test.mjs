@@ -6,6 +6,7 @@
 // promoted, and the plan reaching a hooked session once, then as changes.
 //
 //   npm run test:plan
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,7 +26,7 @@ import { runHook } from "../scripts/cli/hooks.mjs";
 import { exportKnowledge } from "../scripts/export_knowledge.mjs";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FIXTURE = "test/fixtures/plan/plan_demo";
 let tmp, cache;

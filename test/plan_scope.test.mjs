@@ -4,6 +4,7 @@
 // changes in the roadmap's prompt and check. The plan is
 // test/fixtures/plan/map_demo's (api, forecaster, dashboard; b1–b3; sqlite3).
 
+import { actAsPerson } from "./helpers/person.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -25,6 +26,8 @@ import { DELIVERY_KEYS } from "../scripts/cli/hooks.mjs";
 import { exportKnowledge } from "../scripts/export_knowledge.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
+
+actAsPerson(); // these tests act as a person; an agent's steps set a mark themselves
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(here, "fixtures/plan/map_demo");

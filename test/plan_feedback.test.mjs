@@ -32,8 +32,9 @@ import { runInbox } from "../scripts/cli/inbox.mjs";
 import { viewerStatus, viewerLifetime, viewEnsureText } from "../scripts/cli/view_ensure.mjs";
 import { AUTONOMOUS_USAGE } from "../scripts/cli/autonomous.mjs";
 import { PLAN_CAPS } from "../src/shared/plan_types.ts";
+import { actAsPerson } from "./helpers/person.mjs";
 // These tests act as a PERSON at the command line (scripts/cli/actor.mjs).
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FIXTURE = "test/fixtures/plan/greenfield_demo";
 let env, stack, plan, tmp;

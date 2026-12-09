@@ -3,6 +3,159 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.62.0 (2026-12-09): the Explain page, the edge grammar and a describing vocabulary
+
+- **The tests give the same result inside Claude Code as in a terminal.** A
+  test that acts as a person now clears both marks Claude Code sets
+  (`CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT`) through one helper,
+  `test/helpers/person.mjs`; most cleared only the first, so a run from a
+  Claude Code session or one of its hooks failed `test:setup` and
+  `test:mod-install`. Tests only: the person-only guard is unchanged.
+- **A system is described in a fixed vocabulary, so two systems compare.**
+  Every word that describes on the Explain page, in the edge grammar and in
+  the map legend now comes from one file,
+  `src/shared/describe-vocabulary.json`. It holds 19 facets: where a line
+  comes from, freshness, page section, the edge grammar's four channels
+  (status, protection, interaction, checks), hop kind, place, part, built or
+  planned, entry point, how often, where a schedule is written, how a model's
+  reply is bound, stated-fact topic, who recorded it, plan item and plan
+  verdict. The Brief's core words join as three more. Each term has words, a definition and,
+  where useful, a broader term. Every Explain line carries its terms
+  (`terms: ["kind:derived", "protection:tls", …]`), and each thing carries
+  them once, so a count is a number of things. `vibegraph explain --terms`
+  writes the page as term counts. `explain --compare <file>` sets this
+  project beside another's saved `--terms` or `--json`, facet by facet. Terms
+  that differ are compared again at their broader term ("hourly" and "several
+  times a day" are both "more than once a day"). Profiles from two vocabulary
+  versions are refused. The export writes `explain-terms.json`. A project
+  cannot add a term. A word the code needs that the vocabulary lacks is an
+  error, and `test:describe-vocab` pins every union the page reads (the TS
+  types, `ARCH_CATEGORIES`, `GROUP_KINDS`, the map and project IR schemas) to
+  the file. Schedules gain a `cadence` term read from the cron (`cadenceOf`).
+  **Behaviour change:** some words on the page changed. A schedule names
+  where it is written in words ("a GitHub Actions workflow", "a cron line a
+  script installs (deploy/setup.sh)", not "workflow"). A place says its kind
+  in words ("trust boundary", not "trust"). Entry kinds read "command" and
+  "public function", not "cli" and "public_api". A plan item is singular
+  ("process", where it used to say "processe"), and a verdict is in words
+  ("not built"). A Brief line out of date now says "STALE:" like a fact.
+- **A Cloudflare Worker's own outbound calls are on its thread again.** In
+  `export default { async fetch(request, env) { … } }`, a bare `fetch(url)`
+  in the same file is the global `fetch`. The JS/TS builder, the linker and
+  the thread extractor all linked it to the Worker's own handler, so every
+  outbound call the Worker made read as the handler calling itself and left
+  the map. Found on FieldMap, where the Worker's OpenAI call was missing from
+  its line. A member of `export default { … }` now binds no name in scope.
+  **Behaviour change:** a Worker's line now counts its own HTTP calls, so its
+  protection, credential and schema marks can change. On FieldMap the
+  Worker's line went from 3 call sites to 6.
+
+- **Model calls say when one use is called from two places.** The Explain
+  page's model-call section names a schema or tool that a literal binds at
+  more than one site (on FieldMap, `set_map_filters` from the Python tool and
+  from the Worker). A name that is computed at run time is never matched.
+- **The Explain page: how a project is set up, for a person** (PLAN-M-EXPLAIN
+  E8). `vibegraph explain` writes one page in nine sections: what it is for,
+  the system map, where each part runs, the subsystems, schedules, model
+  calls, who decides what, live state, and what is planned. Each line says
+  its kind (DERIVED, STATED, PLANNED, OBSERVED or PROPOSED) and where it comes
+  from. A line whose source moved on says STALE, GONE or OLD in brackets. A
+  section with nothing to say says why. No model writes any of it.
+  `--subsystem <folder>` narrows the page to one top folder (a folder that
+  holds most of the code is split one level down; `.github/` is not a
+  subsystem). The output is `--md` (the default), `--html` (one
+  self-contained page with the map drawn in it) or `--json`, written with
+  `--out <file>`. The export writes `explain.md` every time, and
+  `explain.html` with `--architecture`. In the app, the **Explain** toolbar
+  button opens the same page in the panel sheet. Its navigation goes to each
+  section, it has a subsystem picker, and "Open the map" goes to the System
+  view. MCP `vibegraph_explain_project` returns the same page (with
+  `subsystem` to narrow it) for a session that has not seen the code. The
+  CLI, the export, the app and MCP use one builder, so they cannot disagree.
+  The map image now draws planned boxes and groups dashed.
+
+- **Stated facts, quoted from documents** (PLAN-M-EXPLAIN E7). Some facts the
+  code cannot say: who the project is for (goal), who decides what
+  (governance), and which repository deploys and where secrets live
+  (topology). `vibegraph fact add "<fact>" --topic goal --doc <file> --quote
+  "<the document's words>"` (or MCP `vibegraph_fact`) records one. The quote
+  must be the document's own words, or the fact is refused. A person's fact
+  is agreed when added. A model's fact waits for a person: `fact agree`, or
+  the inbox, which shows the quote. A fact is STALE once its quoted words
+  are no longer in the document. If the passage only moved, the fact stays
+  current and its line follows. If the document is deleted, the fact is
+  GONE. The facts live in `.vibegraph/facts.json`, the fourth kind in the
+  stated registry. The export writes `facts.md`, grouped by topic.
+- **Live state, observed, with dates** (PLAN-M-EXPLAIN E6). `vibegraph
+  observe record "<fact>" --command "<cmd>" --result "<what came back>"`
+  (and MCP `vibegraph_observe`) keeps what a check of a running system
+  returned. The record holds the command, the result, the date and who made
+  it (a person or a model session), in `.vibegraph/observed.json`, which is
+  meant to be committed. Each observation has a lifetime (`--lifetime`, a week
+  unless said). Past it, the observation reads OLD and is never treated as
+  current. A command or result that looks like it holds a credential is
+  refused. `observe list` shows each one with its age. `observe remove` is a
+  person's step. The export writes `observed.md`. A planned line with a
+  current observation about it (`--about <boundary id>`) is drawn OBSERVED
+  (dotted): running, not in the code. A built line keeps its status.
+  **Behaviour change:** the edge grammar's observed status now reads
+  "observed running, not in the code" (it said "observed in a run only").
+- **The plan is in the export, on the map** (PLAN-M-EXPLAIN E5). When a plan
+  is open, `architecture.md` ends with "The plan on the map". It lists the
+  planned items the code realised (with the real box that holds each), the
+  planned items the code does not have yet, and every planned boundary with
+  its plan-check verdict and its edge grammar. With `--architecture` the
+  export also writes `architecture-plan.html`: the map with the plan on it,
+  planned boxes and groups dashed. A planned boundary speaks the edge
+  grammar: status PLANNED, protection and interaction read from its protocol,
+  a check badge for each rule about it (read from the rule's words, said as
+  such). A planned boundary across two stated trust zones with no planned
+  check carries the red "!" in the GUI too. A closed plan writes nothing.
+  **Behaviour change:** a planned edge's dash in the Plan and Overlay views
+  is now the grammar's planned dash, and it gains the grammar's ends.
+- **The map's lines say what they carry: the edge grammar** (PLAN-M-EXPLAIN
+  E4). Every edge has four channels, each with a kind (DERIVED, STATED,
+  PLANNED, OBSERVED) and its evidence, read from the IR only. Each channel
+  is drawn its own way:
+  - status is the dash: solid built, dashed planned, dotted observed;
+  - protection is the line form: double for TLS, a lock for mutual TLS, a
+    grey "?" when the code does not say;
+  - interaction is the ends: filled head call, open head message, heads at
+    both ends with a dot where it opens for a stream, a diamond for a
+    command, a clock for a schedule;
+  - checks are badges: a credential sent, the reply bound to a schema; at
+    most two, then "+n".
+
+  An edge is TLS only when every one of its call sites names an `https:`
+  (or `wss:`…) URL, directly or through a constant. Two https sites beside six
+  that name no URL read "?", never a single line. A line between two stated
+  trust zones with no check and no proven encryption carries a red "!". The
+  GUI map, `architecture.html` and the pane's SVG draw the same marks from one
+  function (`src/shared/edge_marks.ts`). The legend lists only the marks in
+  use, with a switch per channel. The inspector, and the HTML page's panel,
+  list every mark with its evidence. A folded line (Overview, Bird's-eye)
+  claims only what holds for every line in it.
+  **Behaviour change:** where the grammar draws an edge, its dash comes from
+  the status channel alone, so a weak edge is faint, no longer dashed. The
+  old "solid = seen called · dashed = ambiguous" legend line shows only for a
+  model with no channels. `architecture.vibegraph.json` edges gain
+  `channels`.
+- **GitHub Actions is a box of its own on the map** (E3). Workflows no longer
+  sit in the scripts box. The box says how many run on a schedule. **Behaviour
+  change:** a project with ratified groups sees the new box as unplaced drift
+  until a person places it.
+- **Schedules in words, with no person needed** (E1). A cron line in a
+  committed workflow, or one a project script hands to `crontab`, is a DERIVED
+  schedule with its file and line ("every 15 minutes, at :07, :22, :37 and :52
+  (UTC)"). Agreed schedules stay STATED. A cron no rule reads (`L`, `W`, `#`,
+  both day fields set) stays as written.
+- **Model calls by their shape** (E2). A request body to a model host is
+  found in Python and JS: how its reply is bound (a JSON schema, a forced
+  tool, tools offered, JSON mode, nothing), the schema or tool name (through a
+  constant one hop), the function that sends it and where the reply is read.
+  The parser keeps a function's structured dict literal as `literal`
+  (field-additive in the IR schema).
+
 ## 0.61.0 (2026-12-08): in autonomous mode, the plan has no review queue; readme sync
 
 Autonomous mode stays off by default; `vibegraph autonomous on` in a terminal

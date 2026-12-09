@@ -9,6 +9,7 @@
 // the session-start hook gives the backlog count.
 //
 //   npm run test:plan-review
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -29,7 +30,7 @@ const cli = (args, env = {}) => {
   return spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: e });
 };
 before(() => {
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   base = mkdtempSync(join(tmpdir(), "vg-review-"));
   root = join(base, "store");
   process.env.VG_CACHE_DIR = join(base, "cache");

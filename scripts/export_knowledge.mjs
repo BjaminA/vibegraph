@@ -38,7 +38,14 @@ import { loadConstraints, routeConstraints, formatConstraintsBlock, formatClassi
 import { formatSystemSpec } from "../src/server/stack_spec.ts";
 import { buildCrossingIndex } from "../src/server/crossings.ts";
 import { archModelForEnvelope } from "../src/server/arch_envelope.ts";
-import { repositoryFor, systemMapFor, writeArchArtifacts } from "./arch_artifacts.mjs";
+import { repositoryFor, systemMapFor, withPlanMd, writeArchArtifacts } from "./arch_artifacts.mjs";
+import { planOnMap } from "../src/server/plan_map_md.ts";
+import { formatObservedMd, loadObserved } from "../src/server/observed_store.ts";
+import { formatFactsMd, statedFacts } from "../src/server/stated_facts.ts";
+import { explainInputs } from "../src/server/explain_inputs.ts";
+import { buildExplain, explainMarkdown } from "../src/server/explain_page.ts";
+import { explainHtml } from "../src/server/explain_html.ts";
+import { profileOf } from "../src/shared/describe_profile.ts";
 import { renderSystemMapMd } from "../src/server/system_map_md.ts";
 import { staleLabelMap } from "../src/server/arch_label_drift.ts";
 import { briefMarkdown, briefWithStaleness, loadBrief } from "../src/server/brief_store.ts";
@@ -372,8 +379,17 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
   // Claude reads prose. The data twin, the picture (and Archify's file, only
   // on --archify) are opt-in, the M-CRYSTAL rule for anything that is not prose.
   const archArgs = { title: basename(absRoot), commit, tool, envelope: env, threadGraph: graph };
+  // E5 (2026-12-08): the open plan on the map, its section at the page's end
+  // E6: the dated observations, each with its age; a planned line seen running reads OBSERVED
+  const observed = loadObserved(absRoot);
+  if (observed.observations.length) write("observed.md", formatObservedMd(observed));
+  // E7: the stated facts, each with its quote, STALE where the words left the document
+  const facts = statedFacts(absRoot);
+  if (facts.length) write("facts.md", formatFactsMd(facts));
+  let planMap = null;
+  try { planMap = design?.closed ? null : planOnMap(architecture, design, designRec, observed); } catch { planMap = null; }
   if (withArch || archify) {
-    writeArchArtifacts(architecture, { write, ...archArgs, repository: repositoryFor(absRoot), skipJson: withIr, archify });
+    writeArchArtifacts(architecture, { write, ...archArgs, repository: repositoryFor(absRoot), skipJson: withIr, archify, plan: planMap });
   } else {
     // 2026-10-08 — the ratified Brief first (brief_store.ts), each line with its
     // citations, STALE where a line it cites changed
@@ -383,8 +399,22 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
     const archMd = briefMd.length && at > 0 ? `${mapMd.slice(0, at + 1)}${briefMd.join("\n")}\n${mapMd.slice(at + 1)}` : mapMd;
     // RC2 — the unread share, said where the architecture is read
     const unread = ledgerNote(ledger);
-    write("architecture.md", unread ? archMd.replace(/\n/, `\n\n${unread}\n`) : archMd);
+    write("architecture.md", withPlanMd(unread ? archMd.replace(/\n/, `\n\n${unread}\n`) : archMd, planMap));
   }
+  // E8 (2026-12-08): how the project is set up, one page for a person, no model
+  // (explain_page.ts); the HTML is opt-in with the other pictures
+  let explainPage = null;
+  try {
+    const xin = explainInputs(absRoot, basename(absRoot), env, stack, architecture, { plan: design, rec: designRec });
+    const p = buildExplain(xin, { now: new Date() });
+    if (!("error" in p)) {
+      explainPage = p;
+      write("explain.md", explainMarkdown(p));
+      // the same page as terms of describe-vocabulary.json, to compare with another system's
+      write("explain-terms.json", JSON.stringify(profileOf(p), null, 2) + "\n");
+      if (withArch) write("explain.html", explainHtml(p, xin.model));
+    }
+  } catch (e) { write("explain.md", `# How ${basename(absRoot)} is set up\n\nNot written: ${String(e?.message ?? e).split("\n")[0]}\n`); }
 
   // 3. Project-level renderings: the system spec and every stated constraint.
   // M-CMD.1 — a FILE, not a prompt: the default budget is sized for a
@@ -562,6 +592,9 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
       "",
       `**The design plan:** \`design.md\` — a HYPOTHETICAL design (revision ${design.revision}${design.closed ? ", closed" : ""}), not the code: its objective, planned processes, stack, data boundaries, primary threads and rules, and how the code measures up (${Object.entries(designRec.counts).map(([k, n]) => `${n} ${k}`).join(", ") || "nothing to compare"}). Planned rules are advice until promoted into constraints.json.`,
     ] : []),
+    ...(explainPage ? ["", `**How it is set up, for a person:** \`explain.md\`${withArch ? " (and `explain.html`)" : ""}: one page in nine sections (what it is for, the system map, where each part runs, the subsystems by folder, schedules, model calls, who decides what, live state, what is planned), every line with its kind and where it comes from. Written with no model; a section with nothing to say says so. \`explain-terms.json\` is the same page counted by its terms of VibeGraph's fixed describing vocabulary, to set beside another system's (\`vibegraph explain --compare <file>\`).`] : []),
+    ...(facts.length ? ["", `**Stated facts:** \`facts.md\` (STATED): what the code cannot say (who it is for, who decides what, where things live), each quoted from a project document and agreed by a person (${facts.filter((f) => f.entry.status === "ratified").length} agreed, ${facts.filter((f) => f.entry.status === "proposed").length} waiting, ${facts.filter((f) => f.state.state !== "fresh").length} stale).`] : []),
+    ...(observed.observations.length ? ["", `**Live state, observed:** \`observed.md\` (OBSERVED): what a person or a session saw when it checked a running system, each with its command, its result and its date (${observed.observations.length} observation(s)). One check at one time; one past its lifetime says OLD and is not current.`] : []),
     ...(planScope ? ["", `**The plan scope:** \`plan-scope.md\`: what the work builds (in), what it does not (out), what done means and what it assumes, each line agreed by a person or waiting (${scopeState(planScope).agreed} agreed, ${scopeState(planScope).proposed} waiting). Keep work inside it; a roadmap is drafted only from an agreed scope.`] : []),
     ...(hasDataArch(dataArch) ? ["", `**Data architecture:** \`data-architecture.md\` (DERIVED) — what the code declares as data and names at run time, read from the IR: ${dataArch.tables.length} literal table(s), ${dataArch.namePatterns.length} name builder(s), ${dataArch.sdkCalls.filter((c) => c.effect !== "call").length} SDK call(s) with their effect, ${dataArch.injections.length} injected capabilit${dataArch.injections.length === 1 ? "y" : "ies"}, ${dataArch.topology.zones?.length ?? 0} zone(s), ${dataArch.flows.length} hop(s) where processes meet in data, ${(dataArch.topology.stateMachines?.length ?? 0) + (dataArch.topology.decisionTrees?.length ?? 0)} decision structure(s); and what it could not reduce (${dataArch.computed.length}). A hop's order is not proven by the code.`] : []),
     ...(dataZones && (dataZones.files.length || dataZones.tables.length) ? ["", `**Data zones:** \`data-zones.md\` (DERIVED):${dataZones.files.length} file famil${dataZones.files.length === 1 ? "y" : "ies"} under a cache root and ${dataZones.tables.length} SQL table(s), each with its writers and readers and the shapes they write or expect; ${dataZones.findings.length} finding(s): more than one writing process, writers that disagree on a shape, a reader expecting one no writer produces.`] : []),

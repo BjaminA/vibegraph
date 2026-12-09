@@ -12,6 +12,8 @@
 // Webview-safe: pure data + pure functions (the stack_taxonomy precedent),
 // so the System view's legend and the server's model read one table.
 
+import { wordsOf } from "./describe_vocab.ts";
+
 export interface ProtocolAnswer {
   protocol: string;
   /** why this protocol — the fact it was read from. */
@@ -39,25 +41,9 @@ export const ARCH_CATEGORIES: readonly ArchCategory[] = [
   "device", "stdlib",
 ];
 
-export const ARCH_CATEGORY_LABEL: Record<ArchCategory, string> = {
-  frontend: "web app",
-  backend: "backend",
-  scripts: "scripts",
-  agent: "agent protocol",
-  pipeline: "pipeline / CLI",
-  platform: "platform",
-  database: "database",
-  cache: "cache",
-  storage: "file store",
-  queue: "message bus",
-  model: "model API",
-  cloud: "cloud",
-  external: "external",
-  unknown: "unclassified",
-  config: "environment variables",
-  device: "hardware I/O",
-  stdlib: "standard library",
-};
+/** The legend's words: the `part` facet of describe-vocabulary.json
+ *  (test/describe_vocab.test.mjs pins its terms to ARCH_CATEGORIES). */
+export const ARCH_CATEGORY_LABEL: Record<ArchCategory, string> = wordsOf<ArchCategory>("part");
 
 /** Stack roles that ARE architecture boundaries: a call through one leaves
  *  the process for something else. The others (runtime, utility, frontend,

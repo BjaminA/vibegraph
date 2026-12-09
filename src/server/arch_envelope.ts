@@ -9,6 +9,8 @@ import { buildArchModel } from "./arch_model.ts";
 import { deriveFileStores } from "./arch_stores.ts";
 import { stampHierarchy } from "../shared/arch_hierarchy.ts";
 import { readInfraManifests } from "./infra_manifests.ts";
+import { cronWords } from "../shared/cron_words.ts";
+import { findModelCalls } from "./model_calls.ts";
 import { computeThreadContract, type ThreadContract } from "./thread_contract.ts";
 import { contractOptsFor } from "./quality/facts.ts";
 import type { StackIndex } from "./stack.ts";
@@ -90,7 +92,20 @@ function derivedArchModel(
   let placed: ReturnType<typeof runsInForProject>["byFile"] = {};
   try { placed = runsInForProject(root, env).byFile; } catch (e) { why("where code runs not read", e); }
   const halves = browserHalves((f) => placed[f]?.where);
+  let infra: ReturnType<typeof readInfraManifests>["facts"] = [];
+  if (root) { try { infra = readInfraManifests(root).facts; } catch { infra = []; } }
+  // PLAN-M-EXPLAIN E3: a workflow's own `on.schedule`, in words, for its box
+  const committedSchedules = new Map<string, string[]>();
+  for (const f of infra) {
+    if (f.kind !== "schedule" || !/^\.github\/workflows\//.test(f.file)) continue;
+    const expr = (f.detail ?? "").replace(/^cron\s+/, "");
+    committedSchedules.set(f.file, [...(committedSchedules.get(f.file) ?? []), cronWords(expr, { utc: true }) ?? `on ${expr}`]);
+  }
+  let modelCalls: ReturnType<typeof findModelCalls> = [];
+  try { modelCalls = findModelCalls(env.files as never); } catch (e) { why("model calls not read", e); }
   const built = halves.addTo(buildArchModel({
+    committedSchedulesOf: (f) => committedSchedules.get(f) ?? [],
+    modelCalls,
     boxFor: halves.boxFor,
     whereRuns: (f) => placed[f]?.where as "browser" | "server" | "both" | undefined,
     entryPoints: env.entryPoints,
@@ -138,8 +153,6 @@ function derivedArchModel(
   if (!root) return stampHierarchy(model);
   // M-BROKER.5 — the readings of what a broker is handed (broker_claims.ts)
   try { stampBrokerClaims(model, loadClaims(root).claims, linesReader(root)); } catch (e) { why("broker readings not read", e); }
-  let infra: ReturnType<typeof readInfraManifests>["facts"] = [];
-  try { infra = readInfraManifests(root).facts; } catch { infra = []; }
   const stores = deriveFileStores({ files: env.files as never, infra, threads: env.threads, model });
   // 2026-10-02 — the zones of the data stores the code writes, reads and watches
   let zones: ReturnType<typeof deriveDataZones> = { nodes: [], edges: [], notes: [] };

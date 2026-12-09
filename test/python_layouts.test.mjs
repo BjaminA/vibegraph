@@ -16,6 +16,7 @@
 //   D3  an `import-only` rule on a module nothing imports PASSES
 //
 //   npm run test:python-layouts
+import { actAsPerson, personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -25,7 +26,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runConstraintChecks } from "../scripts/cli/check.mjs";
 import { loadEnvelope } from "../scripts/quality_check.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const tmp = mkdtempSync(join(tmpdir(), "vg-pylayout-"));
@@ -38,7 +39,7 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 // no page) does not write.
 process.env.VG_TEST_THREADS = "full";
 const cli =(...args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv() });
 const exp = cli("export", proj);
 const K = join(proj, ".vibegraph", "knowledge");
 const read = (f) => readFileSync(join(K, f), "utf-8");
@@ -164,7 +165,7 @@ test("D4b: `constraints add --dry-run` lists each offender and reads through the
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"),
     "constraints", "add", p3, "--kind", "invariant", "--text", "only report.py calls ids.py's norm_name", "--all", "--dry-run",
     "--check", JSON.stringify({ rule: "callers-only", target: "tools/ids.py:norm_name", files: ["tools/report.py"] })],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_CACHE_DIR: cacheDir } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_CACHE_DIR: cacheDir }) });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /VIOLATED — [\s\S]*\n {5}offender: tools\/ids\.py:/);
   assert.ok(readdirSync(cacheDir, { recursive: true }).length > 0, "the envelope cache was written");

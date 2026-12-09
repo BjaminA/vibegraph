@@ -14,6 +14,7 @@
 //   - after an edit the hook names the Brief lines it touches
 //
 //   npm run test:brief-sync
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -31,7 +32,7 @@ cpSync(join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true })
 for (const f of ["brief.json", "architecture.json"]) rmSync(join(proj, ".vibegraph", f), { force: true });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_PERSON_NO_TTY: "1", ...env } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_PERSON_NO_TTY: "1", ...env }) });
 const saved = (o) => { const f = join(tmp, `r${Math.random().toString(36).slice(2)}.json`); writeFileSync(f, "```json\n" + JSON.stringify(o) + "\n```"); return f; };
 const brief = () => JSON.parse(readFileSync(join(proj, ".vibegraph/brief.json"), "utf-8"));
 const show = () => cli(["brief", "codebase", "show", proj]).stdout;

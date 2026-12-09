@@ -15,6 +15,7 @@
 //     feature resting only on one is told to say so
 //
 //   npm run test:brief-groups-first
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -34,7 +35,7 @@ cpSync(join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true })
 for (const f of ["brief.json", "architecture.json"]) rmSync(join(proj, ".vibegraph", f), { force: true });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_PERSON_NO_TTY: "1", ...env } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_PERSON_NO_TTY: "1", ...env }) });
 const saved = (o) => { const f = join(tmp, `r${Math.random().toString(36).slice(2)}.json`); writeFileSync(f, "```json\n" + JSON.stringify(o) + "\n```"); return f; };
 const GROUPS = { groups: [{ op: "add", id: "g-orders", label: "Order decisions", kind: "process", members: ["cluster:scripts:decider"], cites: ["cluster:scripts:decider->zone:ledger/status:uses:write"] }], names: {}, omitted: [] };
 const SPEC = { spec: { function: [{ text: "Decides when an order is released, by a state machine run in the decider.", words: ["decides"], cites: ["topology:sm:order-phase", "group:g-orders"], boxes: ["cluster:scripts:decider"] }], method: [], feature: [] }, omitted: [] };

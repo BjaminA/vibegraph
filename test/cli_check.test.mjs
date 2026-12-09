@@ -7,6 +7,7 @@
 // report says all of it in words.
 //
 //   npm run test:cli-check
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { formatCheckReport, runConstraintChecks } from "../scripts/cli/check.mjs";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const FLEET = join(ROOT, "examples", "fleet-telemetry");

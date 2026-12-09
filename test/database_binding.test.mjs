@@ -6,6 +6,7 @@
 // for), copied to a throwaway folder: .vibegraph/databases.json is written there.
 //
 //   npm run test:database-binding
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -19,6 +20,8 @@ import { buildInbox, decideInbox } from "../src/server/inbox.ts";
 import { runDatabases } from "../scripts/cli/databases.mjs";
 import { formatDataZonesMd } from "../scripts/cli/data_zones.mjs";
 import { personOnlyStep } from "../scripts/cli/actor.mjs";
+
+actAsPerson(); // these tests act as a person; an agent's steps set a mark themselves
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
 let tmp, root, env;

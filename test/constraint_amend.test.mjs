@@ -6,6 +6,7 @@
 // edit` on a promoted rule names the command; accept/reject are a person's.
 //
 //   npm run test:constraint-amend
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
@@ -21,12 +22,12 @@ let root;
 const C1 = { id: "c1", kind: "invariant", text: "Only the guarded writer imports yjs", scope: { all: true }, source: "human", createdAt: "2026-10-01T00:00:00Z",
   check: { rule: "import-only", tool: "yjs", files: ["src/guarded-write.test.ts"] } };
 before(() => {
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   root = mkdtempSync(join(tmpdir(), "vg-amend-"));
   mkdirSync(join(root, ".vibegraph"));
   writeFileSync(join(root, ".vibegraph", "constraints.json"), JSON.stringify({ version: "1", constraints: [C1] }));
 });
-after(() => { rmSync(root, { recursive: true, force: true }); delete process.env.CLAUDECODE; });
+after(() => { rmSync(root, { recursive: true, force: true }); actAsPerson(); });
 const c1 = () => loadConstraints(root).find((c) => c.id === "c1");
 const now = () => new Date("2026-10-01T12:00:00Z");
 
@@ -70,7 +71,7 @@ test("the CLI: `constraint edit` from inside Claude Code becomes a proposal; acc
   assert.match(personOnlyStep("constraint", ["accept", "c1", "p2"]), /constraints accept/);
   assert.match(personOnlyStep("constraints", ["reject", "c1", "p2"]), /constraints reject/);
   assert.equal(personOnlyStep("constraint", ["propose", "c1"]), null);
-  delete process.env.CLAUDECODE;
+  actAsPerson();
   const s = runConstraints({ root, sub: "show", id: "c1", values: {} });
   const text = s.lines.join("\n");
   assert.match(text, /history:/);

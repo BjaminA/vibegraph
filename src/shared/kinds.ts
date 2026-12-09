@@ -84,6 +84,14 @@ export const VERDICT_STYLE: Record<string, { hue: number; sat: number; dashed?: 
   answered:      { hue: 140, sat: 70 },
   partly:        { hue: 45,  sat: 70, label: "partly answered" },
   closed:        { hue: 140, sat: 30 },
+  /** the Explain page's kinds (PLAN-M-EXPLAIN E8): read from the code, said
+   *  by a person, the plan, a dated check; PROPOSED is `proposed` above */
+  derived:       { hue: 220, sat: 15 },
+  stated:        { hue: 140, sat: 30 },
+  planned:       { hue: 210, sat: 70, dashed: true },
+  observed:      { hue: 190, sat: 70 },
+  /** a line whose source moved on: STALE, GONE, OLD */
+  stale:         { hue: 32,  sat: 70 },
 };
 
 /** The kind a file path is, from its extension: a schema is a type. */

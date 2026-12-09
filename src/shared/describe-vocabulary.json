@@ -1,0 +1,259 @@
+{
+  "version": "1",
+  "about": "The words VibeGraph describes a system with (describe_vocab.ts). Every word that DESCRIBES on the Explain page, the edge grammar and the map legend is a term here; names (files, processes, schemas, hosts) and evidence are quoted, never words. Each line carries its terms as facet:id, so two systems' descriptions compare term by term. A specific term names a broader one, so two systems compare at the broad level when their specific words differ. The set is fixed: a project cannot add a term, or two projects would not compare.",
+  "facets": {
+    "kind": {
+      "words": "where a line comes from",
+      "definition": "The source a line is read from. Every line has exactly one.",
+      "terms": {
+        "derived": { "words": "DERIVED", "definition": "read from the code" },
+        "stated": { "words": "STATED", "definition": "said or agreed by a person" },
+        "planned": { "words": "PLANNED", "definition": "the plan, not the code" },
+        "observed": { "words": "OBSERVED", "definition": "a dated check of a running system" },
+        "proposed": { "words": "PROPOSED", "definition": "waiting for a person" }
+      }
+    },
+    "freshness": {
+      "words": "whether its source still says it",
+      "definition": "For a line that quotes a document, cites lines or records a dated check.",
+      "terms": {
+        "fresh": { "words": "current", "definition": "its source still says it" },
+        "stale": { "words": "STALE", "definition": "the words or lines it cites changed since it was written" },
+        "gone": { "words": "GONE", "definition": "the document it quotes is no longer in the project" },
+        "old": { "words": "OLD", "definition": "a dated check past its lifetime, not current" }
+      }
+    },
+    "section": {
+      "words": "section of the Explain page",
+      "definition": "The nine questions the page answers, in order.",
+      "terms": {
+        "for": { "words": "What it is for", "definition": "the plan's objective, stated goal facts, the ratified Brief" },
+        "map": { "words": "The system map", "definition": "the map, its stated places, the plan on it" },
+        "where": { "words": "Where each part runs", "definition": "the stated places and the plan's status" },
+        "subsystems": { "words": "The subsystems", "definition": "the code's folders, beside the stated places" },
+        "schedules": { "words": "Schedules", "definition": "workflow schedule blocks, CronJobs, pm2, timers, cron lines a script installs, agreed host schedules" },
+        "models": { "words": "Model calls", "definition": "request bodies that bind a model's reply (a schema, a tool)" },
+        "decides": { "words": "Who decides what", "definition": "stated facts quoted from the project's documents" },
+        "live": { "words": "Live state", "definition": "dated observations (`observe record`)" },
+        "planned": { "words": "What is planned", "definition": "the open plan and its check against the code" }
+      }
+    },
+    "edge-status": {
+      "words": "status",
+      "definition": "Edge grammar, channel 1: whether the hop exists.",
+      "terms": {
+        "built": { "words": "built (in the code)", "definition": "a call site in the code makes this hop" },
+        "planned": { "words": "planned (in the plan)", "definition": "the plan has this hop; the code does not yet" },
+        "observed": { "words": "observed running, not in the code", "definition": "a recorded run saw it; no call site says it" }
+      }
+    },
+    "protection": {
+      "words": "protection",
+      "definition": "Edge grammar, channel 2: whether the hop is encrypted. Absent where encryption does not apply (a local process, a file).",
+      "terms": {
+        "encrypted": { "words": "encrypted", "definition": "every call site reads an encrypted scheme", "abstract": true },
+        "none": { "words": "no encryption", "definition": "every call site reads an unencrypted scheme (http, ws)" },
+        "tls": { "words": "TLS (https, wss)", "definition": "every call site reads https or wss", "broader": "encrypted" },
+        "mtls": { "words": "mutual TLS", "definition": "both ends present a certificate", "broader": "encrypted" },
+        "mixed": { "words": "encrypted at some call sites, not others", "definition": "the call sites disagree" },
+        "unknown": { "words": "encryption not known", "definition": "a call site names no URL the code holds" }
+      }
+    },
+    "interaction": {
+      "words": "interaction",
+      "definition": "Edge grammar, channel 3: how the two ends talk, and who opens it.",
+      "terms": {
+        "call": { "words": "call, with a reply", "definition": "the opener waits for an answer" },
+        "message": { "words": "one-way message", "definition": "the opener sends and does not wait" },
+        "stream": { "words": "stream or tunnel", "definition": "a connection that stays open both ways" },
+        "command": { "words": "runs a command", "definition": "the opener starts a program on the other end" },
+        "opener": { "words": "dot: who opens it", "definition": "the end that opens the connection", "mark": true },
+        "schedule": { "words": "on a schedule", "definition": "a clock opens it, not a request", "mark": true }
+      }
+    },
+    "check": {
+      "words": "check",
+      "definition": "Edge grammar, channel 4: what is checked on the way. The code shows what is SENT; whether the far side checks it is the far side's code or a stated fact.",
+      "terms": {
+        "identity": { "words": "identity checked", "definition": "a credential is sent or verified", "abstract": true },
+        "input": { "words": "input checked", "definition": "what crosses is held to a shape or a list", "abstract": true },
+        "auth": { "words": "caller sends a credential", "definition": "an Authorization or key header is sent", "broader": "identity" },
+        "credential": { "words": "signature or credential verified", "definition": "the receiving side verifies a signature or credential", "broader": "identity" },
+        "policy": { "words": "policy decides", "definition": "a policy engine allows or refuses the hop" },
+        "schema": { "words": "reply bound to a schema", "definition": "the reply is held to a JSON schema or a forced tool", "broader": "input" },
+        "allowlist": { "words": "input allowlisted", "definition": "only listed values may cross", "broader": "input" },
+        "handshake": { "words": "handshake before use", "definition": "the ends agree before data crosses" },
+        "alarm": { "words": "crosses a trust boundary with no check", "definition": "between two stated trust groups, with no check and no proven encryption", "mark": true }
+      }
+    },
+    "hop": {
+      "words": "hop kind",
+      "definition": "What an edge on the map is made from.",
+      "terms": {
+        "http": { "words": "HTTP request", "definition": "a call to a route or an outside service over HTTP" },
+        "command": { "words": "runs a program", "definition": "one process starts another (a script, a command)" },
+        "tool": { "words": "agent tool call", "definition": "an agent protocol tool call" },
+        "uses": { "words": "uses a tool", "definition": "a process calls a tool or service the stack names" }
+      }
+    },
+    "place": {
+      "words": "place",
+      "definition": "A stated group on the map (architecture.json): where things run or which side of a boundary they sit on.",
+      "terms": {
+        "deployment": { "words": "where it is deployed", "definition": "a machine, network or account", "abstract": true },
+        "host": { "words": "host", "definition": "one machine or container host", "broader": "deployment" },
+        "region": { "words": "region", "definition": "a cloud region", "broader": "deployment" },
+        "subnet": { "words": "subnet", "definition": "a network segment", "broader": "deployment" },
+        "network": { "words": "network", "definition": "a network the parts share", "broader": "deployment" },
+        "account": { "words": "account", "definition": "a cloud or provider account", "broader": "deployment" },
+        "trust": { "words": "trust boundary", "definition": "parts that trust each other, apart from those outside" },
+        "zone": { "words": "zone", "definition": "a stated zone (a data or security zone)" },
+        "process": { "words": "process", "definition": "one running program holding this project's code" },
+        "store": { "words": "store", "definition": "a planned store and its zones (the plan on the map)" }
+      }
+    },
+    "part": {
+      "words": "part",
+      "definition": "What a box on the map is (the map's categories).",
+      "terms": {
+        "own-code": { "words": "this project's code", "definition": "a process the project runs", "abstract": true },
+        "data-store": { "words": "where data is kept", "definition": "a store the code reads or writes", "abstract": true },
+        "outside-service": { "words": "a service outside the project", "definition": "something the code calls that it does not run", "abstract": true },
+        "frontend": { "words": "web app", "definition": "code that runs in a browser", "broader": "own-code" },
+        "backend": { "words": "backend", "definition": "a server process", "broader": "own-code" },
+        "scripts": { "words": "scripts", "definition": "shell or one-off programs", "broader": "own-code" },
+        "pipeline": { "words": "pipeline / CLI", "definition": "a command-line program or a data pipeline", "broader": "own-code" },
+        "database": { "words": "database", "definition": "a database the code queries", "broader": "data-store" },
+        "cache": { "words": "cache", "definition": "a cache the code reads and writes", "broader": "data-store" },
+        "storage": { "words": "file store", "definition": "files or object storage", "broader": "data-store" },
+        "queue": { "words": "message bus", "definition": "a queue or bus between processes", "broader": "data-store" },
+        "agent": { "words": "agent protocol", "definition": "an agent protocol server or client", "broader": "outside-service" },
+        "platform": { "words": "platform", "definition": "a backend platform SDK", "broader": "outside-service" },
+        "model": { "words": "model API", "definition": "a hosted model", "broader": "outside-service" },
+        "cloud": { "words": "cloud", "definition": "a cloud provider's service", "broader": "outside-service" },
+        "external": { "words": "external", "definition": "another outside service", "broader": "outside-service" },
+        "device": { "words": "hardware I/O", "definition": "hardware a process drives" },
+        "stdlib": { "words": "standard library", "definition": "a module of the language's standard library" },
+        "config": { "words": "environment variables", "definition": "configuration read from the environment" },
+        "unknown": { "words": "unclassified", "definition": "no table knows what it is" }
+      }
+    },
+    "build-status": {
+      "words": "built or planned",
+      "definition": "Whether a place's processes exist in the code yet.",
+      "terms": {
+        "built": { "words": "built", "definition": "every process is in the code" },
+        "partly-built": { "words": "partly built", "definition": "some processes are in the code, some only planned" },
+        "drifted": { "words": "built, drifted from the plan", "definition": "in the code, and different from the plan" },
+        "planned": { "words": "planned", "definition": "only in the plan" }
+      }
+    },
+    "entry": {
+      "words": "entry point",
+      "definition": "Where a thread starts (the project IR's entry-point kinds).",
+      "terms": {
+        "route": { "words": "route", "definition": "a web or tool route a request reaches" },
+        "cli": { "words": "command", "definition": "a program run from a command line" },
+        "public_api": { "words": "public function", "definition": "a function other code calls" },
+        "test": { "words": "test", "definition": "a test" },
+        "manual": { "words": "seeded by a person", "definition": "an entry point a person named" },
+        "model": { "words": "model entry", "definition": "a model's forward pass" }
+      }
+    },
+    "cadence": {
+      "words": "how often",
+      "definition": "How often a schedule runs, on a day it runs. The exact time is said in words beside it.",
+      "terms": {
+        "sub-hourly": { "words": "more than once an hour", "definition": "runs several times each hour", "abstract": true },
+        "sub-daily": { "words": "more than once a day", "definition": "runs several times each day", "abstract": true },
+        "less-than-daily": { "words": "not every day", "definition": "runs on some days only", "abstract": true },
+        "every-minute": { "words": "every minute", "definition": "the minute field is *", "broader": "sub-hourly" },
+        "every-few-minutes": { "words": "every few minutes", "definition": "more than once an hour, less than every minute", "broader": "sub-hourly" },
+        "hourly": { "words": "hourly", "definition": "once an hour", "broader": "sub-daily" },
+        "several-times-a-day": { "words": "several times a day", "definition": "at listed hours", "broader": "sub-daily" },
+        "daily": { "words": "daily", "definition": "once a day, every day" },
+        "weekly": { "words": "on set weekdays", "definition": "once a day, on named weekdays", "broader": "less-than-daily" },
+        "monthly": { "words": "on set days of the month", "definition": "once a day, on numbered days", "broader": "less-than-daily" },
+        "yearly": { "words": "in set months", "definition": "once a day, on numbered days of named months", "broader": "less-than-daily" },
+        "at-boot": { "words": "when the machine starts", "definition": "@reboot" },
+        "unread": { "words": "not read", "definition": "the expression is shown as written; VibeGraph does not read it" }
+      }
+    },
+    "schedule-source": {
+      "words": "where the schedule is written",
+      "definition": "The file or service that holds a schedule.",
+      "terms": {
+        "workflow": { "words": "a GitHub Actions workflow", "definition": "`on.schedule` in .github/workflows" },
+        "k8s": { "words": "a Kubernetes CronJob", "definition": "a CronJob manifest" },
+        "pm2": { "words": "pm2 cron_restart", "definition": "a pm2 ecosystem file" },
+        "systemd": { "words": "a systemd timer", "definition": "a .timer unit" },
+        "crontab": { "words": "a host crontab", "definition": "a user crontab, agreed by a person" },
+        "cron.d": { "words": "a cron.d file", "definition": "/etc/cron.d, agreed by a person" },
+        "script": { "words": "a cron line a script installs", "definition": "a project script hands it to `crontab`" }
+      }
+    },
+    "model-binding": {
+      "words": "how a model's reply is bound",
+      "definition": "What a request body holds the model's reply to.",
+      "terms": {
+        "bound": { "words": "reply bound", "definition": "the reply must match a declared shape", "abstract": true },
+        "unbound": { "words": "reply not bound", "definition": "the reply has no declared shape", "abstract": true },
+        "json-schema": { "words": "reply bound to a JSON schema", "definition": "a `response_format` JSON schema", "broader": "bound" },
+        "forced-tool": { "words": "reply forced through one tool", "definition": "`tool_choice` names one tool", "broader": "bound" },
+        "tools": { "words": "tools offered, the model chooses", "definition": "`tools` with no forced choice", "broader": "unbound" },
+        "json-object": { "words": "reply is a JSON object, no schema", "definition": "JSON mode with no schema", "broader": "unbound" },
+        "none": { "words": "free text", "definition": "no binding", "broader": "unbound" }
+      }
+    },
+    "fact-topic": {
+      "words": "stated fact",
+      "definition": "What a stated fact, quoted from a project document, is about.",
+      "terms": {
+        "goal": { "words": "What it is for", "definition": "who the project is for and what it must do" },
+        "governance": { "words": "Who decides what", "definition": "who decides or approves what" },
+        "topology": { "words": "Repositories and where things live", "definition": "which repository deploys and where secrets live" },
+        "other": { "words": "Other stated facts", "definition": "anything else a document states" }
+      }
+    },
+    "actor": {
+      "words": "who recorded it",
+      "definition": "Who made a record.",
+      "terms": {
+        "human": { "words": "a person", "definition": "a person, from a terminal or the page" },
+        "agent": { "words": "a model session", "definition": "a model session, through an agent door" }
+      }
+    },
+    "plan-item": {
+      "words": "plan item",
+      "definition": "A section of the plan (plan.json), said as one item of it.",
+      "terms": {
+        "processes": { "words": "process", "definition": "a planned process" },
+        "boundaries": { "words": "boundary", "definition": "a planned hop between two processes" },
+        "stack": { "words": "tool", "definition": "a planned tool in the stack" },
+        "threads": { "words": "thread", "definition": "a planned primary path" },
+        "policies": { "words": "rule", "definition": "a planned rule" },
+        "open": { "words": "open question", "definition": "a question the plan leaves open" },
+        "stores": { "words": "store", "definition": "a planned store" },
+        "principals": { "words": "principal", "definition": "an identity a process runs as" },
+        "flows": { "words": "flow", "definition": "a planned flow through a store" },
+        "modules": { "words": "module", "definition": "a planned module or deployable" }
+      }
+    },
+    "plan-verdict": {
+      "words": "plan against the code",
+      "definition": "What `plan check` finds for one planned item.",
+      "terms": {
+        "realised": { "words": "realised", "definition": "the code has it" },
+        "drifted": { "words": "drifted", "definition": "the code has something, and it differs" },
+        "not-built": { "words": "not built", "definition": "nothing in the code yet" },
+        "unanchored": { "words": "unanchored", "definition": "the plan gives nothing to look for" },
+        "unverified": { "words": "unverified", "definition": "both ends exist; the thing between them is not checked" },
+        "orphaned": { "words": "orphaned", "definition": "a boundary whose end is a dropped process" },
+        "pass": { "words": "passes", "definition": "a planned rule's check passes, as advice" },
+        "violated": { "words": "violated", "definition": "a planned rule's check finds a violation, as advice" },
+        "unverifiable": { "words": "unverifiable", "definition": "a planned rule's check could not decide" },
+        "prose": { "words": "prose only", "definition": "a planned rule with no check" }
+      }
+    }
+  }
+}

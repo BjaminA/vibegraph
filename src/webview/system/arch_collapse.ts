@@ -17,6 +17,7 @@
 
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord } from "../../shared/protocol.ts";
 import { ARCH_CATEGORY_LABEL, type ArchCategory } from "../../shared/arch_protocol.ts";
+import { foldChannels } from "../../shared/edge_grammar.ts";
 
 export interface Collapsed { model: ArchModelRecord; hiddenTools: string[] }
 
@@ -79,6 +80,9 @@ export function collapseTools(model: ArchModelRecord): Collapsed {
       cur.via = uniq([...(cur.via ?? []), ...(e.via ?? [])]);
       if (!e.protocolPresence) delete cur.protocolPresence;
       if (e.confidence !== cur.confidence) cur.confidence = "called";
+      // the folded line claims only what holds for every member (edge grammar)
+      const ch = foldChannels(cur.channels, e.channels);
+      if (ch) cur.channels = ch; else delete cur.channels;
     }
   }
   return { model: { ...model, nodes, edges }, hiddenTools: hidden.sort() };

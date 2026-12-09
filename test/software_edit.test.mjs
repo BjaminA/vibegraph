@@ -5,6 +5,7 @@
 // reaching the plan; and the CLAUDECODE guard on a person's steps.
 //
 //   npm run test:software-edit
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,7 +19,7 @@ import { loadSpec, specFile } from "../src/server/software_store.ts";
 import { formatSpecMd } from "../src/server/software_apply.ts";
 import { loadPlan } from "../src/server/plan_store.ts";
 // These tests act as a PERSON unless they set CLAUDECODE themselves.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const FIXTURE = "test/fixtures/software/sw_demo";
 const CLI = resolve("scripts/cli/main.mjs");

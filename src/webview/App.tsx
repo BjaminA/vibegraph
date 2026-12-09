@@ -37,6 +37,7 @@ import { ModelTiersPanel } from "./ModelTiersPanel";
 // M-STACK.3 — what the project is built on, and the policies stated about it.
 import { StackPanel } from "./StackPanel";
 import { InvestigationPanel } from "./InvestigationPanel";
+import { ExplainPanel } from "./ExplainPanel";
 import { PlanPanel } from "./PlanPanel";
 // M-SKILLS.2 — generic direction skills, enabled per project.
 import { SkillsPanel } from "./SkillsPanel";
@@ -334,6 +335,8 @@ function Graph() {
   const investigateOpen = sheet === "board";
   const setInvestigateOpen = useMemo(() => sheetSetter("board"), [sheetSetter]);
   const planOpen = sheet === "plan";
+  const explainOpen = sheet === "explain";
+  const setExplainOpen = useMemo(() => sheetSetter("explain"), [sheetSetter]);
   const setPlanOpen = useMemo(() => sheetSetter("plan"), [sheetSetter]);
   const rulesOpen = sheet === "rules";
   const setRulesOpen = useMemo(() => sheetSetter("rules"), [sheetSetter]);
@@ -1478,6 +1481,8 @@ function Graph() {
         onToggleInvestigate={() => setInvestigateOpen((v) => !v)}
         planOpen={planOpen}
         onTogglePlan={() => setPlanOpen((v) => !v)}
+        explainOpen={explainOpen}
+        onToggleExplain={() => setExplainOpen((v) => !v)}
         rulesOpen={rulesOpen}
         rulesPending={rules.pending}
         onToggleRules={() => setRulesOpen((v) => !v)}
@@ -1959,7 +1964,7 @@ function Graph() {
       {sheet && (
         <PanelSheet
           active={sheet}
-          available={(isDirectoryMode ? ["inbox", "plan", "rules", "stack", "agents", "direction", "models", "board"] : ["models"]) as PanelId[]}
+          available={(isDirectoryMode ? ["explain", "inbox", "plan", "rules", "stack", "agents", "direction", "models", "board"] : ["models"]) as PanelId[]}
           badges={{ rules: rules.pending, ...(now ? { inbox: now.badges.inbox, plan: now.badges.plan, direction: now.badges.direction } : {}) }}
           onSwitch={setSheet}
           onClose={() => setSheet(null)}
@@ -1990,6 +1995,7 @@ function Graph() {
       )}
       {isDirectoryMode && <InvestigationPanel open={investigateOpen} onOpen={openInvestigation} slot={sheetSlot} />}
       {isDirectoryMode && <PlanPanel open={planOpen} slot={sheetSlot} />}
+      {isDirectoryMode && <ExplainPanel open={explainOpen} slot={sheetSlot} onOpenMap={() => { setSheet(null); setViewMode("system"); }} />}
       {isDirectoryMode && <InboxPanel open={inboxOpen} slot={sheetSlot} state={inbox} />}
       {isDirectoryMode && (
         <RulesPanel open={rulesOpen} slot={sheetSlot} state={rules} stack={stack}

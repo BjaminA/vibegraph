@@ -376,7 +376,10 @@ class _IrIndex:
             self.first.setdefault(n["id"], n)
             self.last[n["id"]] = n
             self.by_parent.setdefault(n.get("parentId") or "", []).append(n)
-            if n.get("type") == "function_def" and n.get("parentId") in (None, ""):
+            # 2026-12-08: a member of JS `export default { … }` binds no name in
+            # scope (the JS builder and linker agree): a bare `fetch(url)` in a
+            # Worker is the global, never its own `fetch` handler.
+            if n.get("type") == "function_def" and n.get("parentId") in (None, "") and not n.get("defaultExportMember"):
                 self.top_fns.setdefault(n.get("name"), []).append(n["id"])
             if n.get("type") == "import_from" and n.get("module"):
                 for nm in n.get("names", []) or []:

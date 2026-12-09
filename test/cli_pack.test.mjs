@@ -13,6 +13,7 @@
 // already holds libcst" knob, for the same reason.
 //
 //   npm run test:cli-pack
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -24,7 +25,7 @@ import { buildPackage, PYTHON_SCRIPTS, APP_PYTHON_SCRIPTS } from "../scripts/cli
 import { exportKnowledge } from "../scripts/export_knowledge.mjs";
 // These tests act as a PERSON at the command line; a Claude Code terminal sets CLAUDECODE,
 // which makes the CLI refuse a person's steps (scripts/cli/actor.mjs) — so it is cleared here.
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const PKG = join(ROOT, "packages", "knowledge");
@@ -244,7 +245,7 @@ test("from the package: every command that parses the project finds the package'
   const proj = join(tmp, "parses");
   cpSync(join(ROOT, "examples", "fleet-telemetry"), proj, { recursive: true, filter: (p) => !p.includes("__pycache__") });
   const env = { ...process.env, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VIBEGRAPH_KNOWLEDGE_HOME: join(tmp, "home"), VG_CACHE_DIR: join(tmp, "parses-cache"), NODE_NO_WARNINGS: "1" };
-  delete env.VG_PYTHON; delete env.PYTHONPATH; delete env.CLAUDECODE;
+  delete env.VG_PYTHON; delete env.PYTHONPATH; actAsPerson(env);
   const vgk = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: proj, encoding: "utf-8", env });
   assert.equal(vgk("plan", "init", "Operators are paged on region changes").status, 0);
   for (const args of [["plan", "check"], ["dataflow"], ["direction"]]) {
@@ -302,7 +303,7 @@ test("from the package: a workflow's run scripts are parsed as bash, its thread 
   const proj = join(tmp, "workflow");
   cpSync(join(ROOT, "test", "fixtures", "deploy", "workflow_demo"), proj, { recursive: true });
   const env = { ...process.env, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VIBEGRAPH_KNOWLEDGE_HOME: join(tmp, "home"), VG_CACHE_DIR: join(tmp, "workflow-cache"), NODE_NO_WARNINGS: "1" };
-  delete env.VG_PYTHON; delete env.PYTHONPATH; delete env.CLAUDECODE;
+  delete env.VG_PYTHON; delete env.PYTHONPATH; actAsPerson(env);
   const r = spawnSync(process.execPath, [cli, "export", "."], { cwd: proj, encoding: "utf-8", env });
   assert.equal(r.status, 0, r.stderr.slice(0, 600));
   const index = readFileSync(join(proj, ".vibegraph", "knowledge", "threads", "INDEX.md"), "utf-8");

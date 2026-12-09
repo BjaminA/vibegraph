@@ -6,6 +6,7 @@
 // STALE in architecture.md instead of printed as true.
 //
 //   npm run test:plan-matching
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -66,7 +67,7 @@ test("a stated group label the facts no longer support is marked STALE in archit
   writeFileSync(join(proj, ".vibegraph/architecture.json"), JSON.stringify({ version: "1", groups: [
     { id: "g-node", kind: "host", label: "Node processes (PORT 3000)", wraps: ["cluster:scripts:decider", "cluster:cli-package-script:app"] },
   ], names: {} }));
-  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "export", proj], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "export", proj], { encoding: "utf-8", env: personEnv() });
   assert.equal(r.status, 0, r.stderr);
   const md = readFileSync(join(proj, ".vibegraph/knowledge/architecture.md"), "utf-8");
   assert.match(md, /\*\*Node processes \(PORT 3000\)\*\* \(host\)[^\n]*\*\*\[LABEL STALE: the label names port 3000, and \d of its \d process box\(es\) show no such port/);

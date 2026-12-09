@@ -12,6 +12,7 @@
 // Run outside a Claude Code session: inside one, the real session is the
 // origin, it started before the mode, and the mode rightly lifts nothing.
 
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -24,6 +25,8 @@ import { autonomousMode } from "../src/server/autonomy.ts";
 import { findingsOf } from "../scripts/cli/hook_findings.mjs";
 import { runAutonomous } from "../scripts/cli/autonomous.mjs";
 import { setupText } from "../scripts/cli/setup.mjs";
+
+actAsPerson(); // these tests act as a person; an agent's steps set a mark themselves
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAIN = join(ROOT, "scripts/cli/main.mjs");

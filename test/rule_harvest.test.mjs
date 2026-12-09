@@ -8,6 +8,7 @@
 // and a quote not in the file refuses the rule (the software-spec rule).
 //
 //   npm run test:rule-harvest
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +20,7 @@ import { harvestRules, formatHarvest, proseSentences, headerOf, markersIn, DEFAU
 import { formatConstraintsBlock, loadConstraints } from "../src/server/constraint_store.ts";
 import { runConstraints, citedAt } from "../scripts/cli/constraints.mjs";
 import { orientation } from "../scripts/cli/orientation.mjs";
-delete process.env.CLAUDECODE; // the tests act as a person
+actAsPerson(); // the tests act as a person
 
 const FLEET = "examples/fleet-telemetry";
 // the example lives inside VibeGraph's own repository: its git history is VibeGraph's work on it, not a

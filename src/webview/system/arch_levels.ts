@@ -12,6 +12,7 @@
 // Pure: a model in, a smaller model out. Placement stays archLayout's.
 
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord } from "../../shared/protocol";
+import { foldChannels } from "../../shared/edge_grammar.ts";
 
 export type MapLevel = "birdseye" | "overview" | "detail";
 export const NOT_BUILT = "plan:not-built";
@@ -32,12 +33,15 @@ function repoint(edges: ArchEdgeRecord[], into: Map<string, string>): ArchEdgeRe
     if (from === e.from && to === e.to) { if (!out.has(e.id)) out.set(e.id, e); continue; }
     const id = `${from}->${to}:${e.kind}:folded`;
     const cur = out.get(id);
-    if (!cur) out.set(id, { ...e, id, from, to, members: [e.id], details: undefined, payloads: undefined, payloadSummary: undefined });
+    if (!cur) out.set(id, { ...e, id, from, to, members: [e.id], details: undefined, payloads: undefined, payloadSummary: undefined, ...(e.channels ? { channels: { ...e.channels, interaction: { ...e.channels.interaction, opener: from } } } : {}) });
     else {
       cur.members = [...(cur.members ?? []), e.id];
       cur.count += e.count;
       if (!cur.protocol.split(" / ").includes(e.protocol)) cur.protocol = `${cur.protocol} / ${e.protocol}`;
       cur.threads = [...new Set([...cur.threads, ...e.threads])];
+      // the folded line claims only what holds for every member (edge grammar)
+      const ch = foldChannels(cur.channels, e.channels);
+      if (ch) cur.channels = ch; else delete cur.channels;
     }
   }
   return [...out.values()];

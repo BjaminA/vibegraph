@@ -556,6 +556,12 @@
             "values": { "type": "array" }
           }
         },
+        "literal": {
+          "description": "2026-12-08 (PLAN-M-EXPLAIN E2, field-additive): a STRUCTURED dict / object literal bound to a name in any scope (one of its values is a dict, or a list holding a dict: the shape of a request body), as {fields} in the literal-table encoding. Absent when `table` is stamped, and on flat literals.",
+          "type": "object",
+          "required": ["fields"],
+          "properties": { "fields": { "type": "object" } }
+        },
         "argKeys": {
           "description": "The payload KEYS the call spells, one list per argument: object-literal keys (TS), keyword names and dict-literal keys (Python), one nested level as outer.inner. Spreads (...x, **x) and computed keys ([k]) are recorded as markers. Keys, never values. Absent when no argument spells a key.",
           "type": "array",

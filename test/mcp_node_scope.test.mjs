@@ -11,6 +11,7 @@
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { personEnv } from "./helpers/person.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -45,7 +46,7 @@ async function until(fn, ms = 20_000) {
   const end = Date.now() + ms;
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await new Promise((r) => setTimeout(r, 400)); }
 }
-const cli = (...args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", path.join(ROOT, "scripts/cli/main.mjs"), ...args], { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+const cli = (...args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", path.join(ROOT, "scripts/cli/main.mjs"), ...args], { cwd: ROOT, encoding: "utf-8", env: personEnv() });
 
 before(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vg-mcp-scope-"));

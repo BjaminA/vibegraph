@@ -18,12 +18,24 @@ import { archLensData, type ArchLensEdge } from "./arch_html.ts";
 export const ARCH_SVG_CAP = 131072;
 export type SvgLens = (typeof ARCH_LENSES)[number];
 
-const DARK = { bg: "hsl(222 18% 9%)", node: "hsl(222 15% 15%)", text: "hsl(220 20% 92%)", text2: "hsl(220 12% 72%)", muted: "hsl(220 9% 52%)", thread: "hsl(172 55% 50%)", config: "hsl(38 35% 55%)", io: "hsl(212 70% 64%)", iow: "hsl(268 55% 70%)", iom: "hsl(212 25% 55%)", proposed: "hsl(190 20% 58%)" };
-const LIGHT: typeof DARK = { bg: "hsl(220 20% 98%)", node: "hsl(0 0% 100%)", text: "hsl(222 25% 14%)", text2: "hsl(222 12% 34%)", muted: "hsl(220 9% 48%)", thread: "hsl(172 60% 32%)", config: "hsl(34 60% 38%)", io: "hsl(212 70% 44%)", iow: "hsl(268 45% 48%)", iom: "hsl(212 25% 45%)", proposed: "hsl(190 25% 40%)" };
+const DARK = { bg: "hsl(222 18% 9%)", node: "hsl(222 15% 15%)", text: "hsl(220 20% 92%)", text2: "hsl(220 12% 72%)", muted: "hsl(220 9% 52%)", thread: "hsl(172 55% 50%)", config: "hsl(38 35% 55%)", io: "hsl(212 70% 64%)", iow: "hsl(268 55% 70%)", iom: "hsl(212 25% 55%)", proposed: "hsl(190 20% 58%)", alarm: "hsl(0 70% 62%)" };
+const LIGHT: typeof DARK = { bg: "hsl(220 20% 98%)", node: "hsl(0 0% 100%)", text: "hsl(222 25% 14%)", text2: "hsl(222 12% 34%)", muted: "hsl(220 9% 48%)", thread: "hsl(172 60% 32%)", config: "hsl(34 60% 38%)", io: "hsl(212 70% 44%)", iow: "hsl(268 45% 48%)", iom: "hsl(212 25% 45%)", proposed: "hsl(190 25% 40%)", alarm: "hsl(0 65% 42%)" };
 type Tok = keyof typeof DARK;
 // the HTML map's category → accent (arch_html.ts ACC)
 const ACC: Record<string, Tok> = { frontend: "config", backend: "thread", scripts: "thread", agent: "thread", pipeline: "thread", platform: "iow", database: "iow", cache: "iom", queue: "io", model: "io", cloud: "io", external: "io", unknown: "muted" };
 const STYLE = `@media (prefers-color-scheme: light){${(Object.keys(LIGHT) as Tok[]).map((k) => `.f-${k}{fill:${LIGHT[k]}}.s-${k}{stroke:${LIGHT[k]}}`).join("")}}`;
+
+/** 2026-12-08 (PLAN-M-EXPLAIN E4): the edge grammar's marks (edge_marks.ts)
+ *  name their colours as --em-* variables; an image gets concrete colours,
+ *  each with the class that swaps it in light mode, like every other element. */
+function concrete(markup: string, line: Tok): string {
+  const tok = (k: string): Tok => (k === "line" ? line : k === "bg" ? "bg" : k === "badge" ? "thread" : k === "alarm" ? "alarm" : "muted");
+  const paint = (pairs: Array<[string, Tok]>) =>
+    `${pairs.map(([p, t]) => `${p}="${DARK[t]}"`).join(" ")} class="${pairs.map(([p, t]) => `${p === "fill" ? "f" : "s"}-${t}`).join(" ")}"`;
+  return markup
+    .replace(/style="([^"]*)"/g, (_, css: string) => paint(css.split(";").map((d) => /^(fill|stroke):var\(--em-(\w+)\)$/.exec(d.trim())).filter((m): m is RegExpExecArray => !!m).map((m) => [m[1], tok(m[2])])))
+    .replace(/(fill|stroke)="var\(--em-(\w+)\)"/g, (_, p: string, k: string) => paint([[p, tok(k)]]));
+}
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -78,22 +90,26 @@ function draw(model: ArchModelRecord, lens: SvgLens, withLabels: boolean) {
   for (const n of groups) {
     const g = groupById.get(n.g!);
     if (!g) continue;
-    const prop = g.source === "proposed", inf = prop && !(g.evidence ?? []).length;
+    const plan = g.source === "planned", prop = plan || g.source === "proposed", inf = !plan && prop && !(g.evidence ?? []).length;
     const t: Tok = prop ? "proposed" : "config";
-    out.push(`<g opacity="${inf ? 0.6 : 1}"><rect x="${r0(n.x)}" y="${r0(n.y)}" width="${r0(n.w ?? 0)}" height="${r0(n.h)}" rx="16" fill="${DARK[t]}" fill-opacity="0.05" ${stroke(t)} class="s-${t}"${prop ? ' stroke-dasharray="6 4"' : ""}/><text x="${r0(n.x + 12)}" y="${r0(n.y + 20)}" font-size="12" font-weight="600" ${fill("text")}>${esc(g.label)} <tspan font-size="11" font-weight="400" ${fill("muted")}>${esc(g.kind)}${prop ? (inf ? " · proposed · INFERRED" : " · proposed") : ""}</tspan></text></g>`);
+    out.push(`<g opacity="${inf ? 0.6 : 1}"><rect x="${r0(n.x)}" y="${r0(n.y)}" width="${r0(n.w ?? 0)}" height="${r0(n.h)}" rx="16" fill="${DARK[t]}" fill-opacity="0.05" ${stroke(t)} class="s-${t}"${prop ? ' stroke-dasharray="6 4"' : ""}/><text x="${r0(n.x + 12)}" y="${r0(n.y + 20)}" font-size="12" font-weight="600" ${fill("text")}>${esc(g.label)} <tspan font-size="11" font-weight="400" ${fill("muted")}>${esc(g.kind)}${plan ? " · planned" : prop ? (inf ? " · proposed · INFERRED" : " · proposed") : ""}</tspan></text></g>`);
   }
   for (const e of d.edges as ArchLensEdge[]) {
     if (!e.p || e.p.length < 2) continue;
     const t: Tok = e.hop ? "thread" : (ACC[rec.get(e.t)?.category ?? ""] ?? "muted");
     const label = withLabels && e.label && e.at ? e.label : "";
     const lw = label ? r0(label.length * 6.6 + 12) : 0;
-    out.push(`<g><path d="${rounded(e.p)}" fill="none" ${stroke(t)} class="s-${t}" stroke-width="${e.hop ? 2 : 1.5}" opacity="${e.weak ? 0.55 : 0.85}"${e.weak ? ' stroke-dasharray="5 4"' : ""} marker-end="url(#m)"/>${label ? `<rect x="${r0(e.at!.cx - lw / 2)}" y="${r0(e.at!.cy - 10)}" width="${lw}" height="20" rx="4" ${fill("bg")} opacity="0.92"/><text x="${r0(e.at!.cx)}" y="${r0(e.at!.cy + 4)}" text-anchor="middle" font-size="11" font-family="JetBrains Mono,ui-monospace,monospace" ${fill(e.weak ? "muted" : "text2")}>${esc(label)}</text>` : ""}<title>${esc(e.full || e.label || `${e.s} to ${e.t}`)}</title></g>`);
+    // the edge grammar where the edge has channels; the old weak dash otherwise
+    const g = e.g;
+    const dash = g ? (g.dash ? ` stroke-dasharray="${g.dash}"${g.cap ? ` stroke-linecap="${g.cap}"` : ""}` : "") : e.weak ? ' stroke-dasharray="5 4"' : "";
+    const marks = g ? concrete(g.double + g.ends + g.badges.map((b) => b.svg).join(""), t) : "";
+    out.push(`<g><path d="${rounded(e.p)}" fill="none" ${stroke(t)} class="s-${t}" stroke-width="${e.hop ? 2 : 1.5}" opacity="${e.weak ? 0.55 : 0.85}"${dash}${g?.own ? "" : ' marker-end="url(#m)"'}/>${marks}${label ? `<rect x="${r0(e.at!.cx - lw / 2)}" y="${r0(e.at!.cy - 10)}" width="${lw}" height="20" rx="4" ${fill("bg")} opacity="0.92"/><text x="${r0(e.at!.cx)}" y="${r0(e.at!.cy + 4)}" text-anchor="middle" font-size="11" font-family="JetBrains Mono,ui-monospace,monospace" ${fill(e.weak ? "muted" : "text2")}>${esc(label)}</text>` : ""}<title>${esc(e.full || e.label || `${e.s} to ${e.t}`)}</title></g>`);
   }
   for (const n of cards) {
     const r = rec.get(n.id);
     if (!r) continue;
     const t: Tok = ACC[r.category ?? ""] ?? "muted";
-    out.push(`<g><rect x="${r0(n.x)}" y="${r0(n.y)}" width="${CARD_W}" height="${r0(n.h)}" rx="${r.kind === "tool" ? 8 : 14}" fill="${DARK.node}" ${stroke(t)} class="f-node s-${t}"${r.source === "proposed" ? ' stroke-dasharray="5 4"' : ""}/><text x="${r0(n.x + 16)}" y="${r0(n.y + 23)}" font-size="13" font-weight="600"${r.kind === "tool" ? ' font-family="JetBrains Mono,ui-monospace,monospace"' : ""} ${fill("text")}>${esc(cut(r.label, 30))}</text><text x="${r0(n.x + 16)}" y="${r0(n.y + 41)}" font-size="11" ${fill("muted")}>${esc(cut(r.sublabel ?? "", 40))}</text><title>${esc(`${r.label}\n${r.sublabel ?? ""}`)}</title></g>`);
+    out.push(`<g><rect x="${r0(n.x)}" y="${r0(n.y)}" width="${CARD_W}" height="${r0(n.h)}" rx="${r.kind === "tool" ? 8 : 14}" fill="${DARK.node}" ${stroke(t)} class="f-node s-${t}"${r.source === "proposed" || r.source === "planned" ? ' stroke-dasharray="5 4"' : ""}/><text x="${r0(n.x + 16)}" y="${r0(n.y + 23)}" font-size="13" font-weight="600"${r.kind === "tool" ? ' font-family="JetBrains Mono,ui-monospace,monospace"' : ""} ${fill("text")}>${esc(cut(r.label, 30))}</text><text x="${r0(n.x + 16)}" y="${r0(n.y + 41)}" font-size="11" ${fill("muted")}>${esc(cut(r.sublabel ?? "", 40))}</text><title>${esc(`${r.label}\n${r.sublabel ?? ""}`)}</title></g>`);
   }
   out.push("</svg>");
   return { svg: out.join(""), w, h, d, rec, cards: cards.length, groups: groups.length };

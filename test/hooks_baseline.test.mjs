@@ -6,6 +6,7 @@
 // already breaks it. Driven through runHook on a copy of the fleet example.
 //
 //   npm run test:hooks-baseline
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -14,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runHook } from "../scripts/cli/hooks.mjs";
 import { decideDocTrust } from "../src/server/doc_trust.ts";
-delete process.env.CLAUDECODE; // these tests act as a person (scripts/cli/actor.mjs)
+actAsPerson(); // these tests act as a person (scripts/cli/actor.mjs)
 
 let base, root, rulesPath, rulesAtStart;
 const DIRECT_NOTIFY = "\n\nfrom telemetry.alerts import notify\n\n\ndef page_direct(e):\n    notify(e)\n";

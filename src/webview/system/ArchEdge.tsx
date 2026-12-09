@@ -8,6 +8,15 @@ import React from "react";
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from "@xyflow/react";
 import { roundedPath } from "./arch_route";
 import type { EdgeChip } from "./edgeChips";
+import type { ArchEdgeRecord } from "../../shared/protocol";
+import { edgeMarks } from "../../shared/edge_marks";
+import { useEdgeChannels } from "./edgeGrammarState";
+
+/** The edge grammar's colours, as tokens: the line's own, the canvas, one accent for badges. */
+const markVars = (line: string): React.CSSProperties => ({
+  ["--em-line" as string]: line, ["--em-bg" as string]: "var(--bg-canvas)", ["--em-badge" as string]: "var(--accent-thread)",
+  ["--em-muted" as string]: "var(--text-muted)", ["--em-alarm" as string]: "var(--accent-error)",
+});
 
 /** 2026-10-06 — what moves along the edge, as chips (edgeChips.ts): the
  *  protocol, the operation, the keys; in the label's own spot. */
@@ -50,6 +59,8 @@ interface ArchEdgeData {
   dim?: boolean;
   lit?: boolean;
   chips?: EdgeChip[];
+  edge?: ArchEdgeRecord;
+  labelW?: number;
   /** 2026-10-27 (useArchBuilding.ts): who is building this edge now */
   building?: string;
   [k: string]: unknown;
@@ -57,21 +68,36 @@ interface ArchEdgeData {
 
 export function ArchEdge({ id, data, label, markerEnd, style, labelStyle, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps) {
   const d = data as ArchEdgeData | undefined;
+  const on = useEdgeChannels();
   const pts = d?.points ?? [];
   if (pts.length < 2) return null;
   const at = d?.labelAt;
   const opacity = d?.dim ? 0.12 : d?.lit ? 1 : (style?.opacity as number | undefined);
+  const path = roundedPath(pts);
+  // 2026-12-08 (PLAN-M-EXPLAIN E4): the edge grammar, from the edge's channels;
+  // badges keep clear of the label's spot
+  const marks = d?.edge?.channels && !d?.building
+    ? edgeMarks(d.edge.channels, pts, { d: path, on, avoid: at && label !== undefined ? { cx: at.cx, cy: at.cy, w: (d.labelW ?? 80) + 12, h: 22 } : null })
+    : null;
+  const line = String(style?.stroke ?? "var(--text-secondary)");
   // The label may be cut to the spot the router found (arch_route labelW);
   // the full text rides a <title> so hover and text queries still see it.
   return (
-    <g data-arch-edge-building={d?.building ? "true" : undefined} className={d?.building ? "vg-arch-edge-building" : undefined}>
-    {(d?.fullLabel || d?.building) && <title>{[d?.fullLabel, d?.building ? `being built now: ${d.building}` : ""].filter(Boolean).join("\n")}</title>}
+    <g data-arch-edge-building={d?.building ? "true" : undefined} className={d?.building ? "vg-arch-edge-building" : undefined}
+      data-edge-status={d?.edge?.channels?.status.value} data-edge-protection={d?.edge?.channels?.protection?.value}
+      data-edge-interaction={d?.edge?.channels?.interaction.value} data-edge-checks={d?.edge?.channels?.checks.map((c) => c.value).join(" ") || undefined}>
+    {(d?.fullLabel || d?.building || marks) && <title>{[d?.fullLabel, d?.building ? `being built now: ${d.building}` : "", ...(marks?.lines ?? [])].filter(Boolean).join("\n")}</title>}
     <BaseEdge
       id={id}
-      path={roundedPath(pts)}
-      markerEnd={markerEnd}
+      path={path}
+      markerEnd={marks?.ownEnds ? undefined : markerEnd}
       // a building edge's colour and dashes ride its own style (an inline stroke beats a class); the march is motion.css's
-      style={{ ...style, opacity, strokeWidth: d?.lit ? 3 : style?.strokeWidth, ...(d?.building ? { stroke: "var(--accent-chat)", strokeDasharray: "6 6", opacity: 1 } : {}) }}
+      style={{
+        ...style, opacity, strokeWidth: d?.lit ? 3 : style?.strokeWidth,
+        // with the grammar, the dash is the status channel's alone (a weak edge stays faint, not dashed)
+        ...(marks ? { strokeDasharray: marks.dash ?? undefined, strokeLinecap: marks.linecap ?? undefined } : {}),
+        ...(d?.building ? { stroke: "var(--accent-chat)", strokeDasharray: "6 6", opacity: 1 } : {}),
+      }}
       interactionWidth={interactionWidth ?? 16}
       label={d?.chips && at ? undefined : label}
       labelX={at?.cx}
@@ -82,6 +108,7 @@ export function ArchEdge({ id, data, label, markerEnd, style, labelStyle, labelB
       labelBgPadding={labelBgPadding}
       labelBgBorderRadius={labelBgBorderRadius}
     />
+    {marks?.markup && <g data-edge-marks style={{ ...markVars(line), opacity }} dangerouslySetInnerHTML={{ __html: marks.markup }} />}
     {d?.chips && at && label !== undefined && <EdgeChips chips={d.chips} cx={at.cx} cy={at.cy} dim={d.dim} title={d.fullLabel} />}
     </g>
   );

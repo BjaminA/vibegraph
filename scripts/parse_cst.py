@@ -37,7 +37,7 @@ from typing import Dict, List, Optional, Union
 import libcst as cst
 import libcst.metadata as meta  # noqa: F401  (Optional is re-used by helper signatures)
 import libcst.matchers as m
-from literal_table import literal_table, name_pattern
+from literal_table import literal_table, name_pattern, structured_literal
 from receiver_types import stamp_receiver_effects
 from key_paths import collect_key_access
 from env_reads import EnvReadCollector
@@ -678,6 +678,11 @@ class GraphBuilder(cst.CSTVisitor):
                 names.append(("*" if star else "") + self._target_name(inner))
             extras["targets"] = names
         self._stamp_table(extras, node.value)
+        # PLAN-M-EXPLAIN E2: a structured dict literal in any scope (a request body)
+        if "table" not in extras:
+            lit = structured_literal(node.value, self._code, lambda n: self._pos(n)["line"])
+            if lit:
+                extras["literal"] = lit
         if isinstance(node.value, cst.Call):
             self._claim(node.value)  # the assignment node IS this call's node
             call_target = self._func_name(node.value.func)

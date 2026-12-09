@@ -2,13 +2,14 @@
 // tint hue, its title, its icon and the subtitle it opens with. The sheet,
 // the switcher and the tint are derived from the row: a new panel is one row.
 
-import { DraftingCompass, Scale, Layers, Bot, Signpost, Cpu, ClipboardList, Inbox, type LucideIcon } from "lucide-react";
+import { BookOpen, DraftingCompass, Scale, Layers, Bot, Signpost, Cpu, ClipboardList, Inbox, type LucideIcon } from "lucide-react";
 
-export type PanelId = "inbox" | "plan" | "rules" | "stack" | "agents" | "direction" | "models" | "board";
+export type PanelId = "explain" | "inbox" | "plan" | "rules" | "stack" | "agents" | "direction" | "models" | "board";
 
 export interface PanelSpec { id: PanelId; hue: number; title: string; icon: LucideIcon; subtitle: string }
 
 export const PANELS: readonly PanelSpec[] = [
+  { id: "explain",   hue: 220, title: "Explain",       icon: BookOpen,        subtitle: "how this project is set up, for a person" },
   { id: "inbox",     hue: 15,  title: "Inbox",         icon: Inbox,           subtitle: "every decision waiting for you" },
   { id: "plan",      hue: 210, title: "Plan",          icon: DraftingCompass, subtitle: "hypothetical: a plan, not the code" },
   { id: "rules",     hue: 45,  title: "Rules",         icon: Scale,           subtitle: "the stated rules, checked after every edit" },

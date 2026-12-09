@@ -73,3 +73,21 @@ test("the thread walks through them: the steps a plan names are found", () => {
   const steps = t.nodes.filter((n) => n.kind === "step").map((n) => n.label);
   for (const s of ["main", "write", "run", "helper"]) assert.ok(steps.includes(s), `${s} is a step: ${steps.join(", ")}`);
 });
+
+// 2026-12-08 (PLAN-M-EXPLAIN, found on FieldMap's Worker): a member of
+// `export default { … }` is called by the platform as `obj.fetch`; it is not a
+// name in scope, so a bare `fetch(url)` beside it is the GLOBAL fetch. Linking
+// it to the handler read every outbound call of a Cloudflare Worker as the
+// handler calling itself, and the OpenAI call left the map.
+test("a bare fetch() in a Worker is the global, not the default export's fetch handler", () => {
+  const w = buildPolyglotEnvelope("test/fixtures/explain/explain_demo", { skipSystem: true }).envelope;
+  const ir = w.files["web/worker.js"];
+  const call = ir.nodes.find((n) => n.callTarget === "fetch");
+  assert.ok(call, "the worker calls fetch");
+  assert.equal(ir.nodes.find((n) => n.id === "module/fetch.fn")?.defaultExportMember, true);
+  assert.deepEqual((ir.edges ?? []).filter((e) => e.type === "reference" && e.source === call.id).map((e) => e.target), [], "no link to the handler");
+  assert.ok((ir.edges ?? []).some((e) => e.type === "reference" && e.target === "module/interpret.fn"), "a real same-file call still links");
+  assert.ok(w.entryPoints.some((e) => e.file === "web/worker.js" && e.label.includes("fetch")), "the handler is still the Worker's entry point");
+  const thread = w.threads.find((t) => t.seed?.file === "web/worker.js");
+  assert.equal(thread.nodes.find((n) => n.irNodeId === call.id)?.kind, "external", "the thread leaves the project there (the extractor agrees)");
+});

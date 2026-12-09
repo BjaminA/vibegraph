@@ -5,6 +5,7 @@
 // example, whose c3 rule a direct notify() violates.
 //
 //   npm run test:hook-tools
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, utimesSync } from "node:fs";
@@ -16,7 +17,7 @@ import { applyHooks, hookCommand } from "../scripts/cli/init.mjs";
 import { lastFires, nextFire } from "../src/shared/hook_fires.ts";
 
 let base, root;
-const env = () => { const e = { ...process.env, VG_CACHE_DIR: join(base, "cache") }; delete e.CLAUDECODE; return e; };
+const env = () => { const e = { ...process.env, VG_CACHE_DIR: join(base, "cache") }; return actAsPerson(e); };
 const cli = (args, input) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: env(), input });
 before(() => {
   base = mkdtempSync(join(tmpdir(), "vg-hooktools-"));

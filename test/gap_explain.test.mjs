@@ -5,6 +5,7 @@
 // is called.
 //
 //   npm run test:gap-explain
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -18,7 +19,7 @@ const tmp = mkdtempSync(join(tmpdir(), "vg-gap-"));
 const proj = join(tmp, "p");
 cpSync(join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true });
 after(() => rmSync(tmp, { recursive: true, force: true }));
-const cli = (args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args], { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+const cli = (args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args], { cwd: ROOT, encoding: "utf-8", env: personEnv() });
 const reply = (o) => { const f = join(tmp, `r${Math.random().toString(36).slice(2)}.json`); writeFileSync(f, JSON.stringify(o)); return f; };
 const CLAIM = { subject: "cluster:scripts:decider", verb: "reads", object: "zone:ledger/requests" };
 

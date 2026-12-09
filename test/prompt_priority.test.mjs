@@ -8,6 +8,7 @@
 // objective answers the question that asked for it.
 //
 //   npm run test:prompt-priority
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -21,7 +22,7 @@ import { OBJECTIVE_QUESTION } from "../src/shared/plan_types.ts";
 import { saveSpec } from "../src/server/software_store.ts";
 import { loadEnvelope } from "../scripts/quality_check.mjs";
 
-delete process.env.CLAUDECODE;
+actAsPerson();
 let base, root;
 before(() => {
   base = mkdtempSync(join(tmpdir(), "vg-prio-"));

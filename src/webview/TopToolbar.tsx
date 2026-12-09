@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Cpu, Spline, GitBranch, FileText, Pencil, Network, Boxes, Layers, Sparkles, DraftingCompass, Hammer, Bot, Signpost, Lightbulb, ClipboardList, Scale, Inbox } from "lucide-react";
+import { Cpu, Spline, GitBranch, FileText, Pencil, Network, Boxes, Layers, Sparkles, DraftingCompass, Hammer, Bot, Signpost, Lightbulb, ClipboardList, Scale, Inbox, BookOpen } from "lucide-react";
 import { ThemeButton } from "./ThemeButton";
 import { usePassProgress } from "./usePassProgress";
 
@@ -61,6 +61,9 @@ interface Props {
   /** 2026-09-30 — the hypothetical plan (PlanPanel). */
   planOpen?: boolean;
   onTogglePlan?: () => void;
+  /** 2026-12-08 — the Explain page (ExplainPanel, PLAN-M-EXPLAIN E8). */
+  explainOpen?: boolean;
+  onToggleExplain?: () => void;
   /** 2026-10-05 — the Rules panel, with the count of reviews waiting for a person. */
   rulesOpen?: boolean;
   rulesPending?: number;
@@ -211,7 +214,7 @@ export function TopToolbar({
   describeAvailable, describeOpen, describing, onToggleDescribe,
   buildAvailable, buildOpen, building, onToggleBuild,
   onToggleFilters, onToggleModels, stackOpen, stackAvailable, onToggleStack,
-  investigateOpen, onToggleInvestigate, planOpen, onTogglePlan, rulesOpen, rulesPending = 0, onToggleRules,
+  investigateOpen, onToggleInvestigate, planOpen, onTogglePlan, explainOpen, onToggleExplain, rulesOpen, rulesPending = 0, onToggleRules,
   inboxOpen, inboxPending = 0, onToggleInbox,
   skillsOpen, skillsAvailable, onToggleSkills,
   workRunOpen, workRunAvailable, onToggleWorkRun,
@@ -463,6 +466,11 @@ export function TopToolbar({
           <ClipboardList size={16} strokeWidth={1.5} />
           Investigate
         </ToolButton>
+      )}
+      {stackAvailable && onToggleExplain && (
+        <ToolButton data-explain-toggle active={!!explainOpen} onClick={onToggleExplain}
+          title="Explain — how this project is set up, one page for a person: what it is for, the map, where each part runs, subsystems, schedules, model calls, who decides, live state, what is planned"
+          accent="var(--accent-thread)"><BookOpen size={16} strokeWidth={1.5} />Explain</ToolButton>
       )}
       {/* 2026-09-30 — the hypothetical plan: objective, planned processes,
           stack, boundaries, threads and rules, and how the code measures up. */}

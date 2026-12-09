@@ -7,13 +7,14 @@
 // forbids. The real pipeline here, on a small Python tree.
 //
 //   npm run test:hidden-calls
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runConstraintChecks } from "../scripts/cli/check.mjs";
-delete process.env.CLAUDECODE;
+actAsPerson();
 
 const roots = [];
 after(() => { for (const r of roots) rmSync(r, { recursive: true, force: true }); });

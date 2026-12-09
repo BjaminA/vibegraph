@@ -9,6 +9,7 @@
 // through; and in the mod's source only a press reaches the decision line.
 //
 //   npm run test:mod-install
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -66,7 +67,7 @@ test("the folder: the mod with install.ts for this machine, self-ignoring, idemp
 });
 
 test("the CLI installs it; removing it is a person's step", () => {
-  const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: { ...process.env, ...env }, timeout: 120000 });
+  const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: personEnv(env), timeout: 120000 });
   const r = cli(["init", root, "--mod"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /pane installed/);

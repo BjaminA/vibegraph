@@ -7,6 +7,7 @@
 // that names the SDK beside its docs page.
 //
 //   npm run test:setup
+import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -30,7 +31,7 @@ import { HOOK_MARKER, applySkills, outdatedSkills } from "../scripts/cli/init.mj
 import { locate } from "../scripts/cli/paths.mjs";
 import { spawnSync } from "node:child_process";
 
-delete process.env.CLAUDECODE; // acts as a person
+actAsPerson(); // acts as a person
 let base, root, stack;
 before(() => {
   base = mkdtempSync(join(tmpdir(), "vg-setup-"));

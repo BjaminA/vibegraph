@@ -4,6 +4,7 @@
 // The fetch and the login are faked here: no network, no token.
 //
 //   npm run test:github-docs
+import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -106,7 +107,7 @@ test("the setup run carries the grant a failed step needs, for the guide's butto
 });
 
 test("granting the login is a person's step: refused when Claude Code runs it", () => {
-  const cli = (args, env) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: { ...process.env, ...env } });
+  const cli = (args, env) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args], { encoding: "utf-8", env: personEnv(env) });
   const refused = cli(["setup", "grant", "github", "acme", root], { CLAUDECODE: "1" });
   assert.notEqual(refused.status, 0);
   assert.match(refused.stdout + refused.stderr, /person's step/);

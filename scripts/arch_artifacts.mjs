@@ -9,6 +9,8 @@
 //                               schemas/system_map.schema.json)
 //   architecture.html           the map for people, self-contained (src/server/arch_html.ts)
 //   architecture.json           the raw ArchModel (derived + stated + any pending proposal)
+//   architecture-plan.html      ONLY with an open plan (E5, 2026-12-08): the map with the
+//                               plan on it, planned items dashed (plan_map_md.ts)
 //   architecture.archify.json   ONLY with `archify: true` (--archify): the same model in
 //                               Archify's schema, for that tool. Ours is the system map
 //                               (2026-09-25, Ben: "shouldn't be called archify").
@@ -69,16 +71,20 @@ export function systemMapFor(model, { title, commit, tool, envelope = null, thre
   });
 }
 
+/** The system map page with the plan's section (planOnMap's md) at its end. */
+export const withPlanMd = (md, plan) => (plan ? `${md.replace(/\n*$/, "")}\n\n${plan.md}` : md);
+
 /** Write the files through `write(rel, text)`; returns what it wrote. */
-export function writeArchArtifacts(model, { write, title, commit, tool, repository = null, skipJson = false, archify = false, envelope = null, threadGraph = null }) {
+export function writeArchArtifacts(model, { write, title, commit, tool, repository = null, skipJson = false, archify = false, envelope = null, threadGraph = null, plan = null }) {
   const written = [];
   const map = systemMapFor(model, { title, commit, tool, envelope, threadGraph });
-  write("architecture.md", renderSystemMapMd(map));
+  write("architecture.md", withPlanMd(renderSystemMapMd(map), plan));
   written.push("architecture.md");
   write("architecture.vibegraph.json", json(map));
   written.push("architecture.vibegraph.json");
   write("architecture.html", renderArchHtml(model, { title, commit, tool }));
   written.push("architecture.html");
+  if (plan) { write("architecture-plan.html", renderArchHtml(plan.model, { title: `${title} · the plan on the map`, commit, tool })); written.push("architecture-plan.html"); }
   if (!skipJson) { write("architecture.json", json(model)); written.push("architecture.json"); }
   if (archify) {
     write("architecture.archify.json", json(toArchify(model, { title, commit, tool, repository })));

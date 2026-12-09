@@ -967,6 +967,9 @@ export interface ArchEdgeRecord {
   planRules?: string[];
   planQuestions?: string[];
   crossesTrust?: string;
+  /** 2026-12-08 (PLAN-M-EXPLAIN E4): the edge grammar's four channels, each
+   *  value with its kind and evidence (src/server/edge_channels.ts) */
+  channels?: import("./edge_grammar.ts").EdgeChannels;
 }
 
 export interface ArchGroupRecord {

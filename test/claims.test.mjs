@@ -4,6 +4,7 @@
 // decider reads the requests zone — the code shows no such call: a facts gap.
 //
 //   npm run test:claims
+import { personEnv } from "./helpers/person.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -19,7 +20,7 @@ const proj = join(tmp, "p");
 cpSync(join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), ...args],
-  { cwd: ROOT, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", ...env } });
+  { cwd: ROOT, encoding: "utf-8", env: personEnv(env) });
 const DECIDER = "cluster:scripts:decider";
 
 test("the prompt hook names an open facts gap when the prompt touches its box, once a session", () => {
