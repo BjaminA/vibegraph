@@ -56,7 +56,7 @@ export function stampIdentity(
     // given / created: by the files that spawn it
     for (const h of crossings?.all ?? []) {
       // an ambiguous hop (one literal, several parsed files) is evidence for none
-      if (h.kind !== "command" || h.targets.length !== 1 || !n.entryPoints!.includes(h.targets[0].entryPointId)) continue;
+      if (h.kind !== "command" || h.fileOp || h.targets.length !== 1 || !n.entryPoints!.includes(h.targets[0].entryPointId)) continue;
       const call = (files[h.file]?.nodes ?? []).find((x: any) => x.id === h.nodeId && (h.line === undefined || x.line === h.line));
       const envKeys = (call ? payloadKeys(call) : []).filter((k) => k.startsWith("env.")).map((k) => k.slice(4));
       for (const k of envKeys) if (IDENTITY_ENV.test(k) || CLIENT_CONFIG.test(k)) add({ kind: "given", name: `$${k}`, evidence: `${h.file}:${h.line ?? "?"} starts it with ${k} set` });

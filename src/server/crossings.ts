@@ -36,6 +36,7 @@ import { dispatchCrossing } from "./tool_dispatch.ts";
 import { importGraph, type ImportEdge } from "./import_graph.ts";
 import { actionHops } from "./action_hops.ts";
 import { isHtmlPath } from "../../scripts/frontends/inline_scripts.mjs";
+import { fileOpOf } from "./file_ops.ts";
 import { callersIndex, pageServer, sameOriginPaths, workerRoutes } from "./same_origin.ts";
 export { navPath } from "./navigation.ts";
 
@@ -388,6 +389,8 @@ function commandCrossings(
         // 2026-10-30: a Web Worker's start lands on its message handler, where
         // the caller's postMessage arrives (discover_project.mjs makes both)
         const worker = isWorkerStart(n);
+        // 2026-12-10: a call that reads, copies or lists the file does not run it (file_ops.ts)
+        const op = worker ? null : fileOpOf(n, literal, { shell: languageForPath(file)?.id === "bash", siblings: () => nodes.filter((x: any) => (scope.get(x.id) ?? null) === sc) });
         for (const f of candidates) {
           const entries = entriesByFile.get(f) ?? [];
           const e = (worker ? entries.find((x) => x.metadata?.handler === "message") : null) ?? fileEntry(entries);
@@ -399,10 +402,11 @@ function commandCrossings(
         if (targets.length > 1) notes.push(`${targets.length} parsed files end with that path and nothing here separates them — all are named, none is claimed`);
         if (matched !== suffix) notes.push(`the literal is a deploy path; the tail it shares with a parsed file (\`${matched}\`) is the match`);
         if (worker) notes.push(`started as a Web Worker (${/(?:^|\.)(?:Shared)?Worker$/.test(nodeCallee(n)) ? `new ${nodeCallee(n)}` : nodeCallee(n)}); the two exchange messages by postMessage, so the hop lands on the worker's message handler when it has one, and which message goes where is not followed`);
+        else if (op) notes.push(`named by a string literal in ${nodeCallee(n)}, which handles the file and does not start it; what happens to it after that is not followed`);
         else notes.push(`named by a string literal in ${nodeCallee(n)}${!inWalkedFn ? " (module level of a file this thread reaches)" : ""}; the command that carries it (a platform CommandSocket, exec, child_process) is attributed on the boundary node, not here`);
         out.push({
           kind: "command", entryPointId: ep, file, nodeId: n.id, ...(typeof n.line === "number" ? { line: n.line } : {}), callee: nodeCallee(n),
-          path: literal, method: null, targets, confidence, note: notes.join("; "), ...(worker ? { worker: true as const } : {}),
+          path: literal, method: null, targets, confidence, note: notes.join("; "), ...(worker ? { worker: true as const } : {}), ...(op ? { fileOp: op } : {}),
         });
       }
     }

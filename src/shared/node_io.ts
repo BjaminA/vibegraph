@@ -110,6 +110,8 @@ const isStoreLike = (n: ArchNodeRecord | undefined) => !!n && (!!n.zoneOf || !!n
 
 /** The data operations one edge carries, in the order the code spells them. */
 export function edgeOps(e: ArchEdgeRecord, to?: ArchNodeRecord): DataOp[] {
+  // 2026-12-10: a script read or copied as a FILE gives its text to the caller
+  if (e.fileOp) return [e.fileOp === "name" ? "hop" : "read"];
   if (e.kind !== "uses") return ["hop"];
   if (e.protocol === "enforces") return ["enforces"];
   if (e.protocol === "attempt") return ["attempt"]; // M5: a refused attempt, never a write
@@ -163,13 +165,13 @@ export function nodeIO(model: ArchModelRecord, nodeId: string, vocab: Vocabulary
     for (const op of ops) {
       const row: IoRow = { edge: e.id, node: other, label: label(other), via: inner === nodeId ? e.protocol : `${label(inner)} · ${e.protocol}`, op, keys, keysFrom: from, rules,
         ...(caller?.text ? { text: caller.text } : {}), ...(caller?.where ?? e.refs[0] ? { ref: caller?.where ?? e.refs[0] } : {}) };
-      const intoMe = mineEnd(e.to) === forward(op);
+      const intoMe = mineEnd(e.to) === (forward(op) && !e.fileOp); // the caller sends a file nothing
       (intoMe ? out.in : out.out).push(row);
     }
     // facts for the process words
     const mine = mineEnd(e.from);
     for (const op of ops) {
-      if (op === "hop") { if (mine) fact(`hop:${e.kind}`, `to ${label(other)} (${e.protocol})`, e.refs.slice(0, 2)); }
+      if (op === "hop") { if (mine && !e.fileOp) fact(`hop:${e.kind}`, `to ${label(other)} (${e.protocol})`, e.refs.slice(0, 2)); }
       else if (op === "enforces") fact(mine ? "enforces" : "decision", `${mine ? "evaluates" : "evaluated by"} ${label(other)}`);
       else if (op === "attempt") { /* an attempt the platform refuses says nothing about what the box does */ }
       else if (mine && isStoreLike(byId.get(other)) && (op === "write" || op === "read" || op === "watch")) fact(`zone:${op}`, `${op}s ${label(other)}`, e.refs.slice(0, 2));
@@ -250,6 +252,15 @@ export function nodeIO(model: ArchModelRecord, nodeId: string, vocab: Vocabulary
   if (![...out.in, ...out.out].some((r) => r.keys.length)) out.silent.push("no payload keys: the code passes no object literal or keyword arguments here (a value built elsewhere is not followed)");
   if (!out.process.length) out.silent.push(scope?.proposed ? "no operation word has evidence on this box — a scope is waiting for a decision" : "no operation word has evidence on this box — Scope it to ask");
   return out;
+}
+
+/** 2026-12-10 — what a RATIFIED scope says moves between this box and another,
+ *  on one side. A row the code already draws keeps its facts and says this
+ *  under them (the card); the answer itself is in `scope`, so nothing repeats. */
+export function scopeWhat(io: NodeIO, side: "in" | "out", node: string): { what: string; inferred: boolean; stale: boolean } | null {
+  const sc = io.scope?.ratified;
+  const r = sc?.[side].find((x) => x.node === node && x.what);
+  return r ? { what: r.what, inferred: !r.evidence.length, stale: !!sc!.stale } : null;
 }
 
 /** One line per side, for prose (architecture.md, a hook). */

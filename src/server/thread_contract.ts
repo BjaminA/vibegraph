@@ -27,6 +27,7 @@ import { ROLE_ORDER } from "../shared/stack_taxonomy.ts";
 import { formatNearClones, NEAR_CLONE_THRESHOLD, type NearClone } from "../shared/near_clones.ts";
 import { formatUntrustedLines, type DataflowFinding } from "./dataflow.ts";
 import { categoryWord } from "../shared/thread_rank.ts";
+import { fileOpHead } from "./file_ops.ts";
 import { walksInto } from "../shared/thread_walk.ts";
 import { sqlSummary, type SqlFacts } from "../shared/sql_summary.ts";
 import { threadOwnerFiles } from "../shared/thread_owner.ts";
@@ -351,7 +352,7 @@ function previewOf(n: ThreadNode, nodeFor: ThreadContractOpts["nodeFor"]): strin
 /** M-FLOW.2 — one crossing's head, by kind: `GET /ingest`, `runs
  *  \`orders/export.sh\``, `tool list_orders`. */
 export function crossingHead(x: Crossing): string {
-  if (x.kind === "command") return x.worker ? `starts the Web Worker \`${x.path}\`` : `runs \`${x.path}\``;
+  if (x.kind === "command") return x.worker ? `starts the Web Worker \`${x.path}\`` : x.fileOp ? fileOpHead(x.fileOp, x.path) : `runs \`${x.path}\``;
   if (x.kind === "tool") return `tool ${x.path}`;
   return `${x.method ?? "?"} ${x.path}`;
 }

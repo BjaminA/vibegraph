@@ -722,6 +722,9 @@ export interface CrossingRecord {
   confidence: "path+method" | "path" | "ambiguous" | "unmatched";
   /** what the match could NOT establish - always present, always read. */
   note: string;
+  /** 2026-12-10: a command hop whose call reads, copies or names the script
+   *  as a FILE (src/server/file_ops.ts): the join holds, nothing is run. */
+  fileOp?: "read" | "copy" | "name";
   /** 2026-12-09: the URL names no host (a relative path, the page's own base): the page's server answers it */
   sameOrigin?: true;
   /** 2026-10-09 — a command named by the NAME the script is run as (its own
@@ -938,6 +941,8 @@ export interface ArchEdgeRecord {
   protocolPresence?: true;
   /** http: the methods parsed on the caller side. tool (MCP): tool names. */
   details?: string[];
+  /** 2026-12-10, command only: the call handles the target as a file, it does not run it. */
+  fileOp?: "read" | "copy" | "name";
   /** call sites (uses) or hops (http/command/tool) aggregated. */
   count: number;
   threads: string[];
@@ -1016,6 +1021,9 @@ export interface ArchModelRecord {
   /** 2026-10-21 — TRANSPORT ONLY: the Brief's pending group changes, drawn on
    *  the map as proposed groups (brief_group_preview.ts); decided in the Brief card. */
   briefGroups?: { changes: number; names: number; model: string };
+  /** 2026-12-10 — TRANSPORT ONLY (never on an export): the first sentence of
+   *  each entry file's own header, for a box of few files (box_about.ts) */
+  about?: Record<string, Array<{ file: string; line: number; text: string }>>;
   /** 2026-10-06 — TRANSPORT ONLY (server.ts puts it on the envelope's copy,
    *  never on an export): the project's own operation words
    *  (.vibegraph/operations.json), merged after VibeGraph's. */

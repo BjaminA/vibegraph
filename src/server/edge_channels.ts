@@ -108,7 +108,7 @@ const more = (xs: string[]) => `${xs[0]}${xs.length > 1 ? ` and ${xs.length - 1}
 
 /** The four channels of one edge, from its call sites. */
 export function edgeChannels(
-  e: { kind: string; protocol: string; from: string; to: string; evidence?: string; observedRuns?: number },
+  e: { kind: string; protocol: string; from: string; to: string; evidence?: string; observedRuns?: number; fileOp?: string },
   sites: ReadonlyArray<{ file: string; nodeId: string }>,
   ctx: ChannelInputs,
 ): EdgeChannels {
@@ -135,6 +135,7 @@ export function edgeChannels(
   let why = e.kind === "uses" ? `${tool} is ${role && role !== "unknown" ? `${an(role)} tool` : "called"}: a call with a reply` : `${an(e.kind)} hop: a call with a reply`;
   const shellWord = e.kind === "uses" && (!role || role === "unknown") && files.length > 0 && files.every((f) => /\.(sh|bash)$/.test(f) || /\.github\/workflows\//.test(f));
   if (/postmessage/.test(proto)) { interaction = "message"; why = "postMessage: one-way messages between the two"; }
+  else if (e.fileOp) why = `${e.protocol}: the target is handled as a file, it is not run`;
   else if (e.kind === "command" || role === "subprocess" || role === "shell" || shellWord) {
     interaction = "command";
     why = e.kind === "command" ? "a command hop: it runs the target" : shellWord ? `${tool} is a command word in a shell script: it runs a program` : `${tool} runs a command`;

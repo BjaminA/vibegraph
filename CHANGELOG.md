@@ -3,6 +3,33 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.65.0 (2026-12-10): a box's panel says more, and a file that is read is not "run"
+
+- **The panel shows the call under each row**, as the code spells it, with
+  "1 of n call sites" when the line stands for several. It was only a hover
+  tooltip.
+- **A ratified scope's words show on the rows the code already draws.** They
+  were dropped when the derived row existed. An uncited one is faded and a
+  stale one says STALE, as elsewhere.
+- **The panel opens with what the box's files say they are**: the first
+  sentence of each entry file's header comment, as written, for a box of at
+  most three files. Licence and lint lines are skipped. It rides the GUI's copy
+  of the model only: no export, MCP answer or hook carries it.
+- **A script handled as a file is not "run".** `readFileSync("ui/worker.js")`,
+  `cp tools/job.py …` and a build's list of paths now read "reads file",
+  "copies file" and "names file" (`fileOp` on the hop and the edge). A read
+  inside something that executes it (`vm.runInContext(readFileSync(…))`,
+  `executescript(open(…))`), or a list in a function that also starts a
+  process, is still a run. The hop is kept, so `affected` still reaches the
+  test that reads a changed script. **Behaviour change:** those lines drew
+  `exec` or `command` before, and no longer feed the "what this command ran"
+  claims, a command broker's legs or a stated payload rule.
+- **`$HOME` and the other names the system sets bind no file store.** A
+  constant called `HOME` in one file made every script that reads `$HOME` a
+  user of that folder. **Behaviour change:** a store box that rested only on
+  such a name disappears; a name or scope agreed for it then names no box. A
+  scope on a box whose lines change reads STALE until it is scoped again.
+
 ## 0.64.0 (2026-12-10): the edge grammar after a field review
 
 - **One tool line per destination.** A `uses` line into an HTTP client, a

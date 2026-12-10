@@ -28,6 +28,7 @@ import { languageForPath } from "../shared/languages.ts";
 import {
   BOUNDARY_ROLES, EXEC_TOOLS, NON_CARRIERS, ROLE_CATEGORY, commandProtocol, isBrokerCarrier, toolProtocol, type ArchCategory, type CommandCarrier,
 } from "../shared/arch_protocol.ts";
+import { fileOpProtocol } from "./file_ops.ts";
 import { brokerSet, handedArg, type BrokerLeg } from "./arch_brokers.ts";
 import { helperReading } from "./broker_helpers.ts";
 import { handedOn } from "./handed_scripts.ts";
@@ -587,11 +588,11 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         let proto: { protocol: string; basis: string };
         // M-BROKER: a command a platform client carries passes through that
         // platform's box (arch_brokers.ts); every other hop is one edge
-        const carrier = kind === "command" && !h.worker ? carrierFor(contract, input.stack, ep, h.file, input.fileOfNode, clusterPlatform.get(cid) ?? null) : null;
+        const carrier = kind === "command" && !h.worker && !h.fileOp ? carrierFor(contract, input.stack, ep, h.file, input.fileOfNode, clusterPlatform.get(cid) ?? null) : null;
         if (kind === "http") proto = { protocol: "HTTP", basis: "the caller's URL shape matches a route this project serves" };
         else if (kind === "tool") proto = { protocol: "MCP", basis: "a tool name the caller dispatches matches a registration" };
         else if (h.worker) proto = { protocol: "postMessage", basis: "the caller starts the script as a Web Worker (new Worker), and the two exchange messages" };
-        else proto = commandProtocol(carrier, lang);
+        else proto = h.fileOp ? fileOpProtocol(h.fileOp) : commandProtocol(carrier, lang);
         const legs: Array<Omit<BrokerLeg, "side"> & { side: BrokerLeg["side"] | "both" }> = isBrokerCarrier(carrier)
           ? brokers.legs(carrier, from, to, h, ep, handedArg(h, (contract?.externals ?? []).filter((x) => x.tool?.tool === carrier.tool && x.irNodeId)
             .map((x) => ({ file: input.fileOfNode(x.irNodeId!) ?? "", nodeId: x.irNodeId! })), (f, id, line) => nodeAt(f, id, line) as never),
@@ -600,6 +601,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         const hopRef = { file: h.file, nodeId: h.nodeId, text: `${h.callee} ${h.path}`.slice(0, 160) };
         for (const leg of legs) {
           const e = edge(leg.from, leg.to, kind, leg.proto);
+          if (h.fileOp) e.fileOp = h.fileOp;
           e.count++;
           e._threads.add(ep);
           e._confs.add(h.confidence);
@@ -611,7 +613,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
           // an AMBIGUOUS hop's call carries keys for one of its targets, not all
           // (2026-10-07: one spawn's env keys were drawn into three boxes)
           if (leg.side !== "callee" && h.targets.length === 1) addPayload(e, callerPayload(nodeAt(h.file, h.nodeId, h.line), hopRef));
-          if (leg.side === "caller") continue;
+          if (leg.side === "caller" || h.fileOp) continue; // a file that is read accepts nothing
           const targetEp = epById.get(t.entryPointId);
           const targetNodes = targetEp?.irNodeId === "module" && input.nodeFor
             ? scriptNodes(input, targetEp.file) : undefined;
@@ -662,7 +664,8 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
       });
       const pay = [..._pay.values()].filter((p) => inPart(p.where?.file, p.where?.nodeId));
       const files = [...new Set([...e.refs.map((r) => r.file), ...pay.map((p) => p.where?.file ?? "")])].filter(Boolean);
-      const payloads = [...pay, ...statedPayloads(input.constraints ?? [], threads, files)];
+      // a payload rule says what the parts SEND each other: a file read or copied is not sent to
+      const payloads = [...pay, ...(e.fileOp ? [] : statedPayloads(input.constraints ?? [], threads, files))];
       const summary = payloadSummary(payloads, e.kind === "uses" ? e0.to.replace(/^tool:/, "") : undefined);
       return {
       ...e,

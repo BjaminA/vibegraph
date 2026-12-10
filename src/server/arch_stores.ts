@@ -25,6 +25,11 @@ import type { InfraFact } from "./infra_manifests.ts";
 
 const SYSTEM_DIRS = new Set(["tmp", "home", "opt", "dev", "usr", "var", "etc", "proc", "sys", "root", "mnt", "bin", "lib", "srv", "run", "Users", "Library"]);
 const MAX_REFS = 8;
+/** Names the operating system gives every process. `$HOME` in one file is the
+ *  machine's home directory, so a constant another file happens to call HOME
+ *  binds nothing (2026-12-10: `const HOME = "/site/"`, a folder inside a
+ *  browser's Python, made every script that reads $HOME a user of a store). */
+const SYSTEM_NAMES = new Set(["HOME", "PATH", "PWD", "OLDPWD", "USER", "LOGNAME", "SHELL", "TMPDIR", "TEMP", "TMP", "LANG", "TERM", "HOSTNAME"]);
 
 interface StoreInputs {
   files: Record<string, { nodes?: Array<Record<string, unknown>> }>;
@@ -74,6 +79,7 @@ export function deriveFileStores(input: StoreInputs): { nodes: ArchNodeRecord[];
   // 1. path variables → directory, with the evidence that binds them
   const dirOfVar = new Map<string, { dir: string; refs: ArchRef[] }>();
   const bind = (name: string, dir: string, ref: ArchRef) => {
+    if (SYSTEM_NAMES.has(name)) return;
     const cur = dirOfVar.get(name);
     if (cur && cur.dir !== dir) return; // two directories for one name: keep the first, never merge
     if (!cur) dirOfVar.set(name, { dir, refs: [ref] });

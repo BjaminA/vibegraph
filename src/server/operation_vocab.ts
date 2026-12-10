@@ -8,6 +8,7 @@ import * as path from "path";
 import { CORE_VOCABULARY, mergeVocabulary, type Vocabulary } from "../shared/node_io.ts";
 import { loadArchStore } from "./arch_store.ts";
 import { linesReader, withScopeStaleness } from "./node_scope.ts";
+import { boxAbout } from "./box_about.ts";
 import { listSpecs } from "./software_store.ts";
 
 /** Files the project declares NEGATIVE (`negative`: globs in
@@ -40,10 +41,12 @@ export function loadVocabulary(root: string | null): { vocab: Vocabulary; errors
 }
 
 /** The model as the envelope carries it: with the project's own words, when
- *  it has any (the GUI already has VibeGraph's), and the scoped boxes
- *  (node_scope.ts). Never written to an export. */
+ *  it has any (the GUI already has VibeGraph's), the scoped boxes
+ *  (node_scope.ts) and what each small box's files say they are
+ *  (box_about.ts). Never written to an export. */
 export function withProjectWords<M extends Parameters<typeof withScopeStaleness>[1]>(model: M, root: string | null): M {
   const extra = loadVocabulary(root).vocab.words.filter((w) => w.project);
   const scopes = root ? scopesNow(root, model) : undefined;
-  return extra.length || scopes ? { ...model, ...(extra.length ? { vocabulary: extra } : {}), ...(scopes ? { scopes } : {}) } : model;
+  const about = root ? boxAbout(model, linesReader(root)) : undefined;
+  return extra.length || scopes || about ? { ...model, ...(about ? { about } : {}), ...(extra.length ? { vocabulary: extra } : {}), ...(scopes ? { scopes } : {}) } : model;
 }

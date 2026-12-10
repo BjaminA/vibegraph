@@ -57,6 +57,16 @@ test.describe("scope this node", () => {
     await expect(page.locator('[data-io-row="out"]', { hasText: "order decider" })).toContainText("the ledger's answer");
   });
 
+  // 2026-12-10 — the panel without a scope: the files' own first line, and the call under each row
+  test("the panel opens with what the box's file says it is, and every row shows its call", async ({ page }) => {
+    await openFetch(page);
+    await expect(page.locator("[data-io-about]")).toHaveCount(0); // a tool has no file of its own
+    const row = page.locator('[data-io-row="in"], [data-io-row="out"]').filter({ has: page.locator("[data-io-call]") }).first();
+    await expect(row.locator("[data-io-call] code")).toContainText("fetch(");
+    await page.locator("[data-arch-id^='cluster:']", { hasText: "partner gateway" }).first().click({ force: true });
+    await expect(page.locator('[data-io-about="gateway/src/server.ts"]')).toContainText("The partner gateway: partners read an order's status and file requests over HTTP.");
+  });
+
   test("reject drops the proposal", async ({ page }) => {
     await openFetch(page);
     const block = page.locator('[data-node-scope="tool:fetch"]');

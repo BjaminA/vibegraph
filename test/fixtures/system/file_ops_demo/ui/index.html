@@ -1,0 +1,6 @@
+<!doctype html>
+<title>Reader</title>
+<script>
+  const reader = new Worker("ui/reader-worker.js");
+  reader.postMessage({ id: 1, text: "hello" });
+</script>

@@ -28,7 +28,7 @@ export interface ClaimEnv {
   files: Record<string, { nodes?: IrNode[]; language?: string }>;
   entryPoints: Array<{ id: string; file: string; irNodeId: string }>;
 }
-interface CrossingLike { kind?: string; file: string; nodeId: string; line?: number; path: string; targets: Array<{ route?: string }> }
+interface CrossingLike { kind?: string; fileOp?: string; file: string; nodeId: string; line?: number; path: string; targets: Array<{ route?: string }> }
 interface StackLike {
   importsByFile?: Record<string, Array<{ binding: string; spec: string; project?: boolean }>>;
   tools: Array<{ tool: string; role: string }>;
@@ -55,7 +55,7 @@ export interface ClaimVerdict {
 const NETWORK_ROLES = new Set(["http-client", "model-api", "platform", "remote", "cloud", "agent-protocol"]);
 
 export function claimFactsFor(env: ClaimEnv, crossings: { all: CrossingLike[] } | null, stack: StackLike): ClaimFacts {
-  const commands = (crossings?.all ?? []).filter((c) => c.kind === "command").map((c) => ({
+  const commands = (crossings?.all ?? []).filter((c) => c.kind === "command" && !c.fileOp).map((c) => ({
     file: c.file, nodeId: c.nodeId, ...(c.line ? { line: c.line } : {}),
     // a resolved command names the parsed file it runs; an unresolved one, its literal
     ran: c.targets.length === 1 && c.targets[0].route ? c.targets[0].route : c.path,

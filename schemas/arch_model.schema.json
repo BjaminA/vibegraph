@@ -520,6 +520,10 @@
         "protocolPresence": {
           "const": true
         },
+        "fileOp": {
+          "description": "2026-12-10, command only: the call reads, copies or names the target as a file; it does not run it (src/server/file_ops.ts)",
+          "enum": ["read", "copy", "name"]
+        },
         "details": {
           "type": "array",
           "items": {
