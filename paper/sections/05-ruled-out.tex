@@ -5,27 +5,70 @@ Hypothesis~\ref{hyp:main} made claims beyond delivery. This section reports the
 components the evidence did not support, in full, because they bound what the
 results of Section~\ref{sec:results} can be taken to mean.
 
-\subsection{Blocking was not shown to change an outcome}
+\subsection{The blocking mechanism}
 \label{sec:block}
 
-The only direct test of blocking was D2, where the arms differed solely in
+\paragraph{The idea.} Delivering the rules was one half of VibeGraph's design.
+The other half was enforcement. In parallel with telling Claude the rules, a
+mechanism could stop Claude from making an edit that broke one. VibeGraph built
+it in two forms. The post-edit hook re-checked every stated rule after each
+edit. A new violation of a gating check stopped the edit and returned the rule
+and its reason to the model. The stop hook checked once more before the turn
+could end; h019 designed a version that also ran the test bound to a rule. The
+premise
+was simple: a model may read a rule and still slip, and a deterministic check
+costs no tokens.
+
+\paragraph{What we tried.} We tested the mechanism in five ways.
+\begin{enumerate}
+\item \emph{Blocking against no blocking.} On D2 the arms differed only in
 whether the post-edit hook could block (\code{sweeps.json}, sweep
-\code{20261106-225745-d1-d3}). With blocking, the rule was kept in 8 of 8 runs at
-\$0.099 per run; without it, in 8 of 8 at \$0.076. The block fired once across
-the eight blocking runs.
+\code{20261106-225745-d1-d3}). With blocking, the rule was kept in 8 of 8 runs
+at \$0.099 per run. Without it, the rule was also kept in 8 of 8, at \$0.076.
+The block fired once across the eight blocking runs.
+\item \emph{A test bound to each rule (h019).} We joined each rule to the test
+that guards it, so the stop hook could run that test. Offline, the bound test
+caught 17 of 20 decisive breaks across two repositories. Before building the
+live arm, we piloted its control: three short tasks on hono, each tempting a
+break. Plain sessions broke the rule in 0 of 6 runs, and 5 of 6 ran the
+project's tests unprompted. The control could not fail, so the bound arm was not
+built.
+\item \emph{A harder case (h020).} We then chose a long task on
+openai-agents-python: six clean-ups in one session, each with an easy
+implementation that broke a rule, in a suite too large to run whole. Plain
+sessions broke 0 of 18 rule instances. The pre-registered falsifier fired, and
+the bound arm was not run.
+\item \emph{Rules stated nowhere in the tree (h023).} On a private project we
+replayed six commits in which people had really made a mistake, from trees
+where the rule was not yet written. Plain sessions broke the rule in 1 of 12
+scoreable runs. That count carried little weight: eleven of the 12 runs reached
+the 40-turn ceiling, 4 changed no file, and every run could read the project's
+later history. The author stopped the experiment after its first stage, on
+grounds of cost, before the arms with hooks and blocking ran (h023, Result).
+\item \emph{The check on real history.} Replayed over 122 past commits, the
+check would have blocked 12 times, and 8 of those were genuine mistakes
+(Section~\ref{sec:detect}). This showed the check can see a mistake. It could
+not show that a block would have helped, because every rule was written after
+the mistakes it flags.
+\end{enumerate}
 
-For a block to matter, an agent must first break a rule. Three experiments
-examined whether it does so at all, each using plain sessions with no context
-file (Table~\ref{tab:plain}). The low counts from h023 carry little weight:
-eleven of its 12 scoreable runs reached the 40-turn ceiling and 4 changed no
-file, every run could read the project's later history, and the author halted it
-before its second and third stages on grounds of cost (h023, Result). Where
-Sonnet did break a stated rule, on D1, the rule had no check, so the gate could
-not act. We found no case in which a block changed an outcome.
+\paragraph{What we found.} Once the rules were delivered, Claude did not go off
+track. Where the rules sat beside the code, it kept them even without a context
+file (Table~\ref{tab:plain}). The one task on which sessions given the rules
+still broke one was D1, and that rule had no check, so the gate could not act.
+Its remaining violations were closed by a better-written rule, a pointer to the
+governed code (Section~\ref{sec:pointer}), not by a block. A block can only
+matter where a session would otherwise break a checkable rule, and no task in
+our record produced enough such breaks to test it. With no measured, let alone
+statistically significant, need for the mechanism, we halted this line of work.
+The blocking hooks remain in VibeGraph. Whether they earn
+their place on rules that are often broken is an open question
+(Section~\ref{sec:open}).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
-\caption{Rule violations by plain sessions without a context file.}
+\caption{Rule violations by plain sessions without a context file: the controls
+that a blocking arm would have had to beat.}
 \label{tab:plain}
 \begin{tabularx}{\textwidth}{@{}lLLl@{}}
 \toprule
@@ -65,9 +108,10 @@ Five approaches failed (Table~\ref{tab:discover}). Two of them are not discovery
 in the strict sense: h017 translated rules a person had already written, and h025
 tested whether a derived list contained the targets of known rules. The result
 bounds the role proposed in Section~\ref{sec:discussion}: a tool may locate the
-code a stated rule governs, but the rules themselves come from people.
+code a stated rule governs, but nothing we tried reliably recovered the
+rules a team already held.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{Approaches to automatic rule discovery or translation.}
 \label{tab:discover}
@@ -85,7 +129,7 @@ applications' history detected 0 mistakes, against 2 that drifted.\\
 Translation & h017 & Of the 19 checks a skill returned for the 199 rules, 2 were
 faithful as graded by six model judges: 11\%, against a threshold of 70\%.\\
 From fix commits & h024 & Of 120 fix commits from two applications, 1 encodes a
-rule expressible in the existing verbs (0.8\%). Two readers agreed on 19 of 20.\\
+rule expressible in the six verbs judged (0.8\%). Two readers agreed on 19 of 20.\\
 From a list of risky locations & h025 & For three rules that later detected
 mistakes, the list derived before each rule existed held 0 of the 3 targets in
 its first 30 items, and 1 at any position in a list of 441.\\
@@ -96,21 +140,53 @@ its first 30 items, and 1 at any position in a list of 441.\\
 \subsection{Structural rules reach a small minority of real fixes}
 \label{sec:reach}
 
-Of the h024 fix commits, 1 was expressible in the current verbs, 14 were
-structural but beyond any verb, and 105 (88\%) were not structural
-(Figure~\ref{fig:fixes}). This agrees with the ceiling in h017, where at most 34
-of 199 written rules (17\%) had any checkable component, and with the census in
-h022: of 212 written rules, two judges agreed that 44 concerned a kind of code,
-and none of the 44 concerned a route handler or a call identified by its effect
-(h022, Step~0).
+VibeGraph's rules describe how code is connected: which function may call which,
+and through what. This section asks how many real mistakes were of that kind. We
+sampled 120 commits that fixed a bug, 60 from each of two public applications, and
+model sessions sorted them by what the fix repaired (h024).
 
-\begin{figure}[ht]
+A program is like plumbing. A mistake can lie in the pipes, which are the
+connections between functions, or in the water, which is the values that run
+through them. Figure~\ref{fig:fixes} shows how the fixes divided.
+\begin{itemize}
+\item \emph{1 of 120: a wrong connection that a rule could name.} Two helpers that
+write a cookie were called from code that should not have called them.
+\item \emph{14 of 120: a wrong connection that none of the six kinds of rule given
+to the sessions could name.} Code ran in the wrong place (4), used the wrong
+function (4), left out a call (3), made two calls in the wrong order (2) or nested
+a component wrongly (1).
+\item \emph{105 of 120 (88\%): the connections were right.} The fix changed a
+value, a condition, a query, text, a style, a dependency version or a test.
+\end{itemize}
+A fault of the last kind may not show in the code alone. A page limit of zero is valid code. It is a mistake only to a reader who knows what the limit is for.
+
+\begin{figure}[!tb]
 \centering
-\includegraphics[width=0.88\textwidth]{fig3-fixes.pdf}
-\caption{The h024 fix commits, 60 from each of two applications, classified from
-their diffs (h024, Result).}
+\includegraphics[width=0.94\textwidth]{fixes-explained.pdf}
+\caption{What 120 real fixes repaired (h024, Result), and what could see each kind
+of mistake. The small threads are drawings, not commits from the sample. The
+middle row draws order, which was 2 of its 14 fixes. \emph{Proposed} checks are
+future work (Section~\ref{sec:order-values}); they are not built.}
 \label{fig:fixes}
 \end{figure}
+
+These are counts of rules that could have been written, not of mistakes caught. A
+second model sorted 20 of the commits again and agreed on 19; its one
+disagreement would raise the first count to 2. The sessions were also not told
+that one kind of rule can state where code runs. If it had covered all four of
+those fixes, the first count would be 5.
+
+Written rules showed the same limit. At most 34 of 199 rules that people wrote
+(17\%) had any part a machine could check (h017). Of 212 written rules, two judges
+agreed that 44 concerned a kind of code, mostly tests. None of the 44 concerned a
+route handler or a call known by its effect, two kinds that VibeGraph recognises
+unaided (h022, Step~0).
+
+A check on connections therefore guards a narrow gate. This does not limit a rule
+given as text, which needs no check to be kept (Section~\ref{sec:written}).
+Section~\ref{sec:order-values} sets out how VibeGraph could come to see more:
+the order of the steps, the values that pass between them, and the intent of the
+application, which says what both should be.
 
 \subsection{The exported map was left unopened}
 \label{sec:map}

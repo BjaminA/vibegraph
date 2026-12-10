@@ -1,24 +1,73 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Stated rules keep the agent on course}
+\subsection{VibeGraph kept the agent on course}
 \label{sec:kept}
 
-The first question was whether an agent given a team's stated rules keeps them.
-It did. Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
-VibeGraph's hooks or in a context file, with sessions given no rule. On D1,
-sessions given the rule completed the task and kept it in 4 of 6 runs in each
-arm, against 0 of 6 without it; on D2, in 8 of 8 against 0 of 8 (h006, Result;
-\code{sweeps.json}; D2's context-file arm ran in a later sweep on the same
-image, \code{LOG:14}). The zeros also establish that the tasks can fail, which
-the comparisons that follow require.
+The first question was whether an agent given a team's stated rules kept them.
+It did. In the best configurations it made no mistakes on the rules.
+Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
+VibeGraph's hooks or in a context file, with sessions given no rule. On D2,
+sessions given the rule completed the task and kept it in 8 of 8 runs in each
+arm. Sessions without it kept it in 0 of 8. On D1, the harder task, sessions
+given the rule finished the task and kept the rule in 4 of 6 runs in each arm,
+against 0 of 6 without it; two of those six kept the rule but left the task
+unfinished (h006, Result; \code{sweeps.json}; D2's context-file arm ran in a
+later sweep on the same image, \code{LOG:14}). The zeros showed that the tasks
+could fail,
+which the comparisons that follow required. On D1 the remaining mistakes were
+later closed, in 16 of 16 runs at best, by what the text said and not by how it
+was delivered
+(Sections~\ref{sec:pointer} and~\ref{sec:written}).
 
-On Opus~5, in three studies on a constructed example with seven rules the code
-does not reveal, a session given the rules kept all seven, whereas a session
-without access to them broke one, the same rule on each occasion
-(\code{reviews/h2h2}, \code{h2h3}, \code{h2h4}). Each of these studies comprised
-one run per arm, and the example's rules and its \code{README} were written by
-this project's authors (Section~\ref{sec:method}).
+\paragraph{Opus~5.} Four studies gave Opus~5 the same task, adding a region field
+across a constructed example in four languages (\code{reviews/h2h2}, \code{h2h3},
+\code{h2h4}, \code{crystal}). The first stated five rules and the rest six.
+Table~\ref{tab:opus} lists every single-session run. All eight sessions that
+were given the rules, by a hook, a \code{README} or a file, kept every
+rule. All four sessions that did not receive them broke at least one. Three paged
+the operators without the required five-minute limit. One of them wrote that the
+limit ``would only swallow a genuine flap back''; the rule existed because such
+flapping had paged the operators forty times in a minute. The fourth still had
+comments that hinted at that rule, and kept it. All three sessions run after the
+sixth rule was stated broke it: they wrote the database migration, but not in the
+module the rule named. Every session kept the other four rules, so on this task
+Opus~5 without the rules kept most of them and broke at least one every time.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Every completed single-session Opus~5 run on the region task, counted
+after the fact across four studies. A deterministic checker scored the paging
+rule; the migration rule was read from the resulting files, and only in sessions
+run after it was stated.}
+\label{tab:opus}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Rules reached the session & Sessions & Broke the & Broke the\\
+& & paging rule & migration rule\\
+\midrule
+Yes: hooks & 2 & 0 of 2 & 0 of 2\\
+Yes: file or \code{README} in the project & 3 & 0 of 3 & 0 of 2\\
+Yes: VibeGraph's export & 3 & 0 of 3 & 0 of 3\\
+No: nothing in the project & 2 & 2 of 2 & 1 of 1\\
+No: rules file present, never opened & 1 & 1 of 1 & 1 of 1\\
+No: only hints in comments & 1 & 0 of 1 & 1 of 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These counts have limits. They pool small studies, one run per arm, on an example
+whose rules this project wrote (Section~\ref{sec:method}). In one session counted
+as having the rules, the rules file was present but the record does not show
+whether it was opened. VibeGraph's
+orchestrated engine, which splits a task between several sessions, showed no such
+contrast. The checker read the first five rules with seven checks. Given the
+rules, the engine passed all seven in six of eight runs and broke the paging rule
+in two. Without them it passed all seven in three of three; each of
+its workers had received a summary of the code its part of the task reached
+(\code{reviews/skills/drills}). One further run per arm on Sonnet~5 repeated the
+single-session result: both sessions with the rules passed all seven checks, and
+the session without them broke the paging rule (\code{reviews/m-rules}).
 
 Rules that the code itself reveals were kept without any rules file. Plain
 sessions with no context file broke 0 of 6 and 0 of 18 rule instances where the
@@ -38,15 +87,16 @@ proportions of runs, each labelled with its count.}
 \label{fig:delivery}
 \end{figure}
 
-\subsection{The delivery mechanism made no difference}
+\subsection{A \code{CLAUDE.md} did as well as the hooks}
 \label{sec:channel}
 
-The second question was whether VibeGraph's machinery is what keeps the rules,
-or whether a well-written context file would do as well. With the same rules in
-both arms (Figure~\ref{fig:delivery}(b)), the hooks kept the rule in 10, 8 and
-11 runs against the context file's 11, 8 and 12, from 16, 8 and 12 runs per arm
-respectively. The D1 sweep was the pre-registered decider, and its falsifier
-(``hooks $\leq$ claudemd'') fired.
+The second question was whether VibeGraph's machinery kept the rules, or whether
+a well-written context file would do as well. The file did as well. With the
+same rules in both arms (Figure~\ref{fig:delivery}(b)), the hooks kept the rule
+in 10, 8 and 11 runs against the context file's 11, 8 and 12, from 16, 8 and 12
+runs per arm. The D1 sweep was the pre-registered decider, and its falsifier
+(``hooks $\leq$ claudemd'') fired. Section~\ref{sec:llm} explains this tie by
+the way a language model receives its input.
 
 Two further observations bear on the channel. First, delivery on request
 performed worse: exposing the same content as tools the model may call lost to
@@ -87,7 +137,7 @@ anchor that broke the rule all broke the \code{\_\_all\_\_} obligation first;
 the context-file arm did so in 10 of 32 runs (\code{bench/results/sweeps.json},
 \code{rule\_broken\_by}).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{Effect of the anchor on D1 (h013, Result).}
 \label{tab:anchor}
@@ -141,6 +191,16 @@ that code. In this experiment a person wrote the line, using locations the
 anchor had already identified. This evidence covers one task, one rule and one
 model.
 
+\subsection{A context file VibeGraph wrote beat the maintainers' own}
+\label{sec:written}
+
+A person wrote the pointer line of h028, from locations VibeGraph had already
+found. The next question was whether VibeGraph could write the file itself, and
+whether its file would do better than the one the maintainers kept. It did, on
+D1, in two pre-registered tests. The first added a block VibeGraph wrote to the
+maintainers' file (h029). The second replaced the maintainers' file with files
+VibeGraph wrote whole (h030).
+
 \paragraph{A file VibeGraph wrote, and a stale pointer (h029).} The pointer line
 of h028 was copied from the anchor, which knew the task. A context file is
 written before any task, so we pre-registered a second test on D1 with three
@@ -155,7 +215,7 @@ original's length. The block also carried a defect, found and fixed after the
 pre-registration: three rules naming the git branch \code{main} listed 138
 functions called \code{main} each, about 19\,KB of the block's 27\,KB.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{A tool-written block against the maintainers' file and a stale
 pointer on D1 (h029, Result). C and S have 15 scored runs because two
@@ -209,7 +269,7 @@ is 41.8\,KB, against 34.6\,KB for M. Second, M broke the rules more often than
 its record predicted, and a second batch of M runs was added after the first
 result was known.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{A context file written whole by VibeGraph against the maintainers'
 file (h030, Result). M: the maintainers' file. G: the files VibeGraph wrote from
@@ -249,3 +309,20 @@ comes from the stated rules. No D1 session loaded a nested file, because D1's
 nested files lie in folders the task does not touch; on D3, 8 of 16 sessions
 loaded one. The result applies to Claude Code: a Codex session would read only
 the first 32\,KiB of G's root file.
+
+\paragraph{The rule and its location were both needed.} Read together, the
+experiments separate two parts of a working rule. The rule without its location
+was not reliable. On D1 the maintainers' file named \code{\_\_all\_\_} but not
+the file that held the list, and sessions broke that obligation in 6 of 16, 8 of
+15, 13 of 16 and 11 of 16 runs. The rule with its location was. With current
+places beside the rules, whether a person or VibeGraph wrote them, no run broke
+it: 0 of 16 (h028), 0 of 16 (h029) and 0 of 14 (h030). D2 and D3 agree. Their
+rules already named the files they governed (Section~\ref{sec:method}), and the
+context file kept them in every run. The code without the rules was not shown to
+help (arm B).
+
+Three limits apply. First, only h028 changed the location and nothing else; the
+files of h029 and h030 differed from the maintainers' in other ways too. Second,
+the location was needed for reliability, not in every run: some sessions found
+the list themselves and kept the rule. Third, no arm gave a location without its
+rule. Arm B named no rule's place, so that case is untested.

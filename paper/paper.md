@@ -4,6 +4,8 @@
 
 Draft, 2026-12-02. Target: arXiv cs.SE.
 
+**Superseded.** The current text is `paper.tex` and `sections/`. This file is the first Markdown draft. Its Opus 5 and model statements were corrected on 2026-12-10 (`claims-audit.md`); nothing else was brought up to date.
+
 ## Abstract
 
 We built VibeGraph on a hypothesis: a coding agent becomes a better coder if three things hold.
@@ -18,7 +20,7 @@ We then tested the hypothesis with pre-registered experiments, each with a falsi
 - **Sonnet 5.5**, in the bench sweeps on tasks from four public repositories (November 2026);
 - **Opus 5.5**, in the map study on a private project (December 2026).
 
-No task ran on more than one model, so nothing here compares models. Studies that ran no agent used further public repositories.
+One task ran on a second model, Sonnet 5, with a different set of rules, so nothing here compares models. Studies that ran no agent used further public repositories.
 
 Most of the hypothesis did not hold.
 
@@ -126,9 +128,9 @@ The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
 
 **Models.**
 - Every bench sweep used Sonnet 5.5 (`claude-sonnet-5-5` in every run record).
-- The four earlier head-to-head studies (`reviews/h2h*`) used Opus 5.
+- Three earlier head-to-head studies (`reviews/h2h2` to `h2h4`) and a drill of the packaged tool (`reviews/crystal`) used Opus 5. The first head-to-head did not record its model.
 - The map study (h026) used Opus 5.5.
-- **No task was run on more than one model.** Nothing here measures a difference between models, and we state none.
+- One task, the region change, also ran on Sonnet 5, with a different set of rules. Nothing here measures a difference between models, and we state none.
 
 **Where the numbers are.**
 - Each figure below cites a hypothesis file (`hNNN`, in `bench/hypotheses/`), a log line (`LOG:n`), a report (`reviews/…`), or `bench/results/sweeps.json`.
@@ -146,7 +148,7 @@ The bench is in `bench/` (`bench/README.md`, `bench/PROPOSAL.md`).
 
 **Figure 3.** Runs that did the task and kept the rule, on Sonnet 5.5. (a) The rule given through VibeGraph's hooks, given in a context file, or not given (`h006`, Result; `sweeps.json`; D2's context-file arm ran in a later sweep on the same image, `LOG:14`). (b) Hooks against a context file holding the same rules: D1 in `h012`, Result and `LOG:24`; D2 in `sweeps.json`; D3 (click, three of fifteen constructed rules, three prompt variants) in `LOG:10`. Bars are shares of runs; each is labelled with its count.
 
-On Opus 5, in three studies on an example we wrote, a session that had the rules kept all seven, and a session that could not see them broke one, the same one each time (`reviews/h2h2`, `h2h3`, `h2h4`). Each of those is one run per arm.
+On Opus 5, in four studies on an example we wrote, all 8 single sessions that had the rules kept every one, and all 4 that did not broke one or two of the five or six stated (`reviews/h2h2`, `h2h3`, `h2h4`, `crystal`). Each study is one run per arm, and the count was made afterwards. The orchestrated engine showed no such contrast: 2 of 8 runs with the rules broke one, and 3 of 3 without passed every check.
 
 **Hooks against a context file holding the same rules** (Figure 3(b)): the hooks kept the rule in 10, 8 and 11 runs against the context file's 11, 8 and 12, on 16, 8 and 12 runs per arm. The D1 sweep was the pre-registered decider. Its falsifier ("hooks ≤ claudemd") fired.
 
@@ -462,7 +464,7 @@ The literature answers parts of the questions our results raised. It does not an
    - The open case is a rule that sessions given the rule break often, with a check that can decide it. D1's rule was such a rule, and had no check. With a pointer to its place it was no longer broken often (4.7), which narrows the case for a gate further.
    - [McMillan 2026] recommends hooks that re-surface a rule within a session. Our h011 supports re-surfacing at the edit, against hooks without it; a test against a context file on a rule that is often broken is open.
 6. **Invented structure on broad questions.** Our lead (4.7): fewer claims the code contradicts with the map, on 6 sessions per arm. A test with questions written by the project's people, more runs, and a key written against the tree the arms see would settle it.
-7. **A model comparison.** No task in our record ran on two models. The literature reports that results vary by agent and model ([Tsuchida 2026], [Voria 2026]). Any comparison needs the same tasks on both.
+7. **A model comparison.** Only the region task ran on two models, with a different set of rules on each and one run per arm. The literature reports that results vary by agent and model ([Tsuchida 2026], [Voria 2026]). Any comparison needs the same tasks on both.
 
 ## 8. Limitations
 
@@ -471,7 +473,7 @@ The literature answers parts of the questions our results raised. It does not an
   - Opus: one run per arm, on one example we wrote with its rules.
   - The map: one private project.
   - The pointer (h028): one task, one rule, 16 runs per arm. The pointer was written from places the tool had already found, so it shows that a pointer works once written, not that a person would write it.
-- **One model per sweep.** No task ran on two models, and nothing here supports a statement about models in general.
+- **One model per sweep.** Each sweep used a single model, and nothing here supports a statement about models in general.
 - **The author built the tool and ran the tests.** Pre-registration, independent oracles and the public record limit this. They do not remove it.
 - **Model judges.** These decided several results: h016's precision, h017, h022, h024, the replay's catch labels, and h026's grades. The author had not checked h026's grades line by line when this draft was written.
 - **h026's questions were written by a Claude session**, not by the project's owner, as the design first required. The answer key held an error. The judge could sometimes infer the arm.

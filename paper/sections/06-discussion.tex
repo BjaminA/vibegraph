@@ -1,32 +1,125 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Why the channel did not matter}
+\subsection{How a language model receives a rule}
 \label{sec:why-channel}
+\label{sec:llm}
 
-A language model receives everything it is given as text in its context. A rule
-added by a hook and a rule read from a context file at the start of a session
-arrive as the same kind of thing: natural-language sentences among the others the
-model reads. Nothing in the hook makes its text bind the model more strongly than
-the same text in a file. On this reading, what can differ between channels is
-only whether the text is in the context at the moment it is needed, and what it
-says.
+The tie between the hooks and a \code{CLAUDE.md} surprised us. It followed from
+how a language model works. Claude is a large language model. Its internals are
+not published. Models of its class are decoder-only transformers
+\cite{vaswani,radford,brown}, and our account rests on that class.
+Figure~\ref{fig:llm} draws it.
 
-The results fit this reading. The two push channels tied (Section~\ref{sec:channel}).
-The pull channel, where the text reached the context only if the model chose to
-fetch it, lost, and the model fetched it in fewer than a third of runs. Position
-within a file made no observable difference (h010), in agreement with a
-factorial study in which file size, position and the number of files produced no
-detectable contrast while the task did \cite{mcmillan}. And when the text
-changed, by one line naming where the rule applies, the outcome changed
-(Section~\ref{sec:pointer}). The interpretation is ours and was not tested
-directly: no experiment varied the wording of a rule while holding the channel
-fixed, and wording effects that differ by model have been reported
+\paragraph{One sequence of tokens.} A model of this class read one thing: a
+sequence of tokens. A tokenizer cut text into tokens, short pieces of words and
+symbols. Each token became a vector. A stack of transformer blocks then updated
+every vector. In each block, self-attention let each position draw on every
+earlier position, and a feed-forward layer transformed the result. The last
+vector gave a probability for each possible next token. The model sampled one
+token, appended it to the sequence, and ran again. It wrote one token at a time.
+
+\paragraph{One context, many sources.} An agent harness such as Claude Code
+built that sequence. The system prompt, the \code{CLAUDE.md}, the text a hook
+printed, the person's prompt and the output of every tool the model called,
+including each file it read, all went into the same context, one after another
+\cite{claudecode}. When the model wrote a tool call, the harness ran it and
+appended the result. Roles and headings were marked, but the marks were tokens
+too. Nothing in the architecture gave text from a hook its own path into the
+model. Attention weighed every token in the window by what it said and where it
+sat.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  src/.style={draw, rounded corners=2pt, align=center, inner sep=3pt,
+    minimum height=1.05cm, text width=2.2cm, fill=#1},
+  tok/.style={draw, minimum width=0.5cm, minimum height=0.5cm, inner sep=0pt,
+    font=\scriptsize\sffamily, fill=#1},
+  stage/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
+    text width=7.4cm, fill=gray!6},
+  arr/.style={-{Stealth[length=2.2mm]}, semithick},
+  loop/.style={-{Stealth[length=2.2mm]}, semithick, dashed},
+]
+\colorlet{cT}{red!14}\colorlet{cS}{gray!18}\colorlet{cC}{blue!14}
+\colorlet{cH}{orange!24}\colorlet{cP}{green!16}
+% Sources of text.
+\node[src=cT] (sT) at (-6.0,0) {Tool results\\{\scriptsize file reads, commands}};
+\node[src=cS] (sS) at (-3.0,0) {System prompt\\{\scriptsize the harness}};
+\node[src=cC] (sC) at ( 0.0,0) {\code{CLAUDE.md}\\{\scriptsize read at start}};
+\node[src=cH] (sH) at ( 3.0,0) {Hook output\\{\scriptsize start, prompt, block}};
+\node[src=cP] (sP) at ( 6.0,0) {Person's prompt\\{\scriptsize the task}};
+% The context window: one sequence of tokens.
+\foreach \l/\c [count=\i] in {S/cS,S/cS,S/cS,C/cC,C/cC,C/cC,H/cH,H/cH,P/cP,
+    P/cP,T/cT,T/cT,T/cT,H/cH,T/cT,T/cT,T/cT,T/cT,H/cH,T/cT} {
+  \node[tok=\c] (t\i) at ({-6.3+0.6*(\i-1)},-2.0) {\l};
+}
+\node[tok=white, dashed] (tnext) at ({-6.3+0.6*20},-2.0) {?};
+\node[draw, rounded corners=3pt, inner sep=4pt, fit=(t1)(tnext)] (ctx) {};
+\node[anchor=north west, font=\scriptsize] at (ctx.south west)
+  {context window: one sequence of tokens};
+\foreach \s in {sT,sS,sC,sH,sP} { \draw[arr] (\s.south) -- ++(0,-0.95); }
+% The model.
+\node[stage] (emb) at (0,-3.45) {Each token $\rightarrow$ a vector};
+\node[stage, minimum height=1.25cm] (blk) at (0,-4.85)
+  {\textbf{Transformer block} $\times N$\\[1pt]
+   {\scriptsize self-attention: each position draws on every earlier token,
+   whatever its source}\\
+   {\scriptsize feed-forward layer}};
+\node[stage] (prob) at (0,-6.25) {Probability for each possible next token};
+\node[stage] (samp) at (0,-7.35) {Sample one token};
+\draw[arr] (ctx.south -| emb.north) -- (emb.north);
+\draw[arr] (emb) -- (blk);
+\draw[arr] (blk) -- (prob);
+\draw[arr] (prob) -- (samp);
+% Autoregressive loop and tool loop.
+\draw[loop] (samp.east) -- ++(3.6,0) |- ($(tnext.south)+(0,-0.35)$) -- (tnext.south);
+\node[font=\scriptsize, align=left, anchor=west] at ($(samp.east)+(0.1,0.85)$)
+  {appended;\\run again};
+\draw[loop] (samp.west) -- ++(-0.8,0) -| ($(sT.west)+(-0.45,0)$) -- (sT.west);
+\node[font=\scriptsize, align=left, anchor=south west] at ($(sT.west)+(-0.3,-7.2)$)
+  {a tool call:\\the harness runs it\\and appends the result};
+\end{tikzpicture}
+\caption{How a decoder-only language model, the class to which Claude belongs,
+received a rule. Every source of text (top) entered one context window as
+tokens. The letters mark each token's source: T tool result, S system prompt, C
+\code{CLAUDE.md}, H hook output, P the person's prompt. Self-attention drew on
+every earlier token, whatever its source. The model wrote one token at a time,
+and a tool call returned its result to the same window. A rule from a hook and
+the same rule from \code{CLAUDE.md} therefore reached the model as the same kind
+of input. The drawing shows the general class \cite{vaswani}; Claude's own
+internals are not published.}
+\label{fig:llm}
+\end{figure}
+
+\paragraph{Why the channel did not matter.} On this reading, only two things
+could differ between channels: whether the text was in the window when it was
+needed, and what it said. Three results followed. First, two push channels that
+placed the same text in the window should tie, and they did
+(Section~\ref{sec:channel}). Second, a pull channel lost when the model did not
+fetch the text. Offered the rules as tools, the model called them in 16 of 52
+runs, so in 36 runs the text never entered the window (h006). Third, even the
+block acted through language. When VibeGraph's post-edit hook stopped an edit,
+Claude Code returned the hook's message to the model as text. The gate informed
+the model in words, as the file did.
+
+The lever left was the words. The pointer of Section~\ref{sec:pointer} changed
+them. The model then read the governed code itself, which brought that code into
+the window next to the edit it was about to make. Every session that did so kept
+the rule. The files VibeGraph wrote worked the same way (Section~\ref{sec:written}).
+
+\paragraph{What the reading did not cover.} Position could matter in principle.
+Models have used information in the middle of a long context less well than
+information at its ends \cite{liu-lost}. We saw no such effect at the scale we
+tested: a rule placed ninth of sixteen was kept in 8 of 8 runs (h010), in
+agreement with a factorial study in which file size, position and the number of
+files produced no detectable contrast while the task did \cite{mcmillan}. In a
+long session the window filled and was compacted, and a rule given only at the
+start could leave it; a hook could then send it again. The interpretation is
+ours and was not tested directly. No experiment varied a rule's wording with the
+channel held fixed, and wording effects that differ by model have been reported
 \cite{tsuchida}.
-
-The gate is the one part of the hooks that is not text, and it is where a
-channel could still matter. It was not shown to: the rules sessions were given
-were mostly kept, and the rule they broke had no check (Section~\ref{sec:block}).
 
 \subsection{What a well-written context file contains}
 \label{sec:well-written}
@@ -47,12 +140,31 @@ stale after the next edit above it; a pointer resolved from the code's structure
 does not. On D1 this mattered less than expected: a pointer whose line numbers
 were six months stale still worked, because its file names were right (h029). A
 pointer to a file that has moved or been deleted is untested.
-\item \emph{Rules stated by people.} Every arm that kept the rules received text a
-person had written; five attempts to obtain rules automatically failed
+\item \emph{Rules stated, not derived.} Every arm that kept the rules received them
+as written text. Five attempts to obtain a project's rules automatically failed
 (Section~\ref{sec:discover}), and generated context files underperformed
 developer-written ones elsewhere \cite{gloaguen}.
 \end{enumerate}
 Whether a stated reason improves adherence is open (Section~\ref{sec:open}).
+
+\paragraph{Rules written by people, and by Claude.} The benchmark held rules of
+both kinds, and at first sight Claude's did better. Given in a context file, the
+maintainers' rule on D1 was broken in 6 of 16, 8 of 15, 13 of 16 and 11 of 16
+runs. The rules a Claude session constructed for D2 and D3 were kept in 8 of 8,
+12 of 12 and 16 of 16. This does not compare the authors. The tasks differed, and
+so did the rules: Claude's named the files they governed, and the maintainers' did
+not. With one line naming its places, the maintainers' rule was broken in 0 of 16
+runs (h028). The location accounts for that gain. No result credits the author.
+
+The two kinds of rule also had different origins. The maintainers recorded what
+their project needed. Claude's rules were constructed for a test, and no team had
+held them. Where a tool or an agent had to recover rules a team did hold, it
+mostly failed (Section~\ref{sec:discover}). The 13 rules a person wrote for the
+private project detected 8 genuine mistakes in its history, although each was
+written after the mistakes it flags (Section~\ref{sec:detect}). We read this as a
+division of labour. A person knows which rule matters, and a tool can find where
+it applies. A direct comparison of authors has not been run
+(Section~\ref{sec:open}).
 
 \subsection{VibeGraph as the means of writing one}
 \label{sec:toolset}
@@ -63,8 +175,9 @@ sense: most directives give no reason \cite{zarzycki}, 33 of 184 dependency
 rules in one study were broken on the day they were written \cite{ghimire}, and
 on D1 the maintainers' own file, without a pointer, still lost the obligation in
 6 of 16 runs. The comparison that would justify a structural tool is therefore
-against a poor or absent file. Its lower bound is measured, since sessions with
-no rules kept them in none of the runs (Section~\ref{sec:kept}). Against the
+against a poor or absent file. Its lower bound is measured, since no counted
+session without the rules both finished D1 or D2 and kept the rule
+(Section~\ref{sec:kept}). Against the
 maintainers' own file it has now been run once: the same file with a block
 VibeGraph wrote from the code, with no person editing, broke the obligation in 0
 of 16 runs against the original's 8 of 15 (h029). It did not beat a hand pointer
@@ -94,10 +207,11 @@ What does not yet exist is the rest of the loop: running that check before each
 commit and in continuous integration, so that a stale block cannot be merged, and
 a measurement over a project's history of whether the regenerated places remain
 correct.
-Section~\ref{sec:open} lists what must be tested before the role can be claimed.
+Sections~\ref{sec:open} and~\ref{sec:future} set out what must be tested before
+the role can be claimed.
 
 The visual platform of Section~\ref{sec:gui} belongs to the same division of
 labour. The agent writes and edits; the person decides what is stated, reviews
 what the agent proposes, plans what is to be built, and inspects a thread when
 something goes wrong. Whether the platform makes the person faster or more
-accurate at these steps has not been measured.
+accurate at these steps has not been measured (Section~\ref{sec:future}).

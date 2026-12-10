@@ -35,7 +35,7 @@ sqlite-utils had been used for the pilot before that rule existed; they serve
 D2 and D3 only, because their rules are constructed and never cited as evidence of
 accuracy.
 
-\begin{table}[!htbp]
+\begin{table}[!tb]
 \centering\small
 \caption{Where each study's code came from.}
 \label{tab:code}
@@ -84,7 +84,12 @@ must be exported from the package's top level and covered by an import test.
 Task D2 is drawn from click and uses one rule constructed for the benchmark:
 text a person types must pass through the library's tolerant splitter, not the
 standard library's parser, which raises on an unfinished quote. Task D3 uses
-three of fifteen rules constructed for click, under three prompt variants.
+three of fifteen rules constructed for click, under three prompt variants. A
+screen of five runs per task, with no rules given, chose which rules to judge; a
+rule kept in four or more was dropped (\code{bench/screen.md}). The rule of D2
+and the three rules of D3 were kept in none of the five, and the rule of D1 in
+three. One further task lost its only rule this way and was not run. Screening
+runs are not counted in any result.
 
 \paragraph{How the context files were made.} Because the comparison with a
 context file is the central one, we state who wrote each file, and whether
@@ -135,7 +140,7 @@ repository.
 \paragraph{Paired arms.} Arms differ in a single factor, on the same task, tree
 and prompt (Table~\ref{tab:arms}).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{Experimental arms.}
 \label{tab:arms}
@@ -174,10 +179,12 @@ project, with write tools denied; the earlier head-to-head studies predate the
 container harness.
 
 \paragraph{Models.} Every benchmark sweep used Sonnet~5.5
-(\code{claude-sonnet-5-5} in every run record). The four earlier head-to-head
-studies (\code{reviews/h2h*}) used Opus~5, and the map study (h026) used
-Opus~5.5. No task was run on more than one model; consequently nothing reported
-here measures a difference between models, and we claim none.
+(\code{claude-sonnet-5-5} in every run record). Three earlier head-to-head
+studies (\code{reviews/h2h2} to \code{h2h4}) and a drill of the packaged tool
+(\code{reviews/crystal}) used Opus~5; the first head-to-head did not record its
+model. The map study (h026) used Opus~5.5. One task, the region change of
+Section~\ref{sec:kept}, also ran on Sonnet~5, with a different set of rules.
+Nothing reported here measures a difference between models, and we claim none.
 
 \paragraph{Data provenance.} Each figure reported below cites a hypothesis file
 (\code{hNNN}, in \code{bench/\allowbreak hypotheses/}), a log line (\code{LOG:n}), a report

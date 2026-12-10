@@ -16,21 +16,18 @@ whole from the stated rules beat it too (h030). Other tasks, a file with vague
 or missing rules, and a name defined in hundreds of places or in none are
 untested.
 
-\item \emph{A tool that writes and maintains the pointers.} Experiment h028
-showed, on one task, that a pointer to the governed code helps. Three questions
+\item \emph{A tool that writes the pointers.} Experiment h028
+showed, on one task, that a pointer to the governed code helps. Two questions
 follow. \emph{Finding}: across other rules and repositories, does the tool name
 the right locations and miss few? The anchor did so on D1; its two regression
-tasks could not test it, because their controls never failed. \emph{Keeping}:
-over months of commits, do generated pointers remain correct where hand-written
-ones drift? A replay of a project's history would answer this at no token cost.
+tasks could not test it, because their controls never failed.
 \emph{Scale}: does a file with many rules, each with its pointers, retain the
 gain one rule showed? A rule was kept as often among sixteen as alone (h010), and
 generated files did worse than developer-written ones elsewhere
 \cite{gloaguen}; a generated file of pointers beside a maintainer's rules is a
 different artefact from either; on D1 it helped both beside the maintainers'
 rules (h029) and in place of their prose (h030).
-Against the idea: a check that stops a stale block from being merged is not
-built, rules could not be
+Against the idea: rules could not be
 found automatically (Section~\ref{sec:discover}),
 the refined map added false statements (Section~\ref{sec:map}), and on one public
 repository a single rule check loaded more than 6\,GB (\code{bench/LOG.md},
@@ -69,14 +66,15 @@ is also open.
 of Section~\ref{sec:map} needs questions written by the project's people, more
 runs, and an answer key written against the tree the arms see.
 
-\item \emph{A model comparison.} No task in our record ran on two models, and the
-literature reports that results vary by agent and model \cite{tsuchida,voria}.
+\item \emph{Who writes the rule.} People and Claude wrote rules for different
+tasks, and only Claude's named the files they governed, so the two have not been
+compared (Section~\ref{sec:well-written}). A test would have both write rules for
+the same task, give locations to both or to neither, and score the runs with one
+oracle.
 
-\item \emph{The visual platform with people.} Whether the views of
-Section~\ref{sec:gui} make a person faster or more accurate at stating rules,
-reviewing an agent's run, planning, or locating a fault along a thread has not
-been measured. A within-subjects study on tasks with known answers, timed and
-scored against a terminal-only control, would test it.
+\item \emph{A model comparison.} Only the region task ran on two models, with a
+different set of rules on each and one run per arm, so it compares nothing. The
+literature reports that results vary by agent and model \cite{tsuchida,voria}.
 \end{enumerate}
 
 \section{Limitations}
@@ -89,7 +87,7 @@ with one run per arm on one example we wrote with its rules; the map on one
 private project; and the pointer (h028) on one task and one rule with 16 runs per
 arm. The pointer was written from locations the tool had already found, so h028
 shows that a pointer works once written, not that a person would write it.
-\item \emph{One model per sweep.} No task ran on two models, and nothing here
+\item \emph{One model per sweep.} Each sweep used a single model, and nothing here
 supports a statement about models in general.
 \item \emph{The author built the tool and conducted the tests.} Pre-registration,
 independent oracles and the public record limit this; they do not remove it.

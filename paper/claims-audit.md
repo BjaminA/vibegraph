@@ -190,7 +190,7 @@ Model: **S** = Sonnet 5.5 (`claude-sonnet-5-5` in every bench record), **O5** = 
    - h2h2, h2h3, h2h4 and crystal are `claude-opus-5`.
    - h026 is Opus 5.5.
    - h2h's model is not stated.
-   - No task ran on two models, and Opus 5 and Opus 5.5 are themselves different models.
+   - No task ran on two models (corrected 2026-12-10, below: the region task also ran on Sonnet 5), and Opus 5 and Opus 5.5 are themselves different models.
 
 5. **h026 found no gain from the map on ten closed questions, and the model ignored it in 15 of 26 sessions.** **Figures confirmed. Verdict corrected (part 0, item 4).**
    - By the pre-registered rule the result is "uninformative", not "no gain".
@@ -240,3 +240,20 @@ Model: **S** = Sonnet 5.5 (`claude-sonnet-5-5` in every bench record), **O5** = 
 
 1. **Your decision:** correct the public README and VISION.md (part 0, items 1 to 4 and the $0.86 line), and h025's "10 catches". I recommend doing it now, before the paper, because they are live.
 2. **The paper's results section takes the corrected statements**, not the brief's wording for "1 in 36", "10 catches", "the same ones" or "did not improve".
+
+## Corrections, 2026-12-10
+
+A scan of every Opus run on the region task, asked for by the author, found three statements in the draft that the record does not support. All three are fixed in the paper.
+
+1. **"Seven rules" on Opus 5.** There were five stated rules in h2h2 and six from c6 on. The seven are the checker's lines over the first five; c6 is not among them. Counting c6 from the result trees (`h2h3:75-89`, `h2h4:30-36`), the sessions without the rules broke one or two rules, not one.
+   - Single sessions with the rules, every rule kept: h2h2 B; h2h3 B, C (it read the README), D; crystal Dp, Dq; h2h4 H, H2. Whether h2h2 B opened its file is not recorded.
+   - Single sessions without them: h2h2 C (c3); h2h3 Cb (c6), Cc (c3, c6); h2h4 Cd (c3, c6).
+   - Orchestrated runs, left out of that count: with the rules, h2h2 samples 1, 4, 5, 7, h2h3 A and h2h4 A passed all seven checks, and samples 3 and 6 broke c3. Without them, the three skill drills on this task (`off`, `boundary-integrity`, `repetition-cost`) passed all seven.
+   - Two cut runs are not counted: crystal `Dq-cut` and the first pair of drills, both ended by the account's session limit.
+2. **"No task was run on more than one model."** The region task also ran on Sonnet 5 (`reviews/m-rules/HOOKS.md`), with a different rule set. The session without rules passed 6 of 7 checks and broke c3; the two with them passed 7 of 7.
+3. **"Sessions without the rules kept them in none of the runs."** On D1 the 0 of 6 is task done and rule kept. Two of the six kept the rule and left the task unfinished (`sweeps.json`, sweep `20261106-225745-d1-d3`). The five screening runs per task (`bench/screen.md`) are not results and were not disclosed; the method section now says so.
+
+A second pass the same day found the second statement still standing in section 9 (twice), the first two in `paper.md`, and the first in the README's table. All are corrected.
+
+4. **"Every arm that kept the rules received text a person had written."** Sections 6.2 and 8 said this. The rules of D2 and D3 were written by a Claude session working to a brief, as the method section states and `bench/corpus/d2-cmdline-type/rules.json` records ("constructed for the bench, no human source"). Both sections now say so, and section 6.2 sets the two kinds of rule side by side without ranking their authors: the tasks differed, and only Claude's rules named the files they governed.
+5. **"14 were structural but beyond any verb."** h024's judges were given six verbs (`bench/h024_judge.md`), not every verb VibeGraph has, and were not told of `import-only`'s `runsIn` option. Section 5.4 and Table 10 now say six, and give the count with that option (at most 5 of 120). Section 5.4 is rewritten with a new figure (`scripts/make_fixes_figure.py`); `fig3-fixes` is now used only by `paper.md`.

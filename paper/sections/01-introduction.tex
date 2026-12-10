@@ -1,16 +1,16 @@
 \section{Introduction}
 \label{sec:intro}
 
-AI coding agents read code well. What they cannot read is the knowledge a team
-holds that the code does not show: that one module is the only route to an
-external service, that a public symbol must be exported where users import it,
-that a request must pass a check before it reaches the database. Such knowledge
-resides in people's memories, in wikis, or in context files that the agent may
-never open. An agent that does not have it can complete a task, pass every test,
-and still leave a change that someone must later find and undo.
+AI coding agents read code well. They could not read what a team knew that the
+code did not show. One module was the only route to an external service. A
+public symbol had to be exported where users imported it. A request had to pass
+a check before it reached the database. Such knowledge lived in people's
+memories, in wikis, or in context files the agent might never open. An agent
+without it could finish a task, pass every test, and still leave a change that
+someone later had to find and undo.
 
-VibeGraph was built to close this gap. We state the hypothesis on which it was
-built as it was held.
+We built VibeGraph to close this gap. We state the hypothesis it was built on
+as it was held.
 
 \begin{hypothesis}[Grounded, checked agents]
 \label{hyp:main}
@@ -25,56 +25,74 @@ edit, and an edit that breaks one is stopped;
 \end{enumerate}
 \end{hypothesis}
 
-Each component has a plausible mechanism. A structural map should allow the
-agent to answer questions about a large system without reading all of it. A
-check should detect what a model overlooks, at no cost in model tokens. A block
-should prevent a mistake before it is committed, instead of leaving it to
-review. The tool was developed over seven months on this premise, and we
-expected the experiments reported below to support it.
+One idea joined the three parts. A codebase is a web. Each function is tied to
+the functions that call it, to the data it touches and to the software it runs
+on. The representation made that web explicit, and it gave what people knew an
+address within it. A rule attached to the code it governed. The specification of
+an outside tool attached to the calls that used the tool. The plan attached to
+the parts of the code that would carry it out. From any function, an agent could
+then follow the connections outward: what the function served, which rules held
+there, and what the software beneath it expected. It could consult the web while
+it wrote, and trace a fault along it when something broke. The representation was
+to be a map of the system and an index to what its team knew.
 
-\paragraph{Three questions.} The experiments answered three questions in turn,
-and the paper follows them.
-\begin{enumerate}[label=\textbf{Q\arabic*.}]
-\item \emph{Does an agent given a team's stated rules keep them?} This was the
-original aim. It was met (Section~\ref{sec:kept}).
-\item \emph{Is VibeGraph's machinery what keeps them, or would a well-written
-context file do as well?} A context file holding the same rules did as well, at
-equal or lower cost (Section~\ref{sec:channel}).
-\item \emph{What makes a context file well written?} On the task where a context
-file alone failed most often, one line naming the location in the code that the
-rule governs made it reliable (Section~\ref{sec:pointer}).
+Each part had a plausible mechanism. A structural map should let the agent
+answer questions about a large system without reading all of it. A check should
+catch what a model missed, at no cost in model tokens. A block should stop a
+mistake before it was committed. We developed the tool over seven months on this
+premise. The experiments tested only some of it. They support one strand, the
+rule tied to the code it governs (Section~\ref{sec:pointer}). They were
+inconclusive on the map as a reference (Section~\ref{sec:map}), where one version
+carried a tool specification. They did not test the plan or debugging.
+
+\paragraph{The arc of this paper.} The experiments told a story in four steps,
+and the paper follows it.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \emph{VibeGraph kept Claude on course.} Given the stated rules, Claude kept
+them. Without them, it did not. In the best configurations it made no mistakes
+on the rules in any run (Sections~\ref{sec:kept} and~\ref{sec:written}).
+\item \emph{A \code{CLAUDE.md} did as well as the hooks.} A plain context file
+holding the same rules kept them as often, at equal or lower cost
+(Section~\ref{sec:channel}).
+\item \emph{The reason lay in how a language model works.} The model read one
+sequence of tokens. Text from a hook and text from a file reached it as the same
+kind of input. What mattered was what the text said, and above all whether it
+named the code a rule governed (Sections~\ref{sec:pointer} and~\ref{sec:llm}).
+\item \emph{A context file VibeGraph wrote beat the maintainers' own.} A rule
+needed two parts: what people stated, and where in the code it applied. The
+maintainers' file held the first. VibeGraph added the second
+(Section~\ref{sec:written}).
 \end{enumerate}
-The answers move VibeGraph's role. Delivery is not that role, since a plain file
-delivers as well. The candidate role is to write the well-written file: to locate
-the code each rule a person states governs, to write those locations into the
-context file the agent already reads, and to keep them current as the code
-changes. Two steps of it were tested on one task, with no person editing the
-output: writing the locations into the maintainers' file helped, and so did
-writing the whole file from the stated rules and the code
-(Section~\ref{sec:pointer}).
-Section~\ref{sec:discussion} argues for the whole role and states it as a
-hypothesis, not a result.
+The arc moved VibeGraph's role. Delivery was not that role, since a plain file
+delivered as well. The role was to write the well-written file. VibeGraph
+located the code each stated rule governed. It wrote those places into the file
+the agent already read. It can keep them current as the code changes; that last
+step we argue for in Section~\ref{sec:discussion} and have not yet measured.
 
 \paragraph{Contributions.} This paper reports:
 \begin{itemize}
 \item a pre-registered benchmark of rule adherence in Claude Code, scored by
 oracles that share no code with the tool under test (Section~\ref{sec:method});
-\item evidence that stated rules are kept, that the delivery channel did not
+\item evidence that stated rules were kept, that the delivery channel did not
 matter, and that a pointer to the governed code did (Section~\ref{sec:results});
+\item evidence that a context file VibeGraph wrote kept the rules better than the
+maintainers' own file, on one task (Section~\ref{sec:written});
+\item an account of the tie between channels from the architecture of a language
+model (Section~\ref{sec:llm});
 \item the components the evidence ruled out, reported in full
 (Section~\ref{sec:ruled-out});
-\item a characterisation of a well-written context file and a proposed role for
-structural tools in writing one (Section~\ref{sec:discussion});
 \item four defects found in our own instrument, each of which would have altered
-a result silently (Section~\ref{sec:instrument}).
+a result silently (Section~\ref{sec:instrument});
+\item a programme of future work: tests of what we built and did not measure, long
+autonomous agent pipelines, tuned hooks, checks of order, values and intent, and a hooked harness for scientific simulation (Section~\ref{sec:future}).
 \end{itemize}
 
-The remainder of the paper is organised as follows. Section~\ref{sec:system}
-describes the system, including the visual platform it provides beside the
-agent. Section~\ref{sec:method} sets out the method. Sections~\ref{sec:results}
-and~\ref{sec:ruled-out} report results, and Section~\ref{sec:discussion}
-discusses them. Section~\ref{sec:instrument} reports defects in our instrument.
-Section~\ref{sec:related} places the results beside related work,
-Section~\ref{sec:open} lists open questions, and
-Sections~\ref{sec:limitations} and~\ref{sec:artefact} give limitations and
-artefact details.
+The paper runs as follows. Section~\ref{sec:system} describes the system and its
+visual platform. Section~\ref{sec:method} sets out the method.
+Section~\ref{sec:results} reports the arc above, and Section~\ref{sec:ruled-out}
+what the evidence did not support. Section~\ref{sec:discussion} explains the
+results through the way a language model reads. Section~\ref{sec:instrument}
+reports defects in our instrument, and Section~\ref{sec:related} places the
+results beside related work. Sections~\ref{sec:open} and~\ref{sec:limitations}
+list open questions and limitations, Section~\ref{sec:future} sets out future
+work, and Section~\ref{sec:conclusion} concludes.

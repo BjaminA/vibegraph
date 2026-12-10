@@ -18,7 +18,11 @@ each optionally accompanied by a \emph{check}: a verb over IR facts. Examples ar
 \code{import-only} (only the named files may import a module) and
 \code{calls-through} (every caller of a target also calls a guard). Seven
 further verbs cover layering, ordering, loops, failure handling and similar
-properties.
+properties. A person may also ratify a \emph{software specification}: what an
+outside tool does and requires, drawn from that tool's own documents. Each
+statement in it carries a verbatim quotation or is marked as inferred, and
+VibeGraph lists the calls in the code that use the tool. One arm of the map
+study carried such a specification (Section~\ref{sec:map}).
 
 \paragraph{Planned layer (what the code will become).} A plan holds an
 objective, planned processes, data boundaries and threads, each compared with
@@ -53,7 +57,7 @@ file, which is the comparison at the centre of Section~\ref{sec:channel}.
 Figure~\ref{fig:vocab} illustrates the terminology used in the remainder of the
 paper on a single thread of the example in Figure~\ref{fig:map}.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{Claude Code hooks through which VibeGraph acts on a session.}
 \label{tab:hooks}
@@ -131,7 +135,7 @@ was, and a \emph{trace run} records every call site one consented run of an
 entry point touched, as an overlay beside the IR and never in it. An
 investigation board collects nodes pinned from several threads, each with a
 question and a note, and hands them to the agent as a single brief. None of the
-visual platform was evaluated with users; Section~\ref{sec:open} lists the test.
+visual platform was evaluated with users; Section~\ref{sec:future} sets out the test.
 
 \begin{figure}[p]
 \centering

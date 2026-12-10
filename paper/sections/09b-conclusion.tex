@@ -1,52 +1,59 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-VibeGraph was built so that a coding agent can work through a codebase without
-breaking the rules its team holds and its code does not reveal. It joins two
-parts. A deterministic part parses the code into an IR of structural paths,
-traces each entry point as a thread and builds an architecture map, without any
-model call. Claude is attached to that IR to do what the IR cannot: it proposes
-how the map is grouped and named, and it translates rules that people write in
-English into checks over the IR. Every proposal must cite the material the model
-was shown, and a person ratifies it before it is used. The result is a refined
-map and a set of rules, each tied to the places in the code it governs, which
-the agent receives before it edits and against which each edit is checked.
+We built VibeGraph so that a coding agent could work through a codebase without
+breaking the rules its team held and its code did not show. A deterministic part
+parsed the code into an IR, traced each entry point as a thread and drew an
+architecture map, with no model call. Claude, attached to that IR, grouped and
+named the map and turned rules written in English into checks. A person ratified
+each proposal. The agent received each rule with the places in the code it
+governed, before it edited, and each edit was checked.
 
-The experiments support the aim. Where a rule was not visible in the code,
-sessions given the stated rules broke them less often than sessions without
-them, on both models on which this was tested (Section~\ref{sec:kept}). The
-experiments did not support the mechanism we expected to matter. VibeGraph's
-hooks did no better than a \code{CLAUDE.md} holding the same rules
-(Section~\ref{sec:channel}), and blocking an edit was not shown to change an
-outcome (Section~\ref{sec:block}). We read the tie as a consequence of how a
-model receives instructions: a rule from a hook and a rule from a file reach it
-as the same natural-language text. What separated a kept rule from a broken one
-was content, namely whether the session read the code the rule governs
-(Section~\ref{sec:pointer}). A context file that states the rules the code does
-not reveal, and names the code each one governs, is on our evidence as effective
-as VibeGraph's hooks.
+\paragraph{VibeGraph kept Claude on course.} Given the stated rules, Claude kept
+them where sessions without them did not. In the best configurations it made no
+mistakes on the rules. It kept the rule in 8 of 8 runs on D2. On Opus~5 all eight
+sessions with the rules kept every one, and all four without them broke at least
+one (Section~\ref{sec:kept}). On D1, once VibeGraph had written the rule's
+places into the context file, it kept the rule in 16 of 16 runs
+(Section~\ref{sec:written}).
 
-Such a file is what VibeGraph can write. A block it wrote from the code into the
-maintainers' file, with no person editing it, removed the violations the
-original left (0 of 16 against 8 of 15; h029), although it did no better than a
-hand-written pointer whose line numbers had gone stale. A file it wrote whole,
-from the maintainers' rules as stated checks and from the code, with none of
-their prose, was clean in 13 of 14 runs where the maintainers' own file was
-clean in 5 of 16 (h030, Table~\ref{tab:h030}). Files written from the code
-alone, without the rules, could not be distinguished from having no file. In
-these results VibeGraph's contribution is therefore neither the derived
-description of the code on its own nor the hooks, but the stated rules joined to
-the places the structural map resolves for them, written into the file the agent
-already reads.
+\paragraph{A \code{CLAUDE.md} did as well as the hooks.} The experiments then
+showed that the hooks were not the cause. A context file holding the same rules
+kept them as often, at equal or lower cost (Section~\ref{sec:channel}). Blocking
+an edit was not shown to change an outcome (Section~\ref{sec:block}).
 
-These results rest on one task for each context-file comparison, on Claude Code
-alone, and on small samples. The h030 comparison uses a batch of the
-maintainers' file added after the pre-registered batch proved uninformative.
-Rules must still come from people, since five approaches to finding them
-automatically failed (Section~\ref{sec:discover}). It remains to be shown that
-the result holds on other repositories and agents, including agents that read
-only part of a long file, and that generated pointers stay correct as a
-project's code changes (Section~\ref{sec:open}). We propose VibeGraph as the
-toolset through which an agent writes and maintains a well-written context file,
-with a person stating and ratifying the rules, and its visual platform as the
-place where that person plans, reviews and debugs along a thread.
+\paragraph{The reason lay in how a language model works.} The model read one
+sequence of tokens (Section~\ref{sec:llm}). A rule from a hook, a rule from a
+file and the message of a blocked edit all reached it as text in that sequence.
+So where and how the text arrived did not matter. What it said did. Sessions
+that read the code a rule governed kept the rule in 18 of 18 runs. One line
+naming that code took violations from 6 of 16 runs to 0 of 16
+(Section~\ref{sec:pointer}).
+
+\paragraph{A rule needed its location.} This was the key finding. A working rule
+had two parts: what people stated, and where in the code it applied. The
+maintainers' file held the first part, and sessions violated the rule in 8 of 15
+runs. VibeGraph wrote the places beside the rules, and violations fell to 0 of
+16. A file it wrote whole, from the maintainers' rules and their places, was
+clean in 13 of 14 runs against the maintainers' 5 of 16
+(Section~\ref{sec:written}). A file written from the code without rules could not
+be told apart from no file. This made VibeGraph's role clear. People stated the
+rules. VibeGraph found the places, and wrote both into the file the agent
+already read.
+
+\paragraph{Limits.} Each context-file comparison rested on one task, on Claude
+Code alone and on small samples. The h030 reading used a second batch of the
+maintainers' file, added after the first proved too weak to read. Rules still
+came from people: five attempts to find them automatically failed
+(Section~\ref{sec:discover}). Whether the result holds on other repositories and
+agents remains to be shown (Section~\ref{sec:open}), as does whether generated
+pointers stay correct as code changes (Section~\ref{sec:future}).
+
+\paragraph{Future work.} The same principle points the way
+(Section~\ref{sec:future}). Agent pipelines will carry the rules through long
+autonomous work. The hooks, and the way a project's direction reaches the agent,
+will be tuned for what they say. A hooked harness built the same way could keep
+Claude inside the rules of a scientific field while it reasons over simulations
+such as density functional theory, molecular dynamics and Monte Carlo. In each
+case the lesson is the one these experiments taught: give the model the right
+words, with the places they govern, when it needs them.

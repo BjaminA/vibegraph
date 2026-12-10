@@ -1,0 +1,135 @@
+\section{Future Work}
+\label{sec:future}
+
+The results pointed to one principle. The model acted on the words in its
+context, wherever they came from. Three lines of work
+follow from it: long autonomous pipelines, tuned hooks, and a harness for science.
+A fourth follows from what the checks could not see. Before these come two
+things we built and have not tested.
+
+\paragraph{Built, not yet tested.}
+\phantomsection\label{sec:built-untested}
+\emph{Pointers that stay correct.} VibeGraph writes the places a rule governs from
+the code's structure, so it can write them again when the code moves. We expect
+these pointers to stay correct where hand-written ones drift. On the one task that
+touched the question, a pointer with stale line numbers still worked, because its
+file names were right (Section~\ref{sec:well-written}). The test is to replay
+months of a project's commits, write the pointers again at each one, and count how
+many still name the right code. It needs no model, so it costs no tokens. The
+check that would stop a stale block from being merged is still to be put in place
+(Section~\ref{sec:toolset}).
+
+\emph{The visual platform with people.} The views of Section~\ref{sec:gui} were
+built to help a person plan, control and debug. Whether they make a person faster
+or more accurate at stating rules, reviewing an agent's run, planning, or locating
+a fault along a thread has not been measured. The test is a study in which each
+person does tasks with known answers both ways, with the platform and with a
+terminal alone, timed and scored.
+
+\paragraph{Agent pipelines for long autonomous work.} The experiments ran single
+sessions on bounded tasks. VibeGraph already held the parts of a longer
+pipeline. A \emph{work run} split a task into packets along the threads that own
+it. It ran one bounded session per packet, dependencies first, collected the
+evidence of each change on the server, and reviewed that evidence against the
+stated rules. An \emph{autonomous mode}, off by default and turned on by a
+person, let the agent take the steps a person normally took; the person could
+reject any of them afterwards. Neither part was measured on the benchmark. The
+next step is to run such a pipeline for hours or days on a real project, scored
+by the same oracles, and to measure how often the rules held as the work went
+on.
+
+A long run raises a question a single session did not. The context window fills
+and is compacted, so a rule given at the start can leave it. Section~\ref{sec:llm}
+suggests the remedy: send the rule again, as text, when it is needed. VibeGraph's
+hooks already re-sent their context after a compaction. Whether that keeps a
+rule alive across a day of work is untested.
+
+\paragraph{Tuning the hooks and the project's direction.} The channel did not
+matter and the content did, so the hooks are worth tuning for content. Which
+rule to send, at which moment, with which places in the code, and how much text
+in all are each a measurable choice. The benchmark can test them one change at a
+time, as it tested the pointer. The same holds for a project's direction.
+VibeGraph's planned layer held an objective and placed one line of it in every
+prompt while a plan was open. That layer played no part in these experiments.
+Whether a stated objective keeps a long autonomous run on its goal is the
+natural next test.
+
+\paragraph{Order, values and the intent behind them.}
+\phantomsection\label{sec:order-values}
+Section~\ref{sec:reach} showed that most real mistakes were outside the reach of
+VibeGraph's checks. We plan three refinements. None is built or tested.
+
+\emph{Order.} A thread already holds the steps an entry point takes, across files,
+with the place of each call in the code. Today's checks use that order only
+narrowly: whether a guard comes before a call in one function, and whether a
+required call comes before a write to a file. The refinement is one general rule,
+\emph{this step comes before that one}, followed along the whole thread and across
+the architecture map. Permission is checked before the database is read. A record
+is saved before its message is sent. VibeGraph would walk the thread step by step
+and name the call that came too early. The code alone cannot always settle the
+order, for example where calls run at the same time or are chosen at run time.
+There the verdict would be \code{unverifiable}, and a traced run could show the
+order that run took. A trace run today records which calls were made and how
+often, but not their sequence.
+
+\emph{Values.} A person would state what a value must be where it crosses a
+boundary: a page limit above zero, an end date after its start date. VibeGraph
+would find the boundary, as it now finds the places a rule governs, and compare
+the value there during a traced run. Parts of this exist. The parser reads the
+names of the fields a call sends, and \emph{run to here} reports the value at one
+chosen step. Nothing yet compares values with a rule at every step of a thread.
+Such a check would see only the values its runs produced, so it would add to a
+project's tests and not replace them.
+
+\emph{Intent.} Both checks need to know what is right, and the code says only what
+is. That knowledge is the intent of the application: what it is for, whom it
+serves, and what each thread must achieve. VibeGraph's planned layer is a place to
+hold it, and today it holds an objective and a set of planned threads. The
+refinement is to carry the intent down the structure, from the application to each
+thread, and from each thread to the values and the order its steps should have. An
+agent could then work through the code base thread by thread. It would read the
+intent of a thread, run it, compare what happened with what was meant, and propose
+a fix where the two differ. A person would accept or reject each fix, and what that
+decision taught would sharpen the stated intent for the next pass.
+
+Two conditions apply. The intent must come from people, since
+nothing we tried reliably recovered what a team knew but had not stated
+(Section~\ref{sec:discover}). And it must be agreed before the check is written: an
+agent that infers the intent from the code, and then checks the code against it,
+shows only that the two agree. Some fixes would stay outside even this, such as a
+new version of a dependency.
+
+The evidence advises caution. Order accounted for 2 of the 120 fixes. The other
+105 mixed values with conditions, text, styles, versions and tests, and we did not
+count each. The first step therefore needs no new tool: sort the same fixes again,
+by whether a rule about order, a rule about a value, or a stated intent could have
+named the mistake before it was fixed, against a threshold set in advance. We would build each
+refinement only if it passed.
+
+\paragraph{A hooked harness for scientific reasoning.} The principle did not
+depend on code. A harness of hooks around Claude could do for a scientific
+simulation what VibeGraph did for a codebase. It would have the same three
+layers.
+\begin{itemize}
+\item \emph{A derived layer.} A deterministic reader of the simulation's inputs
+and outputs, as the IR read code: the basis set, cut-off energy and $k$-point
+mesh of a density functional theory (DFT) calculation; the time step, thermostat
+and energy drift of a molecular dynamics (MD) run; the acceptance rate and
+equilibration of a Monte Carlo sampler.
+\item \emph{A stated layer.} Rules that scientists know and the software does not
+enforce, each with its reason. For example: converge the $k$-point mesh before
+comparing energies; keep the MD time step well below the period of the fastest
+vibration; discard the equilibration phase before averaging. Where the physics
+is exact, a check could be exact too: charge neutrality, conservation of energy
+in a microcanonical run, detailed balance in a sampler.
+\item \emph{Delivery and checks.} The harness would send each rule, with the
+input or output it governs, when Claude edited an input or read a result. It
+would check each finished run against the rules, as the post-edit hook checked
+each edit.
+\end{itemize}
+Claude would propose hypotheses and runs. The simulation would test them. The
+hooks would keep each step inside the rules the field already knows, and tell
+the model in words when a step left them. Whether such a harness makes
+computational discovery more reliable is untested. Our method would apply
+unchanged: a pre-registered falsifier, paired arms, and an oracle that shares no
+code with the harness, here a reference result or a converged calculation.
