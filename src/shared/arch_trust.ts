@@ -39,10 +39,44 @@ export function withTrustAlarms(model: ArchModelRecord): ArchModelRecord {
     const a = zones.get(e.from), b = zones.get(e.to);
     if (!c || !a || !b || a === b) return e;
     const enc = c.protection?.value === "tls" || c.protection?.value === "mtls";
-    if (c.checks.length || enc) return e;
+    // a check held at only some call sites proves nothing for the edge
+    if (c.checks.some((k) => !k.of) || enc) return e;
     changed = true;
     const how = c.protection ? `encryption ${c.protection.value === "none" ? "none" : "not known"}` : "no network check applies";
-    return { ...e, channels: { ...c, alarm: `crosses the stated trust zones ${a} → ${b} with no check the code shows (${how})` } };
+    const part = c.checks.filter((k) => k.of).map((k) => `${k.value} at ${k.of!.n} of ${k.of!.m} call sites`);
+    return { ...e, channels: { ...c, alarm: `crosses the stated trust zones ${a} → ${b} with no check the code shows at every call site (${how}${part.length ? `; only ${part.join(", ")}` : ""})` } };
   });
   return changed ? { ...model, edges } : model;
+}
+
+/**
+ * Edges that cross a stated group boundary the alarm does not watch (both ends
+ * in stated groups, some group holding one end only: a host to an account, a
+ * trust zone to a process)
+ * with no check at every call site and no proven encryption. Counted, never
+ * marked. (A first cut counted only edges with no trust group at either end;
+ * on a field project that left a trust zone → account hop counted nowhere.)
+ */
+export function unprovenOtherCrossings(model: Pick<ArchModelRecord, "groups" | "edges">): number {
+  const byId = new Map(model.groups.map((g) => [g.id, g]));
+  const cover = (gid: string, seen = new Set<string>()): string[] => {
+    if (seen.has(gid)) return [];
+    seen.add(gid);
+    return (byId.get(gid)?.wraps ?? []).flatMap((w) => (byId.has(w) ? cover(w, seen) : [w]));
+  };
+  const all = new Map<string, Set<string>>();
+  for (const g of model.groups) {
+    if (g.source === "proposed") continue;
+    for (const n of cover(g.id)) {
+      if (!all.has(n)) all.set(n, new Set());
+      all.get(n)!.add(g.id);
+    }
+  }
+  // an unproven line between two trust or zone groups carries the alarm, so `c.alarm` leaves it out
+  return model.edges.filter((e) => {
+    const c = e.channels, a = all.get(e.from), b = all.get(e.to);
+    if (!c || !a || !b || c.alarm) return false;
+    if (![...a].some((g) => !b.has(g)) && ![...b].some((g) => !a.has(g))) return false;
+    return !(c.checks.some((k) => !k.of) || c.protection?.value === "tls" || c.protection?.value === "mtls");
+  }).length;
 }

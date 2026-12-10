@@ -73,7 +73,7 @@ export function runArchitecture({ root, out, envelope, pipeline, commit, tool, a
 
   // 2026-10-26: the map as one SVG for the Claude Code pane (arch_svg.ts); writes nothing
   if (action === "svg") {
-    const r = renderArchSvg(applyArchStore(derived, loadArchStore(absRoot)), svgLens);
+    const r = renderArchSvg(applyArchStore(derived, loadArchStore(absRoot), absRoot), svgLens);
     lines.push(json ? JSON.stringify(r, null, 2) : (r.svg ?? r.summaryMd));
     if (r.note && !json) messages.push(`note: ${r.note}`);
     return { lines, messages, exitCode: 0 };
@@ -185,7 +185,7 @@ export function runArchitecture({ root, out, envelope, pipeline, commit, tool, a
     }
   }
 
-  const arch = applyArchStore(derived, loadArchStore(absRoot));
+  const arch = applyArchStore(derived, loadArchStore(absRoot), absRoot);
   const outDir = resolve(out ?? join(absRoot, ".vibegraph", "architecture-map"));
   mkdirSync(outDir, { recursive: true });
   const written = writeArchArtifacts(arch, {

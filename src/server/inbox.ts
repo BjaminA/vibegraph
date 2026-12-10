@@ -45,6 +45,7 @@ import "./import_roots.ts"; // defines the import-roots registry kind
 import "./io_effects.ts"; // defines the io-effects registry kind
 import "./schedules.ts"; // defines the schedule registry kind
 import "./stated_facts.ts"; // defines the fact registry kind (E7)
+import "./connection_facts.ts"; // defines the connection registry kind (2026-12-09)
 
 export type InboxKind = "plan" | "objective" | "decision" | "sensor" | "rule-change" | "rule" | "scope" | "groups" | "skill" | "spec" | "questions" | "drift" | "brief" | "claim" | "direction" | "plan-scope" | "document" | "store" | "database" | "registry";
 

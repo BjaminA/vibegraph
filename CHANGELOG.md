@@ -3,6 +3,57 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.64.0 (2026-12-10): the edge grammar after a field review
+
+- **One tool line per destination.** A `uses` line into an HTTP client, a
+  model API or a remote tool whose calls go to two or more named hosts is now
+  one line and one box per host (`tool:fetch@api.openai.com`, labelled with
+  the host, "through fetch"), each with its own protection and checks. Calls
+  whose URL is not read, or whose host the code builds at run time
+  (`https://${domain}`), stay on the tool's own line. **Behaviour change:** a
+  map that drew one `fetch` line to three APIs now draws three lines; a stated
+  group that names `tool:fetch` by id does not take the new boxes (a `match`
+  rule on the tool does).
+- **A URL is read where it is written.** A project function that takes the
+  URL as a parameter (a funnel over `urlopen`) is read at each caller, one hop
+  up, and says "(through urlopen)"; a `Request(url)` is read through its
+  binding.
+- **Same-origin calls are hops.** `fetch(ROOT + "api/x")`, `fetch(new URL(p,
+  import.meta.url))` and an absolute `"/x"` from a page or a Web Worker are an
+  http hop to the route that serves the path, including a Worker's `pathname`
+  routes (`path === "/x"`, `startsWith`, `includes`). A path no route serves
+  goes to the Worker that serves the page from its assets. Their protection is
+  "not known: same origin", never guessed.
+- **Loopback leaves the count.** A call to 127.0.0.1 / localhost crosses no
+  network: a line that is only loopback has no protection mark and says "this
+  machine only"; on a mixed line it is named and not counted. **Behaviour
+  change:** such lines drew "no encryption" before.
+- **A check holds only at every call site.** Otherwise it is PARTIAL: "n of m
+  call sites", the sites without it named, a dashed badge. A partial check no
+  longer silences the trust alarm. **Behaviour change:** checks that read
+  whole before may now read partial.
+- **More checks read.** A credential sent by `curl -H`, `--config` /
+  `-K` with a `header =` line, `--oauth2-bearer` or `-u` (curl only), and
+  `wget --header`. An input taken from a project function's result with an
+  early return on its error is "allowlisted".
+- **`http.server`, `socketserver` and `wsgiref` are servers**, not outbound
+  HTTP tools.
+- **Where the "!" alarm fires, said.** The legend and the Explain page say it
+  marks only lines between two stated trust or zone groups; the Explain page
+  counts the other unproven crossings of stated groups.
+- **Stated connection facts.** `connection add <from> <to> --protection
+  tls|mtls|none | --check …` with a quote from a project document
+  (`.vibegraph/connections.json`; MCP `vibegraph_connection`). A person's fact
+  lands agreed, a model's waits for `connection agree` or the inbox. An agreed
+  fact fills a protection or check the code leaves unknown (kind STATED),
+  replaces a partial derived check, and is said beside a derived value it
+  contradicts ("STATED and DERIVED disagree"). A fact whose quote left its
+  document is not applied.
+- **Fixed: the Explain panel can be linked to.** `#go=explain`, `show explain`,
+  MCP `vibegraph_show` and the Claude Code pane refused it since 0.62.0.
+- **`vibegraph_architecture` takes `compact`** (boxes, groups and each line's
+  channels in words) **and `plan`** (the open plan on the map).
+
 ## 0.63.0 (2026-12-09): every box scoped when the Brief runs
 
 - **One Brief run now says what every box on the map is for.** A box whose

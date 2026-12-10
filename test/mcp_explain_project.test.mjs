@@ -76,3 +76,23 @@ test("vibegraph_explain_project: nine sections, each line with its kind; a subsy
   assert.equal(bad.isError, true);
   assert.equal(bad.text, "no subsystem nowhere: the subsystems are app/, deploy/, web/");
 });
+
+// 2026-12-09 (a field review): the map over MCP was the whole model or nothing,
+// and never showed the plan. `compact` and `plan` are the two options it asked for.
+test("vibegraph_architecture: compact is the boxes and lines in words; plan draws the open plan, or says there is none", async () => {
+  const full = await until(async () => { const r = await tool("vibegraph_architecture", {}); return r.isError ? null : r.text; });
+  const compact = await tool("vibegraph_architecture", { compact: true });
+  assert.equal(compact.isError, false);
+  const c = JSON.parse(compact.text);
+  assert.ok(c.edges.length > 0 && c.edges.every((e) => e.from && e.to && !("refs" in e)));
+  assert.ok(c.edges.some((e) => (e.channels ?? []).some((l) => /^protection: TLS/.test(l))));
+  assert.ok(compact.text.length < full.length / 2, `${compact.text.length} vs ${full.length}`);
+  const none = JSON.parse((await tool("vibegraph_architecture", { compact: true, plan: true })).text);
+  assert.match(none.planNote, /no plan/);
+  const proj = path.join(tmpDir, "p");
+  fs.mkdirSync(path.join(proj, ".vibegraph"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "test/fixtures/plan/map_demo/.vibegraph/plan.json"), path.join(proj, ".vibegraph/plan.json"));
+  const planned = JSON.parse((await tool("vibegraph_architecture", { compact: true, plan: true })).text);
+  assert.match(planned.planNote, /^the plan \(revision \d+\) on the map/);
+  assert.ok(planned.nodes.some((n) => n.source === "planned") || planned.edges.some((e) => e.source === "planned"), "the plan is on the map");
+});

@@ -579,10 +579,24 @@
             },
             "checks": {
               "type": "array",
-              "items": { "$ref": "#/$defs/Channel", "properties": { "value": { "enum": ["auth", "credential", "policy", "schema", "allowlist", "handshake"] } } }
+              "items": { "$ref": "#/$defs/Channel", "properties": {
+                "value": { "enum": ["auth", "credential", "policy", "schema", "allowlist", "handshake"] },
+                "of": { "description": "a PARTIAL check: held at n of m call sites, and the sites without it", "type": "object", "required": ["n", "m", "missing"], "additionalProperties": false,
+                  "properties": { "n": { "type": "integer", "minimum": 1 }, "m": { "type": "integer", "minimum": 2 }, "missing": { "type": "array", "items": { "type": "string" } } } }
+              } }
             },
-            "alarm": { "type": "string" }
+            "alarm": { "type": "string" },
+            "conflicts": {
+              "description": "stated connection facts that disagree with the code: both are said",
+              "type": "array",
+              "items": { "type": "object", "required": ["channel", "stated", "derived", "evidence"], "additionalProperties": false,
+                "properties": { "channel": { "enum": ["protection", "checks"] }, "stated": { "type": "string" }, "derived": { "type": "string" }, "evidence": { "type": "string" } } }
+            }
           }
+        },
+        "destination": {
+          "description": "2026-12-09: a client tool's line split by where it goes: scheme://host, or 'URL not named'",
+          "type": "string"
         },
         "payloads": {
           "type": "array",

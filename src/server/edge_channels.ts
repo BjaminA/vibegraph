@@ -1,5 +1,5 @@
 // THE EDGE GRAMMAR (2026-12-08, PLAN-M-EXPLAIN E4; the owner's request on a
-// FieldMap field proposal: "modular graphical arrow difference between nodes
+// field proposal: "modular graphical arrow difference between nodes
 // to signify encryption, checks, handshakes, api calls"). An edge was one kind
 // of line with a text label; a reader could not see which hops are encrypted,
 // which are checked, which are only planned. Each edge now carries four
@@ -22,84 +22,89 @@
 // keys, the model call it sends (model_calls.ts), the edge's kind and the
 // tool's role. Nothing is guessed from a host name.
 
+//
+// 2026-12-09 (a field review of the edge grammar): loopback calls cross no
+// network and leave the protection count; a check holds for the edge only at
+// every call site, else it is PARTIAL and names the sites without it; a URL a
+// project funnel takes as a parameter is read at each caller, one hop up
+// (edge_url_read.ts); a credential in a shell `curl -H` / `--config` counts;
+// an input checked by a project function with an early return on its error
+// is "allowlisted"; and an edge may be read for one destination only
+// (`dests`), where arch_model.ts splits a line by where it goes.
+
 import type { ModelCall } from "./model_calls.ts";
 import { enclosingFn } from "./model_calls.ts";
-import type { EdgeChannels, Interaction } from "../shared/edge_grammar.ts";
+import type { CheckValue, EdgeChannels, Interaction } from "../shared/edge_grammar.ts";
+import { bindingOf, destOf, isLoopback, keysOf, readItems, strArgs, type Item, type Node, type UrlInputs } from "./edge_url_read.ts";
 export type { EdgeChannels } from "../shared/edge_grammar.ts";
 
-type Node = Record<string, unknown> & { id: string; type?: string; line?: number };
-export interface ChannelInputs {
-  nodeAt: (file: string, nodeId: string) => Node | null;
-  fileNodes: (file: string) => Node[] | null;
+export interface ChannelInputs extends UrlInputs {
   /** the tool's stack role, for a `uses` edge */
   toolRole?: string | null;
   /** the schedule a call site's file runs on (or its box's), in words */
   scheduleOf?: (file: string) => string | null;
   /** the model calls of the project, for the schema check */
   modelCalls?: readonly ModelCall[];
+  /** a call site whose URL names no host (same_origin.ts): it goes over whatever the page was loaded with */
+  sameOrigin?: (file: string, nodeId: string) => boolean;
+  /** read only the requests that go to these destinations (edge_url_read.ts destOf) */
+  dests?: ReadonlySet<string>;
 }
 
 /** Roles whose calls cross a network, where encryption is a question. */
 const NETWORK_ROLES = new Set(["http-client", "model-api", "platform", "cloud", "db", "queue", "remote", "agent-protocol", "cache"]);
 const SECURE = /^(https|wss|grpcs|rediss|amqps|mqtts|ftps)$/;
 const PLAIN = /^(http|ws|grpc|redis|amqp|mqtt|ftp)$/;
-const URL_RE = /^\s*[`"']?([a-z][a-z0-9+.-]*):\/\/([^/"'`\s:?#]*)/i;
 const AUTH_KEY = /(^|\.)(authorization|x-api-key|api-key|apikey|x-auth-token|cookie|proxy-authorization)$/i;
 const AUTH_TEXT = /\b(Authorization|X-Api-Key|Api-Key)\b/i;
 
-/** A `with f(X) as y` item keeps no `args`: its first argument from the preview. */
-const previewArg = (n: Node): string[] => {
-  if (Array.isArray(n.args) || typeof n.preview !== "string") return [];
-  const m = /^[\w.]+\(\s*("[^"]*"|'[^']*'|`[^`]*`|[A-Za-z_$][\w$.]*)/.exec(n.preview.trim());
-  return m ? [m[1]] : [];
-};
-const strArgs = (n: Node): string[] => [
-  ...(Array.isArray(n.args) ? (n.args as unknown[]).map(String) : previewArg(n)),
-  ...(Array.isArray(n.kwargs) ? (n.kwargs as Array<{ value?: unknown }>).map((k) => String(k.value ?? "")) : []),
-  ...(Array.isArray(n.literals) ? (n.literals as unknown[]).map(String) : []),
-];
-const keysOf = (n: Node): string[] => [
-  ...(Array.isArray(n.argKeys) ? (n.argKeys as string[][]).flat() : []),
-  ...(Array.isArray(n.kwargs) ? (n.kwargs as Array<{ name?: string }>).map((k) => String(k.name ?? "")) : []),
-];
-
-/** The same-function assignment that binds `name`, else the module one. */
-function bindingOf(nodes: Node[], name: string, fn: string): Node | null {
-  const at = (scope: (n: Node) => boolean) => nodes.find((n) => n.type === "assignment" && n.name === name && scope(n));
-  return (fn !== "module" ? at((n) => enclosingFn(n.id) === fn) : undefined) ?? at((n) => !n.parentId) ?? null;
+/** A credential sent by this node: a header key, a headers object, or a shell `curl` header. */
+function sendsCredential(n: Node): boolean {
+  if (keysOf(n).some((k) => AUTH_KEY.test(k))) return true;
+  const args = strArgs(n);
+  if (args.some((a) => AUTH_TEXT.test(a) && /headers/i.test(a))) return true;
+  // curl: -H / --header "Authorization: …", a `header = "Authorization: …"` line
+  // fed through --config / -K, --oauth2-bearer, -u / --user. Only for curl (and
+  // wget's --header): `runuser -u`, `sudo -u` name a user, not a credential.
+  const cmd = String(n.callTarget ?? n.funcName ?? n.name ?? "").split("/").pop() ?? "";
+  if (cmd === "wget") return args.some((a, i) => (args[i - 1] === "--header" && AUTH_TEXT.test(a)) || /^--header=.*\b(Authorization|X-Api-Key|Api-Key)\b/i.test(a));
+  if (cmd !== "curl") return false;
+  return args.some((a, i) => {
+    const prev = args[i - 1] ?? "";
+    if ((prev === "-H" || prev === "--header") && AUTH_TEXT.test(a)) return true;
+    if ((prev === "--config" || prev === "-K") && /\bheader\s*=\s*\\?["']?\s*(Authorization|X-Api-Key|Api-Key)\b/i.test(a)) return true;
+    return prev === "--oauth2-bearer" || prev === "-u" || prev === "--user" || /^--(oauth2-bearer|user)=/.test(a);
+  });
 }
 
-/** A call site and the one-hop bindings it reads (its receiver, its plain-name arguments). */
-function expand(site: Node, nodes: Node[]): Node[] {
+/** The input is a field of a value a project function returned, with an early return on that value's error first. */
+function allowlistAt(it: Item, all: Node[]): string | null {
+  const site = it.nodes[0];
+  if (it.via || !site) return null;
+  const arg = strArgs(site)[0]?.trim() ?? "";
+  const m = /^([A-Za-z_$][\w$]*)\.[A-Za-z_$][\w$]*$/.exec(arg);
+  if (!m) return null;
   const fn = enclosingFn(site.id);
-  const out = [site];
-  const callee = String(site.funcName ?? site.callTarget ?? "");
-  const head = callee.includes(".") ? callee.split(".")[0] : null;
-  const names = [...(head ? [head] : []), ...strArgs(site).map((a) => a.trim()).filter((a) => /^[A-Za-z_$][\w$]*$/.test(a))];
-  for (const nm of names) {
-    const b = bindingOf(nodes, nm, fn);
-    if (b && !out.includes(b)) out.push(b);
-  }
-  return out;
+  const b = bindingOf(all, m[1], fn);
+  const callee = String(b?.callTarget ?? "");
+  if (!b || !/^[A-Za-z_$][\w$]*$/.test(callee) || !all.some((n) => n.type === "function_def" && n.name === callee)) return null;
+  const err = new RegExp(`(^|[^\\w$.])!?\\s*${m[1]}\\.(error|err|errors|invalid|ok|valid)\\b`);
+  const g = all.find((n) => n.type === "if_stmt" && enclosingFn(n.id) === fn && (n.line ?? 0) > (b.line ?? 0) && (n.line ?? 0) <= (site.line ?? 0)
+    && err.test(String(n.condition ?? "")) && (n.exits === "return" || n.exits === "raise" || n.exits === "throw" || all.some((x) => x.parentId === n.id && x.type === "return_stmt")));
+  return g ? `the URL is \`${arg}\` from ${callee}() at ${it.file}:${b.line}, with an early return on \`${String(g.condition)}\` at ${it.file}:${g.line}` : null;
 }
 
-/** The URL scheme a node's call names: a literal argument, or a constant it names (one hop). */
-function schemeAt(n: Node, nodes: Node[]): { scheme: string; host: string } | null {
-  for (const a of strArgs(n)) {
-    const m = URL_RE.exec(a);
-    if (m) return { scheme: m[1].toLowerCase(), host: m[2] };
-    const nm = a.trim();
-    if (/^[A-Z_][A-Z0-9_]*$|^[a-z_][\w]*_URL$/i.test(nm)) {
-      const b = bindingOf(nodes, nm, enclosingFn(n.id));
-      const p = typeof b?.preview === "string" ? b.preview : "";
-      const mm = URL_RE.exec(p);
-      if (mm) return { scheme: mm[1].toLowerCase(), host: mm[2] };
-    }
-  }
-  return null;
+/** A check held at `hits` of `pool`: whole, or PARTIAL naming the sites without it. */
+function checkOf(value: CheckValue["value"], hits: Item[], pool: Item[], say: string): CheckValue | null {
+  if (!hits.length) return null;
+  if (hits.length >= pool.length) return { value, kind: "DERIVED", evidence: say };
+  const missing = pool.filter((p) => !hits.includes(p)).map((p) => p.at);
+  return {
+    value, kind: "DERIVED", of: { n: hits.length, m: pool.length, missing: missing.slice(0, 6) },
+    evidence: `${say}; at ${hits.length} of ${pool.length} call sites, not at ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? ` and ${missing.length - 3} more` : ""}`,
+  };
 }
-
-const where = (file: string, n: Node) => `${file}:${n.line ?? 0}`;
+const more = (xs: string[]) => `${xs[0]}${xs.length > 1 ? ` and ${xs.length - 1} more` : ""}`;
 
 /** The four channels of one edge, from its call sites. */
 export function edgeChannels(
@@ -107,29 +112,28 @@ export function edgeChannels(
   sites: ReadonlyArray<{ file: string; nodeId: string }>,
   ctx: ChannelInputs,
 ): EdgeChannels {
+  // the requests the call sites make, one per request
+  const items = readItems(sites, ctx).filter((it) => !ctx.dests || ctx.dests.has(destOf(it.url)));
+  const local = items.filter((it) => isLoopback(it.url));
+  const net = items.filter((it) => !local.includes(it));
+  const files = [...new Set(sites.map((s) => s.file))];
+  const nSites = items.length || sites.length;
+
   // status
   const status: EdgeChannels["status"] = e.evidence === "observed"
     ? { value: "observed", kind: "OBSERVED", evidence: "seen in a recorded run; no call site in the code says it" }
     : e.evidence === "declared" || e.evidence === "inferred"
       ? { value: "built", kind: "STATED", evidence: e.evidence === "declared" ? "the project's own declaration" : "a person-ratified claim" }
-      : { value: "built", kind: "DERIVED", evidence: `the code: ${sites.length} call site${sites.length === 1 ? "" : "s"}` };
-
-  // the call sites, each with the bindings it reads
-  const read: Array<{ file: string; nodes: Node[]; all: Node[] }> = [];
-  for (const s of sites) {
-    const site = ctx.nodeAt(s.file, s.nodeId);
-    const all = ctx.fileNodes(s.file) ?? [];
-    if (site) read.push({ file: s.file, nodes: expand(site, all), all });
-  }
+      : { value: "built", kind: "DERIVED", evidence: `the code: ${nSites} call site${nSites === 1 ? "" : "s"}` };
 
   // interaction
   const proto = e.protocol.toLowerCase();
   const role = ctx.toolRole ?? null;
   let interaction: Interaction = "call";
-  const tool = e.to.replace(/^tool:/, "");
+  const tool = e.to.replace(/^tool:/, "").split("@")[0];
   const an = (w: string) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
   let why = e.kind === "uses" ? `${tool} is ${role && role !== "unknown" ? `${an(role)} tool` : "called"}: a call with a reply` : `${an(e.kind)} hop: a call with a reply`;
-  const shellWord = e.kind === "uses" && (!role || role === "unknown") && read.length > 0 && read.every((r) => /\.(sh|bash)$/.test(r.file) || /\.github\/workflows\//.test(r.file));
+  const shellWord = e.kind === "uses" && (!role || role === "unknown") && files.length > 0 && files.every((f) => /\.(sh|bash)$/.test(f) || /\.github\/workflows\//.test(f));
   if (/postmessage/.test(proto)) { interaction = "message"; why = "postMessage: one-way messages between the two"; }
   else if (e.kind === "command" || role === "subprocess" || role === "shell" || shellWord) {
     interaction = "command";
@@ -140,49 +144,63 @@ export function edgeChannels(
   const whens = [...new Set(sites.map((s) => ctx.scheduleOf?.(s.file) ?? null).filter((x): x is string => !!x))];
   const schedule = whens.length ? whens.join("; ") : null;
 
-  // protection: only where a network is crossed
+  // protection: only where a network is crossed. A call to loopback (127.*,
+  // localhost, ::1) stays on this machine: it is said, and not counted.
   let protection: EdgeChannels["protection"];
   const network = e.kind === "http" || e.kind === "tool" || (e.kind === "uses" && !!role && NETWORK_ROLES.has(role)) || /http|grpc|websocket|sql/.test(proto);
-  if (network) {
+  const loopSaid = local.length ? `${local.length === items.length ? "every call goes" : `${local.length} more call${local.length === 1 ? " goes" : "s go"}`} to loopback (${local[0].url!.scheme}://${local[0].url!.host} at ${local[0].at}): this machine only, not counted` : "";
+  if (network && !(local.length && !net.length)) {
     const seen: Array<{ p: "tls" | "none" | "mtls"; at: string; scheme: string; host: string }> = [];
     let unread = 0;
-    for (const r of read) {
-      const u = r.nodes.map((n) => schemeAt(n, r.all)).find((x) => x);
+    for (const it of net) {
+      const u = it.url;
       if (!u) { unread++; continue; }
-      const mtls = r.nodes.some((n) => keysOf(n).some((k) => /(^|\.)cert$/.test(k)));
+      const mtls = it.nodes.some((n) => keysOf(n).some((k) => /(^|\.)cert$/.test(k)));
       const p = SECURE.test(u.scheme) ? (mtls ? "mtls" : "tls") : PLAIN.test(u.scheme) ? "none" : null;
       if (!p) { unread++; continue; }
-      seen.push({ p, at: where(r.file, r.nodes[0]), scheme: u.scheme, host: u.host });
+      seen.push({ p, at: it.at, scheme: u.scheme, host: u.host });
     }
     const kinds = [...new Set(seen.map((s) => s.p))];
-    const total = read.length || sites.length;
+    const total = net.length || (local.length ? 0 : sites.length);
     const hosts = [...new Set(seen.map((s) => `${s.scheme}://${s.host}`))].slice(0, 3).join(", ");
-    if (!seen.length) protection = { value: "unknown", kind: "DERIVED", evidence: `no URL is read at its ${total} call site${total === 1 ? "" : "s"}` };
-    else if (kinds.length > 1) protection = { value: "mixed", kind: "DERIVED", evidence: seen.map((s) => `${s.scheme}://${s.host} (${s.at})`).join("; ") };
+    const tail = loopSaid ? `; ${loopSaid}` : "";
+    const same = sites.length > 0 && !!ctx.sameOrigin && sites.every((s) => ctx.sameOrigin!(s.file, s.nodeId));
+    if (!seen.length && same) protection = { value: "unknown", kind: "DERIVED", evidence: "same origin: the request goes over whatever the page was loaded with, and the code does not say which (a stated connection fact can: `connection add`)" };
+    else if (!seen.length) protection = { value: "unknown", kind: "DERIVED", evidence: `no URL is read at its ${total} call site${total === 1 ? "" : "s"}${tail}` };
+    else if (kinds.length > 1) protection = { value: "mixed", kind: "DERIVED", evidence: seen.map((s) => `${s.scheme}://${s.host} (${s.at})`).join("; ") + tail };
     // a protection is claimed for the edge only when every call site says it:
     // two https sites beside six that name no URL prove nothing about the six
-    else if (unread) protection = { value: "unknown", kind: "DERIVED", evidence: `${seen.length} of ${total} call sites read ${kinds[0] === "none" ? "unencrypted" : "encrypted"} (${hosts}); ${unread} name no URL` };
+    else if (unread) protection = { value: "unknown", kind: "DERIVED", evidence: `${seen.length} of ${total} call sites read ${kinds[0] === "none" ? "unencrypted" : "encrypted"} (${hosts}); ${unread} name no URL${tail}` };
     else {
       const s = seen[0];
-      const loop = /^(127\.|localhost$|\[?::1\]?$)/.test(s.host);
       protection = {
         value: kinds[0], kind: "DERIVED",
-        evidence: `${s.scheme}://${s.host} at ${s.at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ""}${kinds[0] === "none" && loop ? "; loopback, this machine only" : ""}${kinds[0] === "mtls" ? "; a client certificate is passed" : ""}`,
+        evidence: `${s.scheme}://${s.host} at ${s.at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ""}${kinds[0] === "mtls" ? "; a client certificate is passed" : ""}${tail}`,
       };
     }
   }
+  if (network && local.length && !net.length) why = `${why}; ${loopSaid.replace(/, not counted$/, ", no network crossed")}`;
 
-  // checks
+  // checks: held for the edge only at every call site (loopback calls aside)
+  const pool = net.length ? net : items;
   const checks: EdgeChannels["checks"] = [];
-  const auth = read.flatMap((r) => r.nodes.filter((n) => keysOf(n).some((k) => AUTH_KEY.test(k)) || strArgs(n).some((a) => AUTH_TEXT.test(a) && /headers/i.test(a))).map((n) => where(r.file, n)));
-  if (auth.length) checks.push({ value: "auth", kind: "DERIVED", evidence: `a credential is sent (an Authorization or key header) at ${auth[0]}${auth.length > 1 ? ` and ${auth.length - 1} more` : ""}` });
-  const bound = (ctx.modelCalls ?? []).filter((mc) => (mc.binding === "json-schema" || mc.binding === "forced-tool")
-    && read.some((r) => r.file === mc.file && mc.sentBy && r.nodes.some((n) => n.line === mc.sentBy!.line)));
+  const authed = pool.filter((it) => it.nodes.some(sendsCredential));
+  const authAt = authed.map((it) => it.nodes.find(sendsCredential)!).map((n, i) => `${authed[i].file}:${n.line ?? 0}`);
+  const auth = authed.length ? checkOf("auth", authed, pool, `a credential is sent (an Authorization or key header) at ${more(authAt)}`) : null;
+  if (auth) checks.push(auth);
+  const boundBy = (it: Item) => (ctx.modelCalls ?? []).find((mc) => (mc.binding === "json-schema" || mc.binding === "forced-tool")
+    && it.file === mc.file && mc.sentBy && it.nodes.some((n) => n.line === mc.sentBy!.line));
+  const bound = pool.filter((it) => boundBy(it));
   if (bound.length) {
-    const mc = bound[0];
+    const mc = boundBy(bound[0])!;
     const what = mc.name ? `\`${mc.name}\`` : mc.nameFrom ?? "a schema";
-    const of = read.length > bound.length ? ` (${bound.length} of its ${read.length} call sites)` : "";
-    checks.push({ value: "schema", kind: "DERIVED", evidence: `the reply is ${mc.binding === "json-schema" ? "bound to the JSON schema" : "forced through the tool"} ${what} at ${mc.file}:${mc.line}${bound.length > 1 ? ` and ${bound.length - 1} more` : ""}${of}` });
+    const c = checkOf("schema", bound, pool, `the reply is ${mc.binding === "json-schema" ? "bound to the JSON schema" : "forced through the tool"} ${what} at ${mc.file}:${mc.line}${bound.length > 1 ? ` and ${bound.length - 1} more` : ""}`);
+    if (c) checks.push(c);
+  }
+  const listed = pool.map((it) => ({ it, say: allowlistAt(it, ctx.fileNodes(it.file) ?? []) })).filter((x): x is { it: Item; say: string } => !!x.say);
+  if (listed.length) {
+    const c = checkOf("allowlist", listed.map((x) => x.it), pool, listed[0].say + (listed.length > 1 ? ` (and ${listed.length - 1} more)` : ""));
+    if (c) checks.push(c);
   }
 
   return {

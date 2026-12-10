@@ -722,6 +722,8 @@ export interface CrossingRecord {
   confidence: "path+method" | "path" | "ambiguous" | "unmatched";
   /** what the match could NOT establish - always present, always read. */
   note: string;
+  /** 2026-12-09: the URL names no host (a relative path, the page's own base): the page's server answers it */
+  sameOrigin?: true;
   /** 2026-10-09 — a command named by the NAME the script is run as (its own
    *  `case` on $0 answers to it): `tool-metered`, one of its tiers. */
   invokedAs?: string;
@@ -943,6 +945,8 @@ export interface ArchEdgeRecord {
   confidence: "path+method" | "path" | "ambiguous" | "called";
   /** uses: the project funnels the calls go through. */
   via?: string[];
+  /** 2026-12-09: a client tool's line split by where it goes (arch_dest_split.ts) */
+  destination?: string;
   refs: ArchRef[];
   source: ArchSource;
   /** 2026-10-08 (the run-time ladder) — how the edge is known when it is not

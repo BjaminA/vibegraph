@@ -1,0 +1,7 @@
+name = "channels-demo"
+main = "deploy/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./ui"
+binding = "ASSETS"

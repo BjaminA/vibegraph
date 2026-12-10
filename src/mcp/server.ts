@@ -20,6 +20,8 @@ import { registerShowTool } from "./show_tool.js";
 import { registerPlanScopeTool } from "./plan_scope_tool.js";
 import { registerObserveTool } from "./observe_tool.js";
 import { registerFactTool } from "./fact_tool.js";
+import { registerConnectionTool } from "./connection_tool.js";
+import { compactArch } from "../server/arch_mcp_view.js";
 import { registerExplainTool } from "./explain_tool.js";
 import { registerRoadmapTools } from "./roadmap_tool.js";
 // M-NEST L3 — the agent-facing thread projection. Pure logic (no DOM/React),
@@ -263,6 +265,7 @@ function registerTools(server: McpServer, ctx: VibegraphMcpContext): void {
   registerObserveTool(server, ctx);
   // 2026-12-08 (E7): stated facts quoted from documents, read or proposed (fact_tool.ts)
   registerFactTool(server, ctx);
+  registerConnectionTool(server, ctx);
   // 2026-12-08 (E8): the Explain page, how the project is set up (explain_tool.ts)
   registerExplainTool(server, ctx);
   // 2026-10-27: the roadmap from a conversation, a stage prepared for a person to start (roadmap_tool.ts)
@@ -881,13 +884,26 @@ function registerTools(server: McpServer, ctx: VibegraphMcpContext): void {
         "which fact (`SQL` because pg is a SQL client; `Wave - WebSocket` into the Wave's broker because the calling " +
         "thread calls @wavehub/wave-client-web), a count, the threads, and refs to the call sites (file + IR " +
         "node id, which is also an edit address). `unplaced` counts what the picture leaves out. `groups` " +
-        "(deployment/trust boundaries) are stated or proposed, never derived. Read-only.",
-      inputSchema: {},
+        "(deployment/trust boundaries) are stated or proposed, never derived. Each edge carries the edge grammar's " +
+        "`channels` (status, protection, interaction, checks, each with its kind and evidence). `compact: true` returns only " +
+        "the boxes, groups and each edge's ends with its channels in words (no refs, payloads or thread lists: a few KB). " +
+        "`plan: true` draws the open plan on the map: planned boxes and lines with source \"planned\" and status planned. Read-only.",
+      inputSchema: {
+        compact: z.boolean().optional().describe("only boxes, groups and edges with their channels in words"),
+        plan: z.boolean().optional().describe("the open plan on the map: planned boxes and lines"),
+      },
     },
-    async () => {
-      const r = ctx.architecture();
-      if (!r.model) return { content: [{ type: "text", text: `Architecture unavailable: ${r.error ?? "no model"}` }], isError: true };
-      return { content: [{ type: "text", text: JSON.stringify(r.model, null, 2) }] };
+    async ({ compact, plan }) => {
+      const base = ctx.architecture();
+      if (!base.model) return { content: [{ type: "text", text: `Architecture unavailable: ${base.error ?? "no model"}` }], isError: true };
+      let model = base.model;
+      let note: string | undefined;
+      if (plan) {
+        const p = ctx.architecturePlan?.();
+        if (p?.model) { model = p.model; note = p.note; } else note = p?.error ?? "the plan overlay is not available here";
+      }
+      const out = compact ? compactArch(model) : model;
+      return { content: [{ type: "text", text: JSON.stringify(note ? { ...out, planNote: note } : out, null, compact ? 0 : 2) }] };
     },
   );
 

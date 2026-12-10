@@ -43,6 +43,9 @@ import {
 } from "./arch_payloads.ts";
 import { planSplit, type PlanOwner } from "./arch_plan_split.ts";
 import { edgeChannels } from "./edge_channels.ts";
+import { destNode, destParts } from "./arch_dest_split.ts";
+import { bindingOf } from "./edge_url_read.ts";
+import { enclosingFn } from "./model_calls.ts";
 import { cronWords } from "../shared/cron_words.ts";
 
 const MAX_REFS = 8;
@@ -72,6 +75,8 @@ export interface ArchInputs {
   committedSchedulesOf?: (file: string) => string[];
   /** 2026-12-08 (PLAN-M-EXPLAIN E4): the project's model calls (model_calls.ts), for the schema check on an edge */
   modelCalls?: readonly import("./model_calls.ts").ModelCall[];
+  /** 2026-12-09: the call sites of a project function (file, function id), for a URL an HTTP funnel takes as a parameter */
+  callersOf?: (file: string, fnId: string) => ReadonlyArray<{ file: string; nodeId: string }>;
   /** M-ARCH.3 — a file's IR nodes (a module-seeded script's argv signature). */
   fileNodes?: (file: string) => Array<{ type?: string; name?: string; preview?: string; parentId?: string | null }> | null;
   /** M-ARCH.3 — the IR node at (file, id), for a call site's text and keys. */
@@ -205,6 +210,17 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
     return w;
   };
   const handed = handedOn(input.crossings?.all ?? []);
+  // 2026-12-09: a same-origin request is an http hop to the page's server (same_origin.ts), not a line to fetch
+  const sameOriginSites = new Set((input.crossings?.all ?? []).filter((h) => h.sameOrigin && h.targets.length).map((h) => `${h.file}|${h.nodeId}`));
+  // the call itself, or a call on its result (`r.json()` on `r = fetch(…)`): one request
+  const sameOriginRequest = (file: string, id: string) => {
+    if (!sameOriginSites.size) return false;
+    if (sameOriginSites.has(`${file}|${id}`)) return true;
+    const n = nodeAt(file, id) as { funcName?: string; callTarget?: string } | null;
+    const head = String(n?.funcName ?? n?.callTarget ?? "").split(".")[0];
+    const b = head && head !== String(n?.funcName ?? n?.callTarget ?? "") ? bindingOf((input.fileNodes?.(file) ?? []) as never, head, enclosingFn(id)) : null;
+    return !!b && sameOriginSites.has(`${file}|${b.id}`);
+  };
   for (const h of input.crossings?.all ?? []) {
     // an ambiguous hop (one literal, several parsed files) names none of them
     // a shell script that runs another script is one step of a one-shot job,
@@ -527,6 +543,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         if (!a || a.how === "builtin" || a.how === "local-literal" || a.projectModule || a.origin === "project") continue;
         if (!BOUNDARY_ROLES.has(a.role)) continue;
         const file = x.irNodeId ? input.fileOfNode(x.irNodeId) : null;
+        if (file && x.irNodeId && sameOriginRequest(file, x.irNodeId)) continue;
         const fileLang = file ? (input.languageOf?.(file) ?? languageForPath(file)?.id ?? lang) : lang;
         const svc = a.role === "cloud" ? serviceOf(a.tool, file, fileLang, x.irNodeId ?? null, x.label) : null;
         const t = svc ? cloudNode(svc, a.tool) : toolNode(a.tool, a.role);
@@ -612,32 +629,53 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
     const s = clusters.get(boxId)?.runtime?.schedule;
     return s?.length ? s.join(", ") : null;
   };
-  const edgeList: ArchEdgeRecord[] = [...edges.values()].map(({ _threads, _confs, _details, _via, _pay, _sites, ...e }) => {
+  const urlCtx = {
+    nodeAt: (f: string, id: string) => nodeAt(f, id) as never,
+    fileNodes: (f: string) => (input.fileNodes?.(f) as never) ?? null,
+    ...(input.callersOf ? { callersOf: input.callersOf } : {}),
+  };
+  const destBoxes = new Map<string, ArchNodeRecord>();
+  const edgeList: ArchEdgeRecord[] = [...edges.values()].flatMap(({ _threads, _confs, _details, _via, _pay, _sites, ...e0 }) => {
     const threads = [..._threads].sort();
-    // PLAN-M-EXPLAIN E4: the edge grammar's four channels (edge_channels.ts)
-    const channels = edgeChannels(e, [..._sites.values()], {
-      nodeAt: (f, id) => nodeAt(f, id) as never,
-      fileNodes: (f) => (input.fileNodes?.(f) as never) ?? null,
-      toolRole: roleOfBox.get(e.to) ?? null,
-      scheduleOf: (file) => {
-        const own = [...(input.committedSchedulesOf?.(file) ?? []), ...(input.scheduledOf?.(file) ?? []).map((x) => cronWords(x.schedule) ?? `on ${x.schedule}`)];
-        return own.length ? [...new Set(own)].join("; ") : boxSchedule(e.from);
-      },
-      modelCalls: input.modelCalls ?? [],
-    });
-    const files = [...new Set([...e.refs.map((r) => r.file), ...(_pay.size ? [..._pay.values()].map((p) => p.where?.file ?? "") : [])])].filter(Boolean);
-    const payloads = [..._pay.values(), ...statedPayloads(input.constraints ?? [], threads, files)];
-    const summary = payloadSummary(payloads, e.kind === "uses" ? e.to.replace(/^tool:/, "") : undefined);
-    return {
-    ...e,
-    ...(payloads.length ? { payloads } : {}),
-    ...(summary ? { payloadSummary: summary } : {}),
-    threads,
-    confidence: [..._confs].sort((a, b) => RANK[a] - RANK[b])[0] as ArchEdgeRecord["confidence"],
-    ...(_details.size ? { details: [..._details].sort() } : {}),
-    ...(_via.size ? { via: [..._via].sort() } : {}),
-    channels,
-  }; }).sort((a, b) => a.id.localeCompare(b.id));
+    // 2026-12-09: a client tool's line, one per destination (arch_dest_split.ts)
+    const parts = destParts(e0, [..._sites.values()], roleOfBox.get(e0.to) ?? null, urlCtx);
+    return parts.map((part) => {
+      const split = parts.length > 1;
+      const inPart = (f?: string, id?: string) => !split || part.sites.some((s) => s.file === f && s.nodeId === id);
+      const e = split ? { ...e0, id: e0.id.replace(`->${e0.to}:`, `->${part.to}:`), to: part.to, refs: e0.refs.filter((r) => inPart(r.file, r.nodeId)), count: part.sites.length } : e0;
+      const tool = tools.get(e0.to.replace(/^tool:/, ""));
+      if (split && part.to !== e0.to && tool && part.dest) {
+        const had = destBoxes.get(part.to);
+        destBoxes.set(part.to, destNode(tool, part.dest, [...new Set([...(had?.threads ?? []), ...threads])], [...(had?.refs ?? []), ...e.refs]));
+      }
+      // PLAN-M-EXPLAIN E4: the edge grammar's four channels (edge_channels.ts)
+      const channels = edgeChannels(e, part.sites, {
+        ...urlCtx,
+        toolRole: roleOfBox.get(e0.to) ?? null,
+        scheduleOf: (file) => {
+          const own = [...(input.committedSchedulesOf?.(file) ?? []), ...(input.scheduledOf?.(file) ?? []).map((x) => cronWords(x.schedule) ?? `on ${x.schedule}`)];
+          return own.length ? [...new Set(own)].join("; ") : boxSchedule(e.from);
+        },
+        modelCalls: input.modelCalls ?? [],
+        sameOrigin: (f, id) => sameOriginSites.has(`${f}|${id}`),
+        ...(split && part.dests ? { dests: part.dests } : {}),
+      });
+      const pay = [..._pay.values()].filter((p) => inPart(p.where?.file, p.where?.nodeId));
+      const files = [...new Set([...e.refs.map((r) => r.file), ...pay.map((p) => p.where?.file ?? "")])].filter(Boolean);
+      const payloads = [...pay, ...statedPayloads(input.constraints ?? [], threads, files)];
+      const summary = payloadSummary(payloads, e.kind === "uses" ? e0.to.replace(/^tool:/, "") : undefined);
+      return {
+      ...e,
+      ...(payloads.length ? { payloads } : {}),
+      ...(summary ? { payloadSummary: summary } : {}),
+      threads,
+      confidence: [..._confs].sort((a, b) => RANK[a] - RANK[b])[0] as ArchEdgeRecord["confidence"],
+      ...(_details.size ? { details: [..._details].sort() } : {}),
+      ...(_via.size ? { via: [..._via].sort() } : {}),
+      ...(split && part.dest ? { destination: part.dest } : {}),
+      channels,
+    }; });
+  }).sort((a, b) => a.id.localeCompare(b.id));
 
   const nodes: ArchNodeRecord[] = [];
   for (const { _files, ...c } of [...clusters.values()].sort((a, b) => a.id.localeCompare(b.id))) {
@@ -658,7 +696,10 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
   }
   nodes.push(...hubs.sort((a, b) => a.id.localeCompare(b.id)));
   nodes.push(...brokers.nodes({ stack: input.stack as never, whereRuns: input.whereRuns }));
-  nodes.push(...[...tools.values()].sort((a, b) => a.id.localeCompare(b.id)));
+  // a tool every line of which went to a named destination keeps no line of its own
+  const toolLines = new Set(edgeList.flatMap((e) => [e.from, e.to]));
+  const splitFrom = new Set([...destBoxes.keys()].map((id) => id.split("@")[0]));
+  nodes.push(...[...tools.values(), ...destBoxes.values()].filter((t) => !splitFrom.has(t.id) || toolLines.has(t.id)).sort((a, b) => a.id.localeCompare(b.id)));
 
   const unmatchedHops = unmatched.size;
   const unattributed = unattributedSites.size;

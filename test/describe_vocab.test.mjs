@@ -109,7 +109,8 @@ test("every union the page reads is a facet of the vocabulary, read from the sou
   for (const f of ["function", "method", "feature"]) assert.deepEqual(sorted(valueIds(f)), sorted(Object.keys(CORE_BRIEF_VOCABULARY[f])));
   for (const c of ARCH_CATEGORIES) assert.equal(ARCH_CATEGORY_LABEL[c], say("part", c));
   for (const m of Object.values(MARK_WORDS)) assert.equal(m.words, DESCRIBE_VOCABULARY.facets[m.term.split(":")[0]].terms[m.term.split(":")[1]].words);
-  assert.equal(Object.keys(MARK_WORDS).length, 21, "every mark of the edge grammar");
+  // 22 since 2026-12-09: a PARTIAL check (held at only some call sites) is its own mark
+  assert.equal(Object.keys(MARK_WORDS).length, 22, "every mark of the edge grammar");
   assert.deepEqual(channelTerms({ status: { value: "built", kind: "DERIVED", evidence: "x" }, protection: { value: "tls", kind: "DERIVED", evidence: "x" }, interaction: { value: "stream", kind: "DERIVED", evidence: "x", opener: "a", schedule: "hourly" }, checks: [{ value: "auth", kind: "DERIVED", evidence: "x" }], alarm: "y" }),
     ["edge-status:built", "protection:tls", "interaction:stream", "interaction:schedule", "check:auth", "check:alarm"]);
 });

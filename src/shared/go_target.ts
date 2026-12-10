@@ -17,7 +17,7 @@
 // A lens name holds no colon, so `map:flows:tool:fetch` is lens `flows`, box
 // `tool:fetch`; an id is everything after its first colon.
 
-export const GO_SHEETS = ["inbox", "plan", "rules", "stack", "agents", "direction", "models", "board"] as const;
+export const GO_SHEETS = ["explain", "inbox", "plan", "rules", "stack", "agents", "direction", "models", "board"] as const;
 export type GoSheet = typeof GO_SHEETS[number];
 /** the six the map draws in every build, then the GUI-only ones */
 export const GO_LENSES = ["birdseye", "overview", "tools", "flows", "payloads", "trust", "config", "journeys", "resources", "decisions", "data"] as const;

@@ -177,6 +177,10 @@ export const PYTHON_TOOLS: Record<string, StackRole> = {
   // submodules that do no I/O are utilities; `urllib.request` stays http.
   "urllib.parse": "utility", "urllib.error": "utility",
   "http.cookies": "utility", "http.cookiejar": "utility",
+  // 2026-12-09, a field review: `from http.server import ThreadingHTTPServer`
+  // read as an http client. The standard library's server is a server;
+  // `http.client` stays a client.
+  "http.server": "web-framework", socketserver: "web-framework", wsgiref: "web-framework",
   subprocess: "process", multiprocessing: "process",
   paramiko: "remote", fabric: "remote",
   pytest: "test", unittest: "test",

@@ -83,7 +83,8 @@
         "schema": { "words": "reply bound to a schema", "definition": "the reply is held to a JSON schema or a forced tool", "broader": "input" },
         "allowlist": { "words": "input allowlisted", "definition": "only listed values may cross", "broader": "input" },
         "handshake": { "words": "handshake before use", "definition": "the ends agree before data crosses" },
-        "alarm": { "words": "crosses a trust boundary with no check", "definition": "between two stated trust groups, with no check and no proven encryption", "mark": true }
+        "partial": { "words": "held at some call sites only", "definition": "a check the code shows at some of the edge's call sites and not others; it proves nothing for the edge", "mark": true },
+        "alarm": { "words": "crosses a trust boundary with no check", "definition": "between two stated trust or zone groups, with no check at every call site and no proven encryption", "mark": true }
       }
     },
     "hop": {

@@ -180,7 +180,7 @@ test("M-TABLES: a bash command word nobody can enumerate has origin `unknown`", 
 test("M-TABLES: the 105 stdlib modules the hand-written list missed are stdlib now", () => {
   // Every one of these is standard, and every one was reported as a
   // third-party dependency before the table was generated.
-  for (const mod of ["tarfile", "zoneinfo", "sysconfig", "socketserver", "array",
+  for (const mod of ["tarfile", "zoneinfo", "sysconfig", "array",
                      "codecs", "contextvars", "doctest", "fcntl", "lzma"]) {
     assert.deepEqual(classifyTool("python", mod), { role: "runtime", origin: "stdlib" },
       `${mod} is the Python standard library, not a dependency`);
@@ -192,6 +192,10 @@ test("M-TABLES: the 105 stdlib modules the hand-written list missed are stdlib n
   // The roles the taxonomy states explicitly still outrank "it is stdlib".
   assert.equal(classifyTool("python", "sqlite3").role, "db");
   assert.equal(classifyTool("python", "subprocess").role, "process");
+  // 2026-12-09 (a field review): the standard library's servers are servers,
+  // not an outbound HTTP tool (socketserver was pinned "runtime" here before).
+  for (const mod of ["http.server", "socketserver", "wsgiref"])
+    assert.deepEqual(classifyTool("python", mod), { role: "web-framework", origin: "stdlib" }, mod);
 });
 
 test("M-TABLES: through the real pipeline, a stdlib import is not a dependency", () => {

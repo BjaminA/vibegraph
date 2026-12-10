@@ -23,8 +23,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { createHash } from "node:crypto";
 
-export type RegistryKind = "import-roots" | "io-effects" | "schedule" | "fact";
-export const REGISTRY_KINDS: RegistryKind[] = ["import-roots", "io-effects", "schedule", "fact"];
+export type RegistryKind = "import-roots" | "io-effects" | "schedule" | "fact" | "connection";
+export const REGISTRY_KINDS: RegistryKind[] = ["import-roots", "io-effects", "schedule", "fact", "connection"];
 
 export interface RegistryEntry<W = Record<string, unknown>> {
   id: string;

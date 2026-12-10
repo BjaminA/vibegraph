@@ -35,10 +35,13 @@ test("the browser worker's model call: built, TLS, a call it opens, a credential
   assert.match(c.checks[1].evidence, /set_map_filters/);
 });
 
-test("a loopback http call is no encryption, and says it never leaves the machine", () => {
+// A call to loopback crosses no network: it was drawn "none" (a single line)
+// and counted with the rest; now it carries no protection mark and the
+// interaction says it stays on this machine.
+test("a loopback http call crosses no network: no protection mark, and it says this machine only", () => {
   const c = edge("library", "tool:urllib").channels;
-  assert.equal(c.protection.value, "none");
-  assert.match(c.protection.evidence, /loopback, this machine only/);
+  assert.equal(c.protection, undefined);
+  assert.match(c.interaction.evidence, /loopback .*this machine only, no network crossed/);
 });
 
 test("GitHub Actions runs the scripts on its schedule: a command, with the cron in words; no protection where no network is crossed", () => {

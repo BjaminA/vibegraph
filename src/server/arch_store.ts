@@ -29,6 +29,7 @@ import { stampHierarchy } from "../shared/arch_hierarchy.ts";
 import { describeRule, resolveMembers, validateRule, type GroupRule } from "../shared/arch_rules.ts";
 import { stampWriter } from "./writer_stamp.ts";
 import { withTrustAlarms } from "../shared/arch_trust.ts";
+import { withConnectionFacts } from "./connection_facts.ts";
 import { carryModelSource } from "./model_source.ts";
 import * as fs from "fs";
 import * as path from "path";
@@ -290,9 +291,10 @@ export function proposalGate(
 /** The model the view draws: derived facts + stated groups/names + the
  *  pending proposal, every element keeping its source. Groups that wrap no
  *  node the model has are dropped (the code moved; the statement did not). */
-export function applyArchStore(model: ArchModelRecord, store: ArchStore): ArchModelRecord {
-  // the edge grammar's alarm needs the stated trust zones, which arrive here
-  return withTrustAlarms(carryModelSource(model, applyStated(model, store)));
+export function applyArchStore(model: ArchModelRecord, store: ArchStore, root?: string | null): ArchModelRecord {
+  // the edge grammar's alarm needs the stated trust zones, which arrive here;
+  // a stated connection fact (connection_facts.ts) is applied before it reads
+  return withTrustAlarms(withConnectionFacts(carryModelSource(model, applyStated(model, store)), root));
 }
 
 function applyStated(model: ArchModelRecord, store: ArchStore): ArchModelRecord {

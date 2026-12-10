@@ -36,6 +36,7 @@ import { dispatchCrossing } from "./tool_dispatch.ts";
 import { importGraph, type ImportEdge } from "./import_graph.ts";
 import { actionHops } from "./action_hops.ts";
 import { isHtmlPath } from "../../scripts/frontends/inline_scripts.mjs";
+import { callersIndex, pageServer, sameOriginPaths, workerRoutes } from "./same_origin.ts";
 export { navPath } from "./navigation.ts";
 
 /** A route this project serves, in any language. */
@@ -485,9 +486,12 @@ function toolCrossings(
 }
 
 export function buildCrossingIndex(env: CrossingEnvelopeLike): CrossingIndex {
-  const routes = (env.entryPoints ?? []).filter(
+  // 2026-12-09: a Worker's fetch handler serves the pathnames it compares with a literal (same_origin.ts)
+  const routes = [...(env.entryPoints ?? []), ...(workerRoutes((env.entryPoints ?? []) as never, env.files as never) as RouteEntryLike[])].filter(
     (e) => e.kind === "route" && typeof e.metadata?.route === "string" && (e.metadata!.route as string).startsWith("/"),
   );
+  const callersOf = callersIndex(env.files as never);
+  const servesPage = pageServer((env.entryPoints ?? []) as never, env.files as never) as RouteEntryLike | null;
   // M-FLOW.2 — the callee sides of the two new kinds.
   const entriesByFile = new Map<string, RouteEntryLike[]>();
   for (const e of env.entryPoints ?? []) {
@@ -528,8 +532,20 @@ export function buildCrossingIndex(env: CrossingEnvelopeLike): CrossingIndex {
     for (const file of reached) {
       for (const call of callsByFile.get(file) ?? []) {
         if (reachedNodeIds.size && !reachedNodeIds.has(call.nodeId)) continue;
-        const path = call.args.map(urlPath).find((p): p is string => !!p) ?? null;
-        if (!path) continue;
+        // 2026-12-09: a URL whose base is the page itself goes to the server that serves the page
+        const same = sameOriginPaths(file, (env.files[file]?.nodes ?? []).find((n: any) => n.id === call.nodeId) as never ?? ({ id: call.nodeId, args: call.args } as never), (env.files[file]?.nodes ?? []) as never, env.files as never, callersOf);
+        const direct = call.args.map(urlPath).find((p): p is string => !!p) ?? null;
+        const sameAbs = !!direct && /^\s*["'`]\//.test(call.args[0] ?? "");
+        const paths = same ? same.paths.map((p) => p.path) : direct ? [direct] : [];
+        if (same && same.unread && servesPage) {
+          found.push({
+            kind: "http", entryPointId: ep, file, nodeId: call.nodeId, ...(call.line !== undefined ? { line: call.line } : {}), callee: call.callee,
+            path: "*", method: null, sameOrigin: true,
+            targets: [{ entryPointId: servesPage.id, route: "/", method: "GET", methodAssumed: true as const, ...(servesPage.framework ? { framework: servesPage.framework } : {}) }],
+            confidence: "path", note: `same origin: the URL's base is the page itself, so the server that serves the page (${servesPage.id}, its static assets) answers; the path is not a literal at ${same.unread} call${same.unread === 1 ? "" : "s"}`,
+          });
+        }
+        for (const path of paths) {
         const { method, assumed } = callerMethod(call.callee, call.args);
         const notes: string[] = [];
 
@@ -558,6 +574,13 @@ export function buildCrossingIndex(env: CrossingEnvelopeLike): CrossingIndex {
         // calling that a method match would dress a guess as evidence.
         const bothMethodsParsed = !!method && !assumed
           && targets.length === 1 && !targets[0].methodAssumed;
+        // A same-origin path no route serves is answered by the server that
+        // serves the page, from its static assets (a field project: `ROOT + "ui/x.txt"`).
+        const servedBy = servesPage;
+        if (!targets.length && (same || sameAbs) && servedBy && !(servedBy.file && reached.includes(servedBy.file))) {
+          targets.push({ entryPointId: servedBy.id, route: "/*", method: "GET", methodAssumed: true as const, ...(servedBy.framework ? { framework: servedBy.framework } : {}) });
+          notes.push(`no route serves that path, so the server that serves the page (${servedBy.id}) answers it from its static assets`);
+        }
         const confidence: Crossing["confidence"] = targets.length === 0
           ? "unmatched"
           : targets.length > 1 ? "ambiguous"
@@ -573,11 +596,14 @@ export function buildCrossingIndex(env: CrossingEnvelopeLike): CrossingIndex {
         // hop away and this module does not follow it.
         notes.push("the request's base URL is not resolved, so the match is on path shape alone");
 
+        if (same || sameAbs) notes.push("same origin: the URL names no host, so it goes to the server that serves the page; a relative path is read from the site's root");
         found.push({
           kind: "http", entryPointId: ep, file, nodeId: call.nodeId, ...(call.line !== undefined ? { line: call.line } : {}), callee: call.callee,
           path, method, ...(assumed && method ? { methodAssumed: true as const } : {}),
+          ...(same || sameAbs ? { sameOrigin: true as const } : {}),
           targets, confidence, note: notes.join("; "),
         });
+        }
       }
     }
     // M-FLOW.2 — the hops that are not HTTP.

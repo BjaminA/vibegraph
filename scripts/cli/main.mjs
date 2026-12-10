@@ -54,6 +54,7 @@ import { runIoEffects, IO_EFFECTS_USAGE } from "./io_effects.mjs";
 import { runSchedule, SCHEDULE_USAGE } from "./schedule.mjs";
 import { runObserve, OBSERVE_USAGE } from "./observe.mjs";
 import { runFact, FACT_USAGE } from "./facts.mjs";
+import { runConnection, CONNECTION_USAGE } from "./connections.mjs";
 import { runExplain, EXPLAIN_USAGE } from "./explain.mjs";
 import { paneDoor, personOnlyStep, personRefusal, wslMarkAdvice } from "./actor.mjs";
 import { AUTONOMOUS_USAGE, afterLift, autonomousLift, liftRefusal, runAutonomous, stepRoot } from "./autonomous.mjs";
@@ -138,6 +139,7 @@ usage:
   ${COMMAND} ${SCHEDULE_USAGE}
   ${COMMAND} ${OBSERVE_USAGE}
   ${COMMAND} ${FACT_USAGE}
+  ${COMMAND} ${CONNECTION_USAGE}
   ${COMMAND} ${EXPLAIN_USAGE}
                                   which database each table lives in, where the code does not say: proposed from the
                                   selectors the code shows; you agree each (zero tokens)
@@ -927,6 +929,7 @@ function dispatch(command, rest) {
   if (command === "schedule") { const r = runSchedule(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "observe") { const r = runObserve(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "fact") { const r = runFact(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
+  if (command === "connection") { const r = runConnection(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "explain") { const r = runExplain(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "sources") { const r = runSources(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "plan") { const r = runPlan(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }

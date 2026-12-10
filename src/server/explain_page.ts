@@ -23,6 +23,7 @@ import type { ArchModelRecord, ArchNodeRecord } from "../shared/protocol";
 import type { Plan, PlanReconcile } from "../shared/plan_types";
 import type { BriefRecord, BriefLine } from "../shared/brief_types";
 import { MARK_WORDS, channelTerms } from "../shared/edge_grammar.ts";
+import { unprovenOtherCrossings } from "../shared/arch_trust.ts";
 import { defineTerm, isTerm, say, term, VOCAB_VERSION } from "../shared/describe_vocab.ts";
 import { deriveSubsystems, type Subsystem } from "./explain_subsystems.ts";
 import { type FactLine } from "./stated_facts.ts";
@@ -120,7 +121,8 @@ export function buildExplain(x: ExplainInputs, opts: { subsystem?: string | null
       MARK_WORDS[`status:${c.status.value}`].words,
       ...(c.protection ? [MARK_WORDS[`protection:${c.protection.value}`].words] : []),
       MARK_WORDS[`interaction:${c.interaction.value}`].words + (c.interaction.schedule ? `, ${c.interaction.schedule}` : ""),
-      ...c.checks.map((k) => MARK_WORDS[`checks:${k.value}`].words),
+      ...c.checks.map((k) => MARK_WORDS[`checks:${k.value}`].words + (k.of ? ` (${MARK_WORDS["checks:partial"].words}: ${k.of.n} of ${k.of.m})` : "")),
+      ...(c.conflicts ?? []).map((k) => `stated ${k.stated}, the code shows ${k.derived}`),
     ] : [];
     const kind: ExplainKind = c ? (c.status.kind === "STATED" ? "STATED" : c.status.kind) : e.source === "planned" ? "PLANNED" : "DERIVED";
     return {
@@ -131,6 +133,11 @@ export function buildExplain(x: ExplainInputs, opts: { subsystem?: string | null
   };
   const s2Blocks: ExplainBlock[] = [{ title: "Places and what runs in them", lines: zoneLines }, { title: "Hops", lines: hops.slice(0, 60).map(hopLine) }];
   if (hops.length > 60) s2Blocks[1].lines.push({ text: `${hops.length - 60} more hops (architecture.md lists every one)`, kind: "DERIVED", terms: tagged("DERIVED") });
+  // 2026-12-09 (a field review): where the alarm fires, said; the crossings it does not mark, counted
+  if (m.groups.some((g) => g.source !== "proposed")) {
+    const other = unprovenOtherCrossings(m);
+    s2Blocks[1].lines.push({ text: `The "!" alarm marks only a line between two stated groups of kind trust or zone that shows no check at every call site and no proven encryption.${other ? ` ${plural(other, "other line")} cross a stated group the alarm does not watch (a host, an account, a process, or a trust zone to one of those) and show neither: no alarm, only this count.` : ""}`, kind: "DERIVED", terms: tagged("DERIVED", term("place", "trust"), term("place", "zone")), cite: ".vibegraph/architecture.json" });
+  }
 
   // 3. where each part runs
   const s3: ExplainLine[] = [];

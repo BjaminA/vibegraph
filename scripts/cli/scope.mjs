@@ -31,7 +31,7 @@ export const SCOPE_USAGE = `scope <box id> [--note "<what to look at>"] [--reply
 function mapOf(root) {
   const { envelope } = loadEnvelope(root, null, pipelineHere(root), { cache: true });
   const derived = archModelForEnvelope(envelope, buildStackIndex(envelope, root), buildCrossingIndex(envelope), root, undefined, { applyStore: false });
-  return applyArchStore(derived, loadArchStore(root));
+  return applyArchStore(derived, loadArchStore(root), root);
 }
 
 export function runScope(args, env = process.env) {

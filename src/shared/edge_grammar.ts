@@ -15,6 +15,12 @@ export type EdgeStatus = "built" | "planned" | "observed";
 export type Protection = "none" | "tls" | "mtls" | "mixed" | "unknown";
 export type Interaction = "call" | "message" | "stream" | "command";
 export type Check = "auth" | "credential" | "policy" | "schema" | "allowlist" | "handshake";
+/** A check, and where it holds: `of` when it holds at only some call sites
+ *  (n of m, and the sites without it). A partial check is drawn apart and
+ *  proves nothing for the edge. */
+export interface CheckValue extends ChannelValue<Check> { of?: { n: number; m: number; missing: string[] } }
+/** A STATED value that disagrees with what the code shows: both are said. */
+export interface StatedConflict { channel: "protection" | "checks"; stated: string; derived: string; evidence: string }
 
 export interface EdgeChannels {
   status: ChannelValue<EdgeStatus>;
@@ -22,10 +28,15 @@ export interface EdgeChannels {
   protection?: ChannelValue<Protection>;
   /** `opener` is the box that opens the connection (the dot); `schedule` the clock */
   interaction: ChannelValue<Interaction> & { opener: string; schedule?: string };
-  checks: Array<ChannelValue<Check>>;
+  checks: CheckValue[];
   /** a crossing between two stated trust groups with no check and no proven encryption */
   alarm?: string;
+  /** stated connection facts that disagree with the code (connection_facts.ts) */
+  conflicts?: StatedConflict[];
 }
+
+/** A check that holds for the whole edge (at every call site). */
+export const wholeCheck = (k: CheckValue) => !k.of;
 
 export type ChannelName = "status" | "protection" | "interaction" | "checks";
 export const CHANNELS: ChannelName[] = ["status", "protection", "interaction", "checks"];
@@ -67,6 +78,7 @@ export function marksOf(c: EdgeChannels | undefined, on: ReadonlySet<ChannelName
   }
   if (on.has("checks")) {
     for (const k of c.checks) out.push(`checks:${k.value}`);
+    if (c.checks.some((k) => k.of)) out.push("checks:partial");
     if (c.alarm) out.push("checks:alarm");
   }
   return out;
@@ -85,7 +97,8 @@ export function channelLines(c: EdgeChannels): string[] {
     `status: ${MARK_WORDS[`status:${c.status.value}`].words} (${k(c.status)})`,
     ...(c.protection ? [`protection: ${MARK_WORDS[`protection:${c.protection.value}`].words} (${k(c.protection)})`] : []),
     `interaction: ${MARK_WORDS[`interaction:${c.interaction.value}`].words}${c.interaction.schedule ? `, ${c.interaction.schedule}` : ""}; opened by ${c.interaction.opener} (${k(c.interaction)})`,
-    ...c.checks.map((x) => `check: ${MARK_WORDS[`checks:${x.value}`].words} (${k(x)})`),
+    ...c.checks.map((x) => `check: ${MARK_WORDS[`checks:${x.value}`].words}${x.of ? `, PARTIAL: ${x.of.n} of ${x.of.m} call sites` : ""} (${k(x)})`),
+    ...(c.conflicts ?? []).map((x) => `STATED and DERIVED disagree on ${x.channel}: stated ${x.stated}, the code shows ${x.derived} (${x.evidence})`),
     ...(c.alarm ? [`ALARM: ${c.alarm}`] : []),
   ];
 }
@@ -118,8 +131,13 @@ export function foldChannels(a: EdgeChannels | undefined, b: EdgeChannels | unde
     evidence: a.interaction.value === b.interaction.value ? joinEv(a.interaction.evidence, b.interaction.evidence) : `folded lines differ: ${a.interaction.value} and ${b.interaction.value}`,
     ...(when ? { schedule: when } : {}),
   };
-  const checks = a.checks.filter((x) => b.checks.some((y) => y.value === x.value))
-    .map((x) => ({ ...x, evidence: joinEv(x.evidence, b.checks.find((y) => y.value === x.value)!.evidence) }));
+  // a check stays only if both carry it; partial in either, it is partial in the fold
+  const checks: CheckValue[] = a.checks.filter((x) => b.checks.some((y) => y.value === x.value)).map((x) => {
+    const y = b.checks.find((z) => z.value === x.value)!;
+    const of = x.of || y.of ? { n: (x.of?.n ?? 1) + (y.of?.n ?? 1), m: (x.of?.m ?? 1) + (y.of?.m ?? 1), missing: [...(x.of?.missing ?? []), ...(y.of?.missing ?? [])].slice(0, 6) } : undefined;
+    return { ...x, evidence: joinEv(x.evidence, y.evidence), ...(of ? { of } : {}) };
+  });
   const alarm = a.alarm ?? b.alarm;
-  return { status, ...(protection ? { protection } : {}), interaction, checks, ...(alarm ? { alarm } : {}) };
+  const conflicts = [...(a.conflicts ?? []), ...(b.conflicts ?? [])];
+  return { status, ...(protection ? { protection } : {}), interaction, checks, ...(alarm ? { alarm } : {}), ...(conflicts.length ? { conflicts } : {}) };
 }

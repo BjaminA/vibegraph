@@ -35,6 +35,7 @@ export function EdgeGrammarLegend({ edges }: { edges: readonly ArchEdgeRecord[] 
         </div>
       ))}
       <div style={{ marginTop: 4, color: "var(--text-muted)" }}>hover a mark for its evidence; a mark with none is not drawn</div>
+      <div data-edge-legend-alarm-scope style={{ color: "var(--text-muted)" }}>the "!" alarm: only between stated trust or zone groups</div>
     </div>
   );
 }

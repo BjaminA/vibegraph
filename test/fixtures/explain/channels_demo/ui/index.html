@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>channels demo</title></head>
+<body>
+<button id="go">look up</button>
+<script type="module">
+const ROOT = "../";
+const worker = new Worker(new URL("map-worker.js", import.meta.url), { type: "module" });
+worker.onmessage = (ev) => { document.title = String(ev.data.ok); };
+
+async function lookUp(name) {
+  const r = await fetch(ROOT + "api/lookup?name=" + encodeURIComponent(name));
+  return r.json();
+}
+
+async function sample() {
+  const r = await fetch(ROOT + "ui/sample.txt", { cache: "no-store" });
+  return r.text();
+}
+
+document.getElementById("go").addEventListener("click", () => lookUp("example.org"));
+document.getElementById("go").addEventListener("dblclick", () => sample());
+</script>
+</body>
+</html>

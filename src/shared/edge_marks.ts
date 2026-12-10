@@ -165,8 +165,10 @@ export function edgeMarks(c: EdgeChannels | undefined, pts: Pt[], opts: EdgeMark
   }
 
   // badges: protection's lock or "?", the checks, the alarm
-  type Badge = { ch: ChannelName; body: (x: number, y: number) => string; title: string; colour: string };
-  const disc = (x: number, y: number, col: string) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${BADGE_R}" style="fill:${V("bg")};stroke:${col}" stroke-width="1.25"/>`;
+  // a PARTIAL check (held at only some call sites) is a dashed ring in the
+  // muted colour: its own shape, so it is never read as the whole check
+  type Badge = { ch: ChannelName; body: (x: number, y: number) => string; title: string; colour: string; partial?: boolean };
+  const disc = (x: number, y: number, col: string, partial = false) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${BADGE_R}" style="fill:${V("bg")};stroke:${col}" stroke-width="1.25"${partial ? ` stroke-dasharray="2.5 2" data-partial="1"` : ""}/>`;
   const text = (x: number, y: number, t: string, col: string) => `<text x="${n1(x)}" y="${n1(y + 4)}" text-anchor="middle" font-size="11" font-weight="600" font-family="Inter,system-ui,sans-serif" style="fill:${col}">${esc(t)}</text>`;
   const badges: Badge[] = [];
   if (prot?.value === "mtls") badges.push({ ch: "protection", colour: V("badge"), title: `${MARK_WORDS["protection:mtls"].words}: ${prot.evidence}`, body: (x, y) => iconSvg("lock", x, y, 11, V("badge")) });
@@ -176,8 +178,9 @@ export function edgeMarks(c: EdgeChannels | undefined, pts: Pt[], opts: EdgeMark
   const more: string[] = [];
   if (on.has("checks")) {
     c.checks.forEach((k, i) => {
-      const title = `${MARK_WORDS[`checks:${k.value}`].words} (${k.kind}): ${k.evidence}`;
-      if (i < MAX_BADGES) badges.push({ ch: "checks", colour: V("badge"), title, body: (x, y) => iconSvg(CHECK_ICON[k.value] ?? "shield", x, y, 11, V("badge")) });
+      const title = `${MARK_WORDS[`checks:${k.value}`].words}${k.of ? `, ${MARK_WORDS["checks:partial"].words}: ${k.of.n} of ${k.of.m}` : ""} (${k.kind}): ${k.evidence}`;
+      const col = k.of ? V("muted") : V("badge");
+      if (i < MAX_BADGES) badges.push({ ch: "checks", colour: col, partial: !!k.of, title, body: (x, y) => iconSvg(CHECK_ICON[k.value] ?? "shield", x, y, 11, col) });
       else more.push(title);
     });
     if (more.length) badges.push({ ch: "checks", colour: V("muted"), title: more.join("\n"), body: (x, y) => text(x, y, `+${more.length}`, V("muted")) });
@@ -210,7 +213,7 @@ export function edgeMarks(c: EdgeChannels | undefined, pts: Pt[], opts: EdgeMark
     badges.forEach((b, i) => {
       const o = (i - (badges.length - 1) / 2) * STEP;
       const x = pick!.x + ux * o, y = pick!.y + uy * o;
-      placed.push({ ch: b.ch, svg: `<g data-ch="${b.ch}">${disc(x, y, b.colour)}${b.body(x, y)}<title>${esc(b.title)}</title></g>` });
+      placed.push({ ch: b.ch, svg: `<g data-ch="${b.ch}">${disc(x, y, b.colour, b.partial)}${b.body(x, y)}<title>${esc(b.title)}</title></g>` });
     });
   }
   const markup = double + ends + (placed.length ? `<g data-edge-badges>${placed.map((b) => b.svg).join("")}</g>` : "");
@@ -229,6 +232,7 @@ function sample(m: Mark): EdgeChannels {
     return { ...base, interaction: { ...base.interaction, value: v as EdgeChannels["interaction"]["value"] } };
   }
   if (v === "alarm") return { ...base, alarm: "-" };
+  if (v === "partial") return { ...base, checks: [{ value: "auth", kind: "DERIVED", evidence: "-", of: { n: 1, m: 2, missing: ["-"] } }] };
   return { ...base, checks: [{ value: v as EdgeChannels["checks"][number]["value"], kind: "DERIVED", evidence: "-" }] };
 }
 

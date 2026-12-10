@@ -37,15 +37,18 @@ test("each line says its channels; the legend lists only those marks; a channel 
   await expect(worker.locator('[data-edge-marks] [data-ch="checks"]')).toHaveCount(2);
   await expect(worker.locator('[data-edge-marks] [data-ch="protection"]')).toHaveCount(1);
   await expect(worker.locator("title").first()).toContainText("reply bound to a schema");
-  const loop = page.locator('.react-flow__edge g[data-edge-protection="none"]');
+  // a loopback call crosses no network (2026-12-09): no protection at all, said in words
+  const loop = page.locator(".react-flow__edge g[data-edge-interaction]").filter({ has: page.locator("title", { hasText: "this machine only" }) });
   await expect(loop.first()).toBeAttached();
+  await expect(loop.first()).not.toHaveAttribute("data-edge-protection", /./);
   await expect(loop.first().locator('[data-edge-marks] [data-ch="protection"]')).toHaveCount(0);
 
   const legend = page.locator("[data-arch-legend]");
   await legend.locator("[data-arch-legend-toggle]").click();
-  for (const m of ["protection:tls", "protection:none", "checks:auth", "checks:schema", "interaction:call"]) {
+  for (const m of ["protection:tls", "checks:auth", "checks:schema", "interaction:call"]) {
     await expect(legend.locator(`[data-edge-legend-mark="${m}"]`)).toHaveCount(1);
   }
+  await expect(legend.locator("[data-edge-legend-alarm-scope]")).toContainText("only between stated trust or zone groups");
   for (const m of ["status:planned", "protection:mtls", "checks:policy"]) await expect(legend.locator(`[data-edge-legend-mark="${m}"]`)).toHaveCount(0);
 
   const dir = join(process.cwd(), "reviews", "m-explain");

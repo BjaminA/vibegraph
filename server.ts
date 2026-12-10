@@ -56,6 +56,7 @@ import { cacheDirFor } from "./scripts/cache_dir.mjs";
 import { watchLiveSessions } from "./src/server/live_sessions";
 import { dataLayoutNow } from "./src/server/data_layout";
 import { explainNow } from "./src/server/explain_server";
+import { withPlanOverlay } from "./src/server/arch_mcp_view";
 import { dataLensNow } from "./src/server/data_lens";
 import { vocabTree } from "./src/server/data_vocab_tree";
 import { framingFacts, runFraming } from "./src/server/hooked_framing";
@@ -8137,6 +8138,11 @@ const mcpContext: VibegraphMcpContext = {
   architecture: () => {
     if (!isDirectory) return { model: null, error: "the architecture model needs a project directory" };
     return latestArch ? { model: latestArch } : { model: null, error: "no architecture model yet (the project has not finished parsing, or the model failed - see the server log)" };
+  },
+  // 2026-12-09: the map with the open plan on it (vibegraph_architecture plan: true)
+  architecturePlan: () => {
+    if (!isDirectory || !latestArch) return { model: null, error: "no architecture model yet" };
+    return withPlanOverlay(analyzedRoot(), latestArch, { files: relativeProjectFiles(), entryPoints: latestEntryPoints }, latestStack);
   },
   // 2026-12-08 (PLAN-M-EXPLAIN E8): the Explain page, as the panel reads it
   explainPage: (subsystem) => explainNow(isDirectory ? analyzedRoot() : null, { files: relativeProjectFiles() as never, entryPoints: latestEntryPoints }, latestStack, archFresh() && latestArch, subsystem),

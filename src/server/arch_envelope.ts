@@ -42,6 +42,7 @@ import { importGraph, workspacePackages } from "./import_graph.ts";
 // 2026-10-29: moved to manifest_dirs.ts, so the process identity reads it without this module
 import { manifestDirsFor } from "./manifest_dirs.ts";
 import { scheduledFiles } from "./schedules.ts";
+import { callersIndex } from "./same_origin.ts";
 export { manifestDirsFor };
 
 export interface ArchEnvelopeLike {
@@ -68,7 +69,7 @@ export function archModelForEnvelope(
   // M-ARCH.4 — the stated half and any pending proposal, each element
   // keeping its source. The server holds the derived model apart so a
   // ratify/reject re-applies without re-deriving.
-  return opts2.applyStore === false || !root ? derived : applyArchStore(derived, loadArchStore(root));
+  return opts2.applyStore === false || !root ? derived : applyArchStore(derived, loadArchStore(root), root);
 }
 
 function derivedArchModel(
@@ -124,6 +125,8 @@ function derivedArchModel(
     // M-ARCH.3 — the payload lens's inputs.
     nodeFor: opts.nodeFor,
     fileNodes: (f) => (env.files[f]?.nodes as never) ?? null,
+    // 2026-12-09: who calls a project function, from the linker's reference edges (a URL a funnel takes as a parameter)
+    callersOf: callersIndex(env.files as never),
     // M-BROKER.5: the helper that builds a broker's command, read from its returns
     fileIr: (f) => (env.files[f] as never) ?? null,
     ...(root ? { readLines: linesReader(root) } : {}),

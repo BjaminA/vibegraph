@@ -372,6 +372,8 @@ export interface VibegraphMcpContext {
    * (a hop's kind, a tool's role) and refs to the call sites.
    */
   architecture(): { model: import("../shared/protocol").ArchModelRecord | null; error?: string };
+  /** 2026-12-09: the map with the open plan on it (arch_mcp_view.ts), for vibegraph_architecture's `plan` option */
+  architecturePlan?(): { model: import("../shared/protocol").ArchModelRecord | null; note?: string; error?: string };
   /** 2026-12-08 (PLAN-M-EXPLAIN E8) - the Explain page, the app's builder (src/server/explain_server.ts). */
   explainPage(subsystem?: string): import("../server/explain_server").ExplainReply;
   /** 2026-09-28 - per file: parsed?, reached?, tested?, configured?, changed since export? (src/server/coverage.ts). */

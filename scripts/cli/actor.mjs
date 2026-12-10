@@ -117,6 +117,8 @@ export function personOnlyStep(command, rest) {
     case "observe": return sub === "remove" ? "observe remove" : null;
     // 2026-12-08 (E7): a stated fact quoted from a document is the person's to agree
     case "fact": return ["agree", "reject", "remove"].includes(sub) ? `fact ${sub}` : null;
+    // 2026-12-09: a stated connection fact (TLS, a check on one edge) is the person's to agree
+    case "connection": return ["agree", "reject", "remove"].includes(sub) ? `connection ${sub}` : null;
     case "scope": return ["ratify", "reject"].includes(sub) ? `scope ${sub}` : null;
     case "inbox": return ["agree", "reject"].includes(sub) ? `inbox ${sub}` : null;
     // 2026-10-08 — deciding the Brief (`brief codebase ratify|reject`)

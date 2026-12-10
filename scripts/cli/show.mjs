@@ -12,7 +12,7 @@ import { ensureViewer, findViewer } from "./view_ensure.mjs";
 import { openBrowser } from "./view.mjs";
 
 export const SHOW_USAGE = `show <target> [<root>] [--ensure] [--open] [--json]
-                                  take the viewer to a place: thread:<entry point id>, inbox, plan, rules, stack,
+                                  take the viewer to a place: thread:<entry point id>, explain, inbox, plan, rules, stack,
                                   agents, direction, models, board, map[:<lens>[:<box id>]], box:<id>, stage:<id>,
                                   rule:<id>, brief, file:<path>. Every open tab moves; with none open, --open opens the browser
                                   on the deep link; --ensure starts the viewer first if none serves this project
