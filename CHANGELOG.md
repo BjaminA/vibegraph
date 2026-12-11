@@ -3,6 +3,37 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## Unreleased: a command that stays on the machine is not an unknown connection
+
+- **A local command leaves the protection count**, as loopback does. `git
+  status`, `git log` and the other git commands that work on the repository on
+  disk cross no network, and neither does any program asked only for
+  `--version` or `--help`. A line whose every command is local has no
+  protection mark, and says which command it read. **Behaviour change:** such a
+  line showed "?" before.
+- **"Every call is local" is checked against the text of every file the box
+  reaches**, not only the call sites the parser attributed: a fetch through a
+  runner (`run_all(["git", "fetch"])`) or a chained helper call
+  (`git(root, "fetch").strip()`) keeps the "?" and is named. A command that
+  cannot be read counts as one that may leave. Not read: a program whose name is
+  built at run time, and a helper passed on as a value.
+- **`gh` proves its own protection**: it speaks to its host over https only.
+- **A URL is followed through up to three names**: shell variables
+  (`"$API/v1"`), a constant held by a class (`self.BASE`) unless something sets
+  it on the instance, and a setting's default (`${API:-https://…}`,
+  `process.env.API || "https://…"`, `os.environ.get("API", "https://…")`). The
+  evidence names the setting that can replace a default. A loopback default is
+  not read: it says where a program runs in development.
+- **A git setting's key is not a destination.** `git config
+  "http.https://host/.extraheader"` drew a line to a host with the scheme
+  `http.https`.
+- **A call is read in the file it is written in.** Node ids repeat across files,
+  and the map looked a call up by its id alone, so the first file holding that
+  id answered for the rest: an https call could be counted as another script's
+  loopback. The thread contract's externals now carry `file`. **Behaviour
+  change:** some lines gain or lose call sites, and some split by host
+  (`test:edge-commands`).
+
 ## 0.67.0 (2026-12-11): what a path holds, asked before a command runs
 
 - **`stores holds <path…> [--json]`: what a path holds, asked before a command

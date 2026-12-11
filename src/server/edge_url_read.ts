@@ -16,7 +16,11 @@ export interface UrlInputs {
   /** the call sites of a project function: for a URL a funnel takes as a parameter */
   callersOf?: (file: string, fnId: string) => ReadonlyArray<{ file: string; nodeId: string }>;
 }
-export interface Url { scheme: string; host: string }
+export interface Url {
+  scheme: string; host: string;
+  /** the variable that can replace this URL: what is read is the code's default */
+  defaultOf?: string;
+}
 export interface Item {
   file: string;
   /** file:line, and "(through f)" for a caller of a funnel */
@@ -30,9 +34,18 @@ export interface Item {
   via?: string;
 }
 
-const URL_RE = /^\s*[fF]?[`"']?([a-z][a-z0-9+.-]*):\/\/([^/"'`\s:?#]*)/i;
+/** `http.https://host/.extraheader` is a git setting's key, not where the command goes. */
+const URL_RE = /^\s*[fF]?[`"']?(?!http\.)([a-z][a-z0-9+.-]*):\/\/([^/"'`\s:?#]*)/i;
 /** A URL whose first part is a name: `f"{BASE}/x"`, `` `${BASE}/x` ``, `BASE + "/x"`. */
-const LEAD_NAME = /^\s*(?:[fF]?["'`]\$?\{\s*([A-Za-z_$][\w$]*)\s*\}|([A-Za-z_$][\w$]*)\s*\+)/;
+const LEAD_NAME = /^\s*(?:[fF]?["'`]\$?\{\s*((?:(?:self|cls|this)\.)?[A-Za-z_$][\w$]*)\s*\}|"\$([A-Za-z_]\w*)|((?:(?:self|cls|this)\.)?[A-Za-z_$][\w$]*)\s*\+)/;
+/** A setting with a URL for its default: `${X:-https://…}`, `process.env.X || "https://…"`, `os.environ.get("X", "https://…")`. */
+const DEFAULTED = [
+  /^\s*"?\$\{([A-Za-z_]\w*):?-([a-z][a-z0-9+.-]*):\/\/([^/"'}\s:?#]*)/i,
+  /^\s*(?:process\.env|import\.meta\.env|env)\.([A-Za-z_]\w*)\s*(?:\|\||\?\?)\s*["'`]([a-z][a-z0-9+.-]*):\/\/([^/"'`\s:?#]*)/i,
+  /^\s*os\.(?:environ\.get|getenv)\(\s*["']([A-Za-z_]\w*)["']\s*,\s*["']([a-z][a-z0-9+.-]*):\/\/([^/"'\s:?#]*)/i,
+];
+/** How many names are followed from a call to the constant that holds its URL. */
+const MAX_HOPS = 3;
 const IDENT = /^[A-Za-z_$][\w$]*$/;
 export const UNNAMED = "URL not named";
 const LOOPBACK = /^(127\.|localhost$|\[?::1\]?$)/i;
@@ -83,6 +96,37 @@ export function bindingOf(nodes: Node[], name: string, fn: string): Node | null 
   return (fn !== "module" ? at((n) => enclosingFn(n.id) === fn) : undefined) ?? at((n) => !n.parentId) ?? null;
 }
 
+/** What a class holds under `self.NAME`: its own assignment, when nothing sets it on the instance. */
+function classConst(nodes: Node[], name: string, fn: string): Node | null {
+  const cls = /^(.*\.class(?:@\d+)?)\//.exec(`${fn}/`)?.[1];
+  const set = new RegExp(`^(self|cls|this)\\.${name.replace(/\$/g, "\\$")}$`);
+  if (!cls || nodes.some((n) => n.type === "assignment" && [n.name, ...(Array.isArray(n.targets) ? n.targets : [])].some((t) => set.test(String(t))))) return null;
+  const own = nodes.filter((n) => n.type === "assignment" && n.parentId === cls && n.name === name);
+  return own.length === 1 ? own[0] : null;
+}
+
+/** The URL a name holds, followed through at most MAX_HOPS names. A name bound
+ *  to two different things in the scope that binds it is not followed past the
+ *  first hop, and a loopback DEFAULT proves nothing (it is where a program runs
+ *  in development), so it is not read. */
+function urlOfName(name: string, nodes: Node[], fn: string, hop = 1): Url | null {
+  const dot = /^(?:self|cls|this)\.(.+)$/.exec(name);
+  const b = dot ? classConst(nodes, dot[1], fn) : bindingOf(nodes, name, fn);
+  const p = typeof b?.preview === "string" ? b.preview : "";
+  const m = URL_RE.exec(p);
+  if (m) return { scheme: m[1].toLowerCase(), host: m[2] };
+  if (!b) return null;
+  const scope = enclosingFn(b.id);
+  const same = nodes.filter((n) => n.type === "assignment" && n.name === b.name && n.parentId === b.parentId && enclosingFn(n.id) === scope);
+  if (new Set(same.map((n) => String(n.preview ?? ""))).size > 1) return null;
+  for (const re of DEFAULTED) {
+    const d = re.exec(p);
+    if (d) { const u: Url = { scheme: d[2].toLowerCase(), host: d[3], defaultOf: d[1] }; return isLoopback(u) ? null : u; }
+  }
+  const next = hop < MAX_HOPS ? LEAD_NAME.exec(p)?.slice(1).find(Boolean) ?? null : null;
+  return next && next !== name ? urlOfName(next, nodes, enclosingFn(b.id) === "module" && !dot ? "module" : fn, hop + 1) : null;
+}
+
 /** A call site, the one-hop bindings it reads (its receiver, its plain-name arguments), and the calls nested in it. */
 export function expand(site: Node, nodes: Node[]): Node[] {
   const fn = enclosingFn(site.id);
@@ -98,7 +142,7 @@ export function expand(site: Node, nodes: Node[]): Node[] {
   return out;
 }
 
-/** The URL a node's call names: a literal argument, or a name it reads (one hop). */
+/** The URL a node's call names: a literal argument, or a name it reads (urlOfName). */
 export function urlAt(n: Node, nodes: Node[]): Url | null {
   const fn = enclosingFn(n.id);
   for (const a of strArgs(n)) {
@@ -107,10 +151,8 @@ export function urlAt(n: Node, nodes: Node[]): Url | null {
     const nm = a.trim();
     const lead = IDENT.test(nm) ? nm : LEAD_NAME.exec(a)?.slice(1).find(Boolean) ?? null;
     if (!lead) continue;
-    const b = bindingOf(nodes, lead, fn);
-    const p = typeof b?.preview === "string" ? b.preview : "";
-    const mm = URL_RE.exec(p);
-    if (mm) return { scheme: mm[1].toLowerCase(), host: mm[2] };
+    const u = urlOfName(lead, nodes, fn);
+    if (u) return u;
   }
   return null;
 }
