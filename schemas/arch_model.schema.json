@@ -521,8 +521,8 @@
           "const": true
         },
         "fileOp": {
-          "description": "2026-12-10, command only: the call reads, copies or names the target as a file; it does not run it (src/server/file_ops.ts)",
-          "enum": ["read", "copy", "name"]
+          "description": "2026-12-10, command only: the call reads, copies, names or loads the target as a file or module; it does not run it (src/server/file_ops.ts)",
+          "enum": ["read", "copy", "name", "load"]
         },
         "details": {
           "type": "array",

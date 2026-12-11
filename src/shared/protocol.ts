@@ -724,7 +724,7 @@ export interface CrossingRecord {
   note: string;
   /** 2026-12-10: a command hop whose call reads, copies or names the script
    *  as a FILE (src/server/file_ops.ts): the join holds, nothing is run. */
-  fileOp?: "read" | "copy" | "name";
+  fileOp?: "read" | "copy" | "name" | "load";
   /** 2026-12-09: the URL names no host (a relative path, the page's own base): the page's server answers it */
   sameOrigin?: true;
   /** 2026-10-09 — a command named by the NAME the script is run as (its own
@@ -942,7 +942,7 @@ export interface ArchEdgeRecord {
   /** http: the methods parsed on the caller side. tool (MCP): tool names. */
   details?: string[];
   /** 2026-12-10, command only: the call handles the target as a file, it does not run it. */
-  fileOp?: "read" | "copy" | "name";
+  fileOp?: "read" | "copy" | "name" | "load";
   /** call sites (uses) or hops (http/command/tool) aggregated. */
   count: number;
   threads: string[];

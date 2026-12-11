@@ -758,7 +758,7 @@ export function ThreadNodeTooltip(props: ThreadNodeTooltipProps) {
           }}>
           <div style={{ fontSize: 11, color: "var(--text-muted)", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>
             {crossing.kind === "command"
-              ? `${crossing.fileOp === "read" ? "Reads a file" : crossing.fileOp === "copy" ? "Copies a file" : crossing.fileOp === "name" ? "Names a file" : "Runs a script"}: ${crossing.path}`
+              ? `${crossing.fileOp === "read" ? "Reads a file" : crossing.fileOp === "copy" ? "Copies a file" : crossing.fileOp === "name" ? "Names a file" : crossing.fileOp === "load" ? "Loads a module" : "Runs a script"}: ${crossing.path}`
               : crossing.kind === "tool"
                 ? `Calls a tool: ${crossing.path}`
                 : crossing.kind === "navigation"

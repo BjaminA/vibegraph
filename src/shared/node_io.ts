@@ -111,7 +111,7 @@ const isStoreLike = (n: ArchNodeRecord | undefined) => !!n && (!!n.zoneOf || !!n
 /** The data operations one edge carries, in the order the code spells them. */
 export function edgeOps(e: ArchEdgeRecord, to?: ArchNodeRecord): DataOp[] {
   // 2026-12-10: a script read or copied as a FILE gives its text to the caller
-  if (e.fileOp) return [e.fileOp === "name" ? "hop" : "read"];
+  if (e.fileOp) return [e.fileOp === "name" || e.fileOp === "load" ? "hop" : "read"];
   if (e.kind !== "uses") return ["hop"];
   if (e.protocol === "enforces") return ["enforces"];
   if (e.protocol === "attempt") return ["attempt"]; // M5: a refused attempt, never a write

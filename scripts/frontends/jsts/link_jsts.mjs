@@ -21,6 +21,8 @@
 //      a name assigned twice, a type some project class extends, and
 //      `this.m()` stay unlinked (which m runs is decided at run time);
 //      `this.#m()` links — a private method cannot be overridden.
+//   4. (2026-12-10) A call on a module LOADED at run time, however the load is
+//      spelled, reaches that module's export (load_bindings.mjs).
 //
 // NAMED LIMITS: namespace-member calls (`import * as ns`, `export * as ns`)
 // don't link; an inherited method (defined on a base class) doesn't link;
@@ -30,6 +32,7 @@
 
 import { injectionIndex } from "../injection_index.mjs";
 import { resolveSpecifier } from "./resolve_spec.mjs";
+import { loadedCalls } from "./load_bindings.mjs";
 
 export { resolveSpecifier };
 
@@ -152,13 +155,14 @@ export function linkFiles(files) {
     for (const [local, b] of dynamicBound) if (!refused.has(local)) bindings.set(local, b);
 
     const hasRef = new Set(edges.filter((e) => e.type === "reference").map((e) => e.source));
+    const loaded = loadedCalls(nodes, (spec, n) => resolveSpecifier(rel, spec, files, n.aliasTarget));
     const callShapes = [];
     for (const n of nodes) {
-      if (n.type === "call" && n.funcName) callShapes.push({ id: n.id, callee: n.funcName });
+      if (n.type === "call" && n.funcName) callShapes.push({ id: n.id, callee: n.funcName, node: n });
       else if (n.type === "assignment" && n.valueKind === "call" && n.callTarget) {
-        callShapes.push({ id: n.id, callee: n.callTarget });
+        callShapes.push({ id: n.id, callee: n.callTarget, node: n });
       } else if ((n.type === "return_stmt" || n.type === "raise_stmt") && n.callTarget) {
-        callShapes.push({ id: n.id, callee: n.callTarget });
+        callShapes.push({ id: n.id, callee: n.callTarget, node: n });
       }
     }
     const receivers = instanceReceivers(nodes);
@@ -169,8 +173,14 @@ export function linkFiles(files) {
       const r = b ? resolveExport(b.file, b.exportedName) : null;
       return r?.kind === "class" ? { file: r.file, cls: r.cls } : null;
     };
-    for (const { id, callee } of callShapes) {
+    for (const { id, callee, node } of callShapes) {
       if (hasRef.has(id)) continue; // idempotence + same-file pass owns those
+      const load = loaded(node);
+      if (load) {
+        const r = resolveExport(load.file, load.name);
+        if (r?.kind === "fn") edges.push({ source: id, target: r.id, type: "reference", targetFile: r.file, qualifiedTarget: `${files[r.file].modulePath ?? r.file}:${load.name}` });
+        continue;
+      }
       if (callee.includes(".")) {
         // 2026-09-30 — `writer.write()` where `writer` holds ONE instance of a
         // project class (see instanceReceivers) → that class's method.

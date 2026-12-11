@@ -1,0 +1,19 @@
+<!doctype html>
+<title>Panels</title>
+<script type="module">
+  function viewThen(el) {
+    const node = document.createElement("div");
+    import("../mods/then.js")
+      .then(m => { if (node.isConnected) m.mount(el, node); })
+      .catch(e => node.replaceChildren(e.message));
+  }
+  function viewPicked() { import("../mods/picked.js").then(({ mount: draw }) => draw()); }
+  async function viewMember() { (await import("../mods/member.js")).mount(); }
+  async function viewBound() { const m = await import("../mods/bound.js"); m.mount(); }
+  async function viewPair() {
+    const [a, b] = await Promise.all([import("../mods/pair_a.js"), import("../mods/pair_b.js")]);
+    a.mount(); b.mount();
+  }
+  const view = lazy(() => import("../mods/lazy.js"));
+  viewThen(1); viewPicked(); viewMember(); viewBound(); viewPair();
+</script>

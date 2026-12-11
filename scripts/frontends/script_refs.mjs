@@ -251,9 +251,9 @@ export function variantRefs(node, variants) {
 /** Per file, in node order, the nodes that can name a script (a script-shaped
  *  literal, or a name a script answers to), each with its references. The
  *  crossing index visited every node of every reached file once per THREAD
- *  (2026-10-20); a file's answer is now read once. A dynamic `import()` or
- *  `require` LOADS a module, the linker's business, never a run: 57 of the
- *  first real run's hops were these. Returns `file → [{ node, refs }]`. */
+ *  (2026-10-20); a file's answer is now read once. A module LOAD is listed:
+ *  the crossing index says it as a load, and only where it lands on a program
+ *  of its own (module_loads.mjs, file_ops.ts). Returns `file → [{ node, refs }]`. */
 export function scriptRefIndex(files, variants) {
   const byFile = new Map();
   let fold = null;
@@ -262,8 +262,7 @@ export function scriptRefIndex(files, variants) {
     if (!list) {
       list = [];
       for (const node of files[file]?.nodes ?? []) {
-        // psql's `\i` is an import node that RUNS the file it names
-        if (!node || typeof node.id !== "string" || (/(^|\.)(import|require)$/.test(nodeCallee(node)) && !isSqlInclude(node))) continue;
+        if (!node || typeof node.id !== "string") continue;
         fold ??= foldContext(files);
         const refs = nodeScriptRefs(node, foldedLiterals(fold, file, node));
         if (refs.length || variantRefs(node, variants).length) list.push({ node, refs });

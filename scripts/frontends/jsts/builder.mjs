@@ -248,6 +248,8 @@ export class JstsGraphBuilder {
 
   paramList(n) {
     const params = n.childForFieldName("parameters");
+    const bare = params ? null : n.childForFieldName("parameter"); // `m => …`: one name, no parentheses
+    if (bare) return [this.text(bare).slice(0, 40)];
     if (!params) return [];
     return params.namedChildren.map((c) => this.text(c).slice(0, 40));
   }

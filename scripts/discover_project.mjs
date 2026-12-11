@@ -20,6 +20,7 @@
 // path; a table mapping keys to scripts is not read here (M-FLOW refusals).
 import { isWorkerStart, nodeScriptRefs, resolveScriptFiles, scriptFileIndex, workerHandler } from "./frontends/script_refs.mjs";
 import { foldContext, foldedLiterals } from "./frontends/script_fold.mjs";
+import { loadsModule } from "./frontends/module_loads.mjs";
 import { packageRunFiles } from "./package_entries.mjs";
 import { pythonScriptEntries } from "./python_scripts.mjs";
 
@@ -57,12 +58,17 @@ function topLevelMain(ir) {
 const SHELL_TARGET = /\.(sh|bash)$|(^|\/)[^./]+$/;
 const RUN_CALLEE = /(^|\.)(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork|execa|execaSync|execaNode|system|popen|Popen|run|call|check_call|check_output|runScript)$/;
 const INTERPRETER = /(^|[\s"'`[(,])(node|nodejs|tsx|ts-node|deno|bun|python3?|pypy3?|sys\.executable|ruby|perl|cargo)(?=[\s"'`,)\]]|$)/;
-function executes(n) {
+function executes(n, literal) {
   const callee = n.funcName ?? n.callTarget ?? "";
   if (typeof callee === "string" && RUN_CALLEE.test(callee)) return true;
   // A shell `node "$DIR/x.mjs"` is a call whose CALLEE is the interpreter.
-  const text = [callee, ...(n.args ?? []), n.preview ?? "", ...(n.literals ?? [])].join(" ");
-  return INTERPRETER.test(text);
+  // 2026-12-10: outside quotes the word may be a VARIABLE of that name
+  // (`show("ui/x.js", node)`, a page's DOM node): it is an interpreter only
+  // where one is written, before the script it runs (`launch(node, ["x.mjs"])`).
+  const text = [callee, ...(n.args ?? []), n.preview ?? "", ...(n.literals ?? []).map((l) => JSON.stringify(l))].join(" ");
+  const quoted = [...text.matchAll(/(["'`])((?:\\.|(?!\1)[\s\S])*)(?:\1|$)/g)].map((m) => m[2]).join(" ");
+  const at = text.indexOf(literal); // a path folded from pieces (script_fold.mjs) is not spelled here: all the text stands
+  return INTERPRETER.test(quoted) || INTERPRETER.test(at < 0 ? text : text.slice(0, at));
 }
 
 function executesAtTop(ir) {
@@ -103,9 +109,6 @@ export function discoverProject(files, entryPoints, manifests = []) {
   const fold = foldContext(files);
   for (const [file, ir] of Object.entries(files)) {
     for (const n of ir.nodes ?? []) {
-      // A module load is not a run (see crossings.ts).
-      const callee = n.funcName ?? n.callTarget ?? "";
-      if (typeof callee === "string" && /(^|\.)(import|require)$/.test(callee)) continue;
       for (const { literal, suffix } of nodeScriptRefs(n, foldedLiterals(fold, file, n))) {
         const { files: matches } = resolveScriptFiles(pathIndex, suffix);
         // Only an EXACT naming counts as evidence of invocation; a suffix
@@ -113,6 +116,9 @@ export function discoverProject(files, entryPoints, manifests = []) {
         // makes no entry here (an entry is a claim the file is run).
         if (matches.length !== 1 || matches[0] === file) continue;
         const target = matches[0];
+        // a module load is not a run (frontends/module_loads.mjs); a shell's
+        // `node -e 'import("./x.js")'` does start a process for it
+        if (ir.language !== "bash" && loadsModule(n, literal)) continue;
         // A shell script's job is running programs: `MJS="${DIR}/ingest.mjs"`
         // then `"$NODE" "$MJS"` names the file in one node and runs it in
         // another, so inside a shell file the naming is the evidence.
@@ -122,7 +128,7 @@ export function discoverProject(files, entryPoints, manifests = []) {
         // runs (script_refs.mjs keeps it to a database's command line, a call
         // that runs SQL, or psql's `\i`), so the naming is the evidence
         const sql = /\.sql$/i.test(target);
-        if (!SHELL_TARGET.test(target) && !files[target]?.shebang && ir.language !== "bash" && !executes(n) && !worker && !sql) continue;
+        if (!SHELL_TARGET.test(target) && !files[target]?.shebang && ir.language !== "bash" && !executes(n, literal) && !worker && !sql) continue;
         if (!invokedFrom.has(target)) invokedFrom.set(target, []);
         const list = invokedFrom.get(target);
         if (list.length < 8) list.push({ file, nodeId: n.id, literal, ...(worker ? { worker: true } : {}) });

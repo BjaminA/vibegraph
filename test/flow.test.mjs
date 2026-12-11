@@ -249,7 +249,8 @@ test("a module load is not a command hop", () => {
   const threads = [{ entryPointId: "web/page.ts:Page", filesReached: ["web/page.ts"], nodes: [{ kind: "seed", file: "web/page.ts", irNodeId: "module/Page.fn" }] }];
   const idx = buildCrossingIndex({ files, entryPoints: eps, threads });
   const cmd = idx.all.filter((c) => c.kind === "command");
-  assert.deepEqual(cmd.map((c) => [c.callee, c.path, c.confidence]), [["spawn", "../tools/run.mjs", "path"]], "import() and require() load modules; spawn runs one");
+  // 2026-12-10: a load is listed where it lands on a program of its own, said as a load (module_loads.mjs)
+  assert.deepEqual(cmd.map((c) => [c.callee, c.path, c.confidence, c.fileOp ?? "runs"]), [["require", "../tools/run.mjs", "path", "load"], ["spawn", "../tools/run.mjs", "path", "runs"]], "import() and require() load modules; spawn runs one");
   assert.deepEqual(discoverProject(files, []).map((e) => e.id), ["tools/run.mjs:module"], "and the discoverer agrees");
 });
 

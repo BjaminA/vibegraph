@@ -346,8 +346,6 @@ function commandCrossings(
         : sc !== null ? fns.has(sc) : n.type === "call" && fns.has("module");
       const moduleLevel = sc === null && n.type !== "function_def";
       if (!inWalkedFn && !moduleLevel) continue;
-      // (a dynamic `import()` or `require` LOADS a module, which is the
-      // linker's business: scriptRefIndex never lists one)
       out.push(...variantHops(n, file, ep, reached, variants, entriesByFile, seenSuffix, inWalkedFn));
       for (const { literal, suffix, scriptShaped } of refs) {
         const { files: all, matched } = resolveScriptFiles(fileKeys, suffix);
@@ -391,6 +389,8 @@ function commandCrossings(
         const worker = isWorkerStart(n);
         // 2026-12-10: a call that reads, copies or lists the file does not run it (file_ops.ts)
         const op = worker ? null : fileOpOf(n, literal, { shell: languageForPath(file)?.id === "bash", siblings: () => nodes.filter((x: any) => (scope.get(x.id) ?? null) === sc) });
+        // a load whose file is no program of its own is the linker's business, like a static import
+        if (op === "load" && !candidates.some((f: string) => fileEntry(entriesByFile.get(f) ?? []))) continue;
         for (const f of candidates) {
           const entries = entriesByFile.get(f) ?? [];
           const e = (worker ? entries.find((x) => x.metadata?.handler === "message") : null) ?? fileEntry(entries);

@@ -3,6 +3,34 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.66.0 (2026-12-11): a module load is not a run, however it is spelled
+
+- **A load is read by the call nearest the path**, in one place
+  (`scripts/frontends/module_loads.mjs`) for the map, the discoverer and the
+  thread contract. `import("./x.js").then(…)`, `(await import("./x.js")).run()`,
+  `Promise.all([import(…)])`, `lazy(() => import(…))`,
+  `app.use("/x", require("./x.js"))`, `importScripts`, `addModule` and Python's
+  `spec_from_file_location` were read as commands unless the load stood alone.
+  A load that lands on a program of its own now says "loads module" (`fileOp:
+  "load"`); any other makes no hop, like a static import.
+- **A call on a loaded module stays in the loader's thread.**
+  `.then((m) => m.mount())`, `.then(({ mount }) => mount())`, `const m = await
+  import(…); m.mount()`, `(await import(…)).mount()`, a `Promise.all` of imports
+  and `require("./x").mount()` reach the function, as `const { mount } = await
+  import(…)` already did (`scripts/frontends/jsts/load_bindings.mjs`). A built
+  path, a name bound twice and a name an inner parameter hides are refused.
+  **Behaviour change:** a page or a server now counts the calls its lazily
+  loaded modules make as its own.
+- **A load, or a variable called `node`, makes no file a program.** A page's
+  `import("./panel.js").then(m => m.mount(el, node))` made the panel an entry
+  "run as a command". Outside quotes an interpreter's name counts only before
+  the script it runs. **Behaviour change:** such an entry, its thread and its
+  place in a box are gone; the code is in the thread that loads it.
+- **`vi.mock("./x.js")` and the like name a file**, they do not run it.
+- **An arrow with no parentheses keeps its parameter** (`req => …` had none
+  recorded). **Behaviour change:** checks that follow a handler's input may now
+  report a flow they missed.
+
 ## 0.65.0 (2026-12-10): a box's panel says more, and a file that is read is not "run"
 
 - **The panel shows the call under each row**, as the code spells it, with
