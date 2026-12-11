@@ -3,6 +3,17 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.67.1 (2026-12-11): each command's help shows its own options
+
+- **`init --help` lists `--hooks` and `--windows` again.** From 0.65.0 the
+  `readme sync` entry sat inside `init`'s options in the help text, so
+  `init --help` stopped at `--readme` and `readme --help` showed `--hooks`,
+  `--windows`, `--remove-hooks`, `--mod` and `--remove-mod` as its own. Two
+  more entries had the same fault: `config --help` showed `init`'s `--skill`,
+  `--skills` and `--remove-skill`, and `explain --help` showed the description
+  of `databases`. The text is moved, not reworded; no command changed
+  (test:cli-help).
+
 ## 0.67.0 (2026-12-11): what a path holds, asked before a command runs
 
 - **`stores holds <path…> [--json]`: what a path holds, asked before a command

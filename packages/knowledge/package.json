@@ -1,6 +1,6 @@
 {
   "name": "@bjamina/vibegraph",
-  "version": "0.67.0",
+  "version": "0.67.1",
   "description": "VibeGraph: the visualisation (vibegraph view) and the commands that crystallise what VibeGraph derives from a codebase (thread contracts, stack facts, a dependency-ordered plan) and what its operators stated (constraints with their reasons, stack policies) into files a plain Claude reads before it edits, plus a checker that verifies the stated rules against the code. Zero tokens.",
   "license": "Apache-2.0",
   "private": false,
