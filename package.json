@@ -469,6 +469,7 @@
     "test:python-shims": "node --experimental-strip-types --no-warnings --test test/python_shims.test.mjs",
     "test:rule-relevance": "node --experimental-strip-types --no-warnings --test test/rule_relevance.test.mjs",
     "test:integrity-checks": "node --experimental-strip-types --no-warnings --test test/integrity_checks.test.mjs",
+    "test:store-holds": "node --experimental-strip-types --no-warnings --test test/store_holds.test.mjs",
     "test:stores-hooks": "node --experimental-strip-types --no-warnings --test test/stores_hooks.test.mjs",
     "test:entry-roles": "node --experimental-strip-types --no-warnings --test test/entry_roles.test.mjs",
     "test:harvest-copies": "node --experimental-strip-types --no-warnings --test test/harvest_copies.test.mjs",

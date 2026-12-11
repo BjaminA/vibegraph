@@ -5,12 +5,13 @@
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadStores, saveStores, proposeStores, withProposal, decideStore } from "../../src/server/store_table.ts";
+import { holdsFor, holdsLine } from "../../src/server/store_holds.ts";
 import { decider } from "./autonomous.mjs";
 import { inSessionAutonomous, whoDecidesText } from "../../src/server/autonomy.ts";
 import { loadEnvelope } from "../quality_check.mjs";
 import { cliPath } from "./winpath.mjs";
 
-export const STORES_USAGE = "stores [list] [--json] | propose [--dry-run] | agree <glob…|--all> | reject <glob…|--all> [--root <dir>]";
+export const STORES_USAGE = "stores [list] [--json] | propose [--dry-run] | agree <glob…|--all> | reject <glob…|--all> | holds <path…> [--json] [--root <dir>]";
 
 const line = (e) => `  ${e.status === "ratified" ? "ratified" : "PROPOSED"}  ${e.kind.padEnd(11)} ${e.glob}${e.writers.length ? `  written by ${e.writers.slice(0, 3).join(", ")}${e.writers.length > 3 ? " …" : ""}` : ""}${e.readers.length ? `  read by ${e.readers.length}` : ""}`;
 
@@ -21,6 +22,15 @@ export function runStores(args, { pipeline } = {}) {
   const root = resolve(cliPath(parsed.values.root ?? "."));
   const done = (text, exitCode = 0) => ({ exitCode, text: text.endsWith("\n") ? text : `${text}\n` });
   const table = loadStores(root);
+  // 2026-12-10: what a path holds, for a guard that asks before a command runs
+  // (src/server/store_holds.ts). No parse; relative paths are read from the
+  // current folder. Exit 0 whatever it finds: the caller decides.
+  if (sub === "holds") {
+    if (!globs.length) return done(`name the paths: vibegraph-knowledge stores holds data/ dist/out.json [--json]`, 2);
+    const report = holdsFor(root, globs);
+    if (parsed.values.json) return done(JSON.stringify(report, null, 2));
+    return done([...report.paths.map(holdsLine), "", report.limits].join("\n"));
+  }
   if (sub === "list") {
     if (parsed.values.json) return done(JSON.stringify(table, null, 2));
     if (!table.entries.length) return done(`no data stores stated (.vibegraph/stores.json): \`vibegraph-knowledge stores propose\` reads them off the code, ${whoDecidesText(inSessionAutonomous(root), "a person agrees each", "you agree each (autonomous mode)")}`);

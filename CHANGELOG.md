@@ -3,6 +3,17 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.67.0 (2026-12-11): what a path holds, asked before a command runs
+
+- **`stores holds <path…> [--json]`: what a path holds, asked before a command
+  runs.** For each path it says the ratified store that covers it, the ratified
+  stores and stated files under it when it is a folder, and whether it is the
+  project root or a folder above it. It reads `.vibegraph/stores.json` and the
+  folder, with no parse, so a guard can call it on every command. It exits 0
+  whatever it finds: VibeGraph blocks nothing with it, the caller decides.
+  Not counted, and said in the output: proposed stores, and the data zones the
+  code derives. Built for an agent gate that checks a command before it runs (test:store-holds).
+
 ## 0.66.0 (2026-12-11): a module load is not a run, however it is spelled
 
 - **A load is read by the call nearest the path**, in one place

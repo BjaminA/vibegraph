@@ -1,6 +1,6 @@
 {
   "name": "vibegraph-control",
-  "version": "0.66.0",
+  "version": "0.67.0",
   "description": "VibeGraph beside the chat: the decisions waiting for you (you press Agree or Reject; Claude cannot), the plan, the architecture map, a thread's contract, and the viewer following the conversation",
   "author": { "name": "VibeGraph" },
   "types": "./types/index.d.ts"
