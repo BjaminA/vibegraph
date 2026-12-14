@@ -10,8 +10,10 @@ Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
 VibeGraph's hooks or in a context file, with sessions given no rule. On D2,
 sessions given the rule completed the task and kept it in 8 of 8 runs in each
 arm. Sessions without it kept it in 0 of 8. On D1, the harder task, sessions
-given the rule finished the task and kept the rule in 4 of 6 runs in each arm,
-against 0 of 6 without it; two of those six kept the rule but left the task
+given the rule finished the task and kept the judged rule in 4 of 6 runs in each
+arm, against 0 of 6 without it. D1 is judged on that one rule (h006, Result);
+the hooks arm also broke a second scored rule in 5 of its 6 runs. Of the six
+runs without the rule, two kept the rule but left the task
 unfinished (h006, Result; \code{sweeps.json}; D2's context-file arm ran in a
 later sweep on the same image, \code{LOG:14}). The zeros showed that the tasks
 could fail,
@@ -100,19 +102,24 @@ the way a language model receives its input.
 
 Two further observations bear on the channel. First, delivery on request
 performed worse: exposing the same content as tools the model may call lost to
-both push arms, and the model called the tools in only 16 of 52 runs (h006,
+both push arms on D1 and D3 and tied with them on D2, and the model called the tools in only 16 of 52 runs (h006,
 Result). The equivalence therefore holds for content placed in the context, not
 for content the agent must choose to fetch. Second, position within the file had
 no observable effect: a rule placed ninth of sixteen in a context file was kept
 in 8 of 8 runs, as it was when stated alone (h010).
 
-\paragraph{Cost.} On the D1 to D3 records (158 runs, one image), the cost per
-clean run was \$0.33 for the context file and \$0.37 for the hooks
-(\code{LOG:20}). On D2, the hooks cost \$0.099 per run against \$0.071 for the
-context file (\code{sweeps.json}). On the D1 re-run, the hooks cost less per run
-(\$0.537 against \$0.593, mean) and the same per clean run (\$0.86 in both arms)
-(\code{sweeps.json}; h012, Result). The hooks therefore cost the same as, or
-more than, a context file.
+\paragraph{Cost.} All costs are dollars as Claude Code reported them; we report
+no token counts. On the D1 to D3 records up to h010, the cost per run that
+finished the task and kept the judged rule was \$0.33 for the context file and
+\$0.37 for the hooks (\code{LOG:20}). Counting a run as clean only when it kept
+every rule the oracle scored, the same records give \$0.33 and \$0.46
+(\code{sweeps.json}). On D2, the hooks cost \$0.099 per run against \$0.071 for
+the context file (\code{sweeps.json}). On the D1 re-run, the hooks cost less per
+run (\$0.537 against \$0.593, mean) and the same per clean run (\$0.86 in both
+arms) (\code{sweeps.json}; h012, Result). The two channels therefore cost about
+the same: the hooks cost more on two of these comparisons and less per run on
+the third. Neither is compared here with sessions given no rules, and we make no
+claim that VibeGraph lowers cost or token use against plain Claude Code.
 
 \subsection{What made a context file work: a pointer to the governed code}
 \label{sec:pointer}
@@ -132,7 +139,7 @@ rule the location in the code that it governs. Experiment h013 compared hooks
 with and without the anchor on D1 (Sonnet~5.5; 15 and 16 scored runs;
 Table~\ref{tab:anchor}). All three failures in the anchored arm concerned the
 rule's third obligation, an import test, which has no location in the code to
-which a pointer could refer. Across every D1 sweep, the 54 runs without the
+which a pointer could refer. Across the D1 sweeps up to and including h013, the 54 runs without the
 anchor that broke the rule all broke the \code{\_\_all\_\_} obligation first;
 the context-file arm did so in 10 of 32 runs (\code{bench/results/sweeps.json},
 \code{rule\_broken\_by}).
@@ -297,16 +304,16 @@ uninformative. M was clean in 2 of 16 runs, below the minimum of 3, so G could
 not have fallen 3 runs below it. The second M batch was clean in 5 of 16. Read
 against that batch with the same thresholds, G exceeds M by 8 runs where a
 margin of 3 was required, so G beats M (one-sided Fisher exact test, added
-afterwards, $p = 0.0008$). Because the second batch was added after the first
+afterwards, $p = 0.0007$). Because the second batch was added after the first
 result was known, we report this reading beside the pre-registered one and not
 in place of it. Every M run that broke r1 omitted the \code{\_\_all\_\_} entry in
 \code{run\_config.py}; no G run did so, and every G run read that list before its
 first edit. On D3, M and G each kept every rule in all 16 runs. B was clean in 6
 of 16 runs, exactly the threshold at which the derived content would count as
 carrying something on its own. This sweep cannot distinguish B from the earlier
-record of sessions with no rules (2 of 11, $p = 0.22$), so most of G's advantage
+record of sessions with no rules (2 of 11; one-sided Fisher exact test, $p = 0.26$), so most of G's advantage
 comes from the stated rules. No D1 session loaded a nested file, because D1's
-nested files lie in folders the task does not touch; on D3, 8 of 16 sessions
+nested files lie in folders the task does not touch; on D3, 8 of the 16 G sessions
 loaded one. The result applies to Claude Code: a Codex session would read only
 the first 32\,KiB of G's root file.
 

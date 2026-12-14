@@ -5,8 +5,9 @@ We built VibeGraph so that a coding agent could work through a codebase without
 breaking the rules its team held and its code did not show. A deterministic part
 parsed the code into an IR, traced each entry point as a thread and drew an
 architecture map, with no model call. Claude, attached to that IR, grouped and
-named the map and turned rules written in English into checks. A person ratified
-each proposal. The agent received each rule with the places in the code it
+named the map and turned rules written in English into checks; that part cost
+model tokens, once for each draft. A draft was designed to take effect only when
+a person ratified it. The agent received each rule with the places in the code it
 governed, before it edited, and each edit was checked.
 
 \paragraph{VibeGraph kept Claude on course.} Given the stated rules, Claude kept
@@ -19,7 +20,8 @@ places into the context file, it kept the rule in 16 of 16 runs
 
 \paragraph{A \code{CLAUDE.md} did as well as the hooks.} The experiments then
 showed that the hooks were not the cause. A context file holding the same rules
-kept them as often, at equal or lower cost (Section~\ref{sec:channel}). Blocking
+kept them as often, at a similar cost: lower than the hooks on two comparisons,
+higher per run on one (Section~\ref{sec:channel}). Blocking
 an edit was not shown to change an outcome (Section~\ref{sec:block}).
 
 \paragraph{The reason lay in how a language model works.} The model read one
@@ -27,7 +29,8 @@ sequence of tokens (Section~\ref{sec:llm}). A rule from a hook, a rule from a
 file and the message of a blocked edit all reached it as text in that sequence.
 So where and how the text arrived did not matter. What it said did. Sessions
 that read the code a rule governed kept the rule in 18 of 18 runs. One line
-naming that code took violations from 6 of 16 runs to 0 of 16
+naming that code took violations of the obligation it named from 6 of 16
+runs to 0 of 16
 (Section~\ref{sec:pointer}).
 
 \paragraph{A rule needed its location.} This was the key finding. A working rule

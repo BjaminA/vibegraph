@@ -17,15 +17,19 @@ and its reason to the model. The stop hook checked once more before the turn
 could end; h019 designed a version that also ran the test bound to a rule. The
 premise
 was simple: a model may read a rule and still slip, and a deterministic check
-costs no tokens.
+runs without a model call. The premise left out a cost. A block's message is
+text in the agent's context, and the agent spends a further turn acting on it.
 
 \paragraph{What we tried.} We tested the mechanism in five ways.
 \begin{enumerate}
-\item \emph{Blocking against no blocking.} On D2 the arms differed only in
-whether the post-edit hook could block (\code{sweeps.json}, sweep
-\code{20261106-225745-d1-d3}). With blocking, the rule was kept in 8 of 8 runs
-at \$0.099 per run. Without it, the rule was also kept in 8 of 8, at \$0.076.
-The block fired once across the eight blocking runs.
+\item \emph{Blocking against no blocking.} On D2 one arm ran all four
+hooks, and the other ran only the two that deliver the rules, with no post-edit
+or stop hook (\code{sweeps.json}, sweep \code{20261106-225745-d1-d3};
+\code{bench/arms.yaml}). With the checking hooks, the rule was kept in 8 of 8
+runs at \$0.099 per run. Without them, the rule was also kept in 8 of 8, at
+\$0.076. The block fired once across the eight runs that could block. The
+difference in cost therefore includes what the post-edit hook sent after every
+edit, and not only the one block.
 \item \emph{A test bound to each rule (h019).} We joined each rule to the test
 that guards it, so the stop hook could run that test. Offline, the bound test
 caught 17 of 20 decisive breaks across two repositories. Before building the
@@ -123,8 +127,8 @@ From prose & h014 & With no person in the loop, an agent using VibeGraph's
 rule harvest recovered a median of 1 of 37 invariants written by the
 maintainers (Amendment~3; 3 runs). An earlier run recovered 0 of 37.\\
 From structure & h016 & Of 199 rules written by people in three repositories,
-about 7 (3.5\%) rest on a structural fact held in the IR, extrapolated from a
-judged sample of 30. Rules derived from structure and replayed over a year of two
+7 (3.5\%) rest on a structural fact held in the IR: a matcher flagged 30, and
+a judge who read all 30 accepted 7. Rules derived from structure and replayed over a year of two
 applications' history detected 0 mistakes, against 2 that drifted.\\
 Translation & h017 & Of the 19 checks a skill returned for the 199 rules, 2 were
 faithful as graded by six model judges: 11\%, against a threshold of 70\%.\\
@@ -195,14 +199,20 @@ Experiment h026 asked whether Claude Code (Opus~5.5) answers questions about a
 private codebase more accurately or more cheaply when VibeGraph's exported map is
 available on disk. It compared three arms: plain; the export; and the export
 after a Claude session had refined it with tool definitions, a software
-specification, architecture groups and a summary. There were 13 questions and 2
+specification, architecture groups and a summary (the proposed layer of
+Section~\ref{sec:system}; the refinement took 33 minutes, at an estimated
+\$11, in one session that ratified its own drafts). There were 13 questions and
+2
 runs per arm (78 sessions), graded blind by a single model judge. The result was
 pre-registered as uninformative ``whatever the counts'' if a map arm opened no
 export file in more than half of its sessions. Each map arm left the map
 unopened in 15 of 26 sessions, so by its own rule the experiment is
 uninformative. Descriptively, each arm answered 6 of 10 closed questions
-correctly in both runs, the map arms cost 6\% and 9\% more, and a blind review of
-the refined map found 4 of 20 added statements false (h026, Result).
+correctly in both runs, the map arms cost 6\% and 9\% more, and a review of
+the refined map by a fresh session found 4 of 20 added statements false (h026, Result).
+The premise that a map lets an agent answer without reading as much, and so more
+cheaply, was not shown: this is the one comparison of cost with plain Claude
+Code that we report, and the map arms were not cheaper.
 
 \paragraph{Preliminary observation.} On the three open questions, sessions
 without the map made 7 claims contradicted by the code; sessions with it made 1

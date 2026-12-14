@@ -38,9 +38,22 @@ to be a map of the system and an index to what its team knew.
 
 Each part had a plausible mechanism. A structural map should let the agent
 answer questions about a large system without reading all of it. A check should
-catch what a model missed, at no cost in model tokens. A block should stop a
-mistake before it was committed. We developed the tool over seven months on this
-premise. The experiments tested only some of it. They support one strand, the
+catch what a model missed, and running it needs no model call. A block should
+stop a mistake before it was committed. We developed the tool over seven months
+on this premise.
+
+Two things about that premise are stated here, because the rest of the paper
+depends on them. First, the representation did not stay purely deterministic.
+Parser scripts build it, and that part never calls a model. We later put Claude
+on top of it, to group and name the map, to turn rules written in English into
+checks, and to draft the specification of an outside tool. Each such draft was
+designed to wait for a person's decision (Section~\ref{sec:system}). Second, ``no
+model call'' describes how the map is made and how a check is run. It does not
+describe what the agent pays. Whatever a hook sends, and whatever a block
+returns, enters the agent's context as tokens like any other text
+(Section~\ref{sec:llm}), and the drafts cost a session each.
+
+The experiments tested only some of the premise. They support one strand, the
 rule tied to the code it governs (Section~\ref{sec:pointer}). They were
 inconclusive on the map as a reference (Section~\ref{sec:map}), where one version
 carried a tool specification. They did not test the plan or debugging.
@@ -52,8 +65,8 @@ and the paper follows it.
 them. Without them, it did not. In the best configurations it made no mistakes
 on the rules in any run (Sections~\ref{sec:kept} and~\ref{sec:written}).
 \item \emph{A \code{CLAUDE.md} did as well as the hooks.} A plain context file
-holding the same rules kept them as often, at equal or lower cost
-(Section~\ref{sec:channel}).
+holding the same rules kept them as often, at a similar cost: lower than the
+hooks on two comparisons, higher per run on one (Section~\ref{sec:channel}).
 \item \emph{The reason lay in how a language model works.} The model read one
 sequence of tokens. Text from a hook and text from a file reached it as the same
 kind of input. What mattered was what the text said, and above all whether it
