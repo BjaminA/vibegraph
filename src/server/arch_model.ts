@@ -538,12 +538,12 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
     if (contract) {
       // DISTINCT call sites: threads overlap, and summing each thread's own
       // count read 14069 on a real codebase for what is a few hundred sites.
-      for (const x of contract.externals) if (!x.tool && x.irNodeId) unattributedSites.add(`${input.fileOfNode(x.irNodeId) ?? ""}|${x.irNodeId}`);
+      for (const x of contract.externals) if (!x.tool && x.irNodeId) unattributedSites.add(`${fileOfCall(x, input.fileOfNode) ?? ""}|${x.irNodeId}`);
       for (const x of contract.externals) {
         const a = x.tool;
         if (!a || a.how === "builtin" || a.how === "local-literal" || a.projectModule || a.origin === "project") continue;
         if (!BOUNDARY_ROLES.has(a.role)) continue;
-        const file = x.irNodeId ? input.fileOfNode(x.irNodeId) : null;
+        const file = fileOfCall(x, input.fileOfNode);
         if (file && x.irNodeId && sameOriginRequest(file, x.irNodeId)) continue;
         const fileLang = file ? (input.languageOf?.(file) ?? languageForPath(file)?.id ?? lang) : lang;
         const svc = a.role === "cloud" ? serviceOf(a.tool, file, fileLang, x.irNodeId ?? null, x.label) : null;
@@ -595,7 +595,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
         else proto = h.fileOp ? fileOpProtocol(h.fileOp) : commandProtocol(carrier, lang);
         const legs: Array<Omit<BrokerLeg, "side"> & { side: BrokerLeg["side"] | "both" }> = isBrokerCarrier(carrier)
           ? brokers.legs(carrier, from, to, h, ep, handedArg(h, (contract?.externals ?? []).filter((x) => x.tool?.tool === carrier.tool && x.irNodeId)
-            .map((x) => ({ file: input.fileOfNode(x.irNodeId!) ?? "", nodeId: x.irNodeId! })), (f, id, line) => nodeAt(f, id, line) as never),
+            .map((x) => ({ file: fileOfCall(x, input.fileOfNode) ?? "", nodeId: x.irNodeId! })), (f, id, line) => nodeAt(f, id, line) as never),
             () => (input.fileIr && input.readLines ? helperReading(input.fileIr, h, input.readLines) : null))
           : [{ from, to, proto, side: "both" }];
         const hopRef = { file: h.file, nodeId: h.nodeId, text: `${h.callee} ${h.path}`.slice(0, 160) };
@@ -653,6 +653,7 @@ export function buildArchModel(input: ArchInputs): ArchModelRecord {
       // PLAN-M-EXPLAIN E4: the edge grammar's four channels (edge_channels.ts)
       const channels = edgeChannels(e, part.sites, {
         ...urlCtx,
+        ...(input.readLines ? { readLines: input.readLines, reached: clusters.get(e.from)?._files ?? new Set(threads.flatMap((t) => threadByEp.get(t)?.filesReached ?? [])) } : {}),
         toolRole: roleOfBox.get(e0.to) ?? null,
         scheduleOf: (file) => {
           const own = [...(input.committedSchedulesOf?.(file) ?? []), ...(input.scheduledOf?.(file) ?? []).map((x) => cronWords(x.schedule) ?? `on ${x.schedule}`)];
@@ -740,6 +741,11 @@ function scriptNodes(input: ArchInputs, file: string): Array<{ type?: string; na
   return input.fileNodes?.(file) ?? undefined;
 }
 
+/** The file an external call is written in: the contract says it; a
+ *  project-wide lookup returns the first file holding the id, so it is last. */
+const fileOfCall = (x: { file?: string; irNodeId: string | null }, fileOfNode: (id: string) => string | null): string | null =>
+  (x.irNodeId ? x.file ?? fileOfNode(x.irNodeId) : null);
+
 /** The platform tool that carries a command hop from this thread: one its
  *  boundaries CALL, else one its files import. */
 function carrierFor(
@@ -753,7 +759,7 @@ function carrierFor(
     const carriers = contract.externals.filter((x) => x.tool && x.tool.origin !== "project" && isCarrier(x.tool.tool, x.tool.role));
     // The call in the SAME file as the literal is the one that sends it; a
     // thread may touch two platforms (a ledger SDK beside the Wave client).
-    const same = carriers.find((x) => x.irNodeId && fileOfNode(x.irNodeId) === hopFile);
+    const same = carriers.find((x) => fileOfCall(x, fileOfNode) === hopFile);
     const pick = same ?? carriers[0];
     if (pick?.tool) return { tool: pick.tool.tool, role: pick.tool.role, how: "called" };
   }

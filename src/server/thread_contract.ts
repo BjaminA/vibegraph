@@ -96,6 +96,9 @@ export interface ContractExternal {
   effectOp?: "read" | "write" | "delete";
   preview: string | null;
   irNodeId: string | null;
+  /** 2026-12-11: the file the call is written in (src/shared/thread_owner.ts).
+   *  Node ids repeat across files, so the id alone can name another file's call. */
+  file?: string;
   qualifiedTarget?: string;
   /** M-BOUNDARY.1 — the tool this boundary leaves the project through.
    *  Absent = the IR resolved no callee, binding, call site or funnel for
@@ -449,6 +452,7 @@ export function computeThreadContract(thread: ContractInputThread, opts: ThreadC
     externals.push({
       id: n.id, kind: n.kind as ContractExternal["kind"], label: n.label,
       effectKind: ek, ...(op ? { effectOp: op } : {}), preview: previewOf(placed(n), opts.nodeFor), irNodeId: n.irNodeId,
+      ...(ownerFile(n) ? { file: ownerFile(n)! } : {}),
       ...(sql ? { sql } : {}),
       ...(n.qualifiedTarget ? { qualifiedTarget: n.qualifiedTarget } : {}),
       ...(tool ? { tool } : {}),

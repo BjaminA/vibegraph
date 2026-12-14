@@ -31,14 +31,22 @@
 // an input checked by a project function with an early return on its error
 // is "allowlisted"; and an edge may be read for one destination only
 // (`dests`), where arch_model.ts splits a line by where it goes.
+//
+// 2026-12-11 (a second field review): a command that stays on this machine
+// (`git status`, `tool --version`) leaves the count as loopback does, and a
+// program with one transport (`gh`) proves its own (edge_commands.ts).
 
 import type { ModelCall } from "./model_calls.ts";
 import { enclosingFn } from "./model_calls.ts";
 import type { CheckValue, EdgeChannels, Interaction } from "../shared/edge_grammar.ts";
 import { bindingOf, destOf, isLoopback, keysOf, readItems, strArgs, type Item, type Node, type UrlInputs } from "./edge_url_read.ts";
+import { readCommand, strayCommands } from "./edge_commands.ts";
 export type { EdgeChannels } from "../shared/edge_grammar.ts";
 
 export interface ChannelInputs extends UrlInputs {
+  /** the files the edge's box reaches, and their lines: what else runs the same program (edge_commands.ts) */
+  reached?: Iterable<string>;
+  readLines?: (file: string) => string[] | null;
   /** the tool's stack role, for a `uses` edge */
   toolRole?: string | null;
   /** the schedule a call site's file runs on (or its box's), in words */
@@ -115,7 +123,16 @@ export function edgeChannels(
   // the requests the call sites make, one per request
   const items = readItems(sites, ctx).filter((it) => !ctx.dests || ctx.dests.has(destOf(it.url)));
   const local = items.filter((it) => isLoopback(it.url));
-  const net = items.filter((it) => !local.includes(it));
+  // a tool run as a command: what its words say (edge_commands.ts)
+  const tool = e.to.replace(/^tool:/, "").split("@")[0];
+  const cmds = new Map(e.kind === "uses" ? items.filter((it) => !it.url).map((it) => [it, readCommand(it, tool)] as const) : []);
+  const stays = items.filter((it) => cmds.get(it)?.local);
+  // "every call is local" is a claim about the box, so it is said only when no
+  // file the box reaches runs this program another way
+  const away = stays.length || [...cmds.values()].some((c) => c.asked) ? strayCommands(ctx.reached ?? [], ctx.reached && ctx.readLines, tool) : null;
+  const here = [...stays, ...(away && !away.length ? items.filter((it) => cmds.get(it)?.asked) : [])];
+  const net = items.filter((it) => !local.includes(it) && !here.includes(it));
+  const allHere = here.length > 0 && !net.length && !!away && !away.length;
   const files = [...new Set(sites.map((s) => s.file))];
   const nSites = items.length || sites.length;
 
@@ -130,7 +147,6 @@ export function edgeChannels(
   const proto = e.protocol.toLowerCase();
   const role = ctx.toolRole ?? null;
   let interaction: Interaction = "call";
-  const tool = e.to.replace(/^tool:/, "").split("@")[0];
   const an = (w: string) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
   let why = e.kind === "uses" ? `${tool} is ${role && role !== "unknown" ? `${an(role)} tool` : "called"}: a call with a reply` : `${an(e.kind)} hop: a call with a reply`;
   const shellWord = e.kind === "uses" && (!role || role === "unknown") && files.length > 0 && files.every((f) => /\.(sh|bash)$/.test(f) || /\.github\/workflows\//.test(f));
@@ -150,11 +166,19 @@ export function edgeChannels(
   let protection: EdgeChannels["protection"];
   const network = e.kind === "http" || e.kind === "tool" || (e.kind === "uses" && !!role && NETWORK_ROLES.has(role)) || /http|grpc|websocket|sql/.test(proto);
   const loopSaid = local.length ? `${local.length === items.length ? "every call goes" : `${local.length} more call${local.length === 1 ? " goes" : "s go"}`} to loopback (${local[0].url!.scheme}://${local[0].url!.host} at ${local[0].at}): this machine only, not counted` : "";
-  if (network && !(local.length && !net.length)) {
+  const hereSaid = here.length ? `${here.length === items.length ? "every call is" : `${here.length} more call${here.length === 1 ? " is" : "s are"}`} a local command (${cmds.get(here[0])!.local ?? `what ${tool} is asked by its callers`} at ${here[0].at}): no network, not counted` : "";
+  const aside = [loopSaid, hereSaid].filter(Boolean).join("; ");
+  if (network && !net.length && here.length && !allHere) {
+    const also = away?.length ? `the files this box reaches also run ${away.slice(0, 2).map((x) => `${x.says} at ${x.at}`).join(", ")}${away.length > 2 ? ` and ${away.length - 2} more` : ""}` : `the files this box reaches were not read for other ${tool} commands`;
+    protection = { value: "unknown", kind: "DERIVED", evidence: `${also}; ${aside}` };
+  } else if (network && !(!net.length && (local.length || here.length))) {
     const seen: Array<{ p: "tls" | "none" | "mtls"; at: string; scheme: string; host: string }> = [];
     let unread = 0;
+    const oneWay: string[] = [];
     for (const it of net) {
       const u = it.url;
+      const fixed = cmds.get(it)?.transport;
+      if (!u && fixed) { oneWay.push(`${fixed.say} (${it.at})`); seen.push({ p: fixed.p, at: it.at, scheme: "https", host: "its host" }); continue; }
       if (!u) { unread++; continue; }
       const mtls = it.nodes.some((n) => keysOf(n).some((k) => /(^|\.)cert$/.test(k)));
       const p = SECURE.test(u.scheme) ? (mtls ? "mtls" : "tls") : PLAIN.test(u.scheme) ? "none" : null;
@@ -162,9 +186,12 @@ export function edgeChannels(
       seen.push({ p, at: it.at, scheme: u.scheme, host: u.host });
     }
     const kinds = [...new Set(seen.map((s) => s.p))];
-    const total = net.length || (local.length ? 0 : sites.length);
+    const total = net.length || (local.length || here.length ? 0 : sites.length);
     const hosts = [...new Set(seen.map((s) => `${s.scheme}://${s.host}`))].slice(0, 3).join(", ");
-    const tail = loopSaid ? `; ${loopSaid}` : "";
+    const also = away?.length ? `; among the commands that may leave: ${away.slice(0, 2).map((x) => `${x.says} at ${x.at}`).join(", ")}${away.length > 2 ? ` and ${away.length - 2} more` : ""}` : "";
+    const tail = `${also}${aside ? `; ${aside}` : ""}`;
+    const dflt = [...new Set(net.map((it) => it.url?.defaultOf).filter(Boolean))].map((v) => `$${v}`);
+    const dfltSaid = dflt.length ? `; the default, which ${dflt.join(", ")} can replace` : "";
     const same = sites.length > 0 && !!ctx.sameOrigin && sites.every((s) => ctx.sameOrigin!(s.file, s.nodeId));
     if (!seen.length && same) protection = { value: "unknown", kind: "DERIVED", evidence: "same origin: the request goes over whatever the page was loaded with, and the code does not say which (a stated connection fact can: `connection add`)" };
     else if (!seen.length) protection = { value: "unknown", kind: "DERIVED", evidence: `no URL is read at its ${total} call site${total === 1 ? "" : "s"}${tail}` };
@@ -176,11 +203,11 @@ export function edgeChannels(
       const s = seen[0];
       protection = {
         value: kinds[0], kind: "DERIVED",
-        evidence: `${s.scheme}://${s.host} at ${s.at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ""}${kinds[0] === "mtls" ? "; a client certificate is passed" : ""}${tail}`,
+        evidence: oneWay.length === seen.length ? `${oneWay[0].replace(/\)$/, "")}${oneWay.length > 1 ? ` and ${oneWay.length - 1} more` : ""})${tail}` : `${s.scheme}://${s.host} at ${s.at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ""}${kinds[0] === "mtls" ? "; a client certificate is passed" : ""}${dfltSaid}${tail}`,
       };
     }
   }
-  if (network && local.length && !net.length) why = `${why}; ${loopSaid.replace(/, not counted$/, ", no network crossed")}`;
+  if (network && aside && !net.length && !protection) why = `${why}; ${aside.replace(/this machine only, not counted/, "this machine only, no network crossed").replace(/no network, not counted/, "no network crossed")}`;
 
   // checks: held for the edge only at every call site (loopback calls aside)
   const pool = net.length ? net : items;
