@@ -47,27 +47,27 @@ openai-agents-python (D1; h011--h014, h017--h020, h022, h028--h030) &
 Public project, pinned commit & D1 replays an upstream change from its parent
 commit (pull request 4594); a Claude session wrote the prompt from that change. The rule is the
 maintainers' own, from \code{AGENTS.md}. The other studies use the
-maintainers' written rules, compiled from the project's own documents\\
+maintainers' written rules, compiled from the project's own documents\\\addlinespace[4pt]
 click (D2, D3, h010, h030) & Public project, pinned commit & The task and its rules
 were written for the benchmark by a Claude session; the code is click's
-own\\
+own\\\addlinespace[4pt]
 hono (D4; h014, h017--h019, h022) & Public project, pinned commit & D4 replays
 the commit that set a maintainer's rule; the other studies use the
-maintainers' written rules, as above\\
+maintainers' written rules, as above\\\addlinespace[4pt]
 fastmcp (h016--h019, h022) & Public project & Maintainers' written rules, as
-above\\
+above\\\addlinespace[4pt]
 mealie, rallly (h016, h024) & Public applications & A year of each project's
-own commit history; no task\\
+own commit history; no task\\\addlinespace[4pt]
 Fleet-telemetry example (\code{reviews/h2h2}--\code{h2h4}) & Written for this
 work & The code, its rules and its \code{README} were written by this project
 (Claude under the author's direction) to hold rules its code does not
-reveal\\
+reveal\\\addlinespace[4pt]
 Tier 3 trees (\code{regression-tier3}, h013) & Written for this work & Small
 TypeScript and Python trees written by delegated Claude sessions from a
 design in the hypothesis file, to repeat a mechanism in a different shape;
-never a headline number\\
+never a headline number\\\addlinespace[4pt]
 Committed fixtures (h001, h005) & Written for this work & VibeGraph's own test
-fixtures, used only to show that a change moves no verdict\\
+fixtures, used only to show that a change moves no verdict\\\addlinespace[4pt]
 A private project (h022, h023, h025, h026) & Private project in active
 development & A working codebase the author works in. Rules written by a
 person who works on it; questions written by the author before any run. Only kinds and counts
@@ -91,51 +91,83 @@ and the three rules of D3 were kept in none of the five, and the rule of D1 in
 three. One further task lost its only rule this way and was not run. Screening
 runs are not counted in any result.
 
-\paragraph{How the context files were made.} Because the comparison with a
-context file is the central one, we state who wrote each file, and whether
-VibeGraph or its output was used.
+\paragraph{How the rules and the context files were made.} Because the
+comparison with a context file is the central one, we state how every rule and
+every file was produced, and by whom. Each file VibeGraph wrote came from the
+same three steps. Only the third is VibeGraph's own.
+\begin{enumerate}
+\item \emph{People's rules, in English.} On D1 the rules are the maintainers'.
+Their \code{AGENTS.md} at the pinned commit is 310 lines. A Claude session
+listed every sentence in it that tells a contributor to do or not to do
+something, one numbered line each, close to verbatim and in file order, and left
+out the purely descriptive sentences: 128 rules
+(\code{bench/corpus/d1-\ldots/all\_rules.md}). On D2 and D3 no team held the
+rules. A Claude session constructed them for the benchmark from a written brief,
+one session per task family, with no VibeGraph source. It read the repository
+with \code{grep} on an exported copy. Its transcript records 24 tool calls, none
+of them a VibeGraph command or tool; the D1 and D4 authors' transcripts record 31
+and 42, likewise none.
+\item \emph{The same rules, in VibeGraph's rule file.} One translator session,
+which knew only the rule grammar and the repositories, turned each English rule
+into one entry of VibeGraph's rule file (\code{constraints.json}). An entry
+holds the rule's text unchanged, a scope, and a check where the grammar could
+express one. The scope is what the translator added: the folders or files the
+rule applies to. Of D1's 128 entries, 69 apply everywhere and 59 to named
+folders or files; 11 carry a check and 117 are text alone. The rule this paper
+turns on, on \code{\_\_all\_\_}, was scoped to \code{src/agents/} and has no
+check. The session ran VibeGraph's \code{check} eight times, to confirm that the
+names it used resolve. Its entries were installed as stated by a person; no
+record shows that a person reviewed them (Section~\ref{sec:limitations}).
+\item \emph{The places, found by VibeGraph without a model.} For each rule,
+VibeGraph takes the names the rule writes as code (in backticks), or the names
+its check targets, and looks each up in the IR as a definition, that is a
+function, a class or an assignment of that name, inside the rule's scope. It
+writes each match beside the rule as a file and a line. This is a match on the
+rule's words. It does not claim that the rule governs every line it lists: for
+\code{\_\_all\_\_} it listed 77 places, of which the task needed three.
+\end{enumerate}
+
+The files the arms received were then these.
 \begin{itemize}
-\item \emph{D1.} The \code{claudemd} arm's file is the maintainers'
-\code{AGENTS.md} at the pinned commit, byte for byte (a \code{diff} against the
-repository's own file is empty). VibeGraph played no part in it. Its rule names
-\code{\_\_all\_\_} but no file, and the name is defined in 77 places in the
-package.
-\item \emph{D2 and D3.} The rules were constructed for the benchmark by a Claude
-session that was given a written brief and no VibeGraph source, one session per
-task family. It read the repository with \code{grep} on an exported copy. Its
-transcript records 24 tool calls, none of them a VibeGraph command or tool; the
-D1 and D4 authors' transcripts record 31 and 42, likewise none. The context file
-holds the rules' English text, one item per rule. These rules name the files and
-functions they govern (``Only \code{src/click/shell\_completion.py}, \ldots{}
-may import \code{shlex}''), because their author wrote them that way: on D2 and
-D3 the context file already carried a pointer of its own.
-\item \emph{The hooks arms.} The same English rules, verbatim, were turned into
-VibeGraph's rule file by one translator session that knew only the rule grammar
-and the repositories. It ran VibeGraph's \code{check} eight times, to confirm
-that the names it used resolve. The text a hooks session receives is therefore
-the context file's text, with a scope that decides when it is sent.
-\item \emph{The pointer line (h028).} The one line added to D1's file in the
-\code{claudemd-pointer} arm was copied from VibeGraph's anchor output (h013),
-which knew the task's thread. It is the only VibeGraph-derived location in a
-context file in the benchmark until h029.
-\item \emph{The generated files (h030).} The \code{claudemd-gen} and
-\code{claudemd-derived} files were written by VibeGraph's \code{readme sync}
-command, run once by a script (\code{bench/h030\_freeze.py}), and were not edited
-by any person or model. Each was run on the task's tree with the files removed
-that an agent loads by itself, and with a root \code{CLAUDE.md} holding only
-empty markers. For \code{claudemd-gen} the tree also held the stated rules: on
-D1, the maintainers' 128 rules, translated one for one from their
-\code{AGENTS.md}, and on D3, the benchmark's 15. For \code{claudemd-derived} it
-held no rules. The files were committed and their hashes recorded before any
-run.
+\item \emph{The maintainers' file (D1; arms C and M).} The maintainers'
+\code{AGENTS.md}, byte for byte (a \code{diff} against the repository's own file
+is empty). VibeGraph played no part in it. Its rule names \code{\_\_all\_\_} but
+no file.
+\item \emph{The context file on D2 and D3.} The English rules of step~1, one
+item per rule. These rules name the files and functions they govern (``Only
+\code{src/click/shell\_completion.py}, \ldots{} may import \code{shlex}''),
+because their author wrote them that way: on D2 and D3 the context file already
+carried a pointer of its own.
+\item \emph{The hooks arms.} The rule file of step~2. The text a hooks session
+receives is therefore the context file's text, with a scope that decides when it
+is sent.
+\item \emph{The pointer line (h028).} One line added to the maintainers' file by
+a person, copied from the three places VibeGraph's anchor had given for the
+task's thread (h013). The stale pointer of h029 is the same line with its line
+numbers taken from the commit 180 days earlier.
+\item \emph{The block VibeGraph wrote (h029, arm T).} The tree held the
+maintainers' file and the rule file of step~2. VibeGraph's \code{context-file}
+command ran once and added a marked block to the maintainers' file: each rule
+that has places, with every place of step~3. The block was not edited.
+\item \emph{The files VibeGraph wrote whole (h030, arms G and B).} A script
+(\code{bench/h030\_freeze.py}) built the task's tree with the maintainers' agent
+files removed and a root \code{CLAUDE.md} holding only empty markers, then ran
+VibeGraph's \code{readme sync} once. For G the tree held the rule file of
+step~2: 128 rules on D1 and the benchmark's 15 on D3. The command wrote every
+rule with its scope and its places, then the sections it derives from the code.
+For B the tree held no rules, so only the derived sections were written. No
+person and no model edited either. The files were committed and their hashes
+recorded before any run.
 \item \emph{The head-to-head studies.} The example's \code{README} tabled every
 rule, naming the file or function each governs. It was written by this
 project's authors when they built the example, together with its rule file, not
 generated by a VibeGraph command. It is therefore not an independent
 maintainer's file.
 \end{itemize}
-The authoring transcripts, like the run records, are held outside the
-repository.
+So in the test against the maintainers' file, the words of every rule were the
+maintainers'. A Claude session listed them and a second gave each a scope.
+VibeGraph added the places and wrote the file. The authoring transcripts, like
+the run records, are held outside the repository.
 
 \paragraph{Paired arms.} Arms differ in a single factor, on the same task, tree
 and prompt (Table~\ref{tab:arms}).
@@ -148,22 +180,22 @@ and prompt (Table~\ref{tab:arms}).
 \toprule
 Arm & Content available to the session\\
 \midrule
-\code{plain} & No rules\\
-\code{claudemd} & The rules in a context file\\
-\code{hooks} & VibeGraph's hooks\\
+\code{plain} & No rules\\\addlinespace[4pt]
+\code{claudemd} & The rules in a context file\\\addlinespace[4pt]
+\code{hooks} & VibeGraph's hooks\\\addlinespace[4pt]
 \code{hooks-noblock} & The two delivery hooks only: no post-edit or stop
-hook\\
-\code{tools} & The same content exposed as tools the model may call\\
+hook\\\addlinespace[4pt]
+\code{tools} & The same content exposed as tools the model may call\\\addlinespace[4pt]
 \code{hooks-anchor} & The hooks, with each rule's location in the code attached
-(h013, h028)\\
+(h013, h028)\\\addlinespace[4pt]
 \code{claudemd-pointer} & The context file, with one line naming the rule's
-location in the code (h028)\\
+location in the code (h028)\\\addlinespace[4pt]
 \code{claudemd-stale} & The context file, with that line's line numbers as
-they were 180 days earlier (h029)\\
+they were 180 days earlier (h029)\\\addlinespace[4pt]
 \code{claudemd-tool} & The context file, with the block VibeGraph writes from
-the code, unedited (h029)\\
+the code, unedited (h029)\\\addlinespace[4pt]
 \code{claudemd-gen} & No maintainer file; the files VibeGraph writes from the
-stated rules and the code, root and nested (h030)\\
+stated rules and the code, root and nested (h030)\\\addlinespace[4pt]
 \code{claudemd-derived} & As \code{claudemd-gen}, written from the code alone,
 with no rules (h030)\\
 \bottomrule
