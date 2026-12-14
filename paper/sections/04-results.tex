@@ -1,11 +1,16 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{VibeGraph kept the agent on course}
+\subsection{Stated rules kept the agent on course}
 \label{sec:kept}
 
 The first question was whether an agent given a team's stated rules kept them.
-It did. In the best configurations it made no mistakes on the rules.
+It did. In the best configurations it made no mistakes on the rules. This first
+result credits the rules, not VibeGraph's machinery: the arm that received the
+same rules in a context file did as well, which Section~\ref{sec:channel} takes
+up. What VibeGraph added is established later
+(Sections~\ref{sec:pointer} and~\ref{sec:written}): the places in the code that
+each rule governs.
 Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
 VibeGraph's hooks or in a context file, with sessions given no rule. On D2,
 sessions given the rule completed the task and kept it in 8 of 8 runs in each
@@ -17,7 +22,12 @@ runs without the rule, two kept the rule but left the task
 unfinished (h006, Result; \code{sweeps.json}; D2's context-file arm ran in a
 later sweep on the same image, \code{LOG:14}). The zeros showed that the tasks
 could fail,
-which the comparisons that follow required. On D1 the remaining mistakes were
+which the comparisons that follow required. One caution applies to the D1 hooks
+runs of this sweep. They predate the fix of the delivery defect of
+Section~\ref{sec:instrument}, under which the prompt hook could omit this rule
+while logging it as sent; the hooks runs of that period that broke the rule were
+shown not to have received it. The comparison of channels on D1 therefore rests
+on the re-run of Section~\ref{sec:channel}, not on these six runs. On D1 the remaining mistakes were
 later closed, in 16 of 16 runs at best, by what the text said and not by how it
 was delivered
 (Sections~\ref{sec:pointer} and~\ref{sec:written}).
@@ -59,7 +69,11 @@ No: only hints in comments & 1 & 0 of 1 & 1 of 1\\
 \end{table}
 
 These counts have limits. They pool small studies, one run per arm, on an example
-whose rules this project wrote (Section~\ref{sec:method}). In one session counted
+whose rules this project wrote (Section~\ref{sec:method}). They were counted
+after the fact and are not part of the pre-registered benchmark, and their
+reports and transcripts are held outside the public repository
+(Section~\ref{sec:artefact}). We give them as an illustration on a second model.
+The claim of this section rests on the Sonnet~5.5 runs above. In one session counted
 as having the rules, the rules file was present but the record does not show
 whether it was opened. VibeGraph's
 orchestrated engine, which splits a task between several sessions, showed no such
@@ -132,7 +146,11 @@ Across both arms, runs that read the \code{\_\_all\_\_} list in
 \code{run\_config.py} before editing it kept the rule in 18 of 18 cases; the
 remaining runs kept it in 3 of 14 (\code{LOG:24}). Plain hooks did not lead
 sessions to read that location more often than a context file did: 8 of 16
-against 10 of 16 (h012, Result).
+against 10 of 16 (h012, Result). These counts were made after the runs and are an
+observation, not a test. Each session chose whether to read the list, so reading
+may mark a more careful session and need not be what kept the rule. The
+experiments that follow therefore changed the text the session was given and
+nothing else.
 
 \paragraph{Preliminary evidence.} VibeGraph's anchor attaches to each delivered
 rule the location in the code that it governs. Experiment h013 compared hooks
@@ -317,6 +335,34 @@ nested files lie in folders the task does not touch; on D3, 8 of the 16 G sessio
 loaded one. The result applies to Claude Code: a Codex session would read only
 the first 32\,KiB of G's root file.
 
+\paragraph{The control drifted between sweeps.} The maintainers' file was the
+control in five D1 sweeps, and its failure rate was not stable. Sessions given
+it broke the \code{\_\_all\_\_} obligation in 5 of 16 runs on 10~November
+(h012, on an earlier container image), 6 of 16 on 2~December (h028), 8 of 15 on
+4~December (h029), and 13 of 16 and then 11 of 16 on 7~December (h030). The run
+records of the last four sweeps show the same container image, Claude Code
+version, model identifier, prompt, repository commit and context file. No
+recorded setting explains the rise. Chance is one candidate, though a weak one:
+6 of 16 against 13 of 16 gives $p = 0.015$ on a one-sided Fisher exact test
+chosen after the fact. A change in the model served under an unchanged
+identifier is another. The records cannot tell the two apart.
+
+The drift bears on the comparisons in two ways. It does not touch a comparison
+made inside one sweep, where the harness started the arms' runs interleaved over
+the same hours. Those are h028 (6 of 16 against 0 of 16), h029 (8 of 15 against
+0 of 16) and, on the obligation, h030 (13 of 16 against 0 of 14; the obligation
+was not h030's pre-registered outcome, which was clean runs). Whatever raised
+the control's failures acted on the arm beside it too, and as the control
+worsened the arms that carried the places did not move: no run in any of them
+broke the obligation. The drift does touch h030's reading on clean runs against
+the second M batch. That batch ran alone, on the same day and image, starting
+about an hour and a half after the last run of G's sweep had started. The
+interleaved comparison is the first batch, 13 of 14 against 2 of 16, which the
+pre-registered floor ruled uninformative because M was too weak, not because G
+was. What the drift forbids is reading any one of these control counts as the
+rate at which the maintainers' file fails: across the sweeps it ranged from
+about a third of runs to about four fifths.
+
 \paragraph{The rule and its location were both needed.} Read together, the
 experiments separate two parts of a working rule. The rule without its location
 was not reliable. On D1 the maintainers' file named \code{\_\_all\_\_} but not
@@ -328,8 +374,11 @@ rules already named the files they governed (Section~\ref{sec:method}), and the
 context file kept them in every run. The code without the rules was not shown to
 help (arm B).
 
-Three limits apply. First, only h028 changed the location and nothing else; the
+Four limits apply. First, only h028 changed the location and nothing else; the
 files of h029 and h030 differed from the maintainers' in other ways too. Second,
 the location was needed for reliability, not in every run: some sessions found
 the list themselves and kept the rule. Third, no arm gave a location without its
-rule. Arm B named no rule's place, so that case is untested.
+rule. Arm B named no rule's place, so that case is untested. Fourth, the finding
+rests on one obligation of one rule in one repository. D2 and D3 are consistent
+with it and cannot test it: their rules already named their files, so no arm on
+those tasks ever held a rule without its location.

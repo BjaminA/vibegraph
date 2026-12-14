@@ -10,10 +10,11 @@ examined. What we built and have not tested is in Section~\ref{sec:future}.}
 \toprule
 Claim & Verdict & Evidence & \S\\
 \midrule
-\multicolumn{4}{@{}l}{\emph{1. VibeGraph kept Claude on course}}\\
+\multicolumn{4}{@{}l}{\emph{1. Stated rules kept Claude on course}}\\
 An agent given the stated rules keeps them & \verdict{Supported} &
 Sonnet~5.5, task done and rule kept: 4 of 6 and 8 of 8 runs with the rules, 0 of
-6 and 0 of 8 without. Opus~5: 8 of 8 sessions with the rules kept every one; 4 of
+6 and 0 of 8 without. Opus~5, single runs counted after the fact, outside the
+pre-registered benchmark: 8 of 8 sessions with the rules kept every one; 4 of
 4 without broke one or two of up to six & \ref{sec:kept}\\
 \multicolumn{4}{@{}l}{\emph{2. A \code{CLAUDE.md} did as well as the hooks}}\\
 VibeGraph's hooks deliver rules better than a \code{CLAUDE.md} &
@@ -27,12 +28,14 @@ The tie follows from how a language model reads its input &
 \verdict{Reading, not tested} & Push channels tied; pull lost when the text never
 entered the context; one added line changed the outcome &
 \ref{sec:llm}\\
-Keeping a rule goes with reading the code it governs & \verdict{Supported} &
-Runs that read the governed code kept the rule in 18 of 18; the rest in 3 of 14 &
+Keeping a rule goes with reading the code it governs & \verdict{Observed, not
+tested} & Counted after the runs: those that read the governed code kept the
+rule in 18 of 18; the rest in 3 of 14 &
 \ref{sec:pointer}\\
 Naming the location the rule governs makes a context file reliable &
 \verdict{Supported, one task} & Context file 6 of 16 broke the obligation; the
-same file plus one pointer line 0 of 16; hooks with the pointer 0 of 15 &
+same file plus one pointer line 0 of 16; hooks with the pointer 0 of 15; arms
+interleaved in one sweep &
 \ref{sec:pointer}\\
 \multicolumn{4}{@{}l}{\emph{4. A file VibeGraph wrote beat the maintainers' own}}\\
 A tool-written context file beats the maintainers' own & \verdict{Supported,
@@ -47,9 +50,12 @@ batch (2 of 16) too weak for the pre-registered reading; D3 16 of 16 each &
 The content derived from the code helps on its own & \verdict{Not shown} & 6 of
 16 clean without rules; not distinguishable from no file (2 of 11) &
 \ref{sec:written}\\
+A person's ratification keeps model-written checks sound & \verdict{Not
+tested} & No experiment had a person ratify a model-written draft &
+\ref{sec:limitations}\\
 \multicolumn{4}{@{}l}{\emph{What the evidence did not support, or left unsettled}}\\
-Blocking an edit changes the outcome & \verdict{Not shown} & The single direct
-test: 8 of 8 with blocking, 8 of 8 without & \ref{sec:block}\\
+Blocking an edit changes the outcome & \verdict{Not shown, barely tested} & The
+single direct test: 8 of 8 with blocking, 8 of 8 without; the block fired once & \ref{sec:block}\\
 The check detects genuine mistakes & \verdict{Supported, not unique} & 8 caught,
 2 false, 2 uncertain; Semgrep found all 6 on which it was compared &
 \ref{sec:detect}\\

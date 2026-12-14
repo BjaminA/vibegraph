@@ -34,11 +34,12 @@
 
 \title{Keeping a Coding Agent on Course with VibeGraph:\\
 Stated Rules, Their Places in the Code,\\ and Why the Channel Did Not
-Matter\thanks{Preprint, draft of 9~December 2026; not peer reviewed. Every
-figure reported traces to a file in the \code{bench/} directory of the public
-repository (Section~\ref{sec:artefact}).}}
+Matter\thanks{Preprint, draft of 14~December 2026; not peer reviewed. Every
+benchmark figure traces to a file in the \code{bench/} directory of the public
+repository; the reports of the earlier Opus~5 studies and the run transcripts
+are held outside it (Section~\ref{sec:artefact}).}}
 \author{Ben Allott}
-\date{9 December 2026}
+\date{14 December 2026}
 
 \begin{document}
 \maketitle
@@ -47,43 +48,52 @@ repository (Section~\ref{sec:artefact}).}}
 \noindent Coding agents read code well. They could not read what a team knew
 that the code did not show: which module may call which, where a request must
 be checked, what a public interface promised. We built VibeGraph to close that
-gap. A deterministic part, using no model tokens, parsed code in six languages
+gap. A deterministic part, making no model call, parsed code in six languages
 into an intermediate representation (IR), traced each entry point across files
 as a \emph{thread}, and drew an architecture map. Claude, attached to that IR,
-grouped and named the map and turned rules written in English into checks. A
-person ratified each proposal. VibeGraph then gave the agent each rule with the
+grouped and named the map and turned rules written in English into checks. Each
+such draft was designed to wait for a person's decision. VibeGraph then gave the agent each rule with the
 places in the code it governed, and re-checked the rules on every edit.
 
-The approach worked. We ran pre-registered experiments in Claude Code, each with
-a falsifier committed before its run. Given the stated rules, Claude kept them.
-In its best configurations it made no mistakes: it kept the rule in 8 of 8 runs
-on one task, every rule in all eight Opus~5 sessions on another, and the rule in
-16 of 16 runs once VibeGraph had written the rule's places into the context
-file. Without the rules, no session on two tasks both finished the work and kept
-the rule, and all four Opus~5 sessions broke at least one.
+We tested this in pre-registered experiments in Claude Code on Sonnet~5.5, each
+with a falsifier committed before its run. Giving the agent the stated rules
+worked. With them, Claude finished the task and kept the rule in 8 of 8 runs on
+one task and in 4 of 6 on a harder one; without them, in 0 of 8 and 0 of 6. Once
+VibeGraph had written the rule's places into the context file, Claude kept the
+rule in 16 of 16 runs on the harder task. Earlier single-run studies on Opus~5,
+on an example we wrote and counted after the fact, pointed the same way: eight
+sessions given the rules kept every one, and four without them each broke at
+least one.
 
-We then found that the hooks were not the cause. A \code{CLAUDE.md} holding the
-same rules did as well on three tasks, at equal or lower cost. We traced this to
+We then found that the hooks were not the cause; the rules were. A \code{CLAUDE.md} holding the
+same rules did as well on three tasks, at a similar cost. We traced this to
 how a language model works. The model read one sequence of tokens. A rule from a
 hook, a rule from a file and even the message of a blocked edit all reached it
 as text in that sequence. Where and how the text arrived did not matter; what it
-said did. Every session that read the code a rule governed kept the rule (18 of
-18), and one line naming that code cut violations from 6 of 16 runs to 0 of 16.
+said did. Looking back over the runs, every session that had read the code a
+rule governed kept the rule (18 of 18). That was an observation, so we tested
+it: one line naming that code, added to the context file in a pre-registered
+experiment, cut violations from 6 of 16 runs to 0 of 16.
 
-The key finding was that a rule needed two parts: what people stated, and where
-in the code it applied. The rule alone was not reliable. The maintainers'
+The key finding, on the one rule and repository where a context file failed,
+was that a rule needed two parts: what people stated, and where in the code it
+applied. The rule alone was not reliable. The maintainers'
 context file stated the rule but not the file it governed, and sessions violated
 it in 8 of 15 runs. VibeGraph wrote the places beside the rules, and violations
 fell to 0 of 16. A file it wrote whole, from the maintainers' rules and their
 places, was clean in 13 of 14 runs; the maintainers' own file was clean in 5 of
-16 (one-sided Fisher exact test, $p = 0.0008$, on a second batch added after the
+16 (one-sided Fisher exact test, $p = 0.0007$, on a second batch added after the
 first was too weak to read). A file written from the code without rules could
 not be told apart from no file. This made VibeGraph's role clear. People stated the
 rules. VibeGraph found the places, and wrote both into the file the agent
 already read.
 
-Each comparison rested on one task, one agent and small samples. Blocking was not
-shown to change an outcome, and rules still had to come from people. Future work
+Each comparison rested on one task, one repository, one agent and small samples.
+The control's failure rate drifted between sweeps for no recorded reason; the
+arms compared inside one sweep ran interleaved, and those carrying the places
+broke the rule in none. Blocking fired once in its one direct test and was not
+shown to change an outcome. No experiment had a person ratify a model-written
+check, and rules still had to come from people. Future work
 will build agent pipelines for long autonomous work, tune what the hooks send
 and how a project's direction reaches the agent, and test a hooked harness for
 scientific reasoning attached to simulations such as density functional theory,

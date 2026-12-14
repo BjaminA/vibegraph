@@ -10,9 +10,10 @@ model tokens, once for each draft. A draft was designed to take effect only when
 a person ratified it. The agent received each rule with the places in the code it
 governed, before it edited, and each edit was checked.
 
-\paragraph{VibeGraph kept Claude on course.} Given the stated rules, Claude kept
+\paragraph{Stated rules kept Claude on course.} Given the stated rules, through
+VibeGraph's hooks or in a context file, Claude kept
 them where sessions without them did not. In the best configurations it made no
-mistakes on the rules. It kept the rule in 8 of 8 runs on D2. On Opus~5 all eight
+mistakes on the rules. It kept the rule in 8 of 8 runs on D2. On Opus~5, in single runs counted after the fact, all eight
 sessions with the rules kept every one, and all four without them broke at least
 one (Section~\ref{sec:kept}). On D1, once VibeGraph had written the rule's
 places into the context file, it kept the rule in 16 of 16 runs
@@ -22,18 +23,21 @@ places into the context file, it kept the rule in 16 of 16 runs
 showed that the hooks were not the cause. A context file holding the same rules
 kept them as often, at a similar cost: lower than the hooks on two comparisons,
 higher per run on one (Section~\ref{sec:channel}). Blocking
-an edit was not shown to change an outcome (Section~\ref{sec:block}).
+an edit was not shown to change an outcome, in a test where the block fired once
+(Section~\ref{sec:block}).
 
 \paragraph{The reason lay in how a language model works.} The model read one
 sequence of tokens (Section~\ref{sec:llm}). A rule from a hook, a rule from a
 file and the message of a blocked edit all reached it as text in that sequence.
-So where and how the text arrived did not matter. What it said did. Sessions
-that read the code a rule governed kept the rule in 18 of 18 runs. One line
+So where and how the text arrived did not matter. What it said did. Looking
+back, sessions that had read the code a rule governed kept the rule in 18 of 18
+runs. The pre-registered test that followed changed only the text: one line
 naming that code took violations of the obligation it named from 6 of 16
 runs to 0 of 16
 (Section~\ref{sec:pointer}).
 
-\paragraph{A rule needed its location.} This was the key finding. A working rule
+\paragraph{A rule needed its location.} This was the key finding, shown on one
+rule in one repository. A working rule
 had two parts: what people stated, and where in the code it applied. The
 maintainers' file held the first part, and sessions violated the rule in 8 of 15
 runs. VibeGraph wrote the places beside the rules, and violations fell to 0 of
@@ -46,7 +50,12 @@ already read.
 
 \paragraph{Limits.} Each context-file comparison rested on one task, on Claude
 Code alone and on small samples. The h030 reading used a second batch of the
-maintainers' file, added after the first proved too weak to read. Rules still
+maintainers' file, added after the first proved too weak to read. The control's
+failure rate drifted between sweeps for no recorded reason; the arms compared
+inside one sweep ran interleaved, and those that carried the places broke the
+rule in none (Section~\ref{sec:written}). No experiment had a person ratify a
+model-written check, so that part of the design is untested
+(Section~\ref{sec:limitations}). Rules still
 came from people: five attempts to find them automatically failed
 (Section~\ref{sec:discover}). Whether the result holds on other repositories and
 agents remains to be shown (Section~\ref{sec:open}), as does whether generated
