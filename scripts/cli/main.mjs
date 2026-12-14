@@ -134,6 +134,8 @@ usage:
   ${COMMAND} ${STORES_USAGE}
                                   the project's data stores: proposed from the code, .gitignore, schemas and CI; you agree each
   ${COMMAND} ${DATABASES_USAGE}
+                                  which database each table lives in, where the code does not say: proposed from the
+                                  selectors the code shows; you agree each (zero tokens)
   ${COMMAND} ${IMPORT_ROOTS_USAGE}
   ${COMMAND} ${IO_EFFECTS_USAGE}
   ${COMMAND} ${SCHEDULE_USAGE}
@@ -141,8 +143,6 @@ usage:
   ${COMMAND} ${FACT_USAGE}
   ${COMMAND} ${CONNECTION_USAGE}
   ${COMMAND} ${EXPLAIN_USAGE}
-                                  which database each table lives in, where the code does not say: proposed from the
-                                  selectors the code shows; you agree each (zero tokens)
   ${COMMAND} ${SOFTWARE_USAGE}
   ${COMMAND} ${SETUP_USAGE}
   ${COMMAND} ${AUTONOMOUS_USAGE}
@@ -153,13 +153,6 @@ usage:
                                                machine's paths; --no-claude-md leaves CLAUDE.md as it is.
       --readme             also add the empty vibegraph markers to the root CLAUDE.md (else AGENTS.md;
                            AGENTS.md is created when neither exists), for \`readme sync\`
-  ${COMMAND} readme sync [<root>] [--check] [--force] [--cap=<bytes>|none]
-                                               write what is derived from the code and the stated rules
-                                               between those markers, and one file of the same name in each
-                                               folder an architecture group governs. Zero tokens; a second
-                                               run changes nothing. --check writes nothing, exits 1 when
-                                               stale and prints what changed; a block edited by hand is
-                                               refused (exit 2) unless --force. Exit 3: no markers.
       --hooks            also install four Claude Code hooks in .claude/settings.local.json (per user,
                            never committed): each session starts with an orientation (re-sent after a
                            compaction); each prompt gets its threads' contracts, rules and skills;
@@ -174,6 +167,20 @@ usage:
                            (only you can press Agree / Reject), the plan, the map, a thread; the viewer follows
                            the conversation. --windows when Claude Code runs on Windows and the project in WSL.
       --remove-mod         take the pane (and its guard on person-only steps) out again; a person's step
+      --skill              also install the Claude Code skills into .claude/skills/: /vibegraph (set up and
+                           use this) and the task skills /vibegraph-setup, -plan, -debug, -security, -review, -rules, -cross-check (which
+                           knowledge file and command to open for that task; ~100 tokens each until used);
+                           with --user into ~/.claude/skills/ instead (every project on this machine, and
+                           nothing else is written)
+      --skills <list>      only these task skills, e.g. --skills plan,security,rules (/vibegraph always comes along)
+      --remove-skill       take every one of these skills out again (--user for the machine-wide ones)
+  ${COMMAND} readme sync [<root>] [--check] [--force] [--cap=<bytes>|none]
+                                               write what is derived from the code and the stated rules
+                                               between those markers, and one file of the same name in each
+                                               folder an architecture group governs. Zero tokens; a second
+                                               run changes nothing. --check writes nothing, exits 1 when
+                                               stale and prints what changed; a block edited by hand is
+                                               refused (exit 2) unless --force. Exit 3: no markers.
   ${COMMAND} hook install [--target posix|wsl] [--remove] [<root>]   the same hooks without the CLAUDE.md
                                                block; --target wsl = the --windows form above, the
                                                default inside WSL (it runs from Windows and from WSL)
@@ -189,13 +196,6 @@ usage:
   ${COMMAND} doctor [<root>]                are the hooks installed, runnable from this side, and have
                                                they fired since installed? which Claude is found? exit 0 · 1 a warning
   ${COMMAND} ${CONFIG_USAGE}
-      --skill              also install the Claude Code skills into .claude/skills/: /vibegraph (set up and
-                           use this) and the task skills /vibegraph-setup, -plan, -debug, -security, -review, -rules, -cross-check (which
-                           knowledge file and command to open for that task; ~100 tokens each until used);
-                           with --user into ~/.claude/skills/ instead (every project on this machine, and
-                           nothing else is written)
-      --skills <list>      only these task skills, e.g. --skills plan,security,rules (/vibegraph always comes along)
-      --remove-skill       take every one of these skills out again (--user for the machine-wide ones)
   ${COMMAND} classify [<root>] [options]   SPENDS TOKENS: ask a model what the tools
                                                no table knows are, from how the code uses them; show the answers
       --apply              store each answer as an AGENT-STATED policy in .vibegraph/constraints.json
