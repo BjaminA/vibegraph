@@ -222,9 +222,11 @@ model.
 A person wrote the pointer line of h028, from locations VibeGraph had already
 found. The next question was whether VibeGraph could write the file itself, and
 whether its file would do better than the one the maintainers kept. It did, on
-D1, in two pre-registered tests. The first added a block VibeGraph wrote to the
-maintainers' file (h029). The second replaced the maintainers' file with files
-VibeGraph wrote whole (h030).
+D1, in two pre-registered tests, the second with a qualification. The first
+added a block VibeGraph wrote to the maintainers' file (h029), and its
+pre-registered reading holds. The second replaced the maintainers' file with
+files VibeGraph wrote whole (h030); its pre-registered reading was
+uninformative, and the win rests on a control batch added afterwards.
 
 \paragraph{A file VibeGraph wrote, and a stale pointer (h029).} The pointer line
 of h028 was copied from the anchor, which knew the task. A context file is
@@ -335,10 +337,11 @@ nested files lie in folders the task does not touch; on D3, 8 of the 16 G sessio
 loaded one. The result applies to Claude Code: a Codex session would read only
 the first 32\,KiB of G's root file.
 
-\paragraph{The control drifted between sweeps.} The maintainers' file was the
-control in five D1 sweeps, and its failure rate was not stable. Sessions given
-it broke the \code{\_\_all\_\_} obligation in 5 of 16 runs on 10~November
-(h012, on an earlier container image), 6 of 16 on 2~December (h028), 8 of 15 on
+\paragraph{The control drifted between sweeps.} The maintainers' file was an
+arm of seven D1 sweeps, and its failure rate was not stable. Sessions given
+it broke the \code{\_\_all\_\_} obligation in 2 of 6 and 3 of 10 runs in the two
+small sweeps of 7 and 9~November, in 5 of 16 on 10~November (h012; these three
+on earlier container images), 6 of 16 on 2~December (h028), 8 of 15 on
 4~December (h029), and 13 of 16 and then 11 of 16 on 7~December (h030). The run
 records of the last four sweeps show the same container image, Claude Code
 version, model identifier, prompt, repository commit and context file. No
@@ -360,8 +363,8 @@ about an hour and a half after the last run of G's sweep had started. The
 interleaved comparison is the first batch, 13 of 14 against 2 of 16, which the
 pre-registered floor ruled uninformative because M was too weak, not because G
 was. What the drift forbids is reading any one of these control counts as the
-rate at which the maintainers' file fails: across the sweeps it ranged from
-about a third of runs to about four fifths.
+rate at which the maintainers' file fails: across the sweeps of 15 or 16 runs it ranged from about a third of runs to about
+four fifths.
 
 \paragraph{The rule and its location were both needed.} Read together, the
 experiments separate two parts of a working rule. The rule without its location
