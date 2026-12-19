@@ -65,8 +65,9 @@ import { vocabularyRoute } from "./vocab_route.mjs";
 import { rootCommands } from "./root_arg.mjs";
 import { noteListedRules, scopeRulesAfterEdit, withScopeRules } from "./scope_rules_context.mjs";
 import { absorbBasisChange, basisOf } from "./hook_baseline.mjs";
+import { promisesAfterEdit, promisesBeforeEdit, promisesForPrompt, stopWithPromises } from "./promise_context.mjs";
 
-export const HOOK_EVENTS = ["session-start", "prompt", "post-edit", "stop"];
+export const HOOK_EVENTS = ["session-start", "prompt", "post-edit", "stop", "pre-edit"];
 const MIN_PROMPT_CHARS = 12;
 /** Claude Code keeps hook context inline up to 10,000 characters. */
 export const INLINE_CAP = 9500; let cap = INLINE_CAP; // another host keeps less inline and says so (runHook's cap, hosts/*.mjs)
@@ -80,16 +81,14 @@ function sessionFile(absRoot, sessionId) {
   const safe = String(sessionId || "no-session").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 80);
   return join(cacheDirFor(absRoot), "sessions", `${safe}.json`);
 }
-function readSession(path) {
-  try { return JSON.parse(readFileSync(path, "utf-8")); } catch { return {}; }
-}
+function readSession(path) { try { return JSON.parse(readFileSync(path, "utf-8")); } catch { return {}; } }
 function writeSession(path, state) {
   mkdirSync(join(path, ".."), { recursive: true });
   writeFileSync(path, JSON.stringify(state));
 }
 /** What the session's context holds. A compaction or /clear empties it: every "already
  *  sent" record goes (baseline / block counts are bookkeeping and stay). */
-export const DELIVERY_KEYS = ["contracts", "partialContracts", "rules", "injectedSkills", "globalRulesSent", "parseNote", "oriented", "planRev", "software", "plannedThreadsSent", "arch", "direction", "gapsSent", "briefSent", "briefTouched", "planGoneSent", "findingsSent", "scopeKey", "listedRules", "listedWhole"];
+export const DELIVERY_KEYS = ["contracts", "partialContracts", "rules", "injectedSkills", "globalRulesSent", "parseNote", "oriented", "planRev", "software", "plannedThreadsSent", "arch", "direction", "gapsSent", "briefSent", "briefTouched", "planGoneSent", "findingsSent", "scopeKey", "listedRules", "listedWhole", "promisesSent"];
 const resetDelivery = (state) => { for (const k of DELIVERY_KEYS) delete state[k]; };
 
 // ── the inline cap (fitText: hook_text.mjs) ───────────────────────────
@@ -172,6 +171,7 @@ function onPrompt(input, { absRoot, loaded, state, constraints, trace }) {
 
   const prompt = String(input.prompt ?? "");
   const long = prompt.trim().length >= MIN_PROMPT_CHARS;
+  const owed = promisesForPrompt(absRoot, prompt, state, trace, 3000); if (owed) { out.push(owed); room -= owed.length; } // what the request leaves out, first (promise_context.mjs)
   // 2026-10-30: route among the places a program starts and the library;
   // tests only when the prompt is about tests (entry_roles.ts)
   const roles = entryRoles(env.entryPoints ?? [], env.threads);
@@ -487,8 +487,8 @@ export function runHook(event, input, { absRoot, pipeline, log = false, cap: hos
     const ctx = { absRoot, state, constraints, trace };
     const raw = event === "session-start" ? noteListedRules(onSessionStart(input, { ...ctx, loaded: load() }), state)
       : event === "prompt" ? onPrompt(input, { ...ctx, loaded: load() })
-        : event === "post-edit" ? withScopeRules(onPostEdit(input, { ...ctx, loaded: load }), scopeRulesAfterEdit(input, ctx), HEADER, capped) // h011
-          : event === "stop" ? onStop(input, { ...ctx, loaded: load() }) : null;
+        : event === "post-edit" ? withScopeRules(onPostEdit(input, { ...ctx, loaded: load }), [scopeRulesAfterEdit(input, ctx), promisesAfterEdit(input, ctx)].filter(Boolean).join("\n\n") || null, HEADER, capped) // h011, promises
+          : event === "stop" ? stopWithPromises(onStop(input, { ...ctx, loaded: load() }), input, ctx, HEADER, capped) : event === "pre-edit" ? promisesBeforeEdit(input, ctx, HEADER, capped) : null;
     const out = rootCommands(raw, absRoot, input.cwd); // what it prints runs from the session's shell (root_arg.mjs)
     writeSession(sessionPath, state);
     // `hook log` (hook_log.mjs): what this firing did — real firings only.

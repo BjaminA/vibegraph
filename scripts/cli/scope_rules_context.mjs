@@ -18,7 +18,7 @@ import { workingTreeDelta } from "./check.mjs";
 const ROOM = 4000;
 
 /** The files an edit touched, project-relative; a shell command's are the working tree's changes. */
-function editedFiles(input, absRoot) {
+export function editedFiles(input, absRoot) {
   if (input.tool_name === "Bash" || input.tool_name === "PowerShell") {
     try { return workingTreeDelta(absRoot).entries.map((e) => e.file); } catch { return []; }
   }

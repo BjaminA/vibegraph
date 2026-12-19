@@ -224,7 +224,7 @@ export const SKILL_NAME = "vibegraph";
 // 2026-10-29: `cross-check` (a field review's joins between lenses) carries a
 // joins catalogue and its staging script beside its SKILL.md; the folder is installed whole
 // 2026-11-02: `brokers` (M-BROKER.5): what a command broker is handed where the code does not show it
-export const TASK_SKILLS = ["setup", "plan", "debug", "security", "review", "rules", "cross-check", "data", "brokers", "gaps"];
+export const TASK_SKILLS = ["setup", "plan", "debug", "security", "review", "rules", "cross-check", "data", "brokers", "gaps", "promise"];
 export const ALL_SKILLS = [SKILL_NAME, ...TASK_SKILLS.map((t) => `${SKILL_NAME}-${t}`)];
 
 /** `plan,debug` → ["vibegraph", "vibegraph-plan", "vibegraph-debug"]; the

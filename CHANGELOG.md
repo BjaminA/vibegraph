@@ -3,6 +3,57 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.69.0 (2026-12-19): promises, what people must end up with
+
+- **`vibegraph promise`** records what people must end up with. `promise ask
+  <file>` turns what the code reads, writes and calls into questions under four
+  ways to fail someone (wrong, lost, stuck, exposed), each naming its call and
+  line. `match`, `close` and `report` record, before each fix, whether a
+  promise had already named the bug. Zero tokens; nothing is blocked and no
+  promise is checked automatically. Only a person writes the intent and
+  confirms or drops a promise.
+- **`/vibegraph-promise`**, a task skill for fixing a bug or starting a feature,
+  installed by `init --skill` with the others. It holds no project's details:
+  those are in `.vibegraph/promises.json`. An earlier hand-written
+  `direction-truth/directions.json` is read as it is and never changed.
+- **`promise ask` recognises an order, a payment, a message or a paid model call
+  by its name** when the object's type is not known, and marks it `[read by its
+  name]`. It skips calls nobody is owed anything by (making a folder, finding a
+  path). Where it cannot see further it says so: the line that runs something
+  chosen while running, the project's own methods it could not follow, and the
+  files to ask about next.
+- **The skill tries to break a promise before it says one holds**: a failure, a
+  retry, a stop halfway, a second run, another way in. Nothing checks that it did.
+- **A bug is matched to a few promises, not shown all of them.** `promise pick`
+  prints one line each; the session chooses at most three by meaning; `promise
+  match` then prints those alone, as what the fix must make true by every route.
+  In a small test (5 made-up bugs, 2 runs each) the whole list did no more than
+  the same list without the promise that applied (4 of 10 full fixes each), and
+  that promise alone did better (7 of 10, against 2 with none).
+- **`promise rulings`, and the same lines in `add` and `match`**: decisions the
+  project's documents record about the same thing, found by shared words, to be
+  read. A written decision outranks a promise; the skill says so.
+- **`promise gaps`** lists what people and timetables start that no promise names,
+  and which ways to fail someone no promise covers. **`promise wide`** says how to
+  write one that the next bug cannot step round.
+- A page that explains it: `docs/guide/PROMISES.html`.
+- **A promise reaches a session in its request.** `promise ticket "<request>"`
+  (or `--file`) prints the request with the promises of the part it is about
+  written into it; the Agent Manager's run sends its task the same way and
+  says so on the timeline. The part is a GROUP (`group` on a promise, or the
+  folder of the code it names), chosen by the request's words and the files it
+  names, at most eight promises. Measured on made-up features in three outside
+  projects, 16 runs an arm: nothing stated 0, the group written in by this
+  command 6 (1 with the promise that applied removed), chosen by hand 10.
+- **By hook, for a session nobody composes a request for:** the same group
+  beside the prompt, a note at an edit to a file a group names, and one ask at
+  the end of a turn that changed code. A `pre-edit` hook event (not installed
+  by `init --hooks`) can hold back the first write, or with
+  `VG_PROMISE_HOLD=first` the first step. Measured the same way these scored 1
+  to 4 of 16, so the request is the delivery to use. `VG_PUSH_PROMISES=0`
+  turns all of it off.
+- `promise pick --feature` and `promise owes <id>` for the skill's feature step.
+
 ## 0.68.0 (2026-12-19): Codex as a second coding agent, and an OpenAI route per tier
 
 - **A tier can be served by OpenAI.** In the Models panel, or in

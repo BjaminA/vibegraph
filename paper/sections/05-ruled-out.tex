@@ -195,6 +195,72 @@ Section~\ref{sec:order-values} sets out how VibeGraph could come to see more:
 the order of the steps, the values that pass between them, and the intent of the
 application, which says what both should be.
 
+\paragraph{A follow-up: stating what the code is for.}
+The 105 fixes had every connection right and a wrong result, so we tested the
+nearest thing a person can state about a result. A \emph{promise} is one sentence
+that says what a person using the product must end up with, and what it looks
+like broken: \emph{a fine is charged once for each overdue book, never twice}.
+It names no function and no call, and nothing checks it. Three private
+applications each had 32 to 39 promises, written by model sessions in each
+project from its documents and its past fixes, and sorted into groups by what a
+person does with the product.
+
+This follow-up is exploratory. Its pass rule was written before each batch of
+runs, but it is not among the registered hypotheses, and the applications and the
+run records are private. Each task was made up, with tests the session never saw.
+A run passed only if the work did what the request asked, gave what the promise
+that applied owes, and broke nothing. Sessions were Claude Code on
+claude-sonnet-5-5 in throwaway containers, two runs for each task in each arm.
+Most arms were run twice: once with every promise available, and once with the
+promise that applied removed first, to separate the promise from the act of
+handing something over.
+
+\emph{For a bug, a promise added nothing we could measure.} On 5 made-up bugs
+(10 runs an arm) a full fix came in 2 runs with nothing stated, in 7 with the
+promise that applied written in the request, and in 7 with a skill that chooses
+promises. The same skill with that promise removed scored 8, and one general
+sentence, \emph{look for the same mistake elsewhere and fix it there too},
+scored 5. On 10 further bugs built so that the quick repair broke a promise, a
+session given nothing took the quick repair in none.
+
+\emph{For a feature, the promise mattered, and where it was put decided whether
+it was used.} On 8 made-up features (16 runs an arm) no run with nothing stated
+gave what the promise owes. With the one promise written in the request, 13 did.
+With its whole group there, 10 did. Every other delivery we built scored 1 to 4
+(Figure~\ref{fig:intent}): the list in the context file, a skill the session may
+start, and four hooks. The hooks placed the promises beside the prompt, asked for
+them at the end of the turn, held back the first write once, or held back the
+first step once and asked for one written line for each promise. In the last of
+these the hook reached every session before it read any code, and each session we
+read named the right promise as applying. It then judged its own design as
+already giving it, and the hidden test failed. A session works on a sentence of
+its request. It acknowledges a list it was told to consider.
+
+So the delivery that worked is the request. VibeGraph now writes the group into
+the request where it composes one, choosing the group by the request's words and
+the files it names. That scored 6 of 16, against 1 of 16 with the promise that
+applied removed. It found the right group for 6 of the 8 tasks; on those it
+scored 6 of 12, against 8 of 12 for the group chosen by hand. A wrong group in
+the request did no harm that we saw: the feature and the regression tests passed
+in all four of those runs.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.94\textwidth]{intent-delivery.pdf}
+\caption{A promise given to a coding session, by how it was delivered
+(exploratory; private applications, 2 runs for each task). Blue: the promise that
+applied was among those given. Grey: it was removed first, or nothing was given.
+Two hook arms lost runs to a usage limit and show the runs scored.}
+\label{fig:intent}
+\end{figure}
+
+These counts are small and were made with the tasks in view. The routing and the
+wording of each delivery were written by sessions that knew the eight features,
+one model was used, and no task comes from a real request. They do not show that
+promises make an agent's features right. They show where to look next: the
+content of a statement of intent helped only for new work, and only in the one
+place a session treats as its task.
+
 \subsection{The exported map was left unopened}
 \label{sec:map}
 

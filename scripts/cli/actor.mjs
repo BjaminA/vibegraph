@@ -136,6 +136,8 @@ export function personOnlyStep(command, rest) {
     case "fact": return ["agree", "reject", "remove"].includes(sub) ? `fact ${sub}` : null;
     // 2026-12-09: a stated connection fact (TLS, a check on one edge) is the person's to agree
     case "connection": return ["agree", "reject", "remove"].includes(sub) ? `connection ${sub}` : null;
+    // 2026-12-15: what a person must end up with is a person's to say
+    case "promise": return ["intent", "confirm", "drop"].includes(sub) ? `promise ${sub}` : null;
     case "scope": return ["ratify", "reject"].includes(sub) ? `scope ${sub}` : null;
     case "inbox": return ["agree", "reject"].includes(sub) ? `inbox ${sub}` : null;
     // 2026-10-08 — deciding the Brief (`brief codebase ratify|reject`)

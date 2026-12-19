@@ -64,6 +64,7 @@ import { SOFTWARE_USAGE, runSoftware } from "./software.mjs";
 import { BRIEF_USAGE, runBrief } from "./brief.mjs";
 import { SYSTEM_BRIEF_USAGE, runSystemBrief } from "./system_brief.mjs";
 import { CLAIM_USAGE, runClaim } from "./claim.mjs";
+import { PROMISE_USAGE, runPromise } from "./promise.mjs";
 import { TRACE_USAGE, runTrace } from "./trace.mjs";
 import { formatClassifyReport, runClassify } from "./classify.mjs";
 import { runArchitecture } from "./architecture.mjs";
@@ -116,6 +117,7 @@ usage:
   ${COMMAND} ${BRIEF_USAGE}
   ${COMMAND} ${SYSTEM_BRIEF_USAGE}
   ${COMMAND} ${CLAIM_USAGE}
+  ${COMMAND} ${PROMISE_USAGE}
   ${COMMAND} ${TRACE_USAGE}
   ${COMMAND} ${DIRECTION_USAGE}
   ${COMMAND} ${DATAFLOW_USAGE}
@@ -926,6 +928,7 @@ function dispatch(command, rest) {
   if (command === "show") return runShow(rest, { loc: locate() }).then((r) => { (r.exitCode === 2 ? process.stderr : process.stdout).write(r.text); return r.exitCode; });
   if (command === "scope") { const r = runScope(rest); (r.exitCode === 2 ? process.stderr : process.stdout).write(r.text); return r.exitCode; }
   if (command === "claim" || command === "claims") { const r = runClaim(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
+  if (command === "promise") { const r = runPromise(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "trace") { const r = runTrace(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "topology") { const r = runTopology(rest); (r.exitCode === 2 ? process.stderr : process.stdout).write(r.text); return r.exitCode; }
   if (command === "docs") { const r = runDocs(rest); (r.exitCode === 2 ? process.stderr : process.stdout).write(r.text); return r.exitCode; }

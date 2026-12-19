@@ -81,7 +81,7 @@ export function logEntry(event, input, out, trace, { absRoot, ms, parsed, before
       if (/\.vibegraph[\\/]/.test(input.tool_input.command)) e.vibegraph = true;
     }
   }
-  for (const k of ["routed", "planned", "deferred", "findings", "skipped"]) if (trace[k]?.length ?? trace[k]) e[k] = trace[k];
+  for (const k of ["routed", "planned", "deferred", "findings", "skipped", "promises", "promisesAtEdit", "promisesAtStop", "promisesBeforeEdit", "promisesInRequest"]) if (trace[k]?.length ?? trace[k]) e[k] = trace[k];
   // rules routed to the threads sent, apart from those the text holds and those its budget cut (rule_block.mjs)
   if (trace.ruleFit?.routed.length) e.rules = { routed: trace.ruleFit.routed.length, sent: trace.ruleFit.sent, cut: trace.ruleFit.cut };
   if (typeof trace.checked === "number") e.checked = trace.checked;

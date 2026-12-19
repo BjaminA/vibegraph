@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bug is a broken promise</title>
+<style>
+:root{--ground:#0c3c40;--deep:#082c2f;--ticket:#ffd447;--ink:#14282a;--pale:#e4f2ee;--soft:#a9cdc8;--red:#ff6b4a;--redink:#a52a10;--ok:#8fe3b0;
+--show:Bahnschrift,"DIN Alternate","Roboto Condensed","Franklin Gothic Medium","Arial Narrow",sans-serif;--read:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--pale);font:17px/1.6 var(--read);color-scheme:dark}
+main{max-width:1060px;margin:0 auto;padding:0 24px 96px}
+h1,h2,h3{font-family:var(--show);font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,8.4vw,98px);letter-spacing:-.015em;max-width:11ch}
+h2{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.01em}
+h3{font-size:23px}
+p{margin:14px 0 0;max-width:62ch}
+section{margin-top:112px}
+a{color:var(--ticket)}
+code{font-family:var(--mono);font-size:.86em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* the torn ticket */
+.hero{padding-top:64px}
+.torn{display:grid;grid-template-columns:1fr 1fr;margin-top:52px;color:var(--ink);--gap:16px;--tilt:2.2deg}
+.half{background:var(--ticket);padding:30px 34px 34px;min-height:212px;transition:transform .45s cubic-bezier(.2,0,0,1),background-color .45s}
+.half b{display:block;font:700 17px var(--show)}
+.half span{display:block;font:700 clamp(24px,3.2vw,36px)/1.12 var(--show);margin-top:12px;text-wrap:balance}
+.l{clip-path:polygon(0 0,100% 0,97% 12%,100% 24%,96% 37%,100% 50%,97% 63%,100% 75%,96% 88%,100% 100%,0 100%);transform:translateX(calc(var(--gap)*-.2)) rotate(calc(var(--tilt)*-1))}
+.r{clip-path:polygon(3.5% 0,100% 0,100% 100%,3.5% 100%,0 88%,3.5% 75%,.5% 63%,3.5% 50%,0 37%,3.5% 24%,.5% 12%);background:var(--red);padding-left:52px;transform:translate(var(--gap),12px) rotate(var(--tilt))}
+.torn.kept{--gap:0px;--tilt:0deg}
+.torn.kept .l,.torn.kept .r{clip-path:none;transform:none}
+.torn.kept .r{background:var(--ticket);border-left:3px dashed var(--ink)}
+.mend{margin-top:38px;background:none;color:var(--ticket);border:2px solid var(--ticket);border-radius:4px;padding:9px 20px;font-weight:600}
+.mend:hover{background:var(--ticket);color:var(--ink)}
+
+/* 120 fixes */
+.fixes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:30px}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
+.dots i{aspect-ratio:1;border-radius:2px;background:var(--red)}
+.dots .one{background:var(--ticket)}.dots .some{background:var(--soft)}
+.key{list-style:none;margin:0;padding:0}
+.key li{display:grid;grid-template-columns:74px 1fr;align-items:baseline;padding:11px 0}
+.key b{font:700 38px/1 var(--show)}
+.key .a b{color:var(--ticket)}.key .b b{color:var(--soft)}.key .c b{color:var(--red)}
+
+/* four ways */
+.four{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:36px}
+.way{background:var(--ticket);color:var(--ink);padding:24px 28px 26px;position:relative;
+ -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.way h3{font-size:42px}
+.way p{margin-top:4px;font-weight:600}
+.way dl{margin:18px 0 0;padding-top:14px;border-top:3px dashed var(--ink);display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:16px;line-height:1.45}
+.way dt{font-weight:700}.way dd{margin:0}.way .got{color:var(--redink)}
+
+/* projector */
+.proj{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);margin-top:34px;background:var(--deep)}
+.facts{padding:28px;border:0;margin:0;min-width:0}
+.facts legend{float:left;width:100%;padding:0 0 10px;font:700 21px var(--show)}
+.facts label{clear:both;display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;line-height:1.4}
+.facts input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ticket);flex:none}
+.beam{padding:28px 32px;background:var(--ticket);color:var(--ink);min-height:430px}
+.beam h3{font-size:21px}
+.beam ul{list-style:none;margin:8px 0 0;padding:0}
+.beam li{padding:13px 0;display:grid;grid-template-columns:104px 1fr;gap:12px;line-height:1.45;animation:in .24s cubic-bezier(.2,0,0,1)}
+.beam li b{font:700 23px/1.1 var(--show)}
+.beam .none{font-size:18px;margin-top:16px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+pre{font:14.5px/1.6 var(--mono);background:var(--deep);padding:16px 20px;margin:22px 0 0;overflow-x:auto}
+
+/* route */
+.route{list-style:none;margin:36px 0 0;padding:0}
+.route li{position:relative;padding:0 0 32px 58px}
+.route li::before{content:"";position:absolute;left:14px;top:12px;bottom:-12px;width:6px;background:var(--ticket)}
+.route li:last-child{padding-bottom:0}.route li:last-child::before{display:none}
+.route li::after{content:"";position:absolute;left:4px;top:1px;width:26px;height:26px;border-radius:50%;background:var(--ground);border:6px solid var(--ticket)}
+.route .key-stop::after{background:var(--red)}
+.route p{margin-top:6px}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:30px}
+.split ul{margin:12px 0 0;padding-left:20px}.split li{margin:8px 0}
+.kinds{margin:26px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:8px 24px}
+.kinds dt{font:700 20px/1.5 var(--show);color:var(--ticket)}.kinds dd{margin:0}
+@media(max-width:760px){.torn,.fixes,.four,.proj,.split{grid-template-columns:minmax(0,1fr)}.split,.fixes{gap:34px}section{margin-top:84px}
+.l,.r{clip-path:none}.r{padding-left:34px;transform:translate(8px,10px) rotate(var(--tilt))}.torn.kept .r{border-left:0;border-top:3px dashed var(--ink)}.half{min-height:0}.beam{min-height:0}.beam li{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main>
+
+<header class="hero">
+<h1>A bug is a broken promise.</h1>
+<p>Someone used your software and did not end up with what they were meant to. This is how VibeGraph helps Claude notice that in any project, fix it properly, and ask about it before it happens.</p>
+<div class="torn" id="torn" aria-live="polite">
+<div class="half l"><b>Promised</b><span>If your report fails, you pay nothing.</span></div>
+<div class="half r"><b id="gl">Got</b><span id="gt">Charged £4. No report.</span></div>
+</div>
+<button class="mend" id="mend" type="button">Mend it</button>
+</header>
+
+<section>
+<h2>Why rules are not enough</h2>
+<p>A rule limits which code may connect to which: “only the billing module may take a payment.” VibeGraph checks rules well. But look at 120 real bug fixes.</p>
+<div class="fixes">
+<div class="dots" id="dots" role="img" aria-label="120 squares: 1 fix a rule could name, 14 structural fixes no rule could express, 105 fixes where the connections were already right"></div>
+<ul class="key">
+<li class="a"><b>1</b><span>could be named by a rule</span></li>
+<li class="b"><b>14</b><span>were about structure, but no rule could say it</span></li>
+<li class="c"><b>105</b><span>had every connection right, and the result was still wrong</span></li>
+</ul>
+</div>
+<p>Promises are aimed at the red squares. A promise says what the person must end up with, whatever the code does to get there.</p>
+</section>
+
+<section>
+<h2>Four ways to let someone down</h2>
+<p>They are the same in a shop, a map or a hospital system. Only the details change. If a bug fits none of them, the skill says so, because that is a gap in this list.</p>
+<div class="four">
+<article class="way"><h3>Wrong</h3><p>told something that is not true</p><dl><dt>Promised</dt><dd>The total on your bill.</dd><dt class="got">Got</dt><dd class="got">The total, in pence, with a £ in front.</dd></dl></article>
+<article class="way"><h3>Lost</h3><p>lost work, money or data, or paid for nothing</p><dl><dt>Promised</dt><dd>Your draft is saved.</dd><dt class="got">Got</dt><dd class="got">The connection dropped. So did the draft.</dd></dl></article>
+<article class="way"><h3>Stuck</h3><p>left with no answer and no next step</p><dl><dt>Promised</dt><dd>Results, or a reason why not.</dd><dt class="got">Got</dt><dd class="got">A spinner. Still spinning.</dd></dl></article>
+<article class="way"><h3>Exposed</h3><p>seen, or acted for, by someone who should not</p><dl><dt>Promised</dt><dd>Only you can open your file.</dd><dt class="got">Got</dt><dd class="got">Change the number in the link, open theirs.</dd></dl></article>
+</div>
+</section>
+
+<section>
+<h2>Ask before it breaks</h2>
+<p>Most promises get written after a bug, which is late. VibeGraph already knows what each piece of code reads, writes and calls, so it can raise the questions first. Tell it what your code does:</p>
+<div class="proj">
+<fieldset class="facts" id="facts"><legend>This code…</legend>
+<label><input type="checkbox" value="write" checked><span>saves something</span></label>
+<label><input type="checkbox" value="send" checked><span>sends something to another service, like a payment</span></label>
+<label><input type="checkbox" value="read"><span>reads something back to show</span></label>
+<label><input type="checkbox" value="asked"><span>answers requests from outside</span></label>
+</fieldset>
+<div class="beam" aria-live="polite"><h3>So ask:</h3><div id="qs"></div></div>
+</div>
+<p>On a real project the questions name the exact call and line. It costs no tokens, and it only asks. The answer has to come from a person.</p>
+<pre tabindex="0">vibegraph promise ask src/billing/report.py</pre>
+<p>Some calls it recognises only by name, like <code>submit_order</code>, and it says so. Where it cannot see further, it names the spot and the files to open next.</p>
+</section>
+
+<section>
+<h2>Try to break it first</h2>
+<p>“It holds” is easy to say and often wrong: the code that keeps a promise on a good day is easy to find. So before Claude says a promise holds, it has to try a bad day.</p>
+<dl class="kinds">
+<dt>It fails</dt><dd>Is that reported, or swallowed and called done?</dd>
+<dt>It is retried</dt><dd>Is every try counted and paid for, and the result sent once?</dd>
+<dt>It stops halfway</dt><dd>What was spent or changed, and not recorded?</dd>
+<dt>It runs twice</dt><dd>Or two run at the same moment. Does the person pay twice?</dd>
+<dt>Another way in</dt><dd>Does a second command or page skip the guard?</dd>
+</dl>
+<p>“Holds” needs the file and line that stops each one. If one gets through, the answer is “broken”. If nobody checked, it is “unknown”.</p>
+</section>
+
+<section>
+<h2>When something does break</h2>
+<ol class="route">
+<li><h3>Name the promise, before reading the code</h3><p>What did the person get? What should they have got? Once you have read the code, you start describing the code.</p></li>
+<li class="key-stop"><h3>Write down whether you saw it coming</h3><p>Was this promise already on the list: named, nearly, or missed? Record it before the fix and never change it. This is the only way to learn whether promises work.</p></li>
+<li><h3>Fix the result, not the line</h3><p>Could the same wrong result arrive by another route? Fix that too. Test the reported case, and test the promise.</p></li>
+<li><h3>Look for its siblings</h3><p>Describe the mistake without naming a file, then check up to five other places. Fix the ones that break the same promise, and say so. Report anything else.</p></li>
+<li><h3>Propose the missing promise</h3><p>Say what the person must get, never how the code should do it. Two at most.</p></li>
+<li><h3>Close the record</h3><p>The broken promise, the fix, the siblings, the proposal.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>One method, any project</h2>
+<div class="split">
+<div><h3>VibeGraph brings</h3><ul><li>the four ways to let someone down</li><li>the questions, drawn from your code</li><li>which promises a file can break, even through a helper three calls away</li><li>the record that shows whether any of this works</li></ul></div>
+<div><h3>Your project brings</h3><ul><li>one paragraph: what it is for, and how it fails people</li><li>its promises, in its own words</li><li>a person who says yes or no to each one</li></ul></div>
+</div>
+<p style="margin-top:34px">Each promise holds one kind of thing:</p>
+<dl class="kinds">
+<dt>Order</dt><dd>one step must come before another</dd>
+<dt>Completeness</dt><dd>every step or item is there, or its absence is said</dd>
+<dt>Value</dt><dd>a number, unit, sign, date or limit is right</dd>
+<dt>Condition</dt><dd>it happens only when it should, and always when it should</dd>
+<dt>Meaning</dt><dd>the result is what the words on the screen say it is</dd>
+</dl>
+</section>
+
+<section>
+<h2>What we do not know yet</h2>
+<p>Whether promises written in advance catch real bugs. The four ways came from two projects, so a third may need a fifth. A promise never blocks an edit, and nothing checks one automatically: it guides Claude and the person reviewing. After enough fixes, <code>vibegraph promise report</code> will say how many bugs a promise had already named.</p>
+</section>
+
+</main>
+<script>
+const $=(i)=>document.getElementById(i);
+$("dots").innerHTML=Array.from({length:120},(_,i)=>`<i class="${i<1?"one":i<15?"some":""}"></i>`).join("");
+$("mend").onclick=()=>{const k=$("torn").classList.toggle("kept");$("gl").textContent=k?"Kept":"Got";$("gt").textContent=k?"£4 back the same minute, and a note saying why.":"Charged £4. No report.";$("mend").textContent=k?"Break it again":"Mend it"};
+// the same questions as questionsFor in src/shared/promises.ts (pinned by test:promise)
+function ask(){const f=new Set([...document.querySelectorAll("#facts input:checked")].map(i=>i.value)),q=[],n=f.has("write")+f.has("send");
+if(n>1)q.push(["Lost","It changes things in 2 places. If it stops between two of them, what is the person left with, and who puts it right?"]);
+else if(n)q.push(["Lost","If this change fails, or runs twice, what has the person lost or got twice, and how do they know?"]);
+if(f.has("send"))q.push(["Stuck","If this does not answer, or answers with an error, what does the person see, and what can they do next?"]);
+if(f.has("asked")&&(f.has("write")||f.has("read")))q.push(["Exposed","Whose data is this, and what stops another person's request from reaching it?"]);
+if(f.has("read"))q.push(["Wrong","What must be true of what comes back (units, sign, age, whose it is), and what is shown when it is missing?"]);
+$("qs").innerHTML=q.length?`<ul>${q.map(([h,t])=>`<li><b>${h}</b><span>${t}</span></li>`).join("")}</ul>`:`<p class="none">Nothing. It keeps nothing, sends nothing and reads nothing, so VibeGraph has no question to ask.</p>`}
+$("facts").onchange=ask;ask();
+</script>
+</body></html>

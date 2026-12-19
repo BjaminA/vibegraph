@@ -77,6 +77,7 @@ CLI) and says so; everything else is deterministic.
 | `seed(s) list \| add \| remove` | Entry points discovery cannot see (most programs are found from `package.json` and `listen` / `argv` / top-level `await`) | `.vibegraph/manual_seeds.json` | — |
 | `skills list \| ratify \| reaffirm \| auto-reaffirm` | Per-thread skills: approve, re-stamp a still-correct stale one | `.vibegraph/thread-skills/` | — |
 | `skills draft <entry>… \| --missing` | Drafts per-thread guidance through the grounding gates (reads the thread's lessons) | `.vibegraph/thread-skills/` | **yes** |
+| `promise [list] [--for <file>]` / `ask <file \| entry id>` / `gaps` / `rulings <id>` / `add …` / `pick` / `match …` / `close …` / `report`; `intent` / `confirm` / `drop` are a person's | What people must end up with, where a rule about connections cannot say it; `ask` raises questions from what the code reads, writes and calls, and names where it cannot see further; `pick` lists one line each so a session can choose the few a bug breaks, and `match` prints those alone with the written decisions near them. Never blocks, never checked automatically | `.vibegraph/promises.json`, `.vibegraph/promise-ledger.jsonl` (reads a hand-written `direction-truth/directions.json`) | — |
 | `direction [<skill>]` / `enable \| disable <skill>` / `set <skill\|dN> --up-front on\|off --when-broken on\|off` | The generic coding skills and the project's agreed rules: where they apply, one skill in full, what Claude is told about each | `.vibegraph/skills.json`, `.vibegraph/direction.json` | — |
 | `lessons list` | Rules sessions broke and put right, with the fix | nothing | — |
 | `plan init "<objective>"` / `show` / `check` | A hypothetical plan: start it, read it, measure the code against it (realised / drifted / not built) | `.vibegraph/plan.json` (init) | — |
@@ -317,7 +318,7 @@ remove the hooks or edit `.vibegraph/`; ask when the rule looks wrong).
 With the skill installed machine-wide you can simply ask Claude to "set up
 VibeGraph here". `--remove-skill` takes it out.
 
-It also installs eight **task skills**, each a short list of which knowledge
+It also installs these **task skills**, each a short list of which knowledge
 file and which command to open for one kind of work — the hooks already
 deliver the contracts and rules of the threads a prompt names; these cover
 what a hook cannot guess:
@@ -333,6 +334,7 @@ what a hook cannot guess:
 | `/vibegraph-cross-check` | `findings`, `data-zones`, `architecture --drift`, `constraints harvest` and `host`, read against each other: stores browser code writes, a stated path through a stopped process, gates found by behaviour, groups a pending proposal hides; its `joins.md` says which lens took over each join, and its script stages new ones |
 | `/vibegraph-brokers` | `brokers --unread`: the helpers that build a broker's command and the sites whose name is not shown; Claude reads each with the project's docs and proposes `claim propose --verb hands …` readings, citing the lines that say which branch runs where it is deployed, for a person to agree |
 | `/vibegraph-gaps` | `import-roots gaps`, `io-effects gaps`, `schedule snapshot --dry-run`: what the code alone does not show (roots added at run time, a project's own file helpers, what cron runs); Claude reads each line they point at and proposes `import-roots add` / `io-effects add` / `schedule snapshot` entries citing them, for a person to agree |
+| `/vibegraph-promise` | `promise pick`, `promise match`, `promise ask`, `promise gaps`: names the promise to a person that a bug broke before the code is read, records whether one already named it, and asks about the four ways to fail someone before a feature is built ([the page](PROMISES.html)) |
 
 Claude Code keeps only a skill's name and description in context until a
 task matches it (about 100 tokens each). `--skills plan,security` installs

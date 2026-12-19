@@ -4,6 +4,7 @@
 // or rejects. One run at a time; a run awaiting review must be decided
 // before another starts. Dependencies come in, so server.ts only routes.
 
+import { requestWithPromises } from "./promise_ticket.ts";
 import { spawn, type ChildProcess } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
@@ -204,7 +205,12 @@ export function startHookedRun(task: unknown, deps: HookedRunDeps, opts: { stage
     void collect(run, deps);
   });
   live = { run, deps, flush: () => { dirty = true; flush(); } };
-  send(p, run.task);
+  // 2026-12-19: the promises of the part the task is about go in the task
+  // itself (measured: built in 10 of 16 there, 1 to 4 of 16 by any hook).
+  // `run.task` stays what the person typed; the timeline says what was added.
+  const asked = requestWithPromises(deps.root, run.task);
+  if (asked.added) pushEvent(run, { kind: "vg", vg: "session", text: `added to the task: what the product owes its users in ${asked.added.groups.join(", ")} (${asked.added.ids.join(", ")}), chosen by the task's words` });
+  send(p, asked.text);
   return { ok: true };
 }
 

@@ -23,7 +23,7 @@ const help = (...args) => {
 /** The options an entry lists: the indented lines that start with `--`. */
 const options = (text) => text.split("\n").map((l) => /^ {6}(--[a-z-]+)/.exec(l)?.[1]).filter(Boolean);
 
-const INIT_OPTIONS = ["--readme", "--hooks", "--windows", "--remove-hooks", "--mod", "--remove-mod", "--skill", "--skills", "--remove-skill"];
+const INIT_OPTIONS = ["--readme", "--hooks", "--windows", "--remove-hooks", "--mod", "--remove-mod", "--host", "--skill", "--skills", "--remove-skill"];
 
 test("init --help lists every init option, --hooks and --windows among them", () => {
   assert.deepEqual(options(help("init")), INIT_OPTIONS);
