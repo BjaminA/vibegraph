@@ -112,6 +112,13 @@ export async function buildPackage({ quiet = false } = {}) {
     banner: { js: "import { createRequire as __vgCreateRequire } from 'node:module'; const require = __vgCreateRequire(import.meta.url);" },
     logLevel: quiet ? "error" : "warning",
   });
+  // ...and its sibling for an OpenAI route, bundled the same way.
+  const openaiShim = await esbuild.build({
+    entryPoints: [join(ROOT, "scripts", "vg_openai_shim.mjs")], bundle: true, format: "esm", platform: "node", target: "node20", metafile: true,
+    outfile: join(VENDOR, "vg_openai_shim.mjs"),
+    banner: { js: "import { createRequire as __vgCreateRequire } from 'node:module'; const require = __vgCreateRequire(import.meta.url);" },
+    logLevel: quiet ? "error" : "warning",
+  });
   cpSync(join(ROOT, "skills"), join(PKG, "vendor", "skills"), { recursive: true });
   // The Claude Code skill (`init --skill`): how a plain Claude chat sets this up.
   cpSync(join(ROOT, "scripts", "cli", "claude-skill"), join(PKG, "vendor", "claude-skill"), { recursive: true });
@@ -127,7 +134,7 @@ export async function buildPackage({ quiet = false } = {}) {
   // when one still does not resolve.
   vendorImportClosure(VENDOR, join(ROOT, "scripts"));
   // metafile paths are relative to esbuild's working directory, the process's
-  const notices = writeNotices([result, server, webview, shim, ciScripts].map((b) => b.metafile), process.cwd(), join(PKG, "THIRD_PARTY_NOTICES.md"));
+  const notices = writeNotices([result, server, webview, shim, openaiShim, ciScripts].map((b) => b.metafile), process.cwd(), join(PKG, "THIRD_PARTY_NOTICES.md"));
 
   const bundleBytes = statSync(outfile).size;
   if (!quiet) {
@@ -206,7 +213,7 @@ export function writeNotices(metafiles, root, outfile) {
   }).sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
   const seen = new Set();
   const unique = rows.filter((r) => { const k = `${r.name}@${r.version}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  const L = ["# Third-party notices", "", "The bundles in this package (dist/cli.mjs, vendor/dist/server.js, vendor/dist/webview.js, vendor/scripts/vg_ollama_shim.mjs) compile in the packages below, each with its licence text as its licence asks.", ""];
+  const L = ["# Third-party notices", "", "The bundles in this package (dist/cli.mjs, vendor/dist/server.js, vendor/dist/webview.js, vendor/scripts/vg_ollama_shim.mjs, vendor/scripts/vg_openai_shim.mjs) compile in the packages below, each with its licence text as its licence asks.", ""];
   for (const r of unique) L.push(`## ${r.name}${r.version ? ` ${r.version}` : ""}`, "", `Licence: ${r.spdx || "see the text below"}`, "", ...(r.licence ? ["```", r.licence, "```"] : ["The package ships no licence file; its package.json names the licence above."]), "");
   writeFileSync(outfile, L.join("\n"));
   return unique;

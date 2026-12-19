@@ -22,8 +22,17 @@
 //     same as stripping CLAUDECODE. Tests run under node's test runner count
 //     as that escape (NODE_TEST_CONTEXT).
 
+//
+// 2026-12-19: more than one agent. Which variables mark a command as an
+// agent's is each host's to say (hosts/registry.mjs): Claude Code's two, and
+// Codex's CODEX_THREAD_ID, CODEX_SESSION_ID and CODEX_CI. A Codex session ran
+// these commands with none of Claude's marks, so it could take a person's
+// step and its records read "human".
+
+import { hostMark, DEFAULT_HOST } from "./hosts/registry.mjs";
+
 export function isAgentRun(env = process.env) {
-  return env.CLAUDECODE === "1" || !!env.CLAUDE_CODE_ENTRYPOINT;
+  return hostMark(env) !== null;
 }
 
 export const PERSONS_STEP =
@@ -48,6 +57,14 @@ export const PANE_ONLY =
   "`--via pane` is what the VibeGraph pane in Claude Code sends with a person's press, together with "
   + `${PANE_VIA_ENV}=pane; one without the other is refused. In your own terminal, leave both out`;
 
+/** The refusal that names the agent running the command and the variable that says so. */
+export function personsStepFor(env = process.env) {
+  const mark = hostMark(env);
+  if (!mark || mark.host === DEFAULT_HOST) return PERSONS_STEP;
+  return `this is a person's step, and ${mark.host.label} is running this command (${mark.name} is set). `
+    + "Run it in your own terminal, or use the Plan panel in `vibegraph-knowledge view`";
+}
+
 /** "pane" when the command is the pane's (flag and marker), "half" when only one is there, else null. */
 export function paneDoor(env = process.env, rest = []) {
   const flag = rest.some((a, i) => a === "--via=pane" || (a === "--via" && rest[i + 1] === "pane"));
@@ -59,7 +76,7 @@ export function paneDoor(env = process.env, rest = []) {
 /** Why a person's step must be refused here, or null when it may run.
  *  `pane`: paneDoor's answer, given only for the steps the pane may take. */
 export function personRefusal(env = process.env, io = { stdinTTY: !!process.stdin.isTTY }, opts = {}) {
-  if (isAgentRun(env)) return PERSONS_STEP;
+  if (isAgentRun(env)) return personsStepFor(env);
   if (opts.pane === "half") return PANE_ONLY;
   if (io.stdinTTY || env.VG_PERSON_NO_TTY === "1" || env.NODE_TEST_CONTEXT || opts.pane === "pane") return null;
   return NO_TERMINAL;

@@ -18,7 +18,7 @@
 import React, { useState } from "react";
 import {
   ROUTINE_OPTIONS, THINKING_OPTIONS, WORKER_OPTIONS, TIER_GOVERNS, TIER_LABEL, TIERS,
-  DEFAULT_LOCAL, isSafeEndpoint, isSafeModelName, isSafeCommand,
+  DEFAULT_LOCAL, DEFAULT_OPENAI_ENDPOINT, isSafeEndpoint, isSafeModelName, isSafeCommand,
   type ModelTier, type TierOption, type TierSettings, type TierRoute, type ProviderKind,
 } from "../shared/model_tiers";
 import { SheetPortal, SheetBody, type SheetSlot } from "./panels/PanelSheet";
@@ -93,12 +93,13 @@ function TierRow({ tier, tiers, onChange, probe }: {
           value={provider}
           onChange={(e) => {
             const p = e.target.value as ProviderKind;
-            setRoute(p === "claude" ? null : p === "ollama" ? { provider: "ollama" } : { provider: "command", command: "" });
+            setRoute(p === "claude" ? null : p === "ollama" ? { provider: "ollama" } : p === "openai" ? { provider: "openai", model: "" } : { provider: "command", command: "" });
           }}
           style={selectStyle}
         >
           <option value="claude" style={optionStyle}>Claude</option>
           <option value="ollama" style={optionStyle}>Local (Ollama)</option>
+          <option value="openai" style={optionStyle}>OpenAI</option>
           <option value="command" style={optionStyle}>Custom command</option>
         </select>
         {provider === "claude" && (
@@ -134,6 +135,16 @@ function TierRow({ tier, tiers, onChange, probe }: {
             )}
           </select>
         )}
+        {provider === "openai" && (
+          <input
+            data-model-openai-model={tier}
+            value={route.model ?? ""}
+            placeholder="model id"
+            onChange={(e) => setRoute({ ...route, provider: "openai", model: e.target.value })}
+            style={{ ...inputStyle, ...(route.model && !isSafeModelName(route.model) ? { borderColor: "var(--accent-error)" } : {}) }}
+            title="The model id as the service names it. With none, this tier stays on Claude."
+          />
+        )}
         {provider === "command" && (
           <input
             data-model-command={tier}
@@ -148,12 +159,13 @@ function TierRow({ tier, tiers, onChange, probe }: {
       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
         {provider === "claude" ? active.hint
           : provider === "ollama" ? `Local server at ${route.endpoint ?? local.endpoint}`
+          : provider === "openai" ? `${route.endpoint ?? DEFAULT_OPENAI_ENDPOINT} · the key is read from OPENAI_API_KEY where VibeGraph runs, never stored here · prompts and code go to this service`
           : "Your command receives the same arguments claude would; its stdout must be the claude -p result JSON."}
       </div>
       {floorWarning && (
         <div data-model-floor-warning={tier} style={{ fontSize: 11, color: "var(--accent-warning)", marginTop: 4, lineHeight: 1.5 }}>
           A floor can reject this tier's output (edits go through the chokepoint; skills and explain are grounding-gated).
-          A weak local model here means retries and escalations, not silent damage.
+          A weaker model here means retries and escalations, not silent damage.
         </div>
       )}
       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 6, lineHeight: 1.5 }}>

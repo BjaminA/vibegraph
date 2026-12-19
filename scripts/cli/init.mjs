@@ -14,6 +14,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { PACKAGE_NAME } from "./paths.mjs";
 import { PATH_VARS } from "../cache_dir.mjs";
+import { DEFAULT_HOST, HOSTS, hostPath } from "./hosts/registry.mjs";
 
 // the markers keep the package's first name: a project's CLAUDE.md already
 // carries them, and a renamed marker would add a second block, not update it
@@ -84,9 +85,10 @@ function hasIgnore(text) {
 /**
  * @returns {{ claudeMd: "created"|"updated"|"unchanged"|"printed"|"skipped", gitignore: "created"|"updated"|"unchanged"|"skipped", paths: {claudeMd, gitignore} }}
  */
-export function applyInit({ root, print = false, cli = null, claudeMd: writeClaudeMd = true }) {
+export function applyInit({ root, print = false, cli = null, claudeMd: writeClaudeMd = true, file = DEFAULT_HOST.instructionsFile }) {
   const block = pointerFor(cli);
-  const claudeMd = join(root, "CLAUDE.md");
+  // 2026-12-19: the file is the host's (CLAUDE.md, or AGENTS.md for Codex); the result keeps its first names
+  const claudeMd = join(root, file);
   const gitignore = join(root, ".gitignore");
   if (print) return { claudeMd: "printed", gitignore: "skipped", paths: { claudeMd, gitignore } };
 
@@ -129,15 +131,13 @@ export function applyInit({ root, print = false, cli = null, claudeMd: writeClau
 // replaces them and `--remove-hooks` takes exactly them out; every other hook
 // in the file is left alone.
 
+//
+// 2026-12-19: the file, the event names and the matcher are the HOST's
+// (hosts/claude.mjs, hosts/codex.mjs); this writer is the same for each. A
+// hook of any host but the first says which it is (`--host codex`), so the
+// hook entry need not guess from an environment it cannot rely on.
+
 export const HOOK_MARKER = "--vg-hook";
-const HOOK_SPECS = [
-  // Every source: startup orients; compact / clear reset what "already
-  // delivered" means, since that context is gone (2026-09-29).
-  { claudeEvent: "SessionStart", event: "session-start", timeout: 60 },
-  { claudeEvent: "UserPromptSubmit", event: "prompt", timeout: 60 },
-  { claudeEvent: "PostToolUse", event: "post-edit", timeout: 120, matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell" },
-  { claudeEvent: "Stop", event: "stop", timeout: 180 },
-];
 
 const q = (s) => `"${String(s).replace(/(["\\$`])/g, "\\$1")}"`;
 
@@ -147,9 +147,10 @@ const q = (s) => `"${String(s).replace(/(["\\$`])/g, "\\$1")}"`;
  *  with whatever PATH it was started under; an unpinned hook once found the
  *  system Python 3.12, which could not load a libcst built for 3.13, and
  *  parsed no Python at all. */
-export function hookCommand(root, event, env = {}, argv = process.argv, execPath = process.execPath, execArgv = process.execArgv, version = null) {
+export function hookCommand(root, event, env = {}, argv = process.argv, execPath = process.execPath, execArgv = process.execArgv, version = null, host = DEFAULT_HOST) {
   const prefix = Object.entries(env).map(([k, v]) => `${k}=${q(v)}`);
-  return [...prefix, ...cliInvocation(argv, execPath, execArgv, version), "hook", event, "--root", q(root), HOOK_MARKER].join(" ");
+  const said = host === DEFAULT_HOST ? [] : ["--host", host.id];
+  return [...prefix, ...cliInvocation(argv, execPath, execArgv, version), "hook", event, "--root", q(root), ...said, HOOK_MARKER].join(" ");
 }
 
 /** 2026-10-01 — `init --hooks --windows`: the same hook for a Claude Code
@@ -274,9 +275,9 @@ export function pinSkillCli(body, { invocation, version = null }) {
 export function outdatedSkills({ root, loc, home = homedir() }) {
   const unpin = (b) => b.replace(/^> \*\*In this project, run VibeGraph as .*\n\n?/m, "").replace(/(@bjamina\/vibegraph|vibegraph-knowledge)@\d+\.\d+\.\d+(?:-[\w.]+)?/g, "$1@latest");
   const out = [];
-  for (const [base, user] of [[join(root, ".claude"), false], [join(home, ".claude"), true]]) {
+  for (const [base, user] of HOSTS.flatMap((h) => [[hostPath(root, h.skillsDir), false], [hostPath(home, h.skillsDir), true]])) {
     for (const name of ALL_SKILLS) {
-      const path = join(base, "skills", name, "SKILL.md");
+      const path = join(base, name, "SKILL.md");
       if (!existsSync(path) || out.some((o) => o.path === path)) continue;
       let source;
       try { source = readFileSync(skillSource(loc, name), "utf-8"); } catch { continue; }
@@ -286,8 +287,8 @@ export function outdatedSkills({ root, loc, home = homedir() }) {
   return out;
 }
 
-export function applySkill({ root, loc, user = false, remove = false, home = homedir(), name = SKILL_NAME, cli = null }) {
-  const dir = join(user ? join(home, ".claude") : join(root, ".claude"), "skills", name);
+export function applySkill({ root, loc, user = false, remove = false, home = homedir(), name = SKILL_NAME, cli = null, host = DEFAULT_HOST }) {
+  const dir = join(hostPath(user ? home : root, host.skillsDir), name);
   const path = join(dir, "SKILL.md");
   if (remove) {
     if (!existsSync(path)) return { path, state: "absent" };
@@ -337,11 +338,18 @@ export function hookEnv(verified, env = process.env, previous = {}) {
 
 /** The variables the installed hooks pin now, read back from settings.local.json. */
 export function pinnedFromSettings(root) {
-  const path = join(root, ".claude", "settings.local.json");
-  let settings;
-  try { settings = JSON.parse(readFileSync(path, "utf-8")); } catch { return {}; }
   const out = {};
   const keys = [...PATH_VARS, "VG_PYTHON", "VIBEGRAPH_PYDEPS"];
+  // every host's hook file, the first host's first: what one install was told, the next keeps
+  for (const host of HOSTS) {
+    let settings;
+    try { settings = JSON.parse(readFileSync(hostPath(root, host.hooks.file), "utf-8")); } catch { continue; }
+    pinnedIn(settings, keys, out);
+  }
+  return out;
+}
+
+function pinnedIn(settings, keys, out) {
   for (const groups of Object.values(settings?.hooks ?? {})) for (const g of groups ?? []) for (const h of g?.hooks ?? []) {
     if (!isOurs(h)) continue;
     for (const k of keys) {
@@ -349,12 +357,11 @@ export function pinnedFromSettings(root) {
       if (m && !out[k]) out[k] = (m[2] !== undefined ? m[2].replace(/\\(.)/g, "$1") : m[3] ?? m[4]).replace(/^\/\//, "/");
     }
   }
-  return out;
 }
 
-export function applyHooks({ root, remove = false, command = hookCommand }) {
-  const dir = join(root, ".claude");
-  const path = join(dir, "settings.local.json");
+export function applyHooks({ root, remove = false, command = hookCommand, host = DEFAULT_HOST }) {
+  const path = hostPath(root, host.hooks.file);
+  const dir = dirname(path);
   let settings = {};
   if (existsSync(path)) {
     try { settings = JSON.parse(readFileSync(path, "utf-8")); }
@@ -362,17 +369,17 @@ export function applyHooks({ root, remove = false, command = hookCommand }) {
   }
   const before = JSON.stringify(settings);
   const hooks = { ...(settings.hooks ?? {}) };
-  for (const spec of HOOK_SPECS) {
-    const groups = (hooks[spec.claudeEvent] ?? [])
+  for (const spec of host.hooks.specs) {
+    const groups = (hooks[spec.hostEvent] ?? [])
       .map((g) => ({ ...g, hooks: (g.hooks ?? []).filter((h) => !isOurs(h)) }))
       .filter((g) => g.hooks.length > 0);
     if (!remove) {
       groups.push({
         ...(spec.matcher ? { matcher: spec.matcher } : {}),
-        hooks: [{ type: "command", command: command(root, spec.event), timeout: spec.timeout }],
+        hooks: [{ type: "command", command: command(root, spec.event, host), timeout: spec.timeout }],
       });
     }
-    if (groups.length) hooks[spec.claudeEvent] = groups; else delete hooks[spec.claudeEvent];
+    if (groups.length) hooks[spec.hostEvent] = groups; else delete hooks[spec.hostEvent];
   }
   const next = { ...settings };
   if (Object.keys(hooks).length) next.hooks = hooks; else delete next.hooks;

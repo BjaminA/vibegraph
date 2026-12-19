@@ -125,6 +125,11 @@ Stated explicitly so you can make your own call:
   the model). A Claude Code session you
   run yourself with the hooks sends what it reads, as it would without them.
   Route a tier to a local Ollama model to keep that work on your machine.
+  A tier routed to OpenAI (or a server compatible with it) sends that
+  tier's prompts, and what its tool calls read, to that service instead of
+  Anthropic. The requests ask OpenAI not to store the conversation
+  (`store: false`); the key is read from `OPENAI_API_KEY` and is never
+  written to `.vibegraph/models.json`.
 - **The Agent Manager's Claude Code run is not sandboxed.** It runs
   `claude -p --dangerously-skip-permissions` in your project: Claude can
   read, write and run commands there without asking. The snapshot and your

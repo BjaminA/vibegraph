@@ -1,0 +1,86 @@
+// HOST: OpenAI Codex CLI (2026-12-19). Read from Codex's own documentation and
+// source (openai/codex, release rust-v0.179.0), not from memory:
+//
+//   hooks        the same event names, stdin fields and reply fields as Claude
+//                Code (`hookSpecificOutput.additionalContext`, exit 2 with the
+//                reason on stderr); a project's hooks live in .codex/hooks.json
+//                and run only once the project and the hook are TRUSTED (/hooks).
+//   edits        one tool, `apply_patch`, whose input is `{command: <patch>}`:
+//                the files are named inside the patch text, not in a field.
+//   shell        `tool_name` is "Bash" (hook_names.rs).
+//   context      a hook's text is kept inline up to 2,500 tokens, counted as
+//                bytes / 4 (output_spill.rs, truncate.rs): 10,000 bytes.
+//   marks        CODEX_THREAD_ID, CODEX_SESSION_ID and CODEX_CI=1 are put into
+//                every command the agent runs (exec_env.rs, unified exec).
+//   instructions AGENTS.md; skills in .agents/skills, called as $name.
+//
+// Not confirmed, so not relied on: whether a hook's own process carries the
+// marks (the installed command says `--host codex` itself), and whether a
+// headless `codex exec` session can be told from a person's.
+
+import { isAbsolute, resolve } from "node:path";
+
+const PATCH_TOOLS = /^(apply_patch|Edit|Write)$/;
+const FILE_LINE = /^\*\*\* (Add|Update|Delete) File: (.+)$/gm;
+const MOVE_LINE = /^\*\*\* Move to: /m;
+
+/** Every string inside a tool input, whatever it is nested in. */
+function strings(value, out = []) {
+  if (typeof value === "string") out.push(value);
+  else if (Array.isArray(value)) for (const v of value) strings(v, out);
+  else if (value && typeof value === "object") for (const v of Object.values(value)) strings(v, out);
+  return out;
+}
+
+/** The files a patch names: [{op: "Add"|"Update"|"Delete", path}], and whether it moves one. */
+export function patchFiles(toolInput) {
+  const files = [];
+  let moves = false;
+  for (const text of strings(toolInput)) {
+    for (const m of text.matchAll(FILE_LINE)) files.push({ op: m[1], path: m[2].trim() });
+    if (MOVE_LINE.test(text)) moves = true;
+  }
+  return { files, moves };
+}
+
+/** A Codex payload as the hook logic reads it. One added or updated file is an
+ *  edit of that file; a patch over several files, a delete or a move is read
+ *  as a shell edit is: every changed source file, found by the source stamp. */
+function normalize(input) {
+  if (!input || typeof input.tool_name !== "string" || !PATCH_TOOLS.test(input.tool_name)) return input;
+  if (typeof input.tool_input?.file_path === "string") return { ...input, tool_name: "Edit" };
+  const { files, moves } = patchFiles(input.tool_input);
+  const paths = [...new Set(files.map((f) => f.path))];
+  if (paths.length !== 1 || moves || files.some((f) => f.op === "Delete")) return { ...input, tool_name: "Bash" };
+  // a patch path is relative to the session's folder, which need not be the project root
+  const file = isAbsolute(paths[0]) || !input.cwd ? paths[0] : resolve(input.cwd, paths[0]);
+  return { ...input, tool_name: "Edit", tool_input: { ...input.tool_input, file_path: file } };
+}
+
+export const codex = {
+  id: "codex",
+  label: "Codex",
+  marks: [["CODEX_THREAD_ID", (v) => !!v], ["CODEX_SESSION_ID", (v) => !!v], ["CODEX_CI", (v) => v === "1"]],
+  evidence: [".codex", "AGENTS.md"],
+  instructionsFile: "AGENTS.md",
+  skillsDir: [".agents", "skills"],
+  skillCall: (name) => `$${name}`,
+  hooks: {
+    file: [".codex", "hooks.json"],
+    windowsForm: false,
+    specs: [
+      { hostEvent: "SessionStart", event: "session-start", timeout: 60 },
+      { hostEvent: "UserPromptSubmit", event: "prompt", timeout: 60 },
+      // `apply_patch` also answers to Edit and Write; all three are named so the line reads as what it covers
+      { hostEvent: "PostToolUse", event: "post-edit", timeout: 120, matcher: "Bash|apply_patch|Edit|Write" },
+      { hostEvent: "Stop", event: "stop", timeout: 180 },
+    ],
+    applies: "Codex runs a project's hooks only in a trusted project, and a new or changed hook only after you trust it: open Codex here and run /hooks. This file names this machine's paths, so do not commit it",
+  },
+  /** 10,000 bytes inline; 9,000 characters leaves room for text that is not ASCII. */
+  inlineCap: 9000,
+  normalize,
+  /** A Stop hook's output must be JSON (plain text is refused), so silence is said as `{}`. */
+  reply: (event, out) => (event === "stop" && !out ? { json: {} } : out),
+  entry: () => "codex",
+};

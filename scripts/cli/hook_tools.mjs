@@ -19,15 +19,17 @@ import { cacheDirFor } from "../envelope_cache.mjs";
 import { HOOK_MARKER } from "./init.mjs";
 import { wslMarkAdvice } from "./actor.mjs";
 import { lastFires, nextFire } from "../../src/shared/hook_fires.ts";
+import { DEFAULT_HOST, HOSTS, fireKey, hostPath } from "./hosts/registry.mjs";
 
 const firedPath = (absRoot) => join(cacheDirFor(absRoot), "hooks-fired.json");
 
-export function recordFired(absRoot, event, sessionId, now = new Date(), entry = process.env.CLAUDE_CODE_ENTRYPOINT) {
+export function recordFired(absRoot, event, sessionId, now = new Date(), entry = process.env.CLAUDE_CODE_ENTRYPOINT, host = DEFAULT_HOST) {
   try {
     const p = firedPath(absRoot);
     const cur = readFired(absRoot);
     // which kind of session fired: a person's, or a headless one (hook_fires.ts)
-    cur[event] = nextFire(cur[event], now.toISOString(), sessionId, entry);
+    const key = fireKey(host, event); // another host's fires are kept apart (hosts/registry.mjs)
+    cur[key] = nextFire(cur[key], now.toISOString(), sessionId, entry);
     mkdirSync(join(p, ".."), { recursive: true });
     writeFileSync(p, JSON.stringify(cur));
   } catch { /* a record that cannot be written must never break the hook */ }
@@ -62,38 +64,60 @@ function runnableHere(command, platform = process.platform) {
   return null;
 }
 
-/** What `doctor` says about the hooks. lines: [level, text]. */
-export function doctorReport(absRoot, { platform = process.platform, now = Date.now() } = {}) {
+/** What `doctor` says about the hooks, for every host that has a hook file
+ *  here (hosts/registry.mjs). lines: [level, text]. */
+export function doctorReport(absRoot, opts = {}) {
+  const installed = HOSTS.filter((h) => existsSync(hostPath(absRoot, h.hooks.file)));
+  if (!installed.length) return { lines: [["info", "no hooks installed (.claude/settings.local.json is absent) — `vibegraph-knowledge init --hooks`"]], ok: true };
   const lines = [];
-  const settings = join(absRoot, ".claude", "settings.local.json");
-  if (!existsSync(settings)) return { lines: [["info", "no hooks installed (.claude/settings.local.json is absent) — `vibegraph-knowledge init --hooks`"]], ok: true };
+  let ok = true, any = false;
+  for (const host of installed) {
+    const r = hostReport(absRoot, host, opts, installed.length > 1 || host !== DEFAULT_HOST);
+    lines.push(...r.lines);
+    ok &&= r.ok;
+    any ||= r.has;
+  }
+  const mark = any ? wslMarkAdvice() : null;
+  if (mark) lines.push(["info", mark]);
+  return { lines, ok };
+}
+
+/** One host's hooks: installed, runnable from this side, fired since installed. */
+function hostReport(absRoot, host, { platform = process.platform, now = Date.now() } = {}, labelled = false) {
+  const lines = [];
+  const first = host === DEFAULT_HOST;
+  const tag = labelled ? `${host.label}: ` : "";
+  const name = host.hooks.file.join("/");
+  const said = first ? "" : ` --host ${host.id}`;
+  const settings = hostPath(absRoot, host.hooks.file);
   let hooks = {};
-  try { hooks = JSON.parse(readFileSync(settings, "utf-8")).hooks ?? {}; } catch (e) { return { lines: [["error", `.claude/settings.local.json is not JSON: ${e.message}`]], ok: false }; }
+  try { hooks = JSON.parse(readFileSync(settings, "utf-8")).hooks ?? {}; } catch (e) { return { lines: [["error", `${name} is not JSON: ${e.message}`]], ok: false, has: false }; }
   const ours = Object.entries(hooks).flatMap(([event, arr]) => (arr ?? []).flatMap((m) => (m.hooks ?? []).filter((h) => String(h.command ?? "").includes(HOOK_MARKER)).map((h) => ({ event, command: h.command }))));
-  if (!ours.length) return { lines: [["info", "settings.local.json has no VibeGraph hooks — `vibegraph-knowledge init --hooks`"]], ok: true };
+  if (!ours.length) return { lines: [["info", `${host.hooks.file.at(-1)} has no VibeGraph hooks — \`vibegraph-knowledge init --hooks${said}\``]], ok: true, has: false };
   let ok = true;
-  lines.push(["ok", `${ours.length} VibeGraph hook(s) installed: ${[...new Set(ours.map((h) => h.event))].join(", ")}`]);
+  lines.push(["ok", `${tag}${ours.length} VibeGraph hook(s) installed: ${[...new Set(ours.map((h) => h.event))].join(", ")}`]);
   for (const h of ours) {
     const why = runnableHere(h.command, platform);
-    if (why) { ok = false; lines.push(["warn", `${h.event}: ${why}`]); }
+    if (why) { ok = false; lines.push(["warn", `${tag}${h.event}: ${why}`]); }
   }
   // 2026-10-07 (field report) — the node and CLI a hook names by absolute
   // path: an `nvm` upgrade removes both, and every hook then fails silently
-  for (const why of new Set(ours.flatMap((h) => missingPaths(h.command, platform)))) { ok = false; lines.push(["warn", why]); }
+  for (const why of new Set(ours.flatMap((h) => missingPaths(h.command, platform)))) { ok = false; lines.push(["warn", `${tag}${why}`]); }
   const installed = statSync(settings).mtimeMs;
-  const fired = readFired(absRoot);
-  const last = Object.entries(fired).map(([event, r]) => ({ event, at: Date.parse(r.at) })).filter((r) => r.at >= installed).sort((a, b) => b.at - a.at);
+  // this host's fires: the first host's are the bare event names, another's carry its id (fireKey)
+  const fired = Object.fromEntries(Object.entries(readFired(absRoot)).filter(([k]) => (first ? !k.includes(":") : k.startsWith(`${host.id}:`))));
+  const last = Object.entries(fired).map(([event, r]) => ({ event: event.split(":").at(-1), at: Date.parse(r.at) })).filter((r) => r.at >= installed).sort((a, b) => b.at - a.at);
   if (!last.length) {
     ok = false;
-    lines.push(["warn", `the hooks have NOT fired since they were installed (${new Date(installed).toISOString()}). They apply from the next Claude Code session, or sooner when Claude Code reloads its settings; if a session has run since, its hooks never reached this project — a Windows-side Claude against a \\\\wsl.localhost path needs \`hook install --target wsl\`, and \`hook run prompt --prompt "…"\` fires one by hand to test.`]);
+    lines.push(["warn", first
+      ? `${tag}the hooks have NOT fired since they were installed (${new Date(installed).toISOString()}). They apply from the next Claude Code session, or sooner when Claude Code reloads its settings; if a session has run since, its hooks never reached this project — a Windows-side Claude against a \\\\wsl.localhost path needs \`hook install --target wsl\`, and \`hook run prompt --prompt "…"\` fires one by hand to test.`
+      : `${tag}the hooks have NOT fired since they were installed (${new Date(installed).toISOString()}). ${host.hooks.applies}. \`hook run prompt${said} --prompt "…"\` fires one by hand to test.`]);
   } else {
     const ago = (at) => { const m = Math.round((now - at) / 60000); return m < 1 ? "under a minute ago" : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
-    lines.push(["ok", `last fired: ${last.map((l) => `${l.event} ${ago(l.at)}`).join(", ")}`]);
-    if (!lastFires(fired, installed).editor) lines.push(["info", "every fire since they were installed came from a headless session (claude -p or an SDK, CLAUDE_CODE_ENTRYPOINT sdk-…), none yet from a session in the editor or a terminal"]);
+    lines.push(["ok", `${tag}last fired: ${last.map((l) => `${l.event} ${ago(l.at)}`).join(", ")}`]);
+    if (first && !lastFires(fired, installed).editor) lines.push(["info", "every fire since they were installed came from a headless session (claude -p or an SDK, CLAUDE_CODE_ENTRYPOINT sdk-…), none yet from a session in the editor or a terminal"]);
   }
-  const mark = wslMarkAdvice();
-  if (mark) lines.push(["info", mark]);
-  return { lines, ok };
+  return { lines, ok, has: true };
 }
 
 /** Absolute node / CLI paths in a hook command that no longer exist here. */

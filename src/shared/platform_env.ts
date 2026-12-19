@@ -34,6 +34,8 @@ export const PLATFORM_ENV: ReadonlyArray<readonly [RegExp, string]> = [
   [/^KUBERNETES_(SERVICE_HOST|SERVICE_PORT|SERVICE_PORT_HTTPS|PORT|PORT_443_TCP[A-Z_]*)$/, "Kubernetes"],
   // set in the shell Claude Code runs commands in
   [/^(CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|CLAUDE_PROJECT_DIR)$/, "Claude Code"],
+  // set in the commands Codex runs (openai/codex exec_env.rs; scripts/cli/hosts/codex.mjs reads three as its marks)
+  [/^(CODEX_THREAD_ID|CODEX_SESSION_ID|CODEX_VERSION|CODEX_TOOL_CALL_ID|CODEX_CI)$/, "Codex"],
 ];
 
 const CREDENTIAL = /(_TOKEN|_KEY|_SECRET|_PASSWORD)$/;

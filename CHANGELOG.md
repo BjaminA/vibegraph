@@ -3,6 +3,68 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.68.0 (2026-12-19): Codex as a second coding agent, and an OpenAI route per tier
+
+- **A tier can be served by OpenAI.** In the Models panel, or in
+  `.vibegraph/models.json` as `{"provider": "openai", "model": "<id>"}`, a tier
+  (thinking, routine, workers) runs on OpenAI's API through
+  `scripts/vg_openai_shim.mjs`, which speaks the `claude -p` contract every
+  spawn already uses, with the VibeGraph MCP tools offered to the model. The
+  route must name a model; with none the tier stays on Claude. `endpoint`
+  points it at a server compatible with OpenAI's (Azure, OpenRouter, vLLM, LM
+  Studio); `api` picks `responses` or `chat`, and with neither the shim uses
+  `responses` for api.openai.com (its newest models call tools only there)
+  and `chat` for any other server.
+- **The key stays in the environment** (`OPENAI_API_KEY`, or `VG_OPENAI_KEY`):
+  never an argument, never in `models.json`, never in an audit label.
+  api.openai.com without one is refused before any request. Requests ask
+  OpenAI not to store the conversation (`store: false`). No sampling field is
+  sent unless `VG_OPENAI_TEMPERATURE` is set, because current reasoning
+  models reject them.
+- The Ollama shim and the OpenAI shim share one core (`scripts/shim/core.mjs`:
+  the argv contract, the MCP tool bridge, the turn loop); each is that core
+  plus its wire. The Ollama shim's behaviour is unchanged.
+- **Not checked: a request to OpenAI's real API** (no key was used; the suite
+  drives a fake server shaped from OpenAI's documentation). Not routed: the
+  GUI chat and the Agent Manager's hooked run, which need Claude Code itself.
+  A run on this route is recorded as unpriced.
+- **VibeGraph runs beside OpenAI's Codex CLI as it does beside Claude Code.**
+  The same four hooks (session start, prompt, after an edit, at the end of a
+  turn) deliver the same context and block the same new rule break. `init` and
+  `hook install` write Codex's own files: the "read this first" block in
+  `AGENTS.md`, the hooks in `.codex/hooks.json`, the skills in
+  `.agents/skills/` (called as `$vibegraph`).
+- **No flag to remember.** `init` sets up the agent that runs the command and
+  every agent the project has a file of (`.claude/`, `CLAUDE.md`, `.codex/`,
+  `AGENTS.md`); Claude Code when there is none, as before. `--host
+  claude|codex|all` chooses. An installed Codex hook says which agent it
+  belongs to (`--host codex`), so nothing is guessed when it fires.
+- **A person's step is refused under Codex.** Codex marks the commands it runs
+  with `CODEX_THREAD_ID`, `CODEX_SESSION_ID` and `CODEX_CI`; with any of them
+  set, `constraints ratify`, `plan agree` and the other person-only steps are
+  refused by name, and what the session records is a model's. **Behaviour
+  change:** before, a Codex session carried none of Claude Code's marks, so it
+  could take those steps and its rules were filed as a person's.
+- **What differs is in one file per agent** (`scripts/cli/hosts/`): its marks,
+  its files, its hook events and matcher, how much hook text it keeps inline
+  (Codex: 10,000 bytes, so 9,000 characters are sent), and its payload. Codex
+  edits through one tool, `apply_patch`, which names its files inside the patch
+  text: one added or updated file is checked as that file, a patch over several
+  files, a delete or a move as a shell edit is. Adding an agent is one adapter
+  and one line in the registry.
+- **`doctor` reports each agent's hooks apart**, and a hook fired by one does
+  not answer for the other's.
+- Codex's formats were read from its documentation and source (release
+  rust-v0.179.0), and the suite drives the CLI with Codex's payloads and
+  marks. **Not checked: a live Codex session** (none is installed where this
+  was built). Codex runs a project's hooks only in a trusted project and only
+  after each hook is trusted with `/hooks`.
+- Not covered for Codex: the `/vibegraph-control` pane and the autonomous mode
+  (both read Claude Code's own session), the wsl.exe hook form for a
+  Windows-side session, and telling a headless `codex exec` from a person's
+  session. VibeGraph's own model calls (drafts, the chat, the Agent Manager)
+  still run Claude.
+
 ## Unreleased: a command that stays on the machine is not an unknown connection
 
 - **A local command leaves the protection count**, as loopback does. `git

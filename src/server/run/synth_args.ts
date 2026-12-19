@@ -107,7 +107,8 @@ function gatewayEnv(endpoint: string, model: string | null): { env: Record<strin
 // M-PROVIDER — a tier routed to a LOCAL Ollama server spawns the shim
 // (scripts/vg_ollama_shim.mjs) with its endpoint/model as prefix args; the
 // shim speaks the same `claude -p` contract the callers already use, so
-// no call site changes. A "command" route spawns the user's program as
+// no call site changes. An "openai" route spawns its sibling,
+// vg_openai_shim.mjs, the same way. A "command" route spawns the user's program as
 // given (no shell). VG_CLAUDE_BIN overrides only the claude provider — the
 // user chose the others explicitly.
 
@@ -119,6 +120,18 @@ export function resolveClaudeBin(tier?: ModelTier): SpawnTarget {
       cmd: process.execPath,
       args: [shimPath, "--ollama-endpoint", route.endpoint, "--ollama-model", route.model],
       provider: "ollama", label: routeLabel(route), timeoutMs: LOCAL_TIMEOUT_MS,
+    };
+  }
+  if (route && route.provider === "openai") {
+    // The key is the shim's to read from the environment; it is never an
+    // argument, so it never shows in a process list or an audit label.
+    return {
+      cmd: process.execPath,
+      args: [
+        path.join(path.dirname(shimPath), "vg_openai_shim.mjs"), "--openai-endpoint", route.endpoint, "--openai-model", route.model,
+        ...(route.api ? ["--openai-api", route.api] : []),
+      ],
+      provider: "openai", label: routeLabel(route), timeoutMs: LOCAL_TIMEOUT_MS,
     };
   }
   if (route && route.provider === "command") {

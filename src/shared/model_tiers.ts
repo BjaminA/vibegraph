@@ -97,7 +97,14 @@ export const WORKER_OPTIONS: TierOption[] = [
 
 // ── M-PROVIDER — providers, routes, the local endpoint ────────────────
 
-export type ProviderKind = "claude" | "ollama" | "command";
+export type ProviderKind = "claude" | "ollama" | "openai" | "command";
+
+/** Which of OpenAI's two HTTP APIs a route speaks. Absent = the shim
+ * decides from the endpoint (`responses` for api.openai.com, `chat` for a
+ * compatible server). */
+export type OpenAiApi = "responses" | "chat";
+export const OPENAI_APIS: OpenAiApi[] = ["responses", "chat"];
+export const DEFAULT_OPENAI_ENDPOINT = "https://api.openai.com/v1";
 
 /** A local model SERVER, not a file: Ollama's HTTP API at `endpoint`, serving `model`. */
 export interface LocalEndpoint {
@@ -107,13 +114,19 @@ export interface LocalEndpoint {
 
 /** Per-tier provider choice. "claude" = the tier's model above (the
  * default when absent). "ollama" = the local server (endpoint/model fall
- * back to `local`). "command" = a program that speaks the `claude -p`
- * contract, spawned WITHOUT a shell. */
+ * back to `local`). "openai" = OpenAI's API or a server compatible with it,
+ * through scripts/vg_openai_shim.mjs: `model` is required (no model name is
+ * assumed for a service whose catalogue changes), `endpoint` defaults to
+ * OpenAI's, and the key is never here (the environment holds it).
+ * "command" = a program that speaks the `claude -p` contract, spawned
+ * WITHOUT a shell. */
 export interface TierRoute {
   provider: ProviderKind;
   endpoint?: string;
   model?: string;
   command?: string;
+  /** "openai" routes only. */
+  api?: OpenAiApi;
 }
 
 export interface TierSettings {
@@ -194,6 +207,16 @@ function sanitiseRoute(raw: unknown): TierRoute | null {
       provider: "ollama",
       ...(isSafeEndpoint(v.endpoint) ? { endpoint: normaliseEndpoint(v.endpoint) } : {}),
       ...(isSafeModelName(v.model) ? { model: v.model } : {}),
+    };
+  }
+  if (v.provider === "openai") {
+    // No model, no route: the tier falls back to claude and is never
+    // sent to a service with a name this project made up.
+    if (!isSafeModelName(v.model)) return null;
+    return {
+      provider: "openai", model: v.model,
+      ...(isSafeEndpoint(v.endpoint) ? { endpoint: normaliseEndpoint(v.endpoint) } : {}),
+      ...(OPENAI_APIS.includes(v.api as OpenAiApi) ? { api: v.api } : {}),
     };
   }
   if (v.provider === "command") {
@@ -277,6 +300,7 @@ export function tierArgs(tier: ModelTier, settings: TierSettings): string[] {
 export type ResolvedRoute =
   | { provider: "claude"; model: string | null; args: string[]; endpoint?: string }
   | { provider: "ollama"; endpoint: string; model: string }
+  | { provider: "openai"; endpoint: string; model: string; api?: OpenAiApi }
   | { provider: "command"; command: string };
 
 export function resolveTierRoute(tier: ModelTier, settings: TierSettings): ResolvedRoute {
@@ -284,6 +308,9 @@ export function resolveTierRoute(tier: ModelTier, settings: TierSettings): Resol
   if (r?.provider === "ollama") {
     const local = settings.local ?? DEFAULT_LOCAL;
     return { provider: "ollama", endpoint: r.endpoint ?? local.endpoint, model: r.model ?? local.model };
+  }
+  if (r?.provider === "openai" && r.model) {
+    return { provider: "openai", endpoint: r.endpoint ?? DEFAULT_OPENAI_ENDPOINT, model: r.model, ...(r.api ? { api: r.api } : {}) };
   }
   if (r?.provider === "command" && r.command) return { provider: "command", command: r.command };
   if (r?.provider === "claude" && r.endpoint) {
@@ -341,5 +368,8 @@ export function serviceSuffix(baseUrl: string | null | undefined): string {
 export function routeLabel(route: ResolvedRoute): string {
   if (route.provider === "claude") return `claude:${route.model ?? "default"}${serviceSuffix(route.endpoint)}`;
   if (route.provider === "ollama") return `ollama:${route.model}@${route.endpoint}`;
+  // The HOST only, and only when it is not OpenAI's own: the same rule,
+  // for the same reason, as `serviceSuffix`.
+  if (route.provider === "openai") return `openai:${route.model}${route.endpoint === DEFAULT_OPENAI_ENDPOINT ? "" : serviceSuffix(route.endpoint)}`;
   return `command:${route.command.split(/\s+/)[0]}`;
 }

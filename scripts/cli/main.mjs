@@ -26,6 +26,7 @@ import { resolvePaths } from "../cache_dir.mjs";
 import { decisionSharing, sharingAdvice } from "../../src/server/stated_files.ts";
 import { HOOK_EVENTS, runHook } from "./hooks.mjs";
 import { doctorReport, hookRunPayload, recordFired } from "./hook_tools.mjs";
+import { DEFAULT_HOST, HOSTS, hostForHook, hostFromEnv, hostPath, hostsFromFlag } from "./hosts/registry.mjs";
 import { OWN_CALL_ENV } from "../../src/shared/own_call.ts";
 import { hookLogText } from "./hook_log.mjs";
 import { runConfig, CONFIG_USAGE } from "./config.mjs";
@@ -167,6 +168,10 @@ usage:
                            (only you can press Agree / Reject), the plan, the map, a thread; the viewer follows
                            the conversation. --windows when Claude Code runs on Windows and the project in WSL.
       --remove-mod         take the pane (and its guard on person-only steps) out again; a person's step
+      --host <list>        which coding agents to set up: claude, codex or all (comma-separated). Without it: the one
+                           running this command, and every one the project has a file of (.claude/, CLAUDE.md,
+                           .codex/, AGENTS.md); Claude Code when there is none. For Codex the block goes in
+                           AGENTS.md, the hooks in .codex/hooks.json and the skills in .agents/skills/ ($vibegraph)
       --skill              also install the Claude Code skills into .claude/skills/: /vibegraph (set up and
                            use this) and the task skills /vibegraph-setup, -plan, -debug, -security, -review, -rules, -cross-check (which
                            knowledge file and command to open for that task; ~100 tokens each until used);
@@ -412,17 +417,26 @@ function wslFormAvailable() {
 /** Install (or remove) the four hooks; shared by `init --hooks` and
  *  `hook install`. target "wsl" writes the wsl.exe form a Windows-side
  *  Claude Code can run against this WSL project. */
-function installHooks(loc, absRoot, { remove = false, windows = false } = {}) {
-  let h;
-  try {
-    // Pin the interpreter verified NOW, by absolute path (init_mod.mjs pinnedEnv: the pane pins the same)
-    const env = remove ? {} : pinnedEnv(loc, absRoot);
-    const version = packageVersion(loc);
-    h = applyHooks({ root: absRoot, remove, command: (root, event) => windows
-      ? windowsHookCommand(root, event, env)
-      : hookCommand(root, event, env, process.argv, process.execPath, process.execArgv, version) });
-  } catch (e) { return fail(e.message); }
-  process.stdout.write(`${h.path}: hooks ${h.state}${h.state === "removed" ? "" : ` (prompt → routed contracts, rules and skills; post-edit and stop → every stated rule re-checked, a new violation blocks). They apply from the next Claude Code session, or sooner when Claude Code reloads its settings (review them with /hooks; \`${COMMAND} doctor\` says when each last fired).${windows ? "" : " A Claude Code running on Windows against this WSL folder cannot run these: use \`hook install --target wsl\`."}`}\n`);
+function installHooks(loc, absRoot, { remove = false, windows = false, hosts = [DEFAULT_HOST] } = {}) {
+  // 2026-12-19: once per host (hosts/registry.mjs). Taking them out reaches every host that has a hook file.
+  const targets = remove ? HOSTS.filter((h) => h === DEFAULT_HOST || existsSync(hostPath(absRoot, h.hooks.file))) : hosts;
+  for (const host of targets) {
+    // the wsl.exe form is written for a host that has one; another host gets the plain form
+    const wsl = windows && host.hooks.windowsForm;
+    let h;
+    try {
+      // Pin the interpreter verified NOW, by absolute path (init_mod.mjs pinnedEnv: the pane pins the same)
+      const env = remove ? {} : pinnedEnv(loc, absRoot);
+      const version = packageVersion(loc);
+      h = applyHooks({ root: absRoot, remove, host, command: (root, event) => wsl
+        ? windowsHookCommand(root, event, env)
+        : hookCommand(root, event, env, process.argv, process.execPath, process.execArgv, version, host) });
+    } catch (e) { return fail(e.message); }
+    const applies = host === DEFAULT_HOST
+      ? ` They apply from the next Claude Code session, or sooner when Claude Code reloads its settings (review them with /hooks; \`${COMMAND} doctor\` says when each last fired).${wsl ? "" : " A Claude Code running on Windows against this WSL folder cannot run these: use \`hook install --target wsl\`."}`
+      : ` ${host.hooks.applies} (\`${COMMAND} doctor\` says when each last fired).`;
+    process.stdout.write(`${h.path}: hooks ${h.state}${h.state === "removed" ? "" : ` (prompt → routed contracts, rules and skills; post-edit and stop → every stated rule re-checked, a new violation blocks).${applies}`}\n`);
+  }
   // 2026-10-07 (field report) — the hooks name this Node by path; an nvm
   // Node is gone after the next `nvm` upgrade, and the hooks with it
   if (!remove && /[\\/]\.nvm[\\/]versions[\\/]/.test(process.execPath)) {
@@ -443,7 +457,7 @@ function cmdInit(args) {
       options: {
         print: { type: "boolean" }, hooks: { type: "boolean" }, windows: { type: "boolean" }, "remove-hooks": { type: "boolean" }, "no-claude-md": { type: "boolean" },
         skill: { type: "boolean" }, skills: { type: "string" }, "remove-skill": { type: "boolean" }, user: { type: "boolean" },
-        mod: { type: "boolean" }, "remove-mod": { type: "boolean" }, readme: { type: "boolean" },
+        mod: { type: "boolean" }, "remove-mod": { type: "boolean" }, readme: { type: "boolean" }, host: { type: "string" },
       },
     });
   } catch (e) {
@@ -468,31 +482,40 @@ function cmdInit(args) {
     const remove = parsed.values["remove-skill"] === true;
     let skRoot = null;
     if (!user) { try { skRoot = projectRoot(parsed.positionals[0]); } catch (e) { return fail(e.message); } }
+    // 2026-12-19: into each host's own skills folder; for every project (--user), the host running this, else the first
+    let skHosts;
+    try { skHosts = remove ? HOSTS : user && !parsed.values.host ? [hostFromEnv() ?? DEFAULT_HOST] : hostsFromFlag(parsed.values.host, skRoot); } catch (e) { return fail(e.message); }
     try {
       const names = remove ? ALL_SKILLS : skillsFromList(parsed.values.skills);
       // 2026-10-20 — each installed skill names the command that installed it (init.mjs pinSkillCli)
       const version = packageVersion(loc);
-      results = applySkills({ names, root: skRoot, loc, user, remove, cli: { invocation: cliInvocation(process.argv, process.execPath, process.execArgv, version), version } });
+      results = skHosts.flatMap((host) => applySkills({ names, root: skRoot, loc, user, remove, host, cli: { invocation: cliInvocation(process.argv, process.execPath, process.execArgv, version), version } })
+        .map((sk) => ({ ...sk, call: host.skillCall(sk.name), quiet: host !== DEFAULT_HOST && sk.state === "absent" })));
     } catch (e) { return fail(e.message); }
-    for (const sk of results) {
-      process.stdout.write(`${sk.path}: skill ${sk.state}${sk.state === "installed" || sk.state === "updated" ? ` (/${sk.name}; ${user ? "every project on this machine" : "this project"})` : ""}\n`);
+    for (const sk of results.filter((x) => !x.quiet)) {
+      process.stdout.write(`${sk.path}: skill ${sk.state}${sk.state === "installed" || sk.state === "updated" ? ` (${sk.call}; ${user ? "every project on this machine" : "this project"})` : ""}\n`);
     }
     if (user || remove) return 0;
   }
   let absRoot;
   try { absRoot = projectRoot(parsed.positionals[0]); } catch (e) { return fail(e.message); }
+  // 2026-12-19: which coding agents this project is set up for (hosts/registry.mjs)
+  let hosts;
+  try { hosts = hostsFromFlag(parsed.values.host, absRoot); } catch (e) { return fail(e.message); }
+  if (hosts.length > 1 || hosts[0] !== DEFAULT_HOST) process.stdout.write(`setting up for: ${hosts.map((h) => h.label).join(", ")}${parsed.values.host ? "" : ` (the agent running this command and the ones this project has files of; --host ${HOSTS.map((h) => h.id).join("|")}|all to choose)`}\n`);
   if (parsed.values.hooks || parsed.values["remove-hooks"]) {
-    const code = installHooks(loc, absRoot, { remove: parsed.values["remove-hooks"] === true, windows: parsed.values.windows === true });
+    const code = installHooks(loc, absRoot, { remove: parsed.values["remove-hooks"] === true, windows: parsed.values.windows === true, hosts });
     if (code !== 0 || parsed.values["remove-hooks"]) return code;
   }
   // 2026-10-30: the block names `vibegraph` when that is on PATH, not this
   // machine's node and script paths, which nobody else in a team can use
   const initCli = onPath(COMMAND) ? null : { invocation: cliInvocation(process.argv, process.execPath, process.execArgv, packageVersion(loc)), version: packageVersion(loc) };
-  const r = applyInit({ root: absRoot, print: parsed.values.print === true, cli: initCli, claudeMd: parsed.values["no-claude-md"] !== true });
+  const inits = hosts.map((h) => applyInit({ root: absRoot, print: parsed.values.print === true, cli: initCli, claudeMd: parsed.values["no-claude-md"] !== true, file: h.instructionsFile }));
+  const r = { ...inits[0], claudeMd: inits.find((x) => x.claudeMd !== "unchanged")?.claudeMd ?? "unchanged" };
   if (r.claudeMd === "printed") { process.stdout.write(pointerFor(initCli) + "\n"); return 0; }
   // vg-readme: the marker pair `readme sync` writes between
   if (parsed.values.readme) { const m = addMarkers(absRoot); process.stdout.write(`${m.path}: vibegraph markers ${m.state} (${COMMAND} readme sync writes between them)\n`); }
-  process.stdout.write(`${r.paths.claudeMd}: ${r.claudeMd} (the block between ${"<!-- vibegraph-knowledge:begin/end -->"} is replaced on re-run)\n`);
+  for (const x of inits) process.stdout.write(`${x.paths.claudeMd}: ${x.claudeMd} (the block between ${"<!-- vibegraph-knowledge:begin/end -->"} is replaced on re-run)\n`);
   process.stdout.write(`${r.paths.gitignore}: ${r.gitignore} (.vibegraph/knowledge/ is generated; never commit it)\n`);
   const sharing = sharingAdvice(decisionSharing(absRoot));
   if (sharing) process.stderr.write(`note: ${sharing}\n`);
@@ -660,7 +683,7 @@ function cmdHook(args) {
     parsed = parseArgs({ args, allowPositionals: true, options: {
       root: { type: "string" }, "vg-hook": { type: "boolean" }, target: { type: "string" }, remove: { type: "boolean" },
       file: { type: "string" }, prompt: { type: "string" }, tool: { type: "string" }, command: { type: "string" }, session: { type: "string" },
-      list: { type: "boolean" }, json: { type: "boolean" },
+      list: { type: "boolean" }, json: { type: "boolean" }, host: { type: "string" },
     } });
   } catch (e) { return fail(`${e.message}\n\n${USAGE}`); }
   const sub = parsed.positionals[0];
@@ -680,11 +703,16 @@ function cmdHook(args) {
     let absRoot;
     try { absRoot = projectRoot(parsed.positionals[1]); } catch (e) { return fail(e.message); }
     if (auto) process.stdout.write(auto.ok ? "inside WSL: writing the wsl.exe form, which a Claude Code on Windows and one in WSL can both run (--target posix for the plain form)\n" : `inside WSL, but the wsl.exe form cannot be built here (${auto.why}): writing the plain form, which only a Claude Code in WSL can run\n`);
-    return installHooks(locate(), absRoot, { windows: target === "wsl", remove: parsed.values.remove === true });
+    let hosts;
+    try { hosts = hostsFromFlag(parsed.values.host, absRoot); } catch (e) { return fail(e.message); }
+    return installHooks(locate(), absRoot, { windows: target === "wsl", remove: parsed.values.remove === true, hosts });
   }
   const manual = sub === "run";
   const event = manual ? parsed.positionals[1] : sub;
   if (!HOOK_EVENTS.includes(event)) return fail(`hook event must be one of: ${HOOK_EVENTS.join(", ")} (or: hook install | hook run <event> | hook log)`);
+  // 2026-12-19: which coding agent fired it; the installed command says (hosts/registry.mjs)
+  let host;
+  try { host = hostForHook(parsed.values.host); } catch (e) { return fail(e.message); }
   let input = {};
   if (manual) {
     let r;
@@ -708,14 +736,15 @@ function cmdHook(args) {
   // draft, a classification, a Brief) is not the person's session: its hooks
   // do nothing and are not counted as fired (src/shared/own_call.ts)
   if (!manual && process.env[OWN_CALL_ENV]) return 0;
+  input = host.normalize(input); // the host's payload, as the hook logic reads it
   let absRoot;
   try { absRoot = projectRoot(parsed.values.root ?? process.env.CLAUDE_PROJECT_DIR ?? input.cwd); }
   catch (e) { return silent(`VibeGraph ${event} hook: ${e.message}`); }
-  if (!manual) recordFired(absRoot, event, input.session_id);
+  if (!manual) recordFired(absRoot, event, input.session_id, new Date(), host.entry(process.env), host);
   let pipeline;
   try { pipeline = pipelineFor(locate(), absRoot); } catch (e) { return silent(`VibeGraph ${event} hook could not start the parser: ${e.message}`); }
   const t0 = Date.now();
-  const r = runHook(event, input, { absRoot, pipeline, log: !manual });
+  const r = host.reply(event, runHook(event, input, { absRoot, pipeline, log: !manual, cap: host.inlineCap }));
   // VG_HOOK_LOG: one JSON line per run (event, ms, blocked) — what a drill
   // reports as the hooks' cost. Never the payload, never the prompt.
   if (process.env.VG_HOOK_LOG) {

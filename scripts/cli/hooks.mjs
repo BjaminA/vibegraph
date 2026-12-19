@@ -69,7 +69,7 @@ import { absorbBasisChange, basisOf } from "./hook_baseline.mjs";
 export const HOOK_EVENTS = ["session-start", "prompt", "post-edit", "stop"];
 const MIN_PROMPT_CHARS = 12;
 /** Claude Code keeps hook context inline up to 10,000 characters. */
-export const INLINE_CAP = 9500;
+export const INLINE_CAP = 9500; let cap = INLINE_CAP; // another host keeps less inline and says so (runHook's cap, hosts/*.mjs)
 /** The share of one prompt's context a ratified skill may take. */
 const SKILL_ROOM = 4500;
 const HEADER = "VibeGraph (deterministic — derived from the code's IR and the operators' stated rules, not written by a model):";
@@ -94,7 +94,7 @@ const resetDelivery = (state) => { for (const k of DELIVERY_KEYS) delete state[k
 
 // ── the inline cap (fitText: hook_text.mjs) ───────────────────────────
 export { fitText };
-const capped = (text) => fitText(text, INLINE_CAP, "`vibegraph-knowledge check --uncommitted` or the export has it all");
+const capped = (text) => fitText(text, cap, "`vibegraph-knowledge check --uncommitted` or the export has it all");
 
 // ── findings (hook_findings.mjs; re-exported for this module's importers) ──
 export { findingsOf, OFFENDERS_PER_CHECK, renderFindings, rescopeHint, testsLine };
@@ -158,7 +158,7 @@ function onSessionStart(input, { absRoot, loaded, state, constraints }) {
 function onPrompt(input, { absRoot, loaded, state, constraints, trace }) {
   const env = loaded.envelope;
   const out = [];
-  let room = INLINE_CAP - HEADER.length - 400;
+  let room = cap - HEADER.length - 400;
   takeBaseline(absRoot, loaded, state, constraints);
   const pn = parseNote(loaded);
   if (pn && state.parseNote !== pn) { out.push(pn); state.parseNote = pn; room -= pn.length; }
@@ -474,9 +474,9 @@ function onStop(input, { absRoot, loaded, state, constraints, trace }) {
 /** Run one hook. Returns `{json}` to print on exit 0, `{block}` — a reason
  *  for stderr and exit 2, the form Claude Code shows to Claude on both
  *  PostToolUse and Stop — or null for silence. */
-export function runHook(event, input, { absRoot, pipeline, log = false }) {
+export function runHook(event, input, { absRoot, pipeline, log = false, cap: hostCap = INLINE_CAP }) {
   const sessionPath = sessionFile(absRoot, input.session_id);
-  const state = readSession(sessionPath);
+  const state = readSession(sessionPath); cap = hostCap;
   try {
     const t0 = Date.now(), trace = {}, before = deliverySnapshot(state);
     let memo = null;
