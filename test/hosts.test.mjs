@@ -94,8 +94,8 @@ test("which hosts a project is set up for: the one running the command and the o
   const own = mkdtempSync(join(base, "detect-own-"));
   mkdirSync(join(own, ".codex"));
   assert.deepEqual(hostsFor(own, {}), [codex], "a folder only Codex reads says Codex, and only Codex");
-  // Codex on Windows runs hooks through cmd.exe, which cannot run the line written
-  assert.equal(hooksRunOn(codex, "win32"), false);
+  // Codex on Windows runs hooks through cmd.exe: it gets a line written for it (test:host-forms)
+  assert.equal(hooksRunOn(codex, "win32"), true);
   assert.equal(hooksRunOn(codex, "linux"), true);
   assert.equal(hooksRunOn(claude, "win32"), true, "Claude Code runs hooks through Git Bash there");
   assert.deepEqual(hostsFromFlag("codex", dir, {}), [codex]);

@@ -165,14 +165,42 @@ export function hookCommand(root, event, env = {}, argv = process.argv, execPath
  *  literally; a path holding a single quote is refused rather than escaped
  *  two different ways. An npx run cannot be pinned (its cache path moves and
  *  `wsl.exe -e` has no login PATH to find npx on), so it is refused too. */
-export function windowsHookCommand(root, event, env = {}, distro = process.env.WSL_DISTRO_NAME, argv = process.argv, execPath = process.execPath, execArgv = process.execArgv) {
+export function windowsHookCommand(root, event, env = {}, distro = process.env.WSL_DISTRO_NAME, argv = process.argv, execPath = process.execPath, execArgv = process.execArgv, host = DEFAULT_HOST) {
   const sq = (s) => {
     s = String(s);
     if (/^[\w./@:=+,-]+$/.test(s)) return s;
     if (s.includes("'")) throw new Error(`--windows cannot quote a path holding a single quote: ${s}`);
     return `'${s}'`;
   };
-  return windowsArgv({ tail: ["hook", event, "--root", doubled(root), HOOK_MARKER], env, distro, argv, execPath, execArgv }).map(sq).join(" ");
+  // 2026-12-21: a host that runs hooks through cmd.exe (Codex on Windows) reads
+  // no single quotes, and no Git Bash rewrites its paths: double quotes, paths as they are
+  const cmd = host.hooks.windowsShell === "cmd";
+  const said = host === DEFAULT_HOST ? [] : ["--host", host.id];
+  const tail = ["hook", event, "--root", cmd ? root : doubled(root), ...said, HOOK_MARKER];
+  return windowsArgv({ tail, env, distro, argv, execPath, execArgv, shell: !cmd }).map(cmd ? cmdQuote : sq).join(" ");
+}
+
+/** One token as cmd.exe reads it, and as `sh` reads it too (a WSL session runs
+ *  the wsl.exe form through interop): bare when it needs no quoting, else in
+ *  double quotes. What either shell would expand inside them is refused. */
+export function cmdQuote(s) {
+  s = String(s);
+  if (/^[\w./@:=+,\\-]+$/.test(s) && !(s.includes("\\") && s.includes(" "))) return s;
+  if (/["%$`!^]/.test(s)) throw new Error(`a hook that cmd.exe runs cannot carry this path (it holds one of " % $ \` ! ^): ${s}`);
+  return `"${s}"`;
+}
+
+/** 2026-12-21: the hook for a host that runs it as `cmd.exe /C "<line>"`
+ *  (Codex on Windows, command_runner.rs build_command), where this CLI runs on
+ *  Windows too. cmd.exe has no `VAR=value program` form, so the pins travel as
+ *  `--pin NAME=value` arguments the hook entry puts into its own environment.
+ *  One executable and its arguments; no shell syntax. */
+export function cmdHookCommand(root, event, env = {}, argv = process.argv, execPath = process.execPath, execArgv = process.execArgv, version = null, host = DEFAULT_HOST) {
+  const script = String(argv[1] ?? "");
+  const cli = /[\\/]_npx[\\/]/.test(script) ? ["npx", "--yes", `${PACKAGE_NAME}@${version ?? "latest"}`] : [execPath, ...execArgv, script];
+  const pins = Object.entries(env).flatMap(([k, v]) => ["--pin", `${k}=${v}`]);
+  const said = host === DEFAULT_HOST ? [] : ["--host", host.id];
+  return [...cli, "hook", event, "--root", root, ...pins, ...said, HOOK_MARKER].map(cmdQuote).join(" ");
 }
 
 // Git Bash, Claude Code's default hook shell on Windows, rewrites any
@@ -275,16 +303,24 @@ export function pinSkillCli(body, { invocation, version = null }) {
 export function outdatedSkills({ root, loc, home = homedir() }) {
   const unpin = (b) => b.replace(/^> \*\*In this project, run VibeGraph as .*\n\n?/m, "").replace(/(@bjamina\/vibegraph|vibegraph-knowledge)@\d+\.\d+\.\d+(?:-[\w.]+)?/g, "$1@latest");
   const out = [];
-  for (const [base, user] of HOSTS.flatMap((h) => [[hostPath(root, h.skillsDir), false], [hostPath(home, h.skillsDir), true]])) {
+  for (const [base, user, host] of HOSTS.flatMap((h) => [[hostPath(root, h.skillsDir), false, h], [hostPath(home, h.skillsDir), true, h]])) {
     for (const name of ALL_SKILLS) {
       const path = join(base, name, "SKILL.md");
       if (!existsSync(path) || out.some((o) => o.path === path)) continue;
       let source;
-      try { source = readFileSync(skillSource(loc, name), "utf-8"); } catch { continue; }
+      try { source = skillTextFor(readFileSync(skillSource(loc, name), "utf-8"), host); } catch { continue; }
       if (unpin(readFileSync(path, "utf-8")) !== unpin(source)) out.push({ name, path, user });
     }
   }
   return out;
+}
+
+/** A skill's text as another host reads it. The skills are written for the
+ *  first host; what names it (the agent, its instructions file) is said in the
+ *  installing host's words. The commands and the steps are the same. */
+export function skillTextFor(body, host = DEFAULT_HOST) {
+  if (host === DEFAULT_HOST) return body;
+  return body.replaceAll(DEFAULT_HOST.label, host.label).replaceAll(DEFAULT_HOST.instructionsFile, host.instructionsFile);
 }
 
 export function applySkill({ root, loc, user = false, remove = false, home = homedir(), name = SKILL_NAME, cli = null, host = DEFAULT_HOST }) {
@@ -295,7 +331,7 @@ export function applySkill({ root, loc, user = false, remove = false, home = hom
     rmSync(dir, { recursive: true, force: true });
     return { path, state: "removed" };
   }
-  const source = readFileSync(skillSource(loc, name), "utf-8");
+  const source = skillTextFor(readFileSync(skillSource(loc, name), "utf-8"), host);
   const body = cli ? pinSkillCli(source, cli) : source;
   const had = existsSync(path) ? readFileSync(path, "utf-8") : null;
   // the files beside SKILL.md (a catalogue, a script) come along, unchanged
@@ -353,6 +389,9 @@ function pinnedIn(settings, keys, out) {
   for (const groups of Object.values(settings?.hooks ?? {})) for (const g of groups ?? []) for (const h of g?.hooks ?? []) {
     if (!isOurs(h)) continue;
     for (const k of keys) {
+      // a token quoted whole, or bare after --pin: the cmd.exe forms, whose backslashes are the path's own
+      const whole = new RegExp(`(?:"${k}=([^"]*)"|--pin ${k}=(\\S+))`).exec(String(h.command ?? ""));
+      if (whole) { if (!out[k]) out[k] = whole[1] ?? whole[2]; continue; }
       const m = new RegExp(`(?:^|\\s|')${k}=("((?:[^"\\\\]|\\\\.)*)"|'([^']*)'|(\\S+))`).exec(String(h.command ?? ""));
       if (m && !out[k]) out[k] = (m[2] !== undefined ? m[2].replace(/\\(.)/g, "$1") : m[3] ?? m[4]).replace(/^\/\//, "/");
     }

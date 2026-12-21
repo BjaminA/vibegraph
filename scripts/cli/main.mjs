@@ -20,7 +20,7 @@ import { COMMAND, gitHead, locate, toolLabel } from "./paths.mjs";
 import { exportKnowledge } from "../export_knowledge.mjs";
 import { formatCheckReport, runConstraintChecks } from "./check.mjs";
 import { hookInputFromWindows, cliPath } from "./winpath.mjs";
-import { applyHooks, applyInit, ALL_SKILLS, applySkills, cliInvocation, hookCommand, windowsHookCommand, pointerFor, skillsFromList } from "./init.mjs";
+import { applyHooks, applyInit, ALL_SKILLS, applySkills, cliInvocation, cmdHookCommand, hookCommand, windowsHookCommand, pointerFor, skillsFromList } from "./init.mjs";
 import { outdatedMod, pinnedEnv, runInitMod } from "./init_mod.mjs";
 import { resolvePaths } from "../cache_dir.mjs";
 import { decisionSharing, sharingAdvice } from "../../src/server/stated_files.ts";
@@ -434,13 +434,16 @@ function installHooks(loc, absRoot, { remove = false, windows = false, hosts = [
       // Pin the interpreter verified NOW, by absolute path (init_mod.mjs pinnedEnv: the pane pins the same)
       const env = remove ? {} : pinnedEnv(loc, absRoot);
       const version = packageVersion(loc);
+      // 2026-12-21: on Windows itself, a host that runs hooks through cmd.exe gets a line cmd.exe can run
+      const cmd = !wsl && process.platform === "win32" && host.hooks.windowsShell === "cmd";
       h = applyHooks({ root: absRoot, remove, host, command: (root, event) => wsl
-        ? windowsHookCommand(root, event, env)
+        ? windowsHookCommand(root, event, env, process.env.WSL_DISTRO_NAME, process.argv, process.execPath, process.execArgv, host)
+        : cmd ? cmdHookCommand(root, event, env, process.argv, process.execPath, process.execArgv, version, host)
         : hookCommand(root, event, env, process.argv, process.execPath, process.execArgv, version, host) });
     } catch (e) { return fail(e.message); }
     const applies = host === DEFAULT_HOST
       ? ` They apply from the next Claude Code session, or sooner when Claude Code reloads its settings (review them with /hooks; \`${COMMAND} doctor\` says when each last fired).${wsl ? "" : " A Claude Code running on Windows against this WSL folder cannot run these: use \`hook install --target wsl\`."}`
-      : ` ${host.hooks.applies} (\`${COMMAND} doctor\` says when each last fired).`;
+      : ` ${host.hooks.applies} (\`${COMMAND} doctor\` says when each last fired).${wsl || !process.env.WSL_DISTRO_NAME ? "" : ` A ${host.label} running on Windows against this WSL folder cannot run these: use \`hook install --target wsl --host ${host.id}\`.`}`;
     process.stdout.write(`${h.path}: hooks ${h.state}${h.state === "removed" ? "" : ` (prompt → routed contracts, rules and skills; post-edit and stop → every stated rule re-checked, a new violation blocks).${applies}`}\n`);
   }
   // 2026-10-07 (field report) — the hooks name this Node by path; an nvm
@@ -527,7 +530,7 @@ function cmdInit(args) {
   if (sharing) process.stderr.write(`note: ${sharing}\n`);
   if (r.claudeMd !== "unchanged") process.stdout.write(`next: ${COMMAND} export${existsSync(join(absRoot, ".vibegraph", "knowledge")) ? " (the folder exists; re-run to refresh it)" : ""}\n`);
   // 2026-10-20 — the rest of the setup, in order (software specs, groups, the Brief, rules, the objective, hooks)
-  if (r.claudeMd !== "unchanged") process.stdout.write(`then: ${COMMAND} setup — the rest of the setup in order, with the exact commands for each step (or /vibegraph-setup in Claude Code)\n`);
+  if (r.claudeMd !== "unchanged") process.stdout.write(`then: ${COMMAND} setup — the rest of the setup in order, with the exact commands for each step (or ${hosts.map((h) => `${h.skillCall("vibegraph-setup")} in ${h.label}`).join(", ")})\n`);
   const twoInstalls = installMismatch(absRoot, packageVersion(loc));
   if (twoInstalls) process.stderr.write(`note: ${twoInstalls}\n`);
   return 0;
@@ -689,9 +692,16 @@ function cmdHook(args) {
     parsed = parseArgs({ args, allowPositionals: true, options: {
       root: { type: "string" }, "vg-hook": { type: "boolean" }, target: { type: "string" }, remove: { type: "boolean" },
       file: { type: "string" }, prompt: { type: "string" }, tool: { type: "string" }, command: { type: "string" }, session: { type: "string" },
-      list: { type: "boolean" }, json: { type: "boolean" }, host: { type: "string" },
+      list: { type: "boolean" }, json: { type: "boolean" }, host: { type: "string" }, pin: { type: "string", multiple: true },
     } });
   } catch (e) { return fail(`${e.message}\n\n${USAGE}`); }
+  // 2026-12-21: `--pin NAME=value`, what a hook line written for cmd.exe carries
+  // in place of the `NAME=value node …` prefix cmd.exe cannot run (init.mjs cmdHookCommand)
+  for (const pin of parsed.values.pin ?? []) {
+    const eq = pin.indexOf("=");
+    if (eq < 1 || !/^[A-Z][A-Z0-9_]*$/.test(pin.slice(0, eq))) return fail(`--pin takes NAME=value, got: ${pin}`);
+    process.env[pin.slice(0, eq)] = pin.slice(eq + 1);
+  }
   const sub = parsed.positionals[0];
   if (sub === "log") {
     let absRoot;
@@ -705,10 +715,10 @@ function cmdHook(args) {
     // interop); the POSIX form when that form cannot be built here
     const auto = !parsed.values.target && !parsed.values.remove && process.env.WSL_DISTRO_NAME ? wslFormAvailable() : null;
     const target = parsed.values.target ?? (auto?.ok ? "wsl" : "posix");
-    if (!["posix", "wsl"].includes(target)) return fail("--target must be posix (Claude Code runs where this project is) or wsl (Claude Code runs on Windows against this WSL project)");
+    if (!["posix", "wsl"].includes(target)) return fail("--target must be posix (the coding agent runs where this project is) or wsl (it runs on Windows against this WSL project)");
     let absRoot;
     try { absRoot = projectRoot(parsed.positionals[1]); } catch (e) { return fail(e.message); }
-    if (auto) process.stdout.write(auto.ok ? "inside WSL: writing the wsl.exe form, which a Claude Code on Windows and one in WSL can both run (--target posix for the plain form)\n" : `inside WSL, but the wsl.exe form cannot be built here (${auto.why}): writing the plain form, which only a Claude Code in WSL can run\n`);
+    if (auto) process.stdout.write(auto.ok ? "inside WSL: writing the wsl.exe form, which a coding agent on Windows and one in WSL can both run (--target posix for the plain form)\n" : `inside WSL, but the wsl.exe form cannot be built here (${auto.why}): writing the plain form, which only a coding agent in WSL can run\n`);
     let hosts;
     try { hosts = hostsFromFlag(parsed.values.host, absRoot); } catch (e) { return fail(e.message); }
     return installHooks(locate(), absRoot, { windows: target === "wsl", remove: parsed.values.remove === true, hosts });
@@ -746,7 +756,7 @@ function cmdHook(args) {
   let absRoot;
   try { absRoot = projectRoot(parsed.values.root ?? process.env.CLAUDE_PROJECT_DIR ?? input.cwd); }
   catch (e) { return silent(`VibeGraph ${event} hook: ${e.message}`); }
-  if (!manual) recordFired(absRoot, event, input.session_id, new Date(), host.entry(process.env), host);
+  if (!manual) recordFired(absRoot, event, input.session_id, new Date(), host.entry(process.env, input), host);
   let pipeline;
   try { pipeline = pipelineFor(locate(), absRoot); } catch (e) { return silent(`VibeGraph ${event} hook could not start the parser: ${e.message}`); }
   const t0 = Date.now();

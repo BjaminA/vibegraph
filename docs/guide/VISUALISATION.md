@@ -593,6 +593,12 @@ The same tools the chat uses are served over MCP:
 claude mcp add vibegraph --transport http http://localhost:4200/mcp
 ```
 
+From Codex, the same server (Codex offers its tools to the model as `mcp__vibegraph`):
+
+```bash
+codex mcp add vibegraph --url http://localhost:4200/mcp
+```
+
 Then, in that session: *"trace the thread for `ingest_route`"*, *"what
 is the blast radius of changing `normalize`?"*, *"state a constraint that…"*,
 *"plan the work to…"*. Edits it makes go through the chokepoint too.

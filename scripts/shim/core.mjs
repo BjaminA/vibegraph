@@ -26,9 +26,13 @@
  *   -p  --output-format json  --strict-mcp-config
  *   --mcp-config '<json>'     the vibegraph MCP server (may be empty)
  *   --dangerously-skip-permissions
- *   --disallowedTools A,B     accepted and ignored: a shim has NO native
- *                             tools; the only tools it can ever call are the
- *                             MCP ones, which is the floor the flag exists for
+ *   --allowedTools A,B        `Read`, `Glob`, `Grep` named here are offered as
+ *                             read-only file tools confined to the folder the
+ *                             shim runs in (file_tools.mjs); nothing else is
+ *   --disallowedTools A,B     a shim has NO tool that writes or runs; the
+ *                             only other tools it can ever call are the MCP
+ *                             ones, which is the floor the flag exists for.
+ *                             A file tool named here is not offered
  *   --max-turns N             the tool-call loop budget (default 25)
  *   --model / --effort        claude-only; accepted and ignored
  *   [--] <prompt>             the prompt is the LAST positional; with none, stdin
@@ -47,6 +51,7 @@
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { FILE_TOOL_NAMES, callFileTool, fileToolsFor } from "./file_tools.mjs";
 
 export const MCP_TOOL_PREFIX = "mcp__vibegraph__";
 
@@ -86,7 +91,11 @@ async function connectMcp(flags, name, allow) {
   return { mcp, tools };
 }
 
-async function callTool(mcp, name, args) {
+async function callTool(mcp, name, args, files = []) {
+  // a read-only file tool this run was allowed (file_tools.mjs); never one it was not
+  if (FILE_TOOL_NAMES.includes(name)) {
+    return files.includes(name) ? callFileTool(name, args) : { text: `${name} is not available in this session`, isError: true };
+  }
   const bare = name.startsWith(MCP_TOOL_PREFIX) ? name.slice(MCP_TOOL_PREFIX.length) : name;
   if (!mcp) return { text: `no MCP tools are available in this session (requested ${bare})`, isError: true };
   try {
@@ -145,7 +154,7 @@ function pseudoToolCalls(text, tools) {
       const name = item?.name ?? item?.function?.name ?? item?.tool;
       const args = item?.arguments ?? item?.function?.arguments ?? item?.parameters;
       if (typeof name !== "string" || !args || typeof args !== "object") continue;
-      const full = name.startsWith(MCP_TOOL_PREFIX) ? name : MCP_TOOL_PREFIX + name;
+      const full = name.startsWith(MCP_TOOL_PREFIX) || known.has(name) ? name : MCP_TOOL_PREFIX + name;
       if (known.has(full)) calls.push({ name: full, args });
     }
   }
@@ -183,6 +192,9 @@ export async function runShim({ name, valued = [], open }) {
     let mcp = null;
     let tools = [];
     try { ({ mcp, tools } = await connectMcp(flags, name, allow)); } catch (e) { fail(`could not connect to the MCP server: ${e?.message ?? e}`); }
+    const fileTools = fileToolsFor(flags);
+    const files = fileTools.map((t) => t.name);
+    tools = [...tools, ...fileTools];
 
     wire.user(prompt);
     let final = "";
@@ -214,7 +226,7 @@ export async function runShim({ name, valued = [], open }) {
         for (const call of calls) {
           let args = call.args ?? {};
           if (typeof args === "string") { try { args = JSON.parse(args); } catch { args = {}; } }
-          const r = await callTool(mcp, call.name ?? "", args);
+          const r = await callTool(mcp, call.name ?? "", args, files);
           trace(`  ${call.name}(${JSON.stringify(args).slice(0, 160)}) → ${r.isError ? "ERROR " : ""}${r.text.slice(0, 160).replace(/\n/g, " ")}`);
           wire.result(call, (r.isError ? "ERROR: " : "") + r.text);
         }

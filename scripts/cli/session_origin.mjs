@@ -1,4 +1,4 @@
-// Which Claude Code session a command runs under, read from the process tree
+// Which agent session (Claude Code, Codex) a command runs under, read from the process tree
 // (2026-11-13, PR #24: can the agent turn autonomous mode on by itself?). A
 // command's own environment is the command's to edit, so it cannot say whether
 // a session is above it. The process tree can: Claude Code starts each tool
@@ -13,8 +13,13 @@
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { HOSTS } from "./hosts/registry.mjs";
 
-const SESSION_VAR = "CLAUDECODE";
+// 2026-12-21: each host's first mark is the one its session puts on a tool
+// call's shell (CLAUDECODE=1, CODEX_THREAD_ID): the walk reads any of them, so
+// a Codex session is found as a Claude Code one is. Only the first: a later
+// mark may also stand in the agent's own process, and the walk would pass it.
+const SESSION_MARKS = HOSTS.map((h) => h.marks[0]);
 
 let tick = null;
 function clkTck() {
@@ -22,6 +27,17 @@ function clkTck() {
     try { tick = Number(execFileSync("getconf", ["CLK_TCK"], { encoding: "utf-8" }).trim()) || 100; } catch { tick = 100; }
   }
   return tick;
+}
+
+/** Whether a process environment (`NAME=value\0…`, /proc/<pid>/environ) holds a host's session mark. */
+export function carries(text) {
+  for (const entry of String(text).split("\0")) {
+    const eq = entry.indexOf("=");
+    if (eq < 1) continue;
+    const name = entry.slice(0, eq), value = entry.slice(eq + 1);
+    if (SESSION_MARKS.some(([n, counts]) => n === name && counts(value))) return true;
+  }
+  return false;
 }
 
 /** The real process table. Tests hand `sessionOrigin` their own. */
@@ -37,11 +53,7 @@ export const procTable = {
   carriesSession(pid) {
     let text;
     try { text = readFileSync(`/proc/${pid}/environ`, "utf-8"); } catch { return false; }
-    for (const entry of text.split("\0")) {
-      const eq = entry.indexOf("=");
-      if (eq > 0 && entry.slice(0, eq) === SESSION_VAR && entry.slice(eq + 1) === "1") return true;
-    }
-    return false;
+    return carries(text);
   },
 };
 

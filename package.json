@@ -419,6 +419,8 @@
     "test:gui-cli-parity": "node --experimental-strip-types --no-warnings --test test/gui_cli_parity.test.mjs",
     "test:hook-tools": "node --experimental-strip-types --no-warnings --test test/hook_tools.test.mjs",
     "test:hosts": "node --experimental-strip-types --no-warnings --test test/hosts.test.mjs",
+    "test:host-forms": "node --experimental-strip-types --no-warnings --test test/host_forms.test.mjs",
+    "test:shim-file-tools": "node --experimental-strip-types --no-warnings --test test/shim_file_tools.test.mjs",
     "test:hook-log": "node --experimental-strip-types --no-warnings --test test/hook_log.test.mjs",
     "test:setup": "node --experimental-strip-types --no-warnings --test test/setup_state.test.mjs",
     "test:setup-build": "node --experimental-strip-types --no-warnings --test test/setup_build.test.mjs",

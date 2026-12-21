@@ -3,6 +3,64 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.70.2 (2026-12-21): Codex, run for real, and what 0.70.1 left open
+
+0.70.1's Codex adapter was checked against Codex's source. This time a real
+Codex (0.179.0) was run against a scripted model, on a project with a stated
+rule. All four hooks fired; their text reached the model; a shell edit and a
+patch that broke the rule were each stopped with the rule named, and the
+model was told why; the patch that fixed it went through. What that run and
+the list of open items changed:
+
+- **Codex on Windows gets hooks.** Codex runs a hook there as
+  `cmd.exe /C "<line>"`, which runs neither `NAME=value program` nor single
+  quotes, so 0.70.1 wrote none. Two forms are written now: on Windows itself,
+  one executable and its arguments with the pinned Python as `--pin
+  NAME=value`; for a project inside WSL, the `wsl.exe` form in double quotes
+  (`hook install --target wsl --host codex`), which a Codex in WSL runs too.
+  Both were run through the real `cmd.exe`. A path holding a double quote, a
+  percent sign, a dollar sign, a backtick, `!` or `^` is refused, not escaped.
+  **Not run:** Codex itself on Windows.
+- **On Windows itself, a hook's paths are left as they are.** They were
+  rewritten as WSL paths (`C:\x` to `/mnt/c/x`) wherever the hook ran, which
+  is right only inside WSL. This also affected Claude Code with a CLI
+  installed on the Windows side.
+- **A `codex exec` run is not a person's session.** Its session file says
+  `"source":"exec"`; the hook reads that, so `setup` and `doctor` wait for a
+  fire from a person's Codex before the hooks step is done, as they do for
+  `claude -p`.
+- **`setup` sees Codex's hooks.** It read only Claude Code's settings file, so
+  a project with Codex hooks read "not installed". The step is named for the
+  agents whose hooks are there.
+- **Autonomous mode under Codex.** Whether a command runs inside an agent's
+  session was read from Claude Code's variable alone, in the environment and
+  in the process tree. Both read each agent's own now, so under Codex a token
+  step in autonomous mode is the agent's to answer, and a Codex session
+  cannot turn the mode on for itself by dropping its variable (seen live: the
+  walk finds the `codex` process).
+- **Skills in the agent's own words.** A skill installed for Codex says Codex
+  and `AGENTS.md` where the source says Claude Code and `CLAUDE.md`, and is
+  not reported as out of date for it. `init` names each agent's own way to
+  call the setup skill.
+- **A routed model can read the project.** The drafting commands allow
+  `claude -p` Read, Glob and Grep. A model behind the OpenAI or Ollama route
+  had no such tools and answered from the prompt alone. It gets the same
+  three, read-only, confined to the project folder through symlinks, never a
+  `.env` file, and only when the command allows them. **Behaviour change:** a
+  routed draft may now open files, as a Claude draft always could. Nothing
+  that writes or runs was added.
+- **Codex and the MCP server.** `codex mcp add vibegraph --url
+  http://localhost:4200/mcp` registers the app's server; Codex connected and
+  offered its tools to the model. Documented beside Claude Code's line.
+
+Still Claude Code only, and why: the `/vibegraph-control` pane (Claude
+Code's plugin API; Codex has none), the app's chat and the Agent Manager's
+hooked run (both drive `claude` itself), cost in dollars for a routed run
+(the services report tokens, not a price). Setup's step labels still say
+"Claude may:" for whichever agent runs them, and the inbox reminder still
+says "outside Claude Code". No request has been sent to OpenAI's own API: no
+key was used.
+
 ## 0.70.1 (2026-12-21): the Codex and OpenAI work, reviewed against Codex's source
 
 A review of 0.68.0's Codex adapter and OpenAI route. The hook contract held

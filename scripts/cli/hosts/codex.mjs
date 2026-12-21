@@ -20,9 +20,14 @@
 //   instructions AGENTS.md; skills in .agents/skills, called as $name.
 //
 // Not confirmed, so not relied on: whether a hook's own process carries the
-// marks (the installed command says `--host codex` itself), and whether a
-// headless `codex exec` session can be told from a person's.
+// marks (the installed command says `--host codex` itself).
+//
+// 2026-12-21, run live (codex 0.179.0 against a scripted model): the four
+// hooks fire, their text reaches the model, a shell edit arrives as tool
+// `Bash` and a patch as `apply_patch` with `tool_input.command` the patch
+// text, and a block's stderr is what the model is told.
 
+import { closeSync, openSync, readSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 
 const PATCH_TOOLS = /^(apply_patch|Edit|Write)$/;
@@ -62,6 +67,20 @@ function normalize(input) {
   return { ...input, tool_name: "Edit", tool_input: { ...input.tool_input, file_path: file } };
 }
 
+/** `source` on the first line of a Codex session file, from its first 8 KB. */
+export function sessionSource(path) {
+  if (typeof path !== "string" || !path) return null;
+  let head;
+  try {
+    const fd = openSync(path, "r");
+    try { const buf = Buffer.alloc(8192); head = buf.subarray(0, readSync(fd, buf, 0, 8192, 0)).toString("utf-8"); } finally { closeSync(fd); }
+  } catch { return null; }
+  // the instructions text that follows could hold anything: read only what stands before it
+  const meta = head.split('"base_instructions"')[0];
+  if (!meta.startsWith("{") || !meta.includes('"type":"session_meta"')) return null;
+  return /"source":"([a-z_]+)"/.exec(meta)?.[1] ?? null;
+}
+
 export const codex = {
   id: "codex",
   label: "Codex",
@@ -74,11 +93,12 @@ export const codex = {
   skillCall: (name) => `$${name}`,
   hooks: {
     file: [".codex", "hooks.json"],
-    windowsForm: false,
     // On Unix Codex runs a hook as `$SHELL -lc "<command>"`; on Windows as
-    // `cmd.exe /C "<command>"` (command_runner.rs build_command), which cannot
-    // run the `VAR=value node …` line written here.
-    posixOnly: true,
+    // `cmd.exe /C "<command>"` (command_runner.rs build_command). cmd.exe runs
+    // neither `VAR=value node …` nor single quotes, so on Windows the line is
+    // written for it (init.mjs cmdHookCommand, and the wsl.exe form in double quotes).
+    windowsForm: true,
+    windowsShell: "cmd",
     specs: [
       { hostEvent: "SessionStart", event: "session-start", timeout: 60 },
       { hostEvent: "UserPromptSubmit", event: "prompt", timeout: 60 },
@@ -95,5 +115,8 @@ export const codex = {
    *  refused; nothing at all is accepted). Silence is said as `{}` so that no
    *  later line written to stdout can turn it into refused text. */
   reply: (event, out) => (event === "stop" && !out ? { json: {} } : out),
-  entry: () => "codex",
+  /** A `codex exec` run is no person's session: its session file says
+   *  `"source":"exec"` on the first line (seen live, 0.179.0). Read from the
+   *  path the hook is handed; anything else, or no file, is a person's. */
+  entry: (_env, input) => (sessionSource(input?.transcript_path) === "exec" ? "sdk-codex-exec" : "codex"),
 };

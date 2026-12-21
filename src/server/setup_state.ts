@@ -37,6 +37,7 @@ import { dirname, join } from "node:path";
 import type { StackIndexRecord } from "../shared/protocol.ts";
 import type { NowPanel } from "../shared/now_wire.ts";
 import { lastFires, type HookFire } from "../shared/hook_fires.ts";
+import { AGENT_HOOK_FILES } from "../shared/agent_session.ts";
 import { listSpecs } from "./software_store.ts";
 import { specCoverage, thinSpecNote } from "./software_draft.ts";
 import { softwareCandidates, type CandidateReport } from "./software_candidates.ts";
@@ -280,15 +281,15 @@ export function setupState(root: string, opts: { stack?: Pick<StackIndexRecord, 
   // 2026-10-30, a field review: "done" needs a fire from a person's session; a
   // headless one (`claude -p`, an SDK) proves the hooks run, not that they reach the person
   steps.push(hooks.fired
-    ? { id: "hooks", title: "Hooks in Claude Code", status: "done", core: true, facts: [`installed; last fired ${hooks.fired.slice(0, 16).replace("T", " ")}`],
+    ? { id: "hooks", title: `Hooks in ${hooks.where}`, status: "done", core: true, facts: [`installed; last fired ${hooks.fired.slice(0, 16).replace("T", " ")}`],
       commands: [cmd("hook log", "either", "after a session: what each hook delivered, routed and caught")], now: { text: "", panel: null } }
     : hooks.headless
-      ? { id: "hooks", title: "Hooks in Claude Code", status: "waiting", core: true, facts: [`installed; fired only from headless sessions (claude -p or an SDK), last ${hooks.headless.slice(0, 16).replace("T", " ")}`],
-        commands: [cmd("doctor", "either", "installed, runnable from this side, fired?")], now: { text: "Start a Claude Code session in the editor or a terminal to see the hooks fire there", panel: null } }
+      ? { id: "hooks", title: `Hooks in ${hooks.where}`, status: "waiting", core: true, facts: [`installed; fired only from headless sessions (claude -p or an SDK), last ${hooks.headless.slice(0, 16).replace("T", " ")}`],
+        commands: [cmd("doctor", "either", "installed, runnable from this side, fired?")], now: { text: `Start a ${hooks.where} session in the editor or a terminal to see the hooks fire there`, panel: null } }
     : hooks.installed
-      ? { id: "hooks", title: "Hooks in Claude Code", status: "waiting", core: true, facts: ["installed, not fired since — they apply from the next Claude Code session"],
-        commands: [cmd("doctor", "either", "installed, runnable from this side, fired?")], now: { text: "Start a Claude Code session to see the hooks fire", panel: null } }
-      : { id: "hooks", title: "Hooks in Claude Code", status: "todo", core: true, facts: ["not installed"],
+      ? { id: "hooks", title: `Hooks in ${hooks.where}`, status: "waiting", core: true, facts: [`installed, not fired since — they apply from the next ${hooks.where} session`],
+        commands: [cmd("doctor", "either", "installed, runnable from this side, fired?")], now: { text: `Start a ${hooks.where} session to see the hooks fire`, panel: null } }
+      : { id: "hooks", title: `Hooks in ${hooks.where}`, status: "todo", core: true, facts: ["not installed"],
         commands: [cmd("init --hooks", "you", "writes .claude/settings.local.json (per person, never committed)"), cmd("hook install --target wsl", "you", "instead, for a Windows Claude Code on a WSL project")],
         now: { text: "Install the hooks: vibegraph-knowledge init --hooks", panel: null } });
 
@@ -325,15 +326,17 @@ export function setupState(root: string, opts: { stack?: Pick<StackIndexRecord, 
 }
 
 /** Are the hooks installed, and when did one last fire since? */
-function hookState(root: string): { installed: boolean; fired: string | null; headless: string | null } {
-  const settings = join(root, ".claude", "settings.local.json");
-  if (!existsSync(settings)) return { installed: false, fired: null, headless: null };
-  let installed = false;
-  try { installed = readFileSync(settings, "utf-8").includes(SETUP_HOOK_MARKER); } catch { installed = false; }
-  if (!installed) return { installed, fired: null, headless: null };
+function hookState(root: string): { installed: boolean; fired: string | null; headless: string | null; where: string } {
+  // 2026-12-21: in any agent's hook file (agent_session.ts); before, only Claude Code's was read,
+  // so a project whose hooks were Codex's read "not installed"
+  const has = AGENT_HOOK_FILES.map((h) => ({ label: h.label, path: join(root, ...h.file) })).filter((h) => {
+    try { return readFileSync(h.path, "utf-8").includes(SETUP_HOOK_MARKER); } catch { return false; }
+  });
+  const where = has.length ? has.map((h) => h.label).join(" and ") : AGENT_HOOK_FILES[0].label;
+  if (!has.length) return { installed: false, fired: null, headless: null, where };
   try {
-    const since = statSync(settings).mtimeMs;
+    const since = Math.min(...has.map((h) => statSync(h.path).mtimeMs));
     const last = lastFires(JSON.parse(readFileSync(join(cacheDirFor(root), "hooks-fired.json"), "utf-8")) as Record<string, HookFire>, since);
-    return { installed, fired: last.editor, headless: last.editor ? null : last.any };
-  } catch { return { installed, fired: null, headless: null }; }
+    return { installed: true, fired: last.editor, headless: last.editor ? null : last.any, where };
+  } catch { return { installed: true, fired: null, headless: null, where }; }
 }

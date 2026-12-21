@@ -24,6 +24,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cacheDirFor } from "../../scripts/cache_dir.mjs";
+import { inAgentSession } from "../shared/agent_session.ts";
 
 export const MODE_FILE = path.join(".vibegraph", "autonomous.json");
 export const AUTONOMY_LOG = path.join(".vibegraph", "autonomous-log.jsonl");
@@ -121,16 +122,16 @@ export function autonomousSkillRatifier(root: string): { kind: "model"; model: s
   return { kind: "model", model: "the agent (autonomous mode)", delegatedBy: { source: "human", id: `autonomous mode${s.by ? `, turned on by ${s.by}` : ""}`, at: s.at ?? new Date().toISOString() } };
 }
 
-/** An agent's command, in a Claude Code session, on a project in autonomous
+/** An agent's command, in its own session (Claude Code, Codex), on a project in autonomous
  *  mode: the agent IS the model. A token step then starts no second Claude
  *  (whose cost the session never sees, and which has a login of its own to
  *  lack); it prints its prompt and takes the agent's reply through the same
  *  checks (`--dry-run`, then `--reply`). With the mode off, false. */
 export function inSessionAutonomous(root: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
-  return !!root && !!env.CLAUDECODE && autonomousMode(root);
+  return !!root && inAgentSession(env) && autonomousMode(root);
 }
 
-export const IN_SESSION_ROUTE = "autonomous mode, in a Claude Code session: you are the model, so VibeGraph starts no second Claude. "
+export const IN_SESSION_ROUTE = "autonomous mode, in the agent's own session: you are the model, so VibeGraph starts no second Claude. "
   + "Run this same command again with --dry-run and save what it prints to a file outside the project (it is the prompt), "
   + "answer that prompt yourself in the format it asks for and save the answer to a file, then run the same command with "
   + "--reply <that file>. Your reply passes the same checks a model's would.";

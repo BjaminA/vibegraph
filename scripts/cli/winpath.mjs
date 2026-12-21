@@ -18,8 +18,9 @@ export function fromWindowsPath(p) {
 }
 
 /** The hook input with every path field Claude Code sends translated. */
-export function hookInputFromWindows(input) {
-  if (!input || typeof input !== "object") return input;
+export function hookInputFromWindows(input, platform = process.platform) {
+  // 2026-12-21: where this CLI runs on Windows itself those paths are already its own
+  if (!input || typeof input !== "object" || platform === "win32") return input;
   const out = { ...input };
   if (typeof out.cwd === "string") out.cwd = fromWindowsPath(out.cwd);
   if (out.tool_input && typeof out.tool_input === "object") {
