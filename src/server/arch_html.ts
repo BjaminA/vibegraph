@@ -16,7 +16,7 @@
 // Byte-stable: no timestamps, no randomness; the model's own ordering.
 
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord } from "../shared/protocol.ts";
-import { ARCH_LENSES, buildArchLayout, cardHeight, CARD_W, LEGIBLE_LABEL_PX } from "../webview/system/archLayout.ts";
+import { ARCH_LENSES, buildArchLayout, drawnCardHeight, CARD_W, LEGIBLE_LABEL_PX } from "../webview/system/archLayout.ts";
 import { storyBeats, toDrawn } from "../webview/system/arch_trace.ts";
 import { roundedPath } from "../webview/system/arch_route.ts";
 import { edgeMarks, markSwatch, SWATCH_H, SWATCH_W } from "../shared/edge_marks.ts";
@@ -65,7 +65,7 @@ export function archLensData(model: ArchModelRecord, lens: (typeof ARCH_LENSES)[
     : [];
   const nodes: ArchLensNode[] = l.nodes.map((n) => n.type === "archGroup"
     ? { id: n.id, g: (n.data as { group: { id: string } }).group.id, x: n.position.x, y: n.position.y, w: n.width, h: n.height as number }
-    : { id: n.id, x: n.position.x, y: n.position.y, h: cardHeight((n.data as { node: ArchNodeRecord }).node) });
+    : { id: n.id, x: n.position.x, y: n.position.y, h: drawnCardHeight(n) });
   const edges: ArchLensEdge[] = l.edges.map((e) => {
     const d = e.data as { points: [number, number][]; labelAt: { cx: number; cy: number } | null; weak: boolean; hop: boolean };
     // A label the router found no free spot for is not drawn; the edge's

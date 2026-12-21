@@ -23,7 +23,9 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
   /** 2026-10-27 (useArchBuilding.ts): who is building this box now; it arrived with the last re-derive */
   building?: string; arrived?: boolean;
   /** 2026-12-04 (plan feedback 5, MapFlows' lightFlow): the steps the lit planned thread places here */
-  flowSteps?: string[] }; selected?: boolean }) {
+  flowSteps?: string[];
+  /** 2026-12-17 (archLayout portHeights): the height the layout gave a card with many ports, border and padding included */
+  minH?: number }; selected?: boolean }) {
   const n = data.node;
   const visual = archVisual(n.category);
   // A dispatcher is the scripts family's accent with its own glyph: the one
@@ -87,6 +89,8 @@ export function ArchNode({ data, selected }: { data: { node: ArchNodeRecord; dim
       style={{
         position: "relative",
         width: 240,
+        // content-box: 24px of padding and a 2px border sit outside it
+        ...(data.minH ? { minHeight: data.minH - 26 } : {}),
         background: "var(--bg-node)",
         // 2026-12-04 (plan feedback 4): a pivotal box has the warning tone's border (the legend says why)
         border: `1px solid ${n.planPivotal ? "var(--accent-warning)" : `color-mix(in oklab, ${a} ${hover || selected ? 75 : 45}%, transparent)`}`,

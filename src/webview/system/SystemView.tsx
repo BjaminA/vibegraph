@@ -8,9 +8,12 @@
 // answer the same questions better, and a zoom in the thread view dropped the
 // reader here unasked. Two modes: subsystems and the map.
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, type Node, type Edge } from "@xyflow/react";
-import { Network, Boxes, Map as MapIcon } from "lucide-react";
+import { Network } from "lucide-react";
+import { SystemModeButtons } from "./SystemModeButtons";
+import { MapFilterBar } from "./MapFilterBar";
+import { useMapFilters, applyFocus, keepMeasured } from "./useMapFilters";
 import type { SystemTier, SystemPlan, EntryPoint, ProjectThread } from "../types";
 import { buildSystemLayout } from "./buildSystemLayout";
 import { SubsystemNode } from "./SubsystemNode";
@@ -53,7 +56,8 @@ const nodeTypes = {
   archGroup: ArchGroupBox,
 };
 const edgeTypes = { archEdge: ArchEdge };
-const EMPTY_LAYOUT: { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hiddenClusters?: string[] } = { nodes: [], edges: [] };
+type Laid = { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hiddenClusters?: string[]; classCounts?: import("./archLayout").ArchLayout["classCounts"] };
+const EMPTY_LAYOUT: Laid = { nodes: [], edges: [] };
 /** Above this many edges react-flow draws only what is in the viewport. */
 const VISIBLE_ONLY_AT = 200;
 
@@ -166,6 +170,7 @@ export function SystemView({
     setCardHeights((prev) => (prev && prev.size === m.size && [...m].every(([k, v]) => prev.get(k) === v) ? prev : m));
   }, []);
   const [archSelected, setArchSelected] = useState<{ node: ArchNodeRecord } | { edge: ArchEdgeRecord } | { group: ArchGroupRecord } | null>(null);
+  const mapFilters = useMapFilters(); // 2026-12-17: the map's filter bar and focus on hover
 
   // 2026-10-02 — the DECLARED topology (Resources / Decisions lenses, trace overlay).
   const { topo, hasTopology, topoMapModel, topoDrawn, traceName, setTraceName, traceIndex, setTraceIndex } = useTopologyLens({
@@ -216,7 +221,8 @@ export function SystemView({
     : drawn ? drawn.nodes.length + drawn.edges.length
     : mode === "map" && architecture ? architecture.nodes.length + architecture.edges.length : 0;
   const dataLens = useDataLens(mode === "map" && lens === "data");
-  const laidOut = useDeferredLayout((): { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hiddenClusters?: string[] } => {
+  const hide = mapFilters.filters.hide;
+  const laidOut = useDeferredLayout((): Laid => {
     if (topoMapModel && topoDrawn) {
       // Every drawn edge kept: a grant, a yes / no branch and an evidence read.
       const laid = buildArchLayout(topoDrawn, "payloads", { keepAll: true, placeEdges: topoMapModel.edges, ...(lens === "decisions" ? { fixed: decisionPositions(topoDrawn) } : {}) }); // a zone no one may touch still matters
@@ -227,21 +233,21 @@ export function SystemView({
         nodes: lit && lit.size ? laid.nodes.map((n) => ({ ...n, data: { ...n.data, lit: lit.has(n.id), dim: !lit.has(n.id) } })) : laid.nodes,
       };
     }
-    if (planMapModel && drawn) return layoutMap(drawn, lens, planView, vocab);
+    if (planMapModel && drawn) return layoutMap(drawn, lens, planView, vocab, hide);
     if (mode === "map") {
       // 2026-09-29 — the Journeys lens draws pages and the links between
       // them through the Flows pipeline; it needs no architecture model.
-      if (lens === "journeys") return buildArchLayout(journeysModel(entryPoints, crossings), "flows");
+      if (lens === "journeys") return buildArchLayout(journeysModel(entryPoints, crossings), "flows", { hide });
       if (!architecture) return { nodes: [], edges: [] };
-      const own = toolsLensModel(lens, architecture, insight, dataLens); if (own) return buildArchLayout(own, "tools"); // Configuration, Data (gui_lenses.ts)
-      return drawn ? layoutMap(drawn, lens, "real", vocab) : buildArchLayout(architecture, lens === "resources" || lens === "decisions" ? "overview" : lens as Parameters<typeof buildArchLayout>[1]);
+      const own = toolsLensModel(lens, architecture, insight, dataLens); if (own) return buildArchLayout(own, "tools", { hide }); // Configuration, Data (gui_lenses.ts)
+      return drawn ? layoutMap(drawn, lens, "real", vocab, hide) : buildArchLayout(architecture, lens === "resources" || lens === "decisions" ? "overview" : lens as Parameters<typeof buildArchLayout>[1], { hide });
     }
     // PLAN-v7 Stage 3 — compose honest + planned at render. A plan can exist
     // over an EMPTY honest tier (3b greenfield): the ghost architecture is
     // the whole view then.
     if (system || plan) return buildSystemLayout(system ?? { subsystems: [], edges: [] }, plan, cardHeights ?? undefined);
     return { nodes: [], edges: [] };
-  }, [mode, system, plan, threads, entryPoints, crossings, architecture, lens, cardHeights, insight, dataLens, planMapModel, drawn, planView, vocab, topoMapModel, topoDrawn, traceName, traceIndex, topo], layoutSize, flowView);
+  }, [mode, system, plan, threads, entryPoints, crossings, architecture, lens, cardHeights, insight, dataLens, planMapModel, drawn, planView, vocab, topoMapModel, topoDrawn, traceName, traceIndex, topo, hide], layoutSize, flowView);
   const base = laidOut.value ?? EMPTY_LAYOUT;
   // A chip's request for a card on the map (useMapFocus).
   const flowRef = useMapFocus({
@@ -261,7 +267,15 @@ export function SystemView({
   // 2026-10-27: what a live build touches, and what the code just added (useArchBuilding.ts)
   // and a lit roadmap stage; it also hands every card its callbacks
   const built = useArchBuilding({ on: mode === "map" && !topoMapModel, roadmap, plan: planState.plan, reconcile: planState.reconcile, real: realMap, planView, viewKey: `${lens}:${planView}`, nodes: decorated.nodes, edges: decorated.edges, stage: flowOn ? null : stageLit, extra: { onOpenThread, stack, onTogglePlanFlows } });
-  const { nodes, edges } = built;
+  // Changed cards keep their measured size (keepMeasured): without it a card
+  // under the mouse is hidden to be measured, and the focus flickers.
+  const focusId = mapFilters.hover ?? (archSelected && "node" in archSelected ? archSelected.node.id : null);
+  const focusOn = mode === "map" && !topoMapModel;
+  const { nodes, edges } = useMemo(() => {
+    if (!focusOn) return built;
+    const f = applyFocus(built.nodes, built.edges, mapFilters.filters, focusId);
+    return { nodes: keepMeasured(f.nodes, mapFilters.sizes), edges: f.edges };
+  }, [focusOn, built, mapFilters.filters, mapFilters.sizes, focusId]);
   const wrapRef = useRef<HTMLDivElement>(null);
   const labelOf = (id: string) => (base.nodes.find((n) => n.id === id)?.data as { node?: ArchNodeRecord } | undefined)?.node?.label ?? id;
 
@@ -342,65 +356,9 @@ export function SystemView({
       // (motion.css, vg-arch-proposing); the attribute goes with the reply.
       data-arch-proposing={mode === "map" && proposing ? proposing : undefined}
       style={{ width: "100%", height: "100%", position: "relative" }}>
-      {/* Mode toggle — top-left of the canvas (mirrors the thread-view
-          orientation toggle), clear of the breadcrumb. */}
-      <button
-        data-system-mode-toggle
-        data-mode={mode}
-        data-active={mode === "subsystems" ? "true" : "false"}
-        onClick={showSubsystems}
-        title="Subsystems — the system tier's cards: frontend, backend, stores, external services"
-        style={{
-          position: "absolute",
-          // Below the toolbar however far it wraps (overlap pass).
-          top: "max(84px, calc(var(--vg-toolbar-bottom, 43px) + 8px))",
-          left: 12,
-          zIndex: 30,
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          // shown as the Architecture button shows itself when it is the one open
-          background: mode === "subsystems"
-            ? "color-mix(in oklab, var(--accent-thread) 18%, var(--bg-node))"
-            : "color-mix(in oklab, var(--bg-node) 90%, transparent)",
-          border: `1px solid ${mode === "subsystems" ? "var(--accent-thread)" : "var(--border-edge)"}`,
-          borderRadius: 8,
-          padding: "5px 10px",
-          color: mode === "subsystems" ? "var(--text-primary)" : "var(--text-secondary)",
-          fontFamily: "var(--font-ui)",
-          fontSize: "var(--fs-11)",
-          cursor: "pointer",
-          backdropFilter: "blur(6px)",
-          WebkitBackdropFilter: "blur(6px)",
-        }}
-      >
-        <Boxes size={14} strokeWidth={1.5} />
-        Subsystems
-      </button>
-
-      {/* M-ARCH.2 — the architecture map: clusters, boundary tools and the
-          protocol on every edge, all derived from the IR. */}
-      <button
-        data-system-arch-toggle
-        data-active={mode === "map" ? "true" : "false"}
-        onClick={toggleMap}
-        title={mode === "map" ? "Leave the architecture map" : "Architecture map — clusters, tools and the protocol on every edge, derived from the code"}
-        style={{
-          position: "absolute", top: "max(84px, calc(var(--vg-toolbar-bottom, 43px) + 8px))", left: 132, zIndex: 30,
-          display: "flex", alignItems: "center", gap: 6,
-          background: mode === "map"
-            ? "color-mix(in oklab, var(--accent-thread) 18%, var(--bg-node))"
-            : "color-mix(in oklab, var(--bg-node) 90%, transparent)",
-          border: `1px solid ${mode === "map" ? "var(--accent-thread)" : "var(--border-edge)"}`,
-          borderRadius: 8, padding: "5px 10px",
-          color: mode === "map" ? "var(--text-primary)" : "var(--text-secondary)",
-          fontFamily: "var(--font-ui)", fontSize: "var(--fs-11)", cursor: "pointer",
-          backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
-        }}
-      >
-        <MapIcon size={14} strokeWidth={1.5} />
-        Architecture
-      </button>
+      <SystemModeButtons mode={mode} onSubsystems={showSubsystems} onToggleMap={toggleMap} />
+      {/* 2026-12-17: which lines, which labels, focus on hover (MapFilterBar.tsx) */}
+      {mode === "map" && !topoMapModel && laidOut.value && <MapFilterBar filters={mapFilters.filters} onFilters={mapFilters.setFilters} counts={base.classCounts} />}
       {mode === "map" && <ArchLensBar lens={lens} onLens={(l) => { setLens(l); setArchSelected(null); }} onStory={trace.beats.length ? trace.actions.story : undefined} topology={hasTopology} />}
       {topoMapModel && topo.traces.length > 0 && <TopologyTraceBar traces={topo.traces} trace={traceName} onTrace={setTraceName} index={traceIndex} onIndex={setTraceIndex} />}
       {/* Below the lens bar (its row is the proposal bar's): the Real / Plan / Overlay switch, the legend opening UNDER it. */}
@@ -486,6 +444,9 @@ export function SystemView({
         nodesConnectable={false}
         elementsSelectable
         onNodeClick={handleNodeClick}
+        onNodeMouseEnter={mode === "map" ? mapFilters.onNodeEnter : undefined}
+        onNodeMouseLeave={mode === "map" ? mapFilters.onNodeLeave : undefined}
+        onNodesChange={mode === "map" ? mapFilters.onNodesChange : undefined}
         onEdgeClick={handleEdgeClick}
         onPaneClick={() => setArchSelected(null)}
       >

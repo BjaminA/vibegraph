@@ -15,6 +15,7 @@ import { planModel, overlayModel, ghostPlannedEdges, type PlanDrawOpts, type Pla
 import { buildArchLayout, ARCH_LENSES, type ArchLens } from "./archLayout";
 import { nodeIO, mergeVocabulary, CORE_VOCABULARY, type Vocabulary } from "../../shared/node_io";
 import { chipEdges } from "./edgeChips";
+import { NO_HIDE, type EdgeHide, type EdgeClass } from "./edgeClass";
 
 interface ThreadLike { entryPointId: string | null; nodes: any[] }
 
@@ -52,7 +53,7 @@ const asArchLens = (lens: string): ArchLens => (ARCH_LENSES.includes(lens as Arc
 
 /** Lay out the drawn model: the Plan view keeps every edge (its own picture);
  *  Real and Overlay go through the lens like the derived map always has. */
-export function layoutMap(drawnIn: ArchModelRecord, lens: string, planView: PlanView, vocab: Vocabulary = CORE_VOCABULARY): { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hiddenClusters?: string[] } {
+export function layoutMap(drawnIn: ArchModelRecord, lens: string, planView: PlanView, vocab: Vocabulary = CORE_VOCABULARY, hide: EdgeHide = NO_HIDE): { nodes: Node[]; edges: Edge[]; hiddenTools?: string[]; hiddenClusters?: string[]; classCounts?: Record<EdgeClass | "unsure", number> } {
   // At Detail each card carries its process words (node_io.ts); the card's
   // height is measured with them, so the router routes around them.
   const drawn = levelOf(lens) === "detail"
@@ -60,9 +61,10 @@ export function layoutMap(drawnIn: ArchModelRecord, lens: string, planView: Plan
     : drawnIn;
   // `chips`: the router keeps each edge's chip row free, not just its label (edgeChips.ts)
   if (planView === "plan") {
-    const laid = buildArchLayout(drawn, "payloads", { keepPlannedTools: true, chips: true });
+    const laid = buildArchLayout(drawn, "payloads", { keepPlannedTools: true, chips: true, hide });
     return { ...laid, edges: chipEdges(ghostPlannedEdges(laid.edges, drawn), drawn) };
   }
-  const laid = buildArchLayout(drawn, asArchLens(lens), { keepPlannedTools: planView === "overlay", chips: true });
+  // 2026-12-17: the map's filters (MapFilterBar) drop edges from the drawing, never from placement
+  const laid = buildArchLayout(drawn, asArchLens(lens), { keepPlannedTools: planView === "overlay", chips: true, hide });
   return { ...laid, edges: chipEdges(planView === "overlay" ? ghostPlannedEdges(laid.edges, drawn) : laid.edges, drawn) };
 }

@@ -133,15 +133,21 @@ const LAPTOP = { w: 1160, h: 700 };
  * flat chain wants its leftmost first.
  */
 export function packArchitecture(input: PackInput): PackOutput {
-  let best: { out: PackOutput; zoom: number; dist: number } | null = null;
+  return packCandidates(input)[0].out;
+}
+
+/** Every ordering's packing, best first by the rule above (2026-12-17: the
+ *  map's layout routes the leaders and keeps the one that crosses least). */
+export function packCandidates(input: PackInput): { out: PackOutput; zoom: number; dist: number }[] {
+  const all: { out: PackOutput; zoom: number; dist: number }[] = [];
   for (const order of ["height", "left", "degree"] as Order[]) {
     for (const toolCols of [1, 2] as const) {
       const out = packOnce(input, { order, toolCols });
-      const { zoom, dist } = score(out, input);
-      if (!best || zoom > best.zoom + 1e-6 || (Math.abs(zoom - best.zoom) <= 1e-6 && dist < best.dist)) best = { out, zoom, dist };
+      all.push({ out, ...score(out, input) });
     }
   }
-  return best!.out;
+  // stable: equal scores keep the order tried
+  return all.map((c, i) => ({ c, i })).sort((a, b) => (Math.abs(a.c.zoom - b.c.zoom) > 1e-6 ? b.c.zoom - a.c.zoom : a.c.dist - b.c.dist) || a.i - b.i).map((x) => x.c);
 }
 
 function score(out: PackOutput, input: PackInput): { zoom: number; dist: number } {

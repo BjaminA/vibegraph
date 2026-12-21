@@ -38,8 +38,10 @@ import { Position, MarkerType, type Node, type Edge } from "@xyflow/react";
 import type { ArchModelRecord, ArchNodeRecord, ArchEdgeRecord, ArchGroupRecord } from "../../shared/protocol.ts";
 import { ARCH_CATEGORIES, type ArchCategory } from "../../shared/arch_protocol.ts";
 import { archAccent as archVisual } from "./arch_accent.ts";
-import { routeEdges, type RouteBox, type RouteRect } from "./arch_route.ts";
-import { packArchitecture } from "./arch_pack.ts";
+import { routeMap, type RouteRect } from "./arch_route.ts";
+import { packCandidates, type PackOutput } from "./arch_pack.ts";
+import { portBand, LANE_PITCH, PORT_PITCH, MAX_HEIGHT_ROUNDS, cardBoxes, leastCrossing, portHeights as portHeightsFor } from "./arch_ports.ts";
+import { classCounts, edgeFilterFor, type EdgeClass, type EdgeHide } from "./edgeClass.ts";
 import { widenPlanGaps } from "./arch_plan_gaps.ts";
 import { lensSelection, type ArchLens } from "./arch_lens.ts";
 import { labelBox, fitLabel, wantedChips, chipRowWidth } from "./edgeChips.ts";
@@ -151,10 +153,12 @@ function chipRows(n: ArchNodeRecord): number {
   }
   return rows;
 }
-const PORT_BAND = { top: 8, bottom: 46 };
 // The label box and its fit live with the edge chips since 2026-10-28, so the
 // router can reserve a chip row's width (edgeChips.ts); exported here as before.
 export { labelBox, fitLabel };
+export { LANE_PITCH, PORT_PITCH };
+/** The height a card needs for its busiest side's ports (arch_ports.ts). */
+export const portHeights = (nodes: ArchNodeRecord[], edges: ArchEdgeRecord[], col: Map<string, number>) => portHeightsFor(nodes, edges, col, cardHeight);
 
 const HOP_ACCENT = "var(--accent-thread)";
 
@@ -218,7 +222,11 @@ export function edgeLabel(e: ArchEdgeRecord): string {
   return bits.join(" · ");
 }
 
-export interface ArchLayout { nodes: Node[]; edges: Edge[]; hiddenTools: string[]; hiddenClusters?: string[] }
+export interface ArchLayout {
+  nodes: Node[]; edges: Edge[]; hiddenTools: string[]; hiddenClusters?: string[];
+  /** 2026-12-17: the lens's edges by class, before any filter (MapFilterBar) */
+  classCounts?: Record<EdgeClass | "unsure", number>;
+}
 
 /** `placeEdges` — place the cards by these edges instead of the drawn ones, so
  *  drawing a focused card's extra edges routes them without moving any card. */
@@ -227,6 +235,10 @@ export function buildArchLayout(full: ArchModelRecord, lens: ArchLens, opts: { c
    *  asks the router for its chip row's width, not only its label's. The
    *  exported artifacts draw labels and leave this off. */
   chips?: boolean;
+  /** 2026-12-17 — draw (and route) only the edges this filter keeps
+   *  (edgeClass.ts); cards stay where every edge put them, so a filter never
+   *  moves the map (MapFilterBar.tsx) */
+  hide?: EdgeHide;
   /** 2026-10-12 — a placement of its own (the Decisions lens lays out trees), instead of the packer */
   fixed?: (nodes: ArchModelRecord["nodes"]) => import("./arch_pack").PackOutput } = {}): ArchLayout {
   const sel = lensSelection(full, lens, opts);
@@ -241,16 +253,36 @@ export function buildArchLayout(full: ArchModelRecord, lens: ArchLens, opts: { c
   // drawn when a node this lens keeps sits inside it (directly or nested).
   const drawnGroups = new Set(nodesKept.flatMap((n) => hierarchy.chainOf(n.id)));
   // 2026-12-07: a planned edge's label gets room in a gap it crosses (arch_plan_gaps.ts)
-  const packed = widenPlanGaps(opts.fixed ? opts.fixed(nodesKept) : packArchitecture({
-    nodes: nodesKept, edges: placeBy, groups: [...drawnGroups], hierarchy, cardW: CARD_W, cardH: cardHeight,
-  }), edgesKept, CARD_W, (e) => labelBox(lensEdgeLabel(e, lens)).w);
+  const widen = (p: PackOutput) => widenPlanGaps(p, edgesKept, CARD_W, (e) => labelBox(lensEdgeLabel(e, lens)).w);
+  const candidates = (cardH: (n: ArchNodeRecord) => number) => packCandidates({
+    nodes: nodesKept, edges: placeBy, groups: [...drawnGroups], hierarchy, cardW: CARD_W, cardH,
+  });
+  const packWith = (cardH: (n: ArchNodeRecord) => number) => widen(opts.fixed ? opts.fixed(nodesKept) : candidates(cardH)[0].out);
+  let packed = packWith(cardHeight);
+  // 2026-12-17: a card with more ports on one side than its height holds at
+  // PORT_PITCH is drawn taller, and the map packed again around it. Counted
+  // from the PLACEMENT edges (every edge the lens keeps, or `placeEdges`), so
+  // neither a filter nor a focused card's extra edges moves a card. A port's
+  // side depends on the columns, so the count is taken again on the packing
+  // chosen, and heights only grow, until they stop growing.
+  const tall = new Map<string, number>();
+  const heightOf = (n: ArchNodeRecord) => Math.max(cardHeight(n), tall.get(n.id) ?? 0);
+  if (!opts.fixed) {
+    const nodeById = new Map(nodesKept.map((n) => [n.id, n]));
+    for (let round = 0; round < MAX_HEIGHT_ROUNDS; round++) {
+      let grew = false;
+      for (const [id, h] of portHeightsFor(nodesKept, placeBy, packed.col, cardHeight)) if (h > (tall.get(id) ?? 0)) { tall.set(id, h); grew = true; }
+      if (!grew) break;
+      packed = leastCrossing(candidates(heightOf), placeBy, nodeById, heightOf, widen, CARD_W) ?? packed;
+    }
+  }
   const pos = packed.pos;
   const colOf = packed.col;
   const nodes: Node[] = nodesKept.map((n) => ({
     id: n.id,
     type: "archNode",
     position: pos.get(n.id)!,
-    data: { node: n },
+    data: { node: n, ...(tall.has(n.id) ? { minH: heightOf(n) } : {}) },
     // Keyboard: react-flow makes the node focusable; this names it.
     ariaLabel: `${n.label}, ${n.sublabel}`,
     sourcePosition: Position.Right,
@@ -280,7 +312,23 @@ export function buildArchLayout(full: ArchModelRecord, lens: ArchLens, opts: { c
       };
     });
   const headers: RouteRect[] = groupNodes.map((g) => ({ x: g.position.x, y: g.position.y, w: Number(g.width), h: 28 }));
-  return { nodes: [...groupNodes, ...nodes], edges: edgesFor(model, lens, edgesKept, pos, colOf, headers, !!opts.chips), hiddenTools, hiddenClusters };
+  const keep = opts.hide ? edgeFilterFor({ nodes: nodesKept }, opts.hide) : undefined;
+  const drawnEdges = keep ? edgesKept.filter(keep) : edgesKept;
+  // The gaps are widened for the placement edges, so hiding a class or
+  // focusing a card routes the drawn lines inside the same gaps: no card moves.
+  const gapExtra = drawnEdges === placeBy ? undefined : routeMap(cardBoxes(model, pos, colOf, heightOf, CARD_W),
+    placeBy.map((e) => ({ id: e.id, from: e.from, to: e.to, labelW: 0, labelH: 0 })),
+    { spreadPorts: true, portBand, gapAfterLast: 160, widen: LANE_PITCH, labels: false }).gapExtra;
+  const { edges, shiftX } = edgesFor(model, lens, drawnEdges, pos, colOf, headers, !!opts.chips, heightOf, gapExtra);
+  // 2026-12-17: the router widened crowded lane gaps; cards and boxes move with them
+  for (const n of nodes) n.position = { x: shiftX(n.position.x), y: n.position.y };
+  for (const g of groupNodes) {
+    const x0 = shiftX(g.position.x), x1 = shiftX(g.position.x + Number(g.width));
+    g.position = { x: x0, y: g.position.y };
+    g.width = x1 - x0;
+    g.style = { ...g.style, width: x1 - x0 };
+  }
+  return { nodes: [...groupNodes, ...nodes], edges, hiddenTools, hiddenClusters, classCounts: classCounts(edgesKept, nodesKept) };
 }
 
 /** The label a lens puts on an edge. */
@@ -307,10 +355,12 @@ export function planLabelBits(e: Pick<ArchEdgeRecord, "planCarries" | "planRules
 function edgesFor(
   model: ArchModelRecord, lens: ArchLens, edgesKept: ArchEdgeRecord[],
   pos: Map<string, { x: number; y: number }>, colOf: Map<string, number>, headers: RouteRect[], chips = false,
-): Edge[] {
+  heightOf: (n: ArchNodeRecord) => number = cardHeight,
+  gapExtra?: Map<number, number>,
+): { edges: Edge[]; shiftX: (x: number) => number } {
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
-  const boxes: RouteBox[] = [...pos].map(([id, p]) => ({ id, x: p.x, y: p.y, w: CARD_W, h: cardHeight(byId.get(id)!), col: colOf.get(id) ?? 0 }));
-  const routes = routeEdges(boxes, edgesKept.map((e) => {
+  const boxes = cardBoxes(model, pos, colOf, heightOf, CARD_W);
+  const { routes, shiftX } = routeMap(boxes, edgesKept.map((e) => {
     const label = lensEdgeLabel(e, lens);
     const b = labelBox(label);
     // the chips replace the label: the router places the label as always, then
@@ -319,8 +369,8 @@ function edgesFor(
     // so one the router had to cut moves along its line to where it fits
     const want = Math.max(chips ? chipRowWidth(wantedChips(e, model, label)) : 0, e.source === "planned" ? b.w : 0);
     return { id: e.id, from: e.from, to: e.to, labelW: b.w, labelH: b.h, ...(want > b.w || (e.source === "planned" && want === b.w) ? { labelWantW: want } : {}) };
-  }), { spreadPorts: true, portBand: () => PORT_BAND, gapAfterLast: 160, obstacles: headers });
-  return edgesKept.map((e) => {
+  }), { spreadPorts: true, portBand, gapAfterLast: 160, obstacles: headers, widen: LANE_PITCH, ...(gapExtra ? { gapExtra } : {}) });
+  return { shiftX, edges: edgesKept.map((e) => {
     const hop = e.kind !== "uses";
     const target = byId.get(e.to);
     const accent = hop ? HOP_ACCENT : `var(${archVisual(target?.category ?? "unknown").accent})`;
@@ -354,7 +404,14 @@ function edgesFor(
       labelBgPadding: [6, 4] as [number, number],
       labelBgBorderRadius: 4,
     };
-  });
+  }) };
+}
+
+/** How tall a laid-out card is drawn: its content, or more where its ports
+ *  asked for it (`minH`). The one answer for the HTML, the SVG and the audits. */
+export function drawnCardHeight(n: Node): number {
+  const d = n.data as { node: ArchNodeRecord; minH?: number };
+  return Math.max(cardHeight(d.node), d.minH ?? 0);
 }
 
 /** The drawn extent of a layout (cards and group boxes). */
@@ -362,7 +419,8 @@ export function layoutBounds(nodes: Node[]): { x: number; y: number; w: number; 
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of nodes) {
     const w = Number(n.width ?? CARD_W);
-    const h = Number(n.height ?? cardHeight((n.data as { node: ArchNodeRecord }).node));
+    const d = n.data as { node: ArchNodeRecord; minH?: number };
+    const h = Number(n.height ?? Math.max(cardHeight(d.node), d.minH ?? 0));
     x0 = Math.min(x0, n.position.x); y0 = Math.min(y0, n.position.y);
     x1 = Math.max(x1, n.position.x + w); y1 = Math.max(y1, n.position.y + h);
   }

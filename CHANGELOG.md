@@ -3,6 +3,26 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.70.0 (2026-12-21): an architecture map you can read when it is busy
+
+- **Lines no longer bunch.** The lines in each gap between columns are ordered
+  to cross as little as possible and packed into tracks 12 px apart; a gap
+  widens to hold them. The ports on a busy card spread along its side and the
+  card grows to hold them. Of the layouts that keep most of the zoom, the one
+  with the fewest crossings is drawn. On the largest of six outside projects
+  measured, the Tools lens went from 340 bunched lines to 0 and from 1,958
+  crossings to 576. The map is wider than before (fit zoom 0.51 to 0.43
+  there), and one project's Payloads lens hides one more label.
+- **Filters, at the bottom of the map.** Show or hide hops, writes, reads,
+  calls and uncertain lines (hidden lines are left out of the routing, so the
+  others spread out; cards stay where they are). Labels on every line, only on
+  the focused card's lines, or none. Focus: hovering or selecting a card lights
+  its lines and the cards at their other ends and fades the rest; it stands
+  aside while a trace, a flow or a stage already dims the map. The settings are
+  remembered in the browser.
+- **The exported `architecture.html` and the SVG** draw cards at the height the
+  map gives them, so a line never ends off its card.
+
 ## 0.69.0 (2026-12-19): promises, what people must end up with
 
 - **`vibegraph promise`** records what people must end up with. `promise ask

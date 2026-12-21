@@ -24,7 +24,7 @@ import { archModelForEnvelope } from "../src/server/arch_envelope.ts";
 import { buildSystemMap } from "../src/server/system_map.ts";
 import { renderSystemMapMd } from "../src/server/system_map_md.ts";
 import { renderArchHtml } from "../src/server/arch_html.ts";
-import { buildArchLayout, cardHeight, labelBox, CARD_W } from "../src/webview/system/archLayout.ts";
+import { buildArchLayout, drawnCardHeight, labelBox, CARD_W } from "../src/webview/system/archLayout.ts";
 import { ARCH_LENSES } from "../src/webview/system/arch_lens.ts";
 import { deriveThreadCalls } from "../src/webview/system/threadInteraction.ts";
 
@@ -70,7 +70,7 @@ function throughCards(l) {
   // A routed segment that passes through the interior of a card that is
   // neither of its edge's endpoints.
   const cards = l.nodes.filter((n) => n.type === "archNode").map((n) => ({
-    id: n.id, x0: n.position.x, y0: n.position.y, x1: n.position.x + CARD_W, y1: n.position.y + cardHeight(n.data.node),
+    id: n.id, x0: n.position.x, y0: n.position.y, x1: n.position.x + CARD_W, y1: n.position.y + drawnCardHeight(n),
   }));
   const hits = [];
   for (const e of l.edges) {

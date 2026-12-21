@@ -15,7 +15,7 @@
 //   orphans      nodes whose model parent group is drawn but whose card
 //                sits outside that group's box
 import { readFileSync, existsSync } from "node:fs";
-import { buildArchLayout, cardHeight } from "../src/webview/system/archLayout.ts";
+import { buildArchLayout, drawnCardHeight } from "../src/webview/system/archLayout.ts";
 
 export function measure(model, lens) {
   const l = buildArchLayout(model, lens);
@@ -25,7 +25,7 @@ export function measure(model, lens) {
     const w = Number(n.width ?? n.style?.width ?? 274), h = Number(n.height ?? n.style?.height ?? n.measured?.height ?? 0);
     return { x0: n.position.x, y0: n.position.y, x1: n.position.x + w, y1: n.position.y + h };
   };
-  const cardRect = (n) => ({ x0: n.position.x, y0: n.position.y, x1: n.position.x + 274, y1: n.position.y + cardHeight(n.data.node) });
+  const cardRect = (n) => ({ x0: n.position.x, y0: n.position.y, x1: n.position.x + 274, y1: n.position.y + drawnCardHeight(n) });
   const all = [...cards.map(cardRect), ...groups.map(rect)];
   const x0 = Math.min(...all.map((r) => r.x0)), y0 = Math.min(...all.map((r) => r.y0));
   const x1 = Math.max(...all.map((r) => r.x1)), y1 = Math.max(...all.map((r) => r.y1));
