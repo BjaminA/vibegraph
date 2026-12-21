@@ -213,28 +213,61 @@ that applied owes, and broke nothing. Sessions were Claude Code on
 claude-sonnet-5-5 in throwaway containers, two runs for each task in each arm.
 Most arms were run twice: once with every promise available, and once with the
 promise that applied removed first, to separate the promise from the act of
-handing something over.
+handing something over. The follow-up asks two questions in order: whether a
+promise helped at all, and then how to deliver it.
 
-\emph{For a bug, a promise added nothing we could measure.} On 5 made-up bugs
-(10 runs an arm) a full fix came in 2 runs with nothing stated, in 7 with the
-promise that applied written in the request, and in 7 with a skill that chooses
-promises. The same skill with that promise removed scored 8, and one general
-sentence, \emph{look for the same mistake elsewhere and fix it there too},
-scored 5. On 10 further bugs built so that the quick repair broke a promise, a
-session given nothing took the quick repair in none.
+\emph{First, did a promise help when it was in the best place?}
+Figure~\ref{fig:promise-effect} answers this before any question of delivery. In
+each arm the session got one kind of text and nothing else.
 
-\emph{For a feature, the promise mattered, and where it was put decided whether
-it was used.} On 8 made-up features (16 runs an arm) no run with nothing stated
-gave what the promise owes. With the one promise written in the request, 13 did.
-With its whole group there, 10 did. Every other delivery we built scored 1 to 4
-(Figure~\ref{fig:intent}): the list in the context file, a skill the session may
-start, and four hooks. The hooks placed the promises beside the prompt, asked for
-them at the end of the turn, held back the first write once, or held back the
-first step once and asked for one written line for each promise. In the last of
-these the hook reached every session before it read any code, and each session we
-read named the right promise as applying. It then judged its own design as
-already giving it, and the hidden test failed. A session works on a sentence of
-its request. It acknowledges a list it was told to consider.
+For bugs, model sessions wrote 45 bugs in the three applications without seeing
+the promises. Each was a small change that read naturally, a ticket in a user's
+words, and hidden tests for the reported case, for the same wrong result reached
+by another route, and for nothing else broken. A second session matched each bug
+to the promises. One promise alone called 5 of the 45 wrong; for 21 one came
+near, and for 19 none spoke to it (panel A). On those 5 bugs (panel B, 10 runs
+an arm) a full fix came in 2 runs with nothing stated, in 4 with every promise in
+the context file, and in 7 with the promise that applied written in the request.
+One general sentence with no promise, \emph{look for the same mistake elsewhere
+and fix it there too}, scored 5. The whole list scored 4 with or without the
+promise that applied, and a skill that chooses promises scored 7 with it and 8
+without. We then built 10 bugs from the promises so that the quick repair broke
+one. A session given nothing fixed 9 in full and took the quick repair in none, so
+there was no room left for a promise to help. \emph{For a bug, a promise seldom
+applied, and where it did its gain did not separate from a general instruction.}
+
+For features, sessions made up 8 tasks, each in a part of an application that a
+promise speaks to, with a hidden test for what that promise owes (panel C, 16
+runs an arm). No run with nothing stated gave it. One general sentence, \emph{give
+it the same checks and safeguards that the features beside it have}, gave it in
+2, and every promise in the context file in 3 (1 with the promise that applied
+removed). The promise that applied, written in the request, gave it in 13.
+\emph{For new work the content of a promise mattered}, provided the session read
+it as part of its task.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.94\textwidth]{promise-effect.pdf}
+\caption{Did a promise help? (Exploratory; private applications, 2 runs for each
+task.) A: how many made-up bugs a promise could speak to. B and C: runs that
+succeeded, by what the session was given. Blue: the promise that applied, in the
+request. Light blue: every promise, in the context file. Orange: one general
+sentence and no promise. Grey: nothing.}
+\label{fig:promise-effect}
+\end{figure}
+
+\emph{Then, how to get it there.} The request is written by a person, so we
+built deliveries that need no one to write it, and measured each on the same 8
+features (Figure~\ref{fig:intent}). With the one promise written in the request
+by hand, 13 runs gave what it owes; with its whole group, 10. Every other delivery
+scored 1 to 4: a skill the session may start, and four hooks. The hooks placed
+the promises beside the prompt, asked for them at the end of the turn, held back
+the first write once, or held back the first step once and asked for one written
+line for each promise. In the last of these the hook reached every session before
+it read any code, and each session we read named the right promise as applying.
+It then judged its own design as already giving it, and the hidden test failed. A
+session works on a sentence of its request. It acknowledges a list it was told to
+consider.
 
 So the delivery that worked is the request. VibeGraph now writes the group into
 the request where it composes one, choosing the group by the request's words and
@@ -247,10 +280,10 @@ in all four of those runs.
 \begin{figure}[!tb]
 \centering
 \includegraphics[width=0.94\textwidth]{intent-delivery.pdf}
-\caption{A promise given to a coding session, by how it was delivered
-(exploratory; private applications, 2 runs for each task). Blue: the promise that
-applied was among those given. Grey: it was removed first, or nothing was given.
-Two hook arms lost runs to a usage limit and show the runs scored.}
+\caption{For the 8 features of Figure~\ref{fig:promise-effect}C, by how the
+promise was delivered (exploratory; 2 runs for each task). Blue: the promise
+that applied was among those given. Grey: it was removed first, or nothing was
+given.}
 \label{fig:intent}
 \end{figure}
 

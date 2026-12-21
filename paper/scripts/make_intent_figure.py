@@ -1,5 +1,7 @@
-"""The second figure of section 5.4: a promise (what a person must end up with)
-given to a coding session, by how it was delivered.
+"""The second figure of the promise follow-up in section 5.4: for a feature, a
+promise (what a person must end up with) given to a coding session, by how it
+was delivered. The first figure (make_promise_effect_figure.py) asks whether a
+promise helped at all.
 
   python make_intent_figure.py <out dir>
 
@@ -35,20 +37,13 @@ FEATURE = [
     ("A skill the session may start", (4, 16), (4, 16)),
     ("Hook: first step held back", (4, 16), (1, 16)),
     ("Hook: first write held back", (3, 16), (0, 16)),
-    ("Hook: asked at the end of the turn", (2, 13), (2, 15)),
+    ("Hook: asked at the end of the turn", (4, 16), (2, 16)),
     ("Hook: context beside the prompt", (1, 16), (1, 16)),
     ("In the context file: the whole list", (3, 16), (1, 16)),
     ("Nothing stated", None, (0, 16)),
 ]
-BUG = [
-    ("In the request: the one promise, by hand", (7, 10), None),
-    ("A skill the session may start", (7, 10), (8, 10)),
-    ("One general sentence, no promise", None, (5, 10)),
-    ("In the context file: the whole list", (4, 10), (4, 10)),
-    ("Nothing stated", None, (2, 10)),
-]
 
-fig, (a, b) = plt.subplots(2, 1, figsize=(7.4, 7.2), gridspec_kw={"height_ratios": [len(FEATURE), len(BUG)], "hspace": 0.32})
+fig, a = plt.subplots(figsize=(7.4, 4.6))
 
 
 def panel(ax, rows, title):
@@ -76,8 +71,7 @@ def panel(ax, rows, title):
     ax.set_title(title, fontsize=9.6, fontweight="bold", loc="left", pad=8)
 
 
-panel(a, FEATURE, "Building a feature: 8 tasks, runs that gave what the promise owes")
-panel(b, BUG, "Fixing a bug: 5 bugs, runs with a full fix")
+panel(a, FEATURE, "Building 8 features: runs that gave what the promise owes, by delivery")
 a.barh([-9], [0], color=BLUE, label="the promise that applies was among those given")
 a.barh([-9], [0], color=GRAY, label="it was removed first, or nothing was given")
 a.legend(loc="lower right", frameon=False, fontsize=8.2, handlelength=1.2, borderaxespad=0.2)
