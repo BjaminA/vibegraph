@@ -1719,6 +1719,14 @@ def _run_batch(workers: int) -> None:
 
     files: dict = {}
     errors: dict = {}
+    # 2026-12-21 (field report, Windows): `fork` does not exist on Windows
+    # (Python offers only `spawn` there), so a batch of two or more files
+    # raised ValueError and stopped the whole export, C++ files included.
+    # Where there is no fork the batch runs serially, as `--workers 1` does.
+    if workers > 1 and len(items) > 1:
+        import multiprocessing as mp
+        if "fork" not in mp.get_all_start_methods():
+            workers = 1
     if workers <= 1 or len(items) <= 1:
         results = (_batch_worker(it) for it in items)
     else:

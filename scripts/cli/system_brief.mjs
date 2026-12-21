@@ -38,7 +38,7 @@ import { applyArchStore } from "../../src/server/arch_store.ts";
 import { readInfraManifests } from "../../src/server/infra_manifests.ts";
 import { loadPlan } from "../../src/server/plan_store.ts";
 import { evidenceOf, evidenceShort } from "../../src/server/evidence_check.ts";
-import { inSessionAutonomous, whoDecidesText } from "../../src/server/autonomy.ts";
+import { agentAnswersItself, inSessionAutonomous, whoDecidesText } from "../../src/server/autonomy.ts";
 
 export const SYSTEM_BRIEF_USAGE = `brief codebase [<root>] [--estimate] [--dry-run] [--only spec|groups|scopes|path] [--stale] [--note "<correction>"]… [--reply <file>] [--skip-groups] [--anyway]
                                   THE BRIEF: one model call (SPENDS TOKENS; --estimate says how many first) writes the system's
@@ -175,7 +175,7 @@ export function runSystemBrief({ root, sub, section, values, pipeline, env = pro
   }
   // 2026-11-03 (M-DECLARED.2): count what the model will be given first (evidence_check.ts);
   // in autonomous mode a saved reply spends tokens as a spawn would, so the same gate
-  const short = values.anyway || (values.reply && !inSessionAutonomous(absRoot, env)) ? null : evidenceShort(evidenceOf(absRoot, envelope));
+  const short = values.anyway || (values.reply && !agentAnswersItself(absRoot, env)) ? null : evidenceShort(evidenceOf(absRoot, envelope));
   if (short) { messages.push(...short); return done(4); }
 
   /** One call: prompt, reply, the gate, stored PROPOSED. Returns an exit code. */

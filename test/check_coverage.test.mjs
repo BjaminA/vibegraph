@@ -142,7 +142,10 @@ test("an allow-list folder's other languages do not block a rule about an import
     "the partly read TypeScript file could hold the import and still counts; the shell and SQL files cannot");
   // a rule that names nothing the IR can place stays conservative: every language counts
   assert.equal(coverageGap(irs, unread, "role-only", { rule: "role-only", role: "model-api", files: ["backend/"] }).length, 3);
-  // layer's files are its SUBJECT, not an allow-list: their languages still count
+  // layer's files are its SUBJECT, not an allow-list: their languages still count.
+  // 2026-12-21: and ONLY its files can hide one of its imports, so an unread file
+  // outside the layer (web/half.ts) no longer counts (it had made a layer over one
+  // folder unverifiable over every partly read file in the project).
   assert.deepEqual(coverageGap(irs, unread, "layer", { rule: "layer", files: ["backend/"], mayImport: [] }).map((u) => u.file).sort(),
-    ["backend/run.sh", "backend/schema.sql", "web/half.ts"]);
+    ["backend/run.sh", "backend/schema.sql"]);
 });

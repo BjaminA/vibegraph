@@ -3,6 +3,32 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.71.1 (2026-12-21): Windows batch parse, honest autonomy status, C++ sibling includes, layer coverage
+
+- **Python parses on Windows.** `parse_cst.py --batch` started its worker
+  pool with `fork`, which Windows does not have, so every batch parse there
+  crashed before reading a file. Without `fork` the batch now runs serially;
+  the result is the same, only slower.
+- **`autonomous status` and `setup` say whether the mode lifts anything for
+  this command.** The mode was reported ON while the person's steps it would
+  lift stayed a person's, because no Claude Code session could be found above
+  the command (Windows, or a session started before the mode was turned on).
+  Status now adds "this session may take the lifted steps" or "it lifts
+  nothing for this command" with the reason; setup adds the same note, and
+  labels a step Claude's only when the lift would really apply.
+  **Behaviour change:** the who-decides wording (setup, inbox, plan) follows
+  the lift, not just the mode. `classify` and `brief --reply` still answer
+  themselves on the mode alone, as before.
+- **A C++ quoted include of a header beside the file is linked.**
+  `#include "Clock.h"` (no `./`) in `engine/Engine.cpp` now resolves to
+  `engine/Clock.h` in the import graph, as the compiler finds it. A `layer`
+  rule read it as an import from outside the layer.
+- **A `layer` rule is unverifiable only for unread files inside the layer.**
+  A partly read file elsewhere in the project cannot hide one of the layer's
+  imports, but it made the rule unverifiable. **Behaviour change:** a layer
+  rule that read "unverifiable" because of unrelated partly read files now
+  passes or fails on its own files.
+
 ## 0.71.0 (2026-12-21): the plan is the agent's in autonomous mode, the app links sys.path imports, one styled tooltip
 
 - **In autonomous mode the agent runs the plan.** With the mode on, the agent

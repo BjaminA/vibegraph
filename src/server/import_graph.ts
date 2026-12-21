@@ -7,6 +7,9 @@
 // Resolution, in order, and nothing guessed past it:
 //   - a tsconfig alias the parser already resolved (`aliasTarget`);
 //   - a relative specifier, probed with the extensions the linker probes;
+//   - C++: a quoted include (`"Clock.h"`, no `./`) that names a file
+//     beside the including one, exactly (2026-12-21, field report: a sibling
+//     header read as an external package, and a layer rule over it failed);
 //   - a WORKSPACE package by name (`@acme/store-client`, `@acme/x/sub`) →
 //     its folder, read from that folder's package.json `name`;
 //   - a Python dotted module, matched against each file's `modulePath`, as
@@ -80,6 +83,7 @@ export function importGraph(files: Record<string, any>, packages: WorkspacePacka
   const edges: ImportEdge[] = [];
   for (const [file, ir] of Object.entries(files)) {
     const python = file.endsWith(".py");
+    const cpp = ir?.language === "cpp";
     for (const n of (ir?.nodes ?? []) as any[]) {
       if (n.type !== "import_from" && n.type !== "import") continue;
       if (n.reexport && !n.module) continue;
@@ -88,6 +92,12 @@ export function importGraph(files: Record<string, any>, packages: WorkspacePacka
         if (!spec) continue;
         const line = Number(n.line) || 0;
         if (n.aliasTarget && set.has(n.aliasTarget)) { edges.push({ from: file, to: n.aliasTarget, spec, line }); continue; }
+        // a quoted C++ include is searched beside the including file first; only an
+        // exact file there counts (include directories need compile_commands.json)
+        if (cpp && !spec.startsWith("<") && !spec.startsWith("/")) {
+          const beside = norm(`${path.posix.dirname(file)}/${spec}`);
+          if (set.has(beside)) { edges.push({ from: file, to: beside, spec, line }); continue; }
+        }
         if (!python && (spec.startsWith("./") || spec.startsWith("../"))) {
           const to = probe(norm(`${path.posix.dirname(file)}/${spec}`), set);
           edges.push(to ? { from: file, to, spec, line } : { from: file, to: null, spec, line, pkg: spec, unresolved: true });

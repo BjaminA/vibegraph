@@ -27,7 +27,8 @@ import { censusNow } from "./project_direction_context.mjs";
 import { harvestRules } from "../../src/server/rule_harvest.ts";
 import { buildRuleLedger } from "../../src/server/rule_ledger.ts";
 import { loadConstraints } from "../../src/server/constraint_store.ts";
-import { autonomousMode, staysPersonsCommand, whoDecidesText } from "../../src/server/autonomy.ts";
+import { staysPersonsCommand, whoDecidesText } from "../../src/server/autonomy.ts";
+import { delegation } from "./autonomous.mjs";
 import { evidenceOf } from "../../src/server/evidence_check.ts";
 
 export const SETUP_USAGE = `setup [<root>] [--json]                 the project's setup, in order: software specs, architecture groups, the Brief,
@@ -47,7 +48,7 @@ export const asRun = (run, cli) => (cli && cli !== "vibegraph-knowledge" ? run.r
 
 /** The checklist as text; `cli` = how this CLI was invoked; `stale` = the
  *  installed skills an older version wrote. */
-export function setupText(state, root, cli = null, stale = [], auto = false) {
+export function setupText(state, root, cli = null, stale = [], auto = false, limitation = "") {
   const who = auto ? { ...WHO, you: "Claude (auto):" } : WHO;
   // a step the mode leaves a person's keeps its "you:" (the lift's own rule, autonomy.ts)
   const label = (c) => (auto && c.who === "you" && staysPersonsCommand(c.run) ? WHO.you : who[c.who]);
@@ -68,6 +69,9 @@ export function setupText(state, root, cli = null, stale = [], auto = false) {
     }
     if (s.status === "done" && s.commands.length && s.id === "hooks") for (const c of s.commands) lines.push(`      ${label(c).padEnd(11)} ${asRun(c.run, cli)}`);
   });
+  // 2026-12-21 (field report): on, but not for this command — said, so the
+  // checklist's "you:" is not read as the mode being off
+  if (!auto && limitation) lines.push("", `note: autonomous mode is ON for this project, but it lifts nothing for this command: ${limitation}. The steps below stay a person's here.`);
   lines.push("", whoDecidesText(auto,
     "\"you:\" is a person's step — Claude Code is refused it. \"Claude may:\" steps that spend tokens wait for a person's yes.",
     "AUTONOMOUS MODE is on: no person is in the loop. Take every \"Claude (auto):\" step yourself (sources trust --tracked, stores agree, architecture --ratify, brief codebase ratify, software ratify, constraints ratify, init --hooks) and spend tokens without asking; each is stamped as the agent's and logged. A step that spends tokens starts no second Claude: you are the model, so run it with --dry-run, answer the prompt it prints yourself into a file, and run it again with --reply <file> (the command says so if you forget). Decide as a careful maintainer would: ratify what the code or documents bear out, leave the rest unratified, never ratify to finish. For rules, /vibegraph-rules, ratifying each rule you would defend. A command still refused is a person's (removing, waiving or loosening a rule in force, the hooks, a GitHub grant, the run recorder): leave it and say so. End with `autonomous report`, printed whole."));
@@ -111,11 +115,15 @@ export function runSetup(args, { cli = null, home = homedir() } = {}) {
   const { envelope } = loadEnvelope(root, null, pipelineHere(root), { cache: true });
   const stack = buildStackIndex(envelope, root);
   // RC5 — the written rules and what became of each (rule_ledger.ts)
-  const rules = buildRuleLedger(harvestRules(root, envelope, stack), loadConstraints(root), autonomousMode(root));
-  const state = setupState(root, { stack, rules, census: loadDirection(root).rules.some((r) => r.status === "proposed") ? censusNow(root, { envelope, stack }) : null, evidence: evidenceOf(root, envelope), auto: autonomousMode(root) });
+  // 2026-12-21 (field report, Windows): what the lift will do for THIS command,
+  // not whether the mode file is on. Setup on Windows told the agent to take
+  // steps every command then refused (the session cannot be found there).
+  const deleg = delegation(root);
+  const rules = buildRuleLedger(harvestRules(root, envelope, stack), loadConstraints(root), deleg.canDelegate);
+  const state = setupState(root, { stack, rules, census: loadDirection(root).rules.some((r) => r.status === "proposed") ? censusNow(root, { envelope, stack }) : null, evidence: evidenceOf(root, envelope), auto: deleg.canDelegate });
   const head = `${Object.keys(envelope.files ?? {}).length} parsed source files, ${envelope.threads?.length ?? 0} threads`;
   let stale = [];
   try { stale = outdatedSkills({ root, loc: locate(), home }); } catch { stale = []; }
-  if (parsed.values.json) return { exitCode: 0, text: JSON.stringify({ parsed: head, ...(cli ? { cli } : {}), ...(stale.length ? { skillsOutdated: stale } : {}), ...state, software: state.software }, null, 2) + "\n" };
-  return { exitCode: 0, text: `${setupText(state, root, cli, stale, autonomousMode(root))}`.replace("\n\n", `\n(${head})\n\n`) };
+  if (parsed.values.json) return { exitCode: 0, text: JSON.stringify({ parsed: head, ...(cli ? { cli } : {}), ...(stale.length ? { skillsOutdated: stale } : {}), autonomous: deleg, ...state, software: state.software }, null, 2) + "\n" };
+  return { exitCode: 0, text: `${setupText(state, root, cli, stale, deleg.canDelegate, deleg.limitation)}`.replace("\n\n", `\n(${head})\n\n`) };
 }

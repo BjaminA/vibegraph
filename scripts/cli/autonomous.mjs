@@ -10,7 +10,7 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { autonomyState, logAutonomous, modeFileId, readAutonomyLog, setAutonomousMode, staysPersons } from "../../src/server/autonomy.ts";
+import { autonomyState, logAutonomous, modeFileId, readAutonomyLog, registerLiftProbe, setAutonomousMode, staysPersons } from "../../src/server/autonomy.ts";
 import { withdrawAgentRatifications } from "../../src/server/constraint_edit.ts";
 import { loadConstraints } from "../../src/server/constraint_store.ts";
 import { personName } from "../../src/server/person.ts";
@@ -25,12 +25,19 @@ const LIFTED_ENV = "VG_AUTONOMOUS_STEP";
  *  error is a few ticks; a person turns the mode on seconds before a session. */
 const BEFORE_SESSION_MS = 50;
 
+/** The session this process runs under, read once: the process tree does not
+ *  change under a running command, and every message asks. */
+let originMemo;
+const thisOrigin = () => (originMemo === undefined ? (originMemo = { v: sessionOrigin() }) : originMemo).v;
+
 /** May the mode lift a step for the session this command runs under? Fails
  *  closed, with the reason: the mode must be on (the file and the grant
  *  `autonomous on` wrote), a session must be found above this command, and
  *  the mode must have been turned on before that session began, so a session
  *  can never turn it on for itself. `origin` is for tests (sessionOrigin()). */
-export function liftCheck(root, origin = sessionOrigin()) {
+export function liftCheck(root, ...given) {
+  // an origin passed as `undefined` means "cannot tell" (Windows), not "find it"
+  const origin = given.length ? given[0] : thisOrigin();
   const state = autonomyState(root);
   if (!state.on) return { ok: false, reason: state.unconfirmed ? "the autonomous mode file was not written by `autonomous on` (or was changed after it), so the mode is off" : "autonomous mode is off" };
   if (origin === undefined) return { ok: false, reason: "this platform cannot tell which session runs the command, so autonomous mode lifts nothing here" };
@@ -56,10 +63,24 @@ export function stepRoot(args, cwd = process.cwd()) {
   return cwd;
 }
 
+/** What the mode means for this command, said once for setup, status and the
+ *  messages (2026-12-21, field report): `enabledByOwner` = a person turned it
+ *  on; `canDelegate` = it lifts steps for the session this command runs under;
+ *  `limitation` = why not, when it is on and cannot. */
+export function delegation(root, ...given) {
+  const origin = given.length ? given[0] : thisOrigin();
+  const enabledByOwner = autonomyState(root).on;
+  const c = enabledByOwner ? liftCheck(root, origin) : { ok: false };
+  return { enabledByOwner, canDelegate: enabledByOwner && c.ok, limitation: enabledByOwner && !c.ok ? c.reason : "" };
+}
+
+// every "is this the agent's step?" message in the CLI asks the real lift
+registerLiftProbe((root) => liftCheck(root));
+
 /** The person's step `step`, run where Claude Code's mark refused it: may it
  *  run as the agent's? Only with the mode on for this session (liftCheck) and
  *  a step that may be lifted. */
-export function autonomousLift(step, root, env = process.env, origin = sessionOrigin()) {
+export function autonomousLift(step, root, env = process.env, origin = thisOrigin()) {
   if (!step || staysPersons(step) || !liftCheck(root, origin).ok) return false;
   env[LIFTED_ENV] = step;
   return true;
@@ -67,7 +88,7 @@ export function autonomousLift(step, root, env = process.env, origin = sessionOr
 
 /** Why the mode did not lift a step, when the project's file says on: added to
  *  the refusal so the reader knows the mode was seen and refused. */
-export function liftRefusal(step, root, origin = sessionOrigin()) {
+export function liftRefusal(step, root, origin = thisOrigin()) {
   if (!step || staysPersons(step)) return null;
   const s = autonomyState(root);
   if (!s.on && !s.unconfirmed) return null;
@@ -114,7 +135,8 @@ export const AUTONOMOUS_USAGE = `autonomous [status|on|off|report] [<root>] [--k
                                   (yours or agent-ratified) is changed, waived or removed only by you. So a wrong rule
                                   the agent ratifies during setup stays, and can block it, until you remove it.`;
 
-export function runAutonomous(args, origin = sessionOrigin()) {
+export function runAutonomous(args, ...given) {
+  const origin = given.length ? given[0] : thisOrigin();
   let parsed;
   try { parsed = parseArgs({ args, allowPositionals: true, options: { json: { type: "boolean" }, "keep-ratified": { type: "boolean" } } }); }
   catch (e) { return { exitCode: 2, text: `${e.message}\n\nusage: vibegraph-knowledge ${AUTONOMOUS_USAGE}\n` }; }
@@ -131,7 +153,13 @@ export function runAutonomous(args, origin = sessionOrigin()) {
     setAutonomousMode(root, false, personName(root));
     return { exitCode: 0, text: `autonomous mode is OFF.${withdrawn.length ? ` The agent's ratification of ${withdrawn.join(", ")} is withdrawn: those rules wait for you again (constraints ratify <id>), advice until then.` : ""}\n` };
   }
-  if (sub === "status") return { exitCode: 0, text: state.on ? `autonomous mode is ON${state.by ? `, turned on by ${state.by}` : ""}${state.at ? ` at ${state.at}` : ""}; it lifts steps only for a Claude Code session started after that\n` : state.unconfirmed ? "autonomous mode is off: .vibegraph/autonomous.json says on, but `autonomous on` did not write it (or it changed since)\n" : "autonomous mode is off\n" };
+  if (sub === "status") {
+    // run inside an agent session (or where none can be found), say what the mode does for it
+    const here = state.on && origin !== null ? liftCheck(root, origin) : null;
+    const forThis = here ? (here.ok ? "; this session may take the lifted steps" : `; it lifts nothing for this command: ${here.reason}`) : "";
+    if (state.on) return { exitCode: 0, text: `autonomous mode is ON${state.by ? `, turned on by ${state.by}` : ""}${state.at ? ` at ${state.at}` : ""}; it lifts steps only for a Claude Code session started after that${forThis}\n` };
+  }
+  if (sub === "status") return { exitCode: 0, text: state.unconfirmed ? "autonomous mode is off: .vibegraph/autonomous.json says on, but `autonomous on` did not write it (or it changed since)\n" : "autonomous mode is off\n" };
   if (sub === "report") {
     const log = readAutonomyLog(root);
     const rules = loadConstraints(root).filter((c) => c.ratified);

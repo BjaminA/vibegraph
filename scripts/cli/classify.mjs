@@ -30,7 +30,7 @@ import {
 } from "../../src/server/stack_classify.ts";
 import { cliPath } from "./winpath.mjs";
 import { ownCallEnv } from "../../src/shared/own_call.ts";
-import { inSessionAutonomous, IN_SESSION_ROUTE } from "../../src/server/autonomy.ts";
+import { agentAnswersItself, IN_SESSION_ROUTE } from "../../src/server/autonomy.ts";
 import { REASONING_DENIED_TOOLS } from "../../src/server/reasoning_tools.ts";
 import { join } from "node:path";
 import { loadModelRoutes } from "../../src/server/model_store.ts";
@@ -87,7 +87,7 @@ const STDIN_ABOVE = 24 * 1024;
 
 export function spawnClassifier({ prompt, model, cwd, timeoutMs = 10 * 60 * 1000, env = process.env }) {
   // 2026-11-11 (h014): an agent in autonomous mode answers its own prompt (autonomy.ts)
-  if (inSessionAutonomous(cwd, env)) return { ok: false, error: IN_SESSION_ROUTE, label: "claude", inSession: true };
+  if (agentAnswersItself(cwd, env)) return { ok: false, error: IN_SESSION_ROUTE, label: "claude", inSession: true };
   const target = classifierTarget(env, cwd);
   if (!target.cmd) return { ok: false, error: target.missing, label: "claude" };
   const args = [

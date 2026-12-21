@@ -18,8 +18,14 @@
 //   project by decision, and is not counted; the coverage ledger names those.
 // - Rules that read records, declarations, a change set or a command's exit
 //   status are not gated: they do not read the IR.
+// - A LAYER rule is about the imports its own files make (2026-12-21, field
+//   report: a layer over one engine header went unverifiable over 64 partly
+//   read files, unrelated plugins among them). Only an unread file IN the layer
+//   could hide one of its imports; an import into a file that was not read is
+//   the layer check's own business (it counts an unresolved one apart).
 
 import type { FileCoverage, UnreadFile } from "./read_status.ts";
+import { isTestFile, pathAllowed } from "../shared/path_match.ts";
 export { unreadFiles, type UnreadFile } from "./read_status.ts";
 
 interface IrLike {
@@ -82,6 +88,11 @@ function globMatch(glob: string, file: string): boolean {
 export function coverageGap(files: Record<string, unknown>, unread: readonly UnreadFile[], rule: string, clause: unknown, within?: readonly string[]): UnreadFile[] {
   if (!unread.length || !READS_IR.has(rule) || !clause || typeof clause !== "object") return [];
   if (within?.length) { const w = new Set(within); return unread.filter((u) => w.has(u.file)); }
+  const c = clause as Record<string, unknown>;
+  if (rule === "layer" && Array.isArray(c.files) && c.files.length && c.files.every((f) => typeof f === "string")) {
+    const files = c.files as string[];
+    return unread.filter((u) => pathAllowed(u.file, files) && !(c.allowTests === true && isTestFile(u.file)));
+  }
   const langs = ruleLanguages(files, clause as Record<string, unknown>);
   return unread.filter((u) => !langs || u.language === null || langs.has(u.language));
 }

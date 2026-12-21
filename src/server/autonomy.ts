@@ -127,9 +127,28 @@ export function autonomousSkillRatifier(root: string): { kind: "model"; model: s
  *  (whose cost the session never sees, and which has a login of its own to
  *  lack); it prints its prompt and takes the agent's reply through the same
  *  checks (`--dry-run`, then `--reply`). With the mode off, false. */
-export function inSessionAutonomous(root: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
+export function agentAnswersItself(root: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
   return !!root && inAgentSession(env) && autonomousMode(root);
 }
+
+/** For the WORDS a command prints about who decides: the agent's own
+ *  session in autonomous mode, AND the lift holds for it (see the probe
+ *  below). The token route above stays on the mode file: answering its own
+ *  prompt decides nothing, it only saves a second Claude. */
+export function inSessionAutonomous(root: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
+  return agentAnswersItself(root, env) && (liftProbe ? liftProbe(root as string).ok : true);
+}
+
+/** 2026-12-21 (field report, Windows): the words a command prints must say
+ *  what the lift will DO. The mode file being on is not enough: the lift also
+ *  needs a session found above the command and started after the mode was
+ *  turned on (scripts/cli/autonomous.mjs liftCheck). On Windows the session
+ *  cannot be found, so setup told the agent to take steps every command then
+ *  refused. The CLI registers its check here; the server, which has no
+ *  session above it, registers none and keeps the mode file's answer. */
+export type LiftProbe = (root: string) => { ok: boolean; reason?: string };
+let liftProbe: LiftProbe | null = null;
+export function registerLiftProbe(probe: LiftProbe | null): void { liftProbe = probe; }
 
 export const IN_SESSION_ROUTE = "autonomous mode, in the agent's own session: you are the model, so VibeGraph starts no second Claude. "
   + "Run this same command again with --dry-run and save what it prints to a file outside the project (it is the prompt), "
