@@ -3,6 +3,39 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.70.1 (2026-12-21): the Codex and OpenAI work, reviewed against Codex's source
+
+A review of 0.68.0's Codex adapter and OpenAI route. The hook contract held
+against Codex's source (release rust-v0.179.0): hooks are on by default, the
+event names, reply fields and exit codes match, the reply schemas accept what
+VibeGraph sends, and a compaction is signalled the way the hooks expect. Four
+defects were found and fixed.
+
+- **A project with `AGENTS.md` is set up for Claude Code again.** From 0.68.0,
+  `init` run from a person's terminal in a project with `AGENTS.md` and no
+  Claude file set up Codex only. `AGENTS.md` is read by other tools too, so it
+  now adds Codex beside Claude Code. A `.codex/` folder, or running the command
+  from Codex, still means Codex alone. **Behaviour change** from 0.68.0 to
+  0.70.0: such a project gets both sets of files; `--host` chooses one.
+- **The commands that draft with a model follow the project's route.**
+  `brief`, `architecture --propose`, `plan draft`, `skills draft`, `classify`,
+  `software add` and the other drafting commands read
+  `.vibegraph/models.json`: with the thinking tier routed to OpenAI, Ollama or
+  a command, they use it. Before, only the app read that file, so every
+  drafting command needed Claude Code installed. With no Claude found, the
+  message now says how to route the work. A routed draft is recorded by its
+  route (`openai:<model>`).
+- **A long prompt reaches a routed model.** A prompt past the size an argument
+  can carry is sent on stdin, which the Ollama and OpenAI shims did not read:
+  the spawn failed with "no prompt". Both read it now.
+- **Codex on Windows: the hooks are not written, and the command says why.**
+  There Codex runs a hook through `cmd.exe`, which cannot run the line
+  VibeGraph writes; before, the file was written and every hook failed
+  silently. Run Codex and the command inside WSL.
+- Still not checked: a live Codex session, and a request to OpenAI's real API.
+  A routed model has no file tools in the drafting commands (the shims offer
+  MCP tools only), so it works from the prompt alone.
+
 ## 0.70.0 (2026-12-21): an architecture map you can read when it is busy
 
 - **Lines no longer bunch.** The lines in each gap between columns are ordered

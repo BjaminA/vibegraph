@@ -12,7 +12,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HOSTS, DEFAULT_HOST, fireKey, hostById, hostForHook, hostFromEnv, hostMark, hostsFor, hostsFromFlag } from "../scripts/cli/hosts/registry.mjs";
+import { HOSTS, DEFAULT_HOST, fireKey, hooksRunOn, hostById, hostForHook, hostFromEnv, hostMark, hostsFor, hostsFromFlag } from "../scripts/cli/hosts/registry.mjs";
 import { codex, patchFiles } from "../scripts/cli/hosts/codex.mjs";
 import { claude } from "../scripts/cli/hosts/claude.mjs";
 import { actorOf, isAgentRun, personRefusal, PERSONS_STEP } from "../scripts/cli/actor.mjs";
@@ -84,9 +84,20 @@ test("which hosts a project is set up for: the one running the command and the o
   assert.deepEqual(hostsFor(dir, {}), [claude], "nothing to go on: the first host");
   assert.deepEqual(hostsFor(dir, { CODEX_THREAD_ID: "t" }), [codex], "run by Codex: Codex");
   writeFileSync(join(dir, "AGENTS.md"), "# ours\n");
-  assert.deepEqual(hostsFor(dir, {}), [codex]);
+  // AGENTS.md is read by other tools too: from a person's terminal it ADDS Codex.
+  // (It replaced Claude Code until 2026-12-21: a project with AGENTS.md lost its Claude Code setup.)
+  assert.deepEqual(hostsFor(dir, {}), [claude, codex]);
+  assert.deepEqual(hostsFor(dir, { CODEX_THREAD_ID: "t" }), [codex], "run by Codex, the shared file adds nobody");
+  assert.deepEqual(hostsFor(dir, { CLAUDECODE: "1" }), [claude, codex], "run by Claude Code, it still adds Codex");
   mkdirSync(join(dir, ".claude"));
   assert.deepEqual(hostsFor(dir, {}), [claude, codex]);
+  const own = mkdtempSync(join(base, "detect-own-"));
+  mkdirSync(join(own, ".codex"));
+  assert.deepEqual(hostsFor(own, {}), [codex], "a folder only Codex reads says Codex, and only Codex");
+  // Codex on Windows runs hooks through cmd.exe, which cannot run the line written
+  assert.equal(hooksRunOn(codex, "win32"), false);
+  assert.equal(hooksRunOn(codex, "linux"), true);
+  assert.equal(hooksRunOn(claude, "win32"), true, "Claude Code runs hooks through Git Bash there");
   assert.deepEqual(hostsFromFlag("codex", dir, {}), [codex]);
   assert.deepEqual(hostsFromFlag("all", dir, {}), HOSTS);
   assert.deepEqual(hostsFromFlag("codex,claude", dir, {}), [claude, codex], "registry order, whatever was typed");

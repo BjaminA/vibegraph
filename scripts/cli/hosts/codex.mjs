@@ -5,6 +5,11 @@
 //                Code (`hookSpecificOutput.additionalContext`, exit 2 with the
 //                reason on stderr); a project's hooks live in .codex/hooks.json
 //                and run only once the project and the hook are TRUSTED (/hooks).
+//                Hooks are on by default (features: `hooks`, stable). Reply
+//                schemas refuse unknown fields; VibeGraph sends only
+//                hookSpecificOutput{hookEventName, additionalContext} and
+//                systemMessage. SessionStart `source` includes compact and
+//                clear, which is what resets the delivery record.
 //   edits        one tool, `apply_patch`, whose input is `{command: <patch>}`:
 //                the files are named inside the patch text, not in a field.
 //   shell        `tool_name` is "Bash" (hook_names.rs).
@@ -61,13 +66,19 @@ export const codex = {
   id: "codex",
   label: "Codex",
   marks: [["CODEX_THREAD_ID", (v) => !!v], ["CODEX_SESSION_ID", (v) => !!v], ["CODEX_CI", (v) => v === "1"]],
-  evidence: [".codex", "AGENTS.md"],
+  evidence: [".codex"],
+  // Cursor, Copilot and others read AGENTS.md too: it adds Codex, it does not replace Claude Code
+  sharedEvidence: ["AGENTS.md"],
   instructionsFile: "AGENTS.md",
   skillsDir: [".agents", "skills"],
   skillCall: (name) => `$${name}`,
   hooks: {
     file: [".codex", "hooks.json"],
     windowsForm: false,
+    // On Unix Codex runs a hook as `$SHELL -lc "<command>"`; on Windows as
+    // `cmd.exe /C "<command>"` (command_runner.rs build_command), which cannot
+    // run the `VAR=value node …` line written here.
+    posixOnly: true,
     specs: [
       { hostEvent: "SessionStart", event: "session-start", timeout: 60 },
       { hostEvent: "UserPromptSubmit", event: "prompt", timeout: 60 },
@@ -80,7 +91,9 @@ export const codex = {
   /** 10,000 bytes inline; 9,000 characters leaves room for text that is not ASCII. */
   inlineCap: 9000,
   normalize,
-  /** A Stop hook's output must be JSON (plain text is refused), so silence is said as `{}`. */
+  /** A Stop hook's output, when there is any, must be JSON (plain text is
+   *  refused; nothing at all is accepted). Silence is said as `{}` so that no
+   *  later line written to stdout can turn it into refused text. */
   reply: (event, out) => (event === "stop" && !out ? { json: {} } : out),
   entry: () => "codex",
 };

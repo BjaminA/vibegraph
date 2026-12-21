@@ -7,6 +7,8 @@
 // A host answers:
 //   marks              which environment variables say "this host runs me"
 //   evidence           which project files say the host is used here
+//   sharedEvidence     files other tools read too (AGENTS.md): they add the
+//                      host, and never take the first host away
 //   instructionsFile   where the "read this first" block goes
 //   skillsDir          where skills are installed
 //   hooks              the file, the events and the matcher of its hook config
@@ -50,12 +52,25 @@ export function hostForHook(flag, env = process.env) {
 }
 
 /** The hosts a project is set up for: the one running this command, and every
- *  one the project has a file of. None of either: the default. */
+ *  one the project has a file of. None of either: the default.
+ *
+ *  A file several tools read (AGENTS.md is also Cursor's, Copilot's and
+ *  others') says the host MAY be used here, not that the first host is not:
+ *  from a person's terminal it adds its host beside the default. Before
+ *  2026-12-21 it replaced it, so a project with AGENTS.md and no CLAUDE.md
+ *  stopped being set up for Claude Code. */
 export function hostsFor(root, env = process.env) {
   const running = hostFromEnv(env);
-  const found = HOSTS.filter((h) => h === running || h.evidence.some((rel) => existsSync(join(root, rel))));
-  return found.length ? found : [DEFAULT_HOST];
+  const has = (list) => (list ?? []).some((rel) => existsSync(join(root, rel)));
+  const sure = HOSTS.filter((h) => h === running || has(h.evidence));
+  const maybe = HOSTS.filter((h) => !sure.includes(h) && has(h.sharedEvidence));
+  const keepFirst = !sure.length || (!running && maybe.length > 0);
+  return HOSTS.filter((h) => sure.includes(h) || maybe.includes(h) || (keepFirst && h === DEFAULT_HOST));
 }
+
+/** Whether `host` can run the hook command this machine would write. A host
+ *  that runs hooks through cmd.exe cannot run a POSIX command line. */
+export const hooksRunOn = (host, platform = process.platform) => !(platform === "win32" && host.hooks.posixOnly);
 
 /** `--host claude,codex` | `--host all` | nothing (hostsFor). Unknown names are refused. */
 export function hostsFromFlag(flag, root, env = process.env) {

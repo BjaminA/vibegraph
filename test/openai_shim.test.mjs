@@ -32,6 +32,9 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { resolveClaudeBin, setModelTiers, setShimPath } from "../src/server/run/synth_args.ts";
 import { DEFAULT_TIERS, sanitiseTiers, resolveTierRoute, routeLabel } from "../src/shared/model_tiers.ts";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { classifierTarget, spawnClassifier } from "../scripts/cli/classify.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SHIM = join(ROOT, "scripts", "vg_openai_shim.mjs");
@@ -280,4 +283,34 @@ test("an openai tier resolves to the shim beside the Ollama one, labelled by mod
   } finally {
     setModelTiers(DEFAULT_TIERS);
   }
+});
+
+test("a command's draft follows the project's route, and a prompt too long for an argument arrives on stdin", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "vg-route-"));
+  assert.equal(classifierTarget({}, dir).routed, undefined, "no models.json: which Claude runs is unchanged");
+  mkdirSync(join(dir, ".vibegraph"));
+  writeFileSync(join(dir, ".vibegraph", "models.json"), JSON.stringify({ routes: { thinking: { provider: "openai", model: "plain", endpoint: fakeUrl } } }));
+  const target = classifierTarget({}, dir);
+  assert.equal(target.cmd, process.execPath);
+  assert.equal(target.args[0], SHIM);
+  assert.equal(target.label, `openai:plain@${new URL(fakeUrl).host}`);
+  const env = cleanEnv({});
+  for (const k of ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID"]) delete env[k];
+  // spawnClassifier blocks its process, and the fake service lives in this
+  // one: run it in a child, as a command does
+  const script = `import { spawnClassifier } from ${JSON.stringify(new URL("../scripts/cli/classify.mjs", import.meta.url).href)};
+    const r = spawnClassifier({ prompt: "x".repeat(30000), model: "claude-opus-5", cwd: ${JSON.stringify(dir)}, timeoutMs: 20000 });
+    process.stdout.write(JSON.stringify(r));`;
+  const before = seen.chats.length;
+  const out = await new Promise((done) => execFile(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", script], { env, timeout: 40_000 }, (err, stdout, stderr) => done({ stdout, stderr })));
+  const r = JSON.parse(out.stdout || "{}");
+  assert.equal(r.ok, true, r.error ?? out.stderr);
+  assert.equal(r.text, "chat plain");
+  assert.equal(r.model, target.label, "the record names the route, not a Claude model that did not run");
+  assert.equal(seen.chats.length, before + 1);
+  assert.equal(seen.chats.at(-1).messages[0].content.length, 30_000, "the whole prompt arrived: past 24 KB it leaves the argument list for stdin");
+  assert.equal(seen.chats.at(-1).model, "plain", "`--model` is Claude's: the service is sent the route's own");
+  // a Claude route in the file changes nothing
+  writeFileSync(join(dir, ".vibegraph", "models.json"), JSON.stringify({ thinking: "claude-opus-5" }));
+  assert.equal(classifierTarget({}, dir).routed, undefined);
 });

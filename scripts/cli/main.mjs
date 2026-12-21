@@ -26,7 +26,7 @@ import { resolvePaths } from "../cache_dir.mjs";
 import { decisionSharing, sharingAdvice } from "../../src/server/stated_files.ts";
 import { HOOK_EVENTS, runHook } from "./hooks.mjs";
 import { doctorReport, hookRunPayload, recordFired } from "./hook_tools.mjs";
-import { DEFAULT_HOST, HOSTS, hostForHook, hostFromEnv, hostPath, hostsFromFlag } from "./hosts/registry.mjs";
+import { DEFAULT_HOST, HOSTS, hostForHook, hostFromEnv, hostPath, hostsFromFlag, hooksRunOn } from "./hosts/registry.mjs";
 import { OWN_CALL_ENV } from "../../src/shared/own_call.ts";
 import { hookLogText } from "./hook_log.mjs";
 import { runConfig, CONFIG_USAGE } from "./config.mjs";
@@ -425,6 +425,10 @@ function installHooks(loc, absRoot, { remove = false, windows = false, hosts = [
   for (const host of targets) {
     // the wsl.exe form is written for a host that has one; another host gets the plain form
     const wsl = windows && host.hooks.windowsForm;
+    if (!remove && !hooksRunOn(host)) {
+      process.stdout.write(`${host.label}: hooks NOT written. On Windows ${host.label} runs a hook through cmd.exe, which cannot run the command VibeGraph writes. Run ${host.label} and this command inside WSL.\n`);
+      continue;
+    }
     let h;
     try {
       // Pin the interpreter verified NOW, by absolute path (init_mod.mjs pinnedEnv: the pane pins the same)

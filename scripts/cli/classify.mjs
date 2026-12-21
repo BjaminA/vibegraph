@@ -32,6 +32,11 @@ import { cliPath } from "./winpath.mjs";
 import { ownCallEnv } from "../../src/shared/own_call.ts";
 import { inSessionAutonomous, IN_SESSION_ROUTE } from "../../src/server/autonomy.ts";
 import { REASONING_DENIED_TOOLS } from "../../src/server/reasoning_tools.ts";
+import { join } from "node:path";
+import { loadModelRoutes } from "../../src/server/model_store.ts";
+import { resolveTierRoute, routeLabel } from "../../src/shared/model_tiers.ts";
+import { parseArgv } from "../../src/server/find_claude.ts";
+import { locate } from "./paths.mjs";
 
 /** A classifier (and the brief and architecture commands) reads, never runs:
  *  the same list every reasoning spawn uses (src/server/reasoning_tools.ts —
@@ -43,11 +48,38 @@ export const CLASSIFY_ALLOWED_TOOLS = ["Read", "Glob", "Grep"];
 /** Which Claude runs: find_claude.ts, the one resolver every caller shares
  *  (VG_CLAUDE_BIN, the saved setting, PATH as the OS searches it, the
  *  install places). Never through a shell. */
-export function classifierTarget(env = process.env) {
+export function classifierTarget(env = process.env, cwd = null) {
+  const routed = cwd ? routedTarget(cwd) : null;
+  if (routed) return routed;
   const f = findClaude(env);
-  if (isMissing(f)) return { cmd: null, args: [], label: "claude", missing: f.error };
+  if (isMissing(f)) return { cmd: null, args: [], label: "claude", missing: `${f.error} ${ROUTE_HINT}` };
   const label = f.cmd === process.execPath ? (f.args[0] ?? "claude") : f.cmd;
   return { cmd: f.cmd, args: f.args, label, pinned: pinnedModel(f) };
+}
+
+const ROUTE_HINT = 'Another model can do this work: in .vibegraph/models.json set {"routes": {"thinking": {"provider": "openai", "model": "<model id>"}}} (the key is read from OPENAI_API_KEY), or "ollama" or "command".';
+
+/** 2026-12-21: the project's own route for this work. Every draft a command
+ *  spawns is the THINKING tier's (rules, groups, briefs, specs), and
+ *  .vibegraph/models.json is where a project says who serves it: before, only
+ *  the app read that file, so a command still needed Claude Code installed
+ *  whatever the project had chosen. A Claude route (the default) is not
+ *  answered here: which Claude runs stays find_claude.ts's answer, unchanged. */
+function routedTarget(cwd) {
+  const tiers = loadModelRoutes(cwd);
+  const route = tiers ? resolveTierRoute("thinking", tiers) : null;
+  if (!route || route.provider === "claude") return null;
+  const label = routeLabel(route);
+  if (route.provider === "command") {
+    const parts = parseArgv(route.command);
+    return { cmd: parts[0], args: parts.slice(1), label, routed: true };
+  }
+  const shim = (name) => join(locate().scriptsDir, name);
+  if (route.provider === "ollama") return { cmd: process.execPath, args: [shim("vg_ollama_shim.mjs"), "--ollama-endpoint", route.endpoint, "--ollama-model", route.model], label, routed: true };
+  return {
+    cmd: process.execPath, label, routed: true,
+    args: [shim("vg_openai_shim.mjs"), "--openai-endpoint", route.endpoint, "--openai-model", route.model, ...(route.api ? ["--openai-api", route.api] : [])],
+  };
 }
 
 /** One reasoning spawn. Returns the model's reply TEXT, or the failure. */
@@ -56,7 +88,7 @@ const STDIN_ABOVE = 24 * 1024;
 export function spawnClassifier({ prompt, model, cwd, timeoutMs = 10 * 60 * 1000, env = process.env }) {
   // 2026-11-11 (h014): an agent in autonomous mode answers its own prompt (autonomy.ts)
   if (inSessionAutonomous(cwd, env)) return { ok: false, error: IN_SESSION_ROUTE, label: "claude", inSession: true };
-  const target = classifierTarget(env);
+  const target = classifierTarget(env, cwd);
   if (!target.cmd) return { ok: false, error: target.missing, label: "claude" };
   const args = [
     ...target.args,
@@ -65,7 +97,8 @@ export function spawnClassifier({ prompt, model, cwd, timeoutMs = 10 * 60 * 1000
     // allowed read-only tools and the user's own policy still applies
     "--allowedTools", CLASSIFY_ALLOWED_TOOLS.join(","),
     "--disallowedTools", CLASSIFY_DENIED_TOOLS.join(","),
-    ...(model ? ["--model", model] : []),
+    // `--model` names a Claude model: a routed service is sent the route's own
+    ...(model && !target.routed ? ["--model", model] : []),
     // 2026-10-08 — a long prompt (a brief's facts run past 100 KB) goes on
     // stdin: Linux caps ONE argument at 128 KB, Windows a whole command line
     // at 32 K; `claude -p` reads its prompt from stdin when none is given
@@ -84,7 +117,8 @@ export function spawnClassifier({ prompt, model, cwd, timeoutMs = 10 * 60 * 1000
   }
   const text = typeof parsed?.result === "string" ? parsed.result : typeof parsed?.result === "object" && parsed?.result ? JSON.stringify(parsed.result) : "";
   if (!text) return fail(`${target.label} returned no result text`);
-  const modelLabel = model ?? (target.pinned ?? (typeof parsed?.model === "string" ? parsed.model : target.label));
+  // a routed draft is recorded by its route (`openai:<model>`), so the service is never lost from the record
+  const modelLabel = target.routed ? target.label : model ?? (target.pinned ?? (typeof parsed?.model === "string" ? parsed.model : target.label));
   return { ok: true, text, label: target.label, model: modelLabel };
 }
 

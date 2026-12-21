@@ -31,7 +31,7 @@
  *                             MCP ones, which is the floor the flag exists for
  *   --max-turns N             the tool-call loop budget (default 25)
  *   --model / --effort        claude-only; accepted and ignored
- *   [--] <prompt>             the prompt is the LAST positional
+ *   [--] <prompt>             the prompt is the LAST positional; with none, stdin
  *
  * Output: `{"result": "<final text>", "is_error": false, "session_id": "…"}`
  * on stdout, exit 0. An unreachable endpoint or a model error exits 1 with
@@ -44,6 +44,7 @@
  * escalates it, exactly as with a claude worker).
  */
 
+import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -171,8 +172,12 @@ export async function runShim({ name, valued = [], open }) {
     const { flags, positionals } = parseArgv(process.argv.slice(2), valued);
     const { model, session, wire, allow = [], trace: tracing = false } = open({ flags, fail });
     const maxTurns = Math.max(1, Number(flags["--max-turns"] ?? 25) || 25);
-    const prompt = positionals.length ? positionals[positionals.length - 1] : "";
-    if (!prompt) fail("no prompt (the prompt is the last positional)");
+    // A long prompt is not an argument: every caller sends one past its
+    // size limit on stdin, as `claude -p` reads it (reasoning_tools.ts
+    // promptArgs / promptStdin; one argument is capped at 128 KB on Linux).
+    let prompt = positionals.length ? positionals[positionals.length - 1] : "";
+    if (!prompt && !process.stdin.isTTY) { try { prompt = readFileSync(0, "utf-8"); } catch { prompt = ""; } }
+    if (!prompt.trim()) fail("no prompt (the last positional, or stdin when there is none)");
     const trace = tracing ? (line) => process.stderr.write(`[${name}] ${line}\n`) : () => {};
 
     let mcp = null;
