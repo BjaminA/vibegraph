@@ -575,5 +575,8 @@
     "web-tree-sitter": "^0.26.13",
     "ws": "^8.20.0",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "dompurify": "^3.5.2"
   }
 }

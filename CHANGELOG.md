@@ -3,6 +3,26 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.70.3 (2026-12-21): dependencies updated for 13 reported vulnerabilities
+
+`npm audit` reported 13 vulnerabilities in the packages VibeGraph is built
+from (2 critical, 5 high, 5 moderate, 1 low). All are updated; the audit
+reports none now. No VibeGraph code changed.
+
+- Compiled into what ships: `ws` 8.22.0 to 8.23.4 (the app's WebSocket
+  server), `@modelcontextprotocol/sdk` 1.29.0 to 1.32.3 and `zod` 4.4.3 to
+  4.6.7 (the MCP server and the two model shims), `monaco-editor` 0.57.0 to
+  0.58.0 with `dompurify` 3.5.2 (the code editor).
+- Under the MCP SDK: `hono`, `@hono/node-server`, `body-parser`, `qs`,
+  `proxy-addr`, `cross-spawn`, `fast-uri`, `ip-address`.
+- `monaco-editor` pins `dompurify` at a version the audit still reports, so
+  the root `package.json` overrides it to `^3.5.2`.
+
+The server listens on 127.0.0.1 and refuses other hosts and origins, so
+most of these needed something already on the machine to reach them. An
+installed package lists one dependency (`web-tree-sitter`), so a user's own
+`npm audit` never showed them: the fix arrives with this release.
+
 ## 0.70.2 (2026-12-21): Codex, run for real, and what 0.70.1 left open
 
 0.70.1's Codex adapter was checked against Codex's source. This time a real
