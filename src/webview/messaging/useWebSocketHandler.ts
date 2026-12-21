@@ -65,7 +65,7 @@ export interface WebSocketHandlerActions {
   // NEXT-ACTIONS §2 — project-warnings: third-party import roots the
   // analyzed project declares that aren't importable from .pydeps
   // (external-call resolution silently degrades without them).
-  setMissingDeps: React.Dispatch<React.SetStateAction<{ module: string; files: string[] }[]>>;
+  setMissingDeps: React.Dispatch<React.SetStateAction<{ module: string; files: string[]; declaredIn?: string }[]>>;
 
   // M8.3.2 — envelope-level state surfaced from project-update.
   // entryPoints + threads ride the same payload as files; setters drive

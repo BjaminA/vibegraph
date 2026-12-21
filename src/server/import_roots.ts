@@ -61,7 +61,13 @@ export interface PythonRootInputs {
 }
 
 export function pythonRootInputs(root: string, files: string[]): PythonRootInputs {
-  const roots: PythonRootInputs["roots"] = configRoots(root, files).map((r: ConfigRoot) => ({ dir: r.dir, source: r.source }));
+  // 2026-12-21: configRoots reads a launcher at root + its path, so it wants
+  // project-relative paths; the server holds absolute ones, and a launcher's
+  // PYTHONPATH went unread there while the CLI (relative) read it.
+  const rel = files
+    .map((f) => (path.isAbsolute(f) ? path.relative(root, f).split(path.sep).join("/") : f))
+    .filter((f) => !f.startsWith(".."));
+  const roots: PythonRootInputs["roots"] = configRoots(root, rel).map((r: ConfigRoot) => ({ dir: r.dir, source: r.source }));
   const outside: PythonRootInputs["outside"] = [];
   for (const e of agreedEntries<ImportRootWhat>(root, "import-roots")) {
     const source = `import-roots:${e.id}`;

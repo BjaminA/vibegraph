@@ -69,7 +69,9 @@ export function handlePlanMessage(root: string, msg: { type: string; payload?: a
 /** MCP read: the plan, and how the code measures up. */
 export function planToolText(root: string, env: PlanEnv | null, stack: StackIndex | null): string {
   const s = stateOf(root, env, stack);
-  if (!s.plan) return "No plan (.vibegraph/plan.json). A person starts one with `vibegraph-knowledge plan init \"<objective>\"`; you may then propose items with vibegraph_plan_edit.";
+  if (!s.plan) return whoDecidesText(autonomousMode(root),
+    "No plan (.vibegraph/plan.json). A person starts one with `vibegraph-knowledge plan init \"<objective>\"`; you may then propose items with vibegraph_plan_edit.",
+    "No plan (.vibegraph/plan.json). Autonomous mode is on, so you may start one: vibegraph_plan_edit with {\"op\":\"set-objective\",\"text\":\"<what it is for, one line>\"} first.");
   return formatPlanMd(s.plan, s.reconcile);
 }
 

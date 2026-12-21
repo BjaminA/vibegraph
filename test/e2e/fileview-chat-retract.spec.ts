@@ -15,8 +15,8 @@ import { test, expect } from "@playwright/test";
 const FIXTURE = process.env.VG_FIXTURE ?? "";
 test.skip(!FIXTURE.includes("big_demo"), "Requires VG_FIXTURE=test/fixtures/threads/big_demo");
 
-const CODE_OPEN = 'button[title="Show source for the active file"]';
-const CODE_CLOSE = 'button[title="Close code view"]';
+const CODE_OPEN = 'button[data-tip="Show source for the active file"]';
+const CODE_CLOSE = 'button[data-tip="Close code view"]';
 const STAR_BTN = 'button[title^="Open Claude chat"]';
 
 async function openFile(page: import("@playwright/test").Page, file: string) {

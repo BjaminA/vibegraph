@@ -122,7 +122,7 @@ test.describe("thread ranks", () => {
     await page.click('[data-side-panel-tab="files"]');
     await page.click('[data-file-tree-row$="route.ts"]');
     await page.waitForSelector(".react-flow__node", { timeout: 15_000 });
-    await page.click('button[title="Show source for the active file"]');
+    await page.click('button[data-tip="Show source for the active file"]');
     await expect(page.locator("[data-code-view]")).toBeVisible({ timeout: 15_000 });
     await page.waitForSelector("[data-code-view] .monaco-editor .view-line", { timeout: 15_000 });
 

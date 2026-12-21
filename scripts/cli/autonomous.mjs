@@ -102,11 +102,12 @@ export const AUTONOMOUS_USAGE = `autonomous [status|on|off|report] [<root>] [--k
                                   decide what is stated (ratify rules, specs, groups, the Brief, the plan scope; agree
                                   stores; trust documents), each stamped as the agent's and logged, and its plan items
                                   land AGREED (marked as the agent's) instead of waiting for you: nothing waits on you;
-                                  you may reject or edit any of it later (\`plan review\` lists them). Still yours: the
-                                  plan's objective, starting, closing or reopening the plan, closing its questions, and
-                                  promoting a planned rule. on / off are a person's steps, taken in a terminal outside
-                                  any Claude Code session; the mode lifts steps only for a session started after it
-                                  was turned on, so a session cannot turn it on for itself. off takes the
+                                  you may reject or edit any of it later (\`plan review\` lists them). The plan is the
+                                  agent's too: its objective, starting, closing or reopening it, its questions, and
+                                  promoting a planned rule (agent-stated, agent-ratified). on / off are a person's
+                                  steps, taken in a terminal outside any Claude Code session; the mode lifts steps
+                                  only for a session started after it was turned on, so a session cannot turn it on
+                                  for itself. off takes the
                                   agent's rule ratifications back (they wait for a person again) unless --keep-ratified.
                                   report: everything the agent decided, for a review after the fact
                                   The agent may add and tighten what constrains it, never loosen it: a rule in force

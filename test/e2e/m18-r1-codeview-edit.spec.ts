@@ -83,7 +83,7 @@ test.describe("M18 #1/#3 — CodeView edit-routing + live refresh", () => {
     await expect(panel).toBeVisible({ timeout: 5_000 });
     await page.waitForSelector("[data-node-editor-panel] .monaco-editor .view-line", { timeout: 10_000 });
 
-    await page.locator('button[title="Show source for the active file"]').click();
+    await page.locator('button[data-tip="Show source for the active file"]').click();
     const codeView = page.locator("[data-code-view]");
     await expect(codeView).toBeVisible({ timeout: 5_000 });
     await page.waitForSelector("[data-code-view] .monaco-editor .view-line", { timeout: 10_000 });

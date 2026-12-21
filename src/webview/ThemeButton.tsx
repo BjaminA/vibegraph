@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Sun, Moon, Monitor } from "lucide-react";
 import { readTheme, saveTheme, THEMES, type ThemeChoice } from "./theme";
-import { ToolButton } from "./TopToolbar";
+import { ToolButton } from "./controls/ToolButton";
 
 /** 2026-10-05 — dark (the default) → light → follow the system, remembered. */
 export function ThemeButton() {
@@ -13,6 +13,7 @@ export function ThemeButton() {
   return (
     <ToolButton data-theme-toggle={t} active={false} accent="var(--text-muted)"
       title={`Theme: ${t === "system" ? "follow the system" : t} — click for ${next === "system" ? "follow the system" : next}`}
+      label={`Theme: ${t === "system" ? "follow the system" : t}`}
       onClick={() => { saveTheme(next); setT(next); }}>
       <Icon size={16} strokeWidth={1.5} />
     </ToolButton>

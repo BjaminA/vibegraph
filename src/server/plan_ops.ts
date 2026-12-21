@@ -6,7 +6,8 @@
 //   - an AGENT (Claude through MCP) proposes: whatever it adds lands
 //     `proposed`, and an agent's change to an AGREED item puts it back to
 //     `proposed`, because an agreement a model can quietly edit is not one;
-//     it can never `agree`, and never promote a rule into constraints.json;
+//     with the autonomous mode off it can never `agree`, and never promote a
+//     rule into constraints.json;
 //   - a HUMAN (the CLI, the Plan panel) may do all of it.
 // 2026-12-08 (Ben: "when autonomous, I don't want to have to review or approve
 // anything; I can just reject and change"): with the project's AUTONOMOUS mode
@@ -15,9 +16,13 @@
 // "agent"`, with the version a person last agreed kept in `agreedAs`. Nothing
 // waits for a person; a person may still reject such an item (the agreed
 // version comes back, or a new item is dropped) or edit it, which makes it
-// theirs. Still a person's with the mode on: starting the plan and changing
-// its objective (an agent's is still an open question), closing the plan,
-// reopening or closing questions, and promoting a rule into constraints.json.
+// theirs. 2026-12-21 (Ben: "the llm to have full control on planning … then
+// once in there, work with it until we have a review"): with the mode on the
+// plan's own steps are the agent's too: starting the plan, setting its
+// objective, closing and reopening it, and closing, dropping or reopening its
+// questions, each recorded as the agent's. Promoting a rule is the agent's in
+// the CLI (plan_promote.ts). A rule already in force stays a person's to
+// change or take away (autonomy.ts).
 // A batch applies whole or not at all: the result is validated (caps
 // included) before anything is written, and a refusal says why.
 
@@ -133,12 +138,12 @@ export function applyPlanOps(prior: Plan | null, ops: PlanOp[], by: PlanActor, n
   let plan: Plan;
   let rest = ops;
   if (prior) plan = structuredClone(prior);
-  else if (first.op === "set-objective" && by === "agent") {
+  else if (first.op === "set-objective" && by === "agent" && !auto) {
     return { error: "a person starts a plan with its objective (plan init, or the Plan panel) — the objective is what everything else is measured against", changes: [] };
   } else if (first.op === "set-objective") {
     // A new plan begins with its objective, and the changelog says so.
     plan = emptyPlan(first.text);
-    changes.push(describe(first));
+    changes.push(auto ? `${describe(first)} (plan started by the agent: autonomous mode)` : describe(first));
     rest = ops.slice(1);
   } else return { error: "there is no plan yet — start one with an objective (plan init / set-objective)", changes: [] };
   // 2026-12-04 (plan feedback 8): every op is tried, and EVERY refusal is
@@ -171,8 +176,8 @@ const WORDING = ["label", "serves", "text", "why", "primary", "protocol", "carri
 
 /** Close or drop an open question: it moves to `resolved` with when, who
  *  and why. A question something rests on is answered by its evidence first. */
-function resolveQuestion(plan: Plan, id: string, state: "closed" | "dropped", by: PlanActor, now: Date, note?: string): string | null {
-  if (by !== "human") return "only a person closes or drops a question — record what was found as a note on it, or as plan items, and the person closes it";
+function resolveQuestion(plan: Plan, id: string, state: "closed" | "dropped", by: PlanActor, now: Date, note?: string, auto = false): string | null {
+  if (by !== "human" && !auto) return "only a person closes or drops a question — record what was found as a note on it, or as plan items, and the person closes it";
   const idx = plan.open.findIndex((q) => q.id === id);
   if (idx < 0) return (plan.resolved ?? []).some((q) => q.id === id) ? `${id} is already closed or dropped (reopen it first)` : `no open question ${id}`;
   const restingItems = ([] as Array<{ id?: string; tool?: string; assumes?: string[] }>)
@@ -213,12 +218,12 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
     return applyDecisionOp(plan, op, by, changes, now, asPerson(plan, changes), tryEffects, auto);
   }
   if (op.op === "close-question" || op.op === "drop-question") {
-    const err = resolveQuestion(plan, op.id, op.op === "close-question" ? "closed" : "dropped", by, now, op.note);
+    const err = resolveQuestion(plan, op.id, op.op === "close-question" ? "closed" : "dropped", by, now, op.note, auto);
     if (!err) changes.push(describe(op));
     return err;
   }
   if (op.op === "reopen-question") {
-    if (by !== "human") return "only a person reopens a question";
+    if (by !== "human" && !auto) return "only a person reopens a question";
     const idx = (plan.resolved ?? []).findIndex((q) => q.id === op.id);
     if (idx < 0) return `no closed or dropped question ${op.id}`;
     const { state: _s, rev: _r, at: _a, by: _b, note: _n, ...q } = plan.resolved![idx];
@@ -231,26 +236,27 @@ function applyOne(plan: Plan, op: PlanOp, by: PlanActor, changes: string[], now:
     if (plan.objective === op.text) return null;
     // The objective is what every item is measured against, so it is a
     // person's to change. An agent's new objective is recorded as an open
-    // question carrying its wording, for the person to take or drop.
-    if (by === "agent") {
+    // question carrying its wording, for the person to take or drop; in
+    // autonomous mode the agent sets it, recorded as the agent's.
+    if (by === "agent" && !auto) {
       const id = nextId(plan, "open");
       plan.open.push({ id, text: `Proposed objective: ${op.text}` });
       changes.push(`proposed a new objective as ${id} (only a person changes it)`);
       return null;
     }
     plan.objective = op.text;
-    changes.push(describe(op));
+    changes.push(auto ? `${describe(op)} (set by the agent: autonomous mode)` : describe(op));
     // stating it answers the question that asked for it (2026-10-20, live run:
     // "What is this project for?" stayed open, counted on every prompt, after a
     // person had stated the objective). A PROPOSED objective is not touched:
     // adopting one (the inbox, the Plan panel) closes it with its own record.
     const asked = plan.open.filter((q) => q.text === OBJECTIVE_QUESTION).map((q) => q.id);
-    const answered = asked.filter((id) => resolveQuestion(plan, id, "closed", by, now, "answered: a person stated the objective") === null);
+    const answered = asked.filter((id) => resolveQuestion(plan, id, "closed", by, now, `answered: ${auto ? "the agent" : "a person"} stated the objective`, auto) === null);
     if (answered.length) changes.push(`answered by the objective: ${answered.join(", ")}`);
     return null;
   }
   if (op.op === "close" || op.op === "reopen") {
-    if (by !== "human") return "only a person closes or reopens the plan";
+    if (by !== "human" && !auto) return "only a person closes or reopens the plan (or the agent, in autonomous mode)";
     plan.closed = op.op === "close";
     changes.push(describe(op));
     return null;

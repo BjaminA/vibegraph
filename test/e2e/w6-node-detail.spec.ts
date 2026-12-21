@@ -81,7 +81,7 @@ test.describe("W6 — unresolvable call keeps the env-honest fallback wording", 
     await page.waitForSelector("[data-thread-index]", { timeout: 15_000 });
     // The missing-deps banner is EXPECTED on this fixture (vg_absent_dep_zz
     // is uninstalled by design); dismiss it so it can't occlude the canvas.
-    const bannerClose = page.locator('[data-deps-banner] button[title="Dismiss"]');
+    const bannerClose = page.locator('[data-deps-banner] button[aria-label="Dismiss"]');
     if (await bannerClose.count()) await bannerClose.click();
 
     await page.click('[data-thread-index-row][data-entry-id="app.py:main"]');

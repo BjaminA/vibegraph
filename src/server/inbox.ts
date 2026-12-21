@@ -267,13 +267,13 @@ export function decideInbox(root: string, id: string, decision: "agree" | "rejec
       return applyPlan([{ op: "decide", from: f.from, said: f.said, effects: f.effects, evidence: f.evidence, ...(decision === "reject" ? { status: "rejected" } : {}) }], true);
     }
     case "objective": {
-      // what every item is measured against stays the person's, mode or not
-      if (opts.via === "autonomous") return fail("the plan's objective stays a person's, even in autonomous mode: say the proposed objective is waiting");
+      // 2026-12-21: through the autonomous door the agent adopts or drops a
+      // proposed objective, recorded as the agent's (plan_ops.ts)
       const q = plan()?.open.find((x) => x.id === arg);
       if (!q) return fail(`no open question ${arg}`);
       return decision === "agree"
-        ? applyPlan([{ op: "set-objective", text: proposedObjectiveText(q.text) }, { op: "close-question", id: arg, note: "adopted as the objective" }])
-        : applyPlan([{ op: "drop-question", id: arg, note: "not adopted" }]);
+        ? applyPlan([{ op: "set-objective", text: proposedObjectiveText(q.text) }, { op: "close-question", id: arg, note: "adopted as the objective" }], true)
+        : applyPlan([{ op: "drop-question", id: arg, note: "not adopted" }], true);
     }
     case "rule-change": {
       const [cid, pid] = arg.split(":");
@@ -368,5 +368,5 @@ export function inboxLine(items: InboxItem[], auto = false): string | null {
   const what = `(${[...kinds].map(([k, c]) => `${c} ${k}`).join(", ")})${staleNote}`;
   return whoDecidesText(auto,
     `${n} decision${n === 1 ? "" : "s"} await the person ${what}: \`vibegraph-knowledge inbox\` in a terminal outside Claude Code, the Inbox in \`vibegraph-knowledge view\`, or the VibeGraph pane beside the chat (/vibegraph-control). Do not decide them yourself — say they are waiting.`,
-    `${n} decision${n === 1 ? "" : "s"} wait ${what}. Autonomous mode is on, so they are yours: \`vibegraph-knowledge inbox\` lists them, \`inbox agree|reject <id>\` decides one. Decide as a careful maintainer would, on what the code or documents bear out. The plan's objective and a change to a rule in force stay a person's: leave those and say they are waiting.`);
+    `${n} decision${n === 1 ? "" : "s"} wait ${what}. Autonomous mode is on, so they are yours: \`vibegraph-knowledge inbox\` lists them, \`inbox agree|reject <id>\` decides one. Decide as a careful maintainer would, on what the code or documents bear out. A change to a rule in force stays a person's: leave those and say they are waiting.`);
 }

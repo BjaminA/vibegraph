@@ -18,11 +18,12 @@ interface Props {
 export function KeyBanner({ show, onDismiss }: Props) {
   if (!show) return null;
   return (
-    <div data-key-banner title="Chat, Analyze & Intent are disabled: the claude CLI is not on PATH (install Claude Code)" style={{
+    <div data-key-banner tabIndex={0} aria-label="Claude Code not found" data-tip-title="Claude Code not found" data-tip-tone="warning"
+      data-tip="Chat, Analyze and Intent are off: the `claude` command is not on PATH. Install Claude Code to turn them on." style={{
       // A compact chip INSIDE the toolbar (TopToolbar \`notices\`), not a
       // floating banner: centred under the toolbar it covered each view's own
       // controls (the System view's Subsystems / Architecture toggles, the
-      // lens bar, the thread view's nests toggle). The full text is the title.
+      // lens bar, the thread view's nests toggle). The full text is the tip.
       display: "flex", alignItems: "center", gap: 6,
       background: "color-mix(in oklab, var(--accent-warning) 12%, var(--bg-node))",
       border: "1px solid color-mix(in oklab, var(--accent-warning) 40%, transparent)",
@@ -32,7 +33,7 @@ export function KeyBanner({ show, onDismiss }: Props) {
     }}>
       <AlertCircle size={14} strokeWidth={1.5} />
       <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>no claude</span>
-      <button onClick={onDismiss} title="Dismiss"
+      <button onClick={onDismiss} aria-label="Dismiss" data-tip="Hide until the page reloads"
         style={{ background: "none", border: "none", color: "var(--accent-warning)",
           cursor: "pointer", padding: 0, display: "flex", alignItems: "center" }}>
         <X size={14} strokeWidth={1.5} />

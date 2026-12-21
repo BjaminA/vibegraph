@@ -576,7 +576,11 @@ With the mode on, Claude takes the decisions that are otherwise yours:
 - it ratifies rules, specs, architecture groups, the Brief and the plan
   scope;
 - it agrees stores, databases, roots, I/O effects and schedules;
-- it trusts documents.
+- it trusts documents;
+- it runs the plan: starts it, sets its objective, agrees its items, closes
+  or reopens it, settles its questions, and promotes a planned rule into
+  `constraints.json` (agent-stated and agent-ratified, so `autonomous off`
+  hands it back to you like any rule the agent ratified).
 
 Each decision goes through its normal command, is stamped as the agent's
 (never a person's), and is logged in `.vibegraph/autonomous-log.jsonl`. A
@@ -589,8 +593,8 @@ state a rule and ratify it, and change its own rules until it ratifies them.
 Once a rule is in force (yours, or ratified by the agent), only you can
 change it, waive one of its sites, or remove it. Otherwise a session blocked
 by a rule could re-scope that rule and carry on. Also yours whatever the
-mode: the plan's own items, the hooks, skills and pane, a GitHub grant, the
-run recorder, and the mode itself.
+mode: taking out the hooks, skills and pane, a GitHub grant, the run
+recorder, and the mode itself.
 
 **Known limitation: a wrong rule written during setup stays.** Setup is when
 the agent writes most of its rules, and the asymmetry above has no exception

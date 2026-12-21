@@ -1012,13 +1012,14 @@ function registerTools(server: McpServer, ctx: VibegraphMcpContext): void {
         "PROPOSE changes to the hypothetical plan. `ops` is a list of small operations: " +
         '{"op":"add","section":"threads","item":{"id":"POST /readings","entry":"route","serves":"…","primary":["validate","b1:insert"]}}, ' +
         '{"op":"update","section":"processes","id":"api","fields":{"at":"api/"}}, {"op":"drop","section":"stack","id":"redis"}, ' +
-        '{"op":"set-objective","text":"…"} (the objective is the person\'s: yours is recorded as an open question for them to adopt). ' +
+        '{"op":"set-objective","text":"…"} (with the autonomous mode off the objective is the person\'s: yours is recorded as an open question for them to adopt). ' +
         "Sections: processes, boundaries, stack, threads (primary steps only), " +
         "policies (text + why, optional constraint-grammar check), open (questions). With the project's autonomous mode " +
         "on (a person turns it on) what you add or change lands AGREED, marked as yours, and you may agree proposals " +
         '({"op":"agree",…}); nothing waits for a person, who may reject or edit it later. With the mode off everything ' +
-        "you add is PROPOSED, changing an agreed item makes it proposed again, and you cannot agree. Either way you " +
-        "cannot close the plan or promote a rule — a person does. The plan " +
+        "you add is PROPOSED, changing an agreed item makes it proposed again, and you cannot agree. With the mode on you " +
+        "may also start the plan (set-objective on no plan), set its objective, close or reopen it ({\"op\":\"close\"}), and " +
+        "close, drop or reopen questions; promoting a planned rule is `vibegraph-knowledge plan promote <id>`. The plan " +
         "has hard size caps (it is refused, not trimmed, when it outgrows them): keep it minimal and on its objective.",
       inputSchema: { ops: z.array(z.record(z.string(), z.unknown())).describe("the operations, applied together or not at all") },
     },

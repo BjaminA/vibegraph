@@ -25,7 +25,7 @@ import { importGraph } from "../src/server/import_graph.ts";
 import { moreCandidates } from "../src/server/census_more.ts";
 import { pyImportNames, pyImportSpecs } from "../src/shared/py_imports.ts";
 import { configRoots } from "../src/server/py_config_roots.ts";
-import { importRootGaps, proposeImportRoots } from "../src/server/import_roots.ts";
+import { importRootGaps, proposeImportRoots, pythonRootInputs } from "../src/server/import_roots.ts";
 import { loadRegistry, saveRegistry, stateEntry, citeState } from "../src/server/stated_registry.ts";
 import { buildInbox, decideInbox } from "../src/server/inbox.ts";
 import { personOnlyStep } from "../scripts/cli/actor.mjs";
@@ -217,4 +217,33 @@ test("a src root is read where the manifest says it, and never invented without 
   srcCopy((d) => writeFileSync(join(d, "src", "__init__.py"), ""), (d) => {
     assert.deepEqual(configRoots(d, []), [], "a src that is itself a package is imported as src");
   });
+});
+
+// 2026-12-21: the server links ABSOLUTE keys, the CLI relative ones. The
+// sys.path readers took a file folder from its key, so on the server a root
+// read as an absolute dotted path, matched no module, and every import a
+// sys.path edit answers was unlinked in the live views (and listed as a
+// missing package). The same fixture, linked the server way, must give the
+// same stamps; edges keep the caller keys.
+test("linked with absolute keys, as the server does, every sys.path stamp matches the relative link", () => {
+  const rels = Object.keys(env.files).filter((f) => f.endsWith(".py"));
+  const parse = spawnSync("python3", [join(ROOT, "scripts", "parse_cst.py"), "--batch"], {
+    encoding: "utf-8", maxBuffer: 1 << 28,
+    input: rels.map((f) => `${join(FIXTURE, f)}\t${env.files[f].modulePath ?? ""}`).join("\n") + "\n",
+  });
+  assert.equal(parse.status, 0, parse.stderr);
+  const absFiles = JSON.parse(parse.stdout).files;
+  const r = spawnSync("python3", [join(ROOT, "scripts", "cross_file_link.py")], {
+    encoding: "utf-8", maxBuffer: 1 << 28, input: JSON.stringify({ files: absFiles, projectRoot: FIXTURE, ...pythonRootInputs(FIXTURE, Object.keys(env.files).map((f) => join(FIXTURE, f))) }),
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const linked = JSON.parse(r.stdout).files;
+  const stamps = (files, key) => Object.fromEntries(Object.entries(files)
+    .map(([f, ir]) => [key(f), (ir.nodes ?? []).filter((n) => n.resolvedModules).map((n) => n.resolvedModules)])
+    .filter(([, s]) => s.length));
+  const relStamps = stamps(env.files, (f) => f);
+  assert.ok(Object.keys(relStamps).length >= 5, "the fixture has sys.path imports to compare");
+  assert.deepEqual(stamps(linked, (f) => f.slice(FIXTURE.length + 1)), relStamps);
+  const targets = Object.values(linked).flatMap((ir) => ir.edges ?? []).map((e) => e.targetFile).filter(Boolean);
+  assert.ok(targets.length && targets.every((t) => t.startsWith(FIXTURE + "/")), "edges keep the absolute keys they were given");
 });

@@ -34,7 +34,7 @@ async function openCode(page: Page, file: string) {
   await page.click('[data-side-panel-tab="files"]');
   await page.click(`[data-file-tree-row="${file}"]`);
   await page.waitForSelector(".react-flow__node", { timeout: 15_000 });
-  await page.click('button[title="Show source for the active file"]');
+  await page.click('button[data-tip="Show source for the active file"]');
   await page.waitForSelector("[data-code-view] .monaco-editor .view-line", { timeout: 15_000 });
   await page.waitForTimeout(500);
 }
@@ -67,7 +67,7 @@ test.describe("GUI insight", () => {
     await openCode(page, "lib.py");
     await expect(page.locator("[data-code-view] .vg-unreached-code").first()).toBeVisible();
     await page.screenshot({ path: join(REVIEW_DIR, "2-code-unreached.png") });
-    await page.click('button[title="Close code view"]');
+    await page.click('button[data-tip="Close code view"]');
     await openCode(page, "app.py");
     await expect(page.locator("[data-code-view] .vg-env-glyph")).toHaveCount(2);
     await expect(page.locator("[data-code-view] .vg-env-glyph-undeclared")).toHaveCount(1);

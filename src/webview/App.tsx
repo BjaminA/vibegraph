@@ -405,7 +405,7 @@ function Graph() {
   const [keyBannerDismissed, setKeyBannerDismissed] = useState(false);
   // NEXT-ACTIONS §2 — project-warnings: deps the analyzed project imports
   // that aren't importable from .pydeps. Dismissible like the key banner.
-  const [missingDeps, setMissingDeps] = useState<{ module: string; files: string[] }[]>([]);
+  const [missingDeps, setMissingDeps] = useState<{ module: string; files: string[]; declaredIn?: string }[]>([]);
   const [depsBannerDismissed, setDepsBannerDismissed] = useState(false);
 
   const astNodesRef = useRef<AstNode[]>([]);

@@ -1,0 +1,4 @@
+# what the tools need
+Declared-Pkg_zz==1.0
+Pillow>=10
+-r more.txt

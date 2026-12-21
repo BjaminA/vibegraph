@@ -20,6 +20,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
+import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = dirname(dirname(__filename));
@@ -128,4 +129,46 @@ test("contract: garbage stdin still exits 0 with an empty missing list", () => {
   });
   assert.equal(r.status, 0, "must never fail the parse pipeline");
   assert.deepEqual(JSON.parse(r.stdout), { missing: [] });
+});
+
+// 2026-12-21 — the check reads the LINKER's answer. On a field project whose
+// scripts in tools/ import each other by bare name, 46 of 47 "missing
+// packages" were its own scripts, and the suggested pip command named
+// strangers' PyPI packages. The fixture goes through the server's own
+// pipeline (parse + link), so the import nodes carry the real stamps.
+const SIBLINGS = join(ROOT, "test", "fixtures", "deps", "sibling_demo");
+
+function checkLinked(withRoot) {
+  const env = buildPolyglotEnvelope(SIBLINGS, { skipSystem: true }).envelope;
+  const py = Object.fromEntries(Object.entries(env.files).filter(([f]) => f.endsWith(".py")));
+  const r = spawnSync("python3", [CHECK], {
+    env: ENV, encoding: "utf-8", cwd: ROOT,
+    input: JSON.stringify(withRoot ? { files: py, root: SIBLINGS } : { files: py }),
+  });
+  assert.equal(r.status, 0, `check failed: ${r.stderr}`);
+  return Object.fromEntries(JSON.parse(r.stdout).missing.map((m) => [m.module, m]));
+}
+
+test("a script's sibling the linker resolved is the project's own, never a missing package", () => {
+  const missing = checkLinked(true);
+  assert.equal(missing.archive, undefined, "tools/archive.py, imported by bare name from tools/harvest.py, was reported as a package");
+  assert.deepEqual(Object.keys(missing).sort(), ["absent_pkg_zz", "declared_pkg_zz", "nested_pkg_zz"]);
+});
+
+test("a missing package says which manifest names it, from the importer's folder up to the root", () => {
+  const missing = checkLinked(true);
+  assert.equal(missing.declared_pkg_zz.declaredIn, "requirements.txt", "Declared-Pkg_zz in the root requirements, normalised");
+  assert.equal(missing.nested_pkg_zz.declaredIn, "services/api/pyproject.toml", "nested-pkg.zz in the service's own pyproject");
+  assert.equal(missing.absent_pkg_zz.declaredIn, undefined, "no manifest names it, so nothing is claimed");
+  // without a root nothing is looked up, and nothing is claimed
+  assert.equal(checkLinked(false).declared_pkg_zz.declaredIn, undefined);
+});
+
+test("an import name spelled differently from its package is matched through the table", () => {
+  const r = spawnSync("python3", ["-c",
+    "import json, sys; sys.path.insert(0, 'scripts'); import check_project_deps as c;" +
+    `print(json.dumps(c._Declared(${JSON.stringify(SIBLINGS)}).find('PIL', ['tools/harvest.py'])))`,
+  ], { env: ENV, encoding: "utf-8", cwd: ROOT });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout), "requirements.txt", "PIL is the Pillow package");
 });

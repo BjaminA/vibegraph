@@ -723,7 +723,7 @@ function rebuildStack(relFiles: typeof projectParse): void {
 // pass; ships as a `project-warnings` WS message so the webview can
 // surface the gap (external-call resolution silently degrades without
 // the dep) instead of leaving it to hand-diagnosis.
-let latestMissingDeps: { module: string; files: string[] }[] = [];
+let latestMissingDeps: { module: string; files: string[]; declaredIn?: string }[] = [];
 
 // PLAN-v7 Stage 3 — the ratified architecture PLAN, when one exists. A
 // LABELLED PLAN (never honest IR): rides the envelope as a SIBLING of
@@ -1028,7 +1028,7 @@ async function runDiscoverEntryPoints(files: typeof projectParse): Promise<any[]
 // roots for importability from .pydeps (find_spec only; no module code
 // runs). Returns [] on any error — the warning channel must never make
 // the parse pipeline less reliable than it was without it.
-function runCheckProjectDeps(files: typeof projectParse): Promise<{ module: string; files: string[] }[]> {
+function runCheckProjectDeps(files: typeof projectParse): Promise<{ module: string; files: string[]; declaredIn?: string }[]> {
   return new Promise((resolve) => {
     const child = spawn(pythonBin(), [CHECK_PROJECT_DEPS_SCRIPT], {
       stdio: ["pipe", "pipe", "pipe"],
@@ -1048,7 +1048,7 @@ function runCheckProjectDeps(files: typeof projectParse): Promise<{ module: stri
     for (const [f, ir] of Object.entries(files)) {
       if (langOf(f)?.id === "python") pyFiles[f] = ir;
     }
-    if (!writeJson(child, { files: pyFiles })) console.warn("  [Project] dep check not run: its input is more than one message can hold");
+    if (!writeJson(child, { files: pyFiles, root: isDirectory ? inputPath : path.dirname(inputPath) })) console.warn("  [Project] dep check not run: its input is more than one message can hold");
   });
 }
 

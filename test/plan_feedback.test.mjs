@@ -195,7 +195,7 @@ test("12: no plan → a ready `plan init`; the autonomous help says where plan i
   assert.match(r.text, /vibegraph plan init "Companies on the map sign in and publish posts, with identity held by a Wave\."/);
   assert.match(AUTONOMOUS_USAGE, /off until you turn it on/);
   assert.match(AUTONOMOUS_USAGE, /plan items\s+land AGREED/);
-  assert.match(AUTONOMOUS_USAGE, /Still yours: the\s+plan's objective/);
+  assert.match(AUTONOMOUS_USAGE, /The plan is the\s+agent's too: its objective/);
   const inbox = await runInbox(["--root", copy()]);
   assert.match(inbox.text, /• plan: \d+ proposals → `vibegraph-knowledge plan review`/);
   assert.ok(!/^• plan:processes:/m.test(inbox.text), "each proposal is not a line of its own");

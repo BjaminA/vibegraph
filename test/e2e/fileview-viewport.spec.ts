@@ -51,7 +51,7 @@ test.describe("file view — viewport (W4)", () => {
   test("CodeView is full-screenable", async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await openFile(page, "login_manager.py", ".react-flow__node-classDefNode");
-    await page.click('button[title="Show source for the active file"]');
+    await page.click('button[data-tip="Show source for the active file"]');
     const panel = page.locator("[data-code-view]");
     await expect(panel).toBeVisible({ timeout: 15_000 });
 
@@ -71,7 +71,7 @@ test.describe("file view — viewport (W4)", () => {
   test("CodeView wrap defaults on and toggles", async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 });
     await openFile(page, "login_manager.py", ".react-flow__node-classDefNode");
-    await page.click('button[title="Show source for the active file"]');
+    await page.click('button[data-tip="Show source for the active file"]');
     await expect(page.locator("[data-code-view]")).toBeVisible({ timeout: 15_000 });
 
     const wrapBtn = page.locator("[data-code-view-wrap]");

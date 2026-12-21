@@ -1,0 +1,66 @@
+/* The one tooltip (controls/TipLayer.tsx; attributes in controls/tip.ts).
+   Every element with `data-tip` gets this look, so restyling every tooltip
+   is an edit here. Tokens only: it follows the light theme by itself. */
+
+.vg-tip {
+  position: fixed;
+  z-index: 2100; /* above every panel and dialog (the highest is 2000) */
+  box-sizing: border-box;
+  max-width: 320px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: color-mix(in oklab, var(--text-primary) 4%, var(--bg-node));
+  border: 1px solid var(--border-edge);
+  border-radius: 8px;
+  box-shadow: var(--shadow-control);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: vg-tip-in 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.vg-tip[data-tip-side="above"] {
+  animation-name: vg-tip-in-above;
+}
+
+.vg-tip-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.vg-tip[data-tip-tone="warning"] .vg-tip-title {
+  color: var(--accent-warning);
+}
+
+.vg-tip-line:empty {
+  height: 4px; /* a blank line in the text is a small gap, not a full line */
+}
+
+.vg-tip-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+@keyframes vg-tip-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes vg-tip-in-above {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-tip { animation: none; }
+}

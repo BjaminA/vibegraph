@@ -106,13 +106,36 @@ test("a person may reject what the agent agreed (back to their version, or dropp
   assert.match(applyPlanOps(base, [{ op: "reject", section: "processes", id: "api" }], "human").error, /not a proposal/);
 });
 
-test("still a person's with the mode on: the objective, closing the plan, questions; a decision lands agreed", () => {
+// 2026-12-21 (Ben: "the llm to have full control on planning … then once in
+// there, work with it until we have a review"): the plan's own steps are the
+// agent's with the mode on; with it off they stay a person's
+test("mode on: the agent starts the plan, sets its objective, closes and reopens it, settles questions; a decision lands agreed", () => {
+  const started = applyPlanOps(null, [{ op: "set-objective", text: "Readings reach the dashboard" }], "agent", undefined, auto);
+  assert.equal(started.error, undefined);
+  assert.equal(started.plan.objective, "Readings reach the dashboard");
+  assert.equal(started.plan.changelog[0].by, "agent");
+  assert.match(started.plan.changelog[0].change, /plan started by the agent: autonomous mode/);
+  assert.match(applyPlanOps(null, [{ op: "set-objective", text: "x" }], "agent").error, /a person starts a plan/, "mode off: still a person's");
+
   const base = applyPlanOps(emptyPlan("o"), [{ op: "add", section: "open", item: { text: "Which queue?" } }], "human").plan;
   const obj = applyPlanOps(base, [{ op: "set-objective", text: "something else" }], "agent", undefined, auto).plan;
-  assert.equal(obj.objective, "o");
-  assert.ok(obj.open.some((q) => q.text === "Proposed objective: something else"));
-  assert.match(applyPlanOps(base, [{ op: "close" }], "agent", undefined, auto).error, /only a person closes/);
-  assert.match(applyPlanOps(base, [{ op: "close-question", id: base.open[0].id }], "agent", undefined, auto).error, /only a person closes or drops a question/);
+  assert.equal(obj.objective, "something else");
+  assert.ok(!obj.open.some((q) => q.text.startsWith("Proposed objective:")));
+  assert.match(obj.changelog.at(-1).change, /set by the agent: autonomous mode/);
+  const proposedOff = applyPlanOps(base, [{ op: "set-objective", text: "something else" }], "agent").plan;
+  assert.equal(proposedOff.objective, "o", "mode off: an agent's objective is a question");
+
+  const closed = applyPlanOps(base, [{ op: "close" }], "agent", undefined, auto).plan;
+  assert.equal(closed.closed, true);
+  assert.equal(applyPlanOps(closed, [{ op: "reopen" }], "agent", undefined, auto).plan.closed, false);
+  assert.match(applyPlanOps(base, [{ op: "close" }], "agent").error, /only a person closes/, "mode off");
+
+  const q = base.open[0].id;
+  const answered = applyPlanOps(base, [{ op: "close-question", id: q, note: "redis" }], "agent", undefined, auto).plan;
+  assert.equal(answered.open.length, 0);
+  assert.equal(answered.resolved[0].by, "agent");
+  assert.equal(applyPlanOps(answered, [{ op: "reopen-question", id: q }], "agent", undefined, auto).plan.open.length, 1);
+  assert.match(applyPlanOps(base, [{ op: "close-question", id: q }], "agent").error, /only a person closes or drops a question/, "mode off");
   const decided = applyPlanOps(base, [{ op: "decide", said: "use a queue", effects: [{ op: "add", section: "stack", item: { tool: "redis-py", role: "cache" } }], evidence: [] }], "agent", undefined, auto).plan;
   assert.equal(decided.decisions[0].status, "agreed");
   assert.equal(decided.decisions[0].by, "agent");
@@ -159,10 +182,11 @@ test("the CLI, MCP and the person-step list: with the mode turned on an agent's 
   assert.match(off.stdout, /\(as a proposal\)/);
   assert.equal(loadPlan(root).stack.find((t) => t.tool === "redis-py").status, "proposed");
 
-  for (const step of ["plan agree", "plan review --agree/--reject"]) assert.equal(staysPersons(step), false, `${step} is the agent's in autonomous mode`);
-  for (const step of ["plan init", "plan close", "plan reopen", "plan promote", "plan drop open", "autonomous"]) assert.equal(staysPersons(step), true, `${step} stays a person's`);
+  for (const step of ["plan agree", "plan review --agree/--reject", "plan init", "plan close", "plan reopen", "plan promote", "plan drop open"]) assert.equal(staysPersons(step), false, `${step} is the agent's in autonomous mode`);
+  for (const step of ["constraints remove", "constraints waive", "constraints restore", "setup grant", "trace enable", "hook install --remove", "init --remove-hooks", "autonomous on", "autonomous off"]) assert.equal(staysPersons(step), true, `${step} stays a person's`);
   assert.equal(staysPersonsCommand("vibegraph inbox agree plan:stack:flask"), false);
-  assert.equal(staysPersonsCommand("vibegraph inbox agree objective:q1"), true);
+  assert.equal(staysPersonsCommand("vibegraph inbox agree objective:q1"), false);
+  assert.equal(staysPersonsCommand("vibegraph constraints remove c1"), true);
 });
 
 // 2026-12-08, found by the sweep: the lift read the mode (and wrote its log) in

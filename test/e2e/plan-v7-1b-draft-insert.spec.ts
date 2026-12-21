@@ -43,7 +43,7 @@ test.use({ video: "on" });
 // Drive the REAL toolbar Draft affordance: open the intent field, type the
 // intent, submit. Anchors on whatever node is currently selected.
 async function draft(page: import("@playwright/test").Page, intent: string) {
-  await page.click('button[title*="Describe an insertion"]');
+  await page.click('button[data-tip*="Describe an insertion"]');
   await expect(page.locator("[data-draft-bar]")).toBeVisible({ timeout: 5_000 });
   await page.fill("[data-draft-intent]", intent);
   await page.click("[data-draft-submit]");

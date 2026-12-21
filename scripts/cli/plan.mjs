@@ -127,14 +127,14 @@ export function runPlan(args) {
   if (sub === "observe") {
     // 2026-10-06 (M2) — the observed skeleton: zero tokens, every item proposed
     const existing = loadPlan(root);
-    if (!existing && personRefusal()) return done(`refused: \`plan observe\` would START a plan — ${personRefusal()}`, 1);
+    if (!existing && personRefusal() && !auto) return done(`refused: \`plan observe\` would START a plan — ${personRefusal()}`, 1);
     const { envelope } = loadEnvelope(root, null, pipelineHere(root), { cache: true });
     // the map as a person stated it: a ratified name is the process label
     const model = archModelForEnvelope(envelope, buildStackIndex(envelope, root), buildCrossingIndex(envelope), root);
     const { ops, notes } = observeSkeleton(model, existing);
     let base = existing;
     if (!base) {
-      const r0 = applyPlanOps(null, [{ op: "set-objective", text: OBSERVED_OBJECTIVE }, { op: "add", section: "open", item: { text: OBJECTIVE_QUESTION } }], "human");
+      const r0 = applyPlanOps(null, [{ op: "set-objective", text: OBSERVED_OBJECTIVE }, { op: "add", section: "open", item: { text: OBJECTIVE_QUESTION } }], auto ? "agent" : "human", undefined, { autonomous: auto });
       if (r0.error) return done(`refused: ${r0.error}`, 1);
       base = r0.plan;
     }
@@ -244,8 +244,8 @@ export function runPlan(args) {
   }
   if (sub === "close" || sub === "reopen") return apply([{ op: sub }]);
   if (sub === "promote") {
-    if (by === "agent") return done("refused: only a person promotes a planned rule into constraints.json", 1);
-    const r = promotePolicy(root, plan, rest[0]);
+    if (by === "agent" && !auto) return done("refused: only a person promotes a planned rule into constraints.json (or the agent, in autonomous mode: `vibegraph-knowledge autonomous status`)", 1);
+    const r = promotePolicy(root, plan, rest[0], undefined, { agent: auto });
     return r.error ? done(`refused: ${r.error}`, 1) : done(r.message);
   }
   return done(`unknown plan subcommand: ${sub}\n\n${HELP}`, 2);

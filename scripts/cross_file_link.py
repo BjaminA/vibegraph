@@ -807,6 +807,36 @@ def expand_star_imports(
     return out
 
 
+class _SysPathView:
+    """2026-12-21: the sys.path readers (syspath_roots.py) take a file's folder
+    from its KEY: `Path(__file__).parent` is the key's folder. The CLI links
+    project-relative keys; the server links ABSOLUTE ones, so on the server a
+    root read as `home.me.proj.tools`, matched no module, and every import a
+    sys.path edit answers went unlinked in the live views (the CLI's export of
+    the same project linked them). The readers now always see relative keys;
+    every answer comes back under the caller's own key."""
+
+    def __init__(self, files: Dict[str, dict], project_root: Optional[str]):
+        self.rel: Dict[str, str] = {}
+        for fp in files:
+            r = fp
+            if project_root and os.path.isabs(fp):
+                cand = os.path.relpath(fp, project_root)
+                if not cand.startswith(".."):
+                    r = cand.replace(os.sep, "/")
+            self.rel[fp] = r
+        self.files = {self.rel[fp]: ir for fp, ir in files.items()}
+
+    def keyed(self, d: Dict[str, object]) -> Dict[str, object]:
+        return {self.rel[fp]: v for fp, v in d.items()}
+
+    def back(self, d: Dict[str, object]) -> Dict[str, object]:
+        return {fp: d[r] for fp, r in self.rel.items() if r in d}
+
+    def consts(self, module_paths: Dict[str, str], import_maps: Dict[str, Dict[str, str]]) -> Consts:
+        return Consts(self.files, self.keyed(module_paths), self.keyed(import_maps))  # type: ignore[arg-type]
+
+
 def link(files: Dict[str, dict], project_root: Optional[str] = None, roots: Optional[List[dict]] = None,
          outside_declared: Optional[List[dict]] = None) -> Dict[str, dict]:
     """Take a {filePath: IR} mapping (each IR already has `modulePath` set
@@ -828,7 +858,8 @@ def link(files: Dict[str, dict], project_root: Optional[str] = None, roots: Opti
     project_modules = {m for m in module_paths.values() if m}
 
     # 2026-11-03: roots the configuration or a person states (import_roots.ts)
-    tiers = syspath_tiers(files, None, project_root, roots)
+    view = _SysPathView(files, project_root)
+    tiers = view.back(syspath_tiers(view.files, None, project_root, roots))
 
     def maps_with(symbols: Dict[QualifiedPath, Tuple[str, str]]) -> Dict[str, Dict[str, str]]:
         maps: Dict[str, Dict[str, str]] = {}
@@ -845,12 +876,12 @@ def link(files: Dict[str, dict], project_root: Optional[str] = None, roots: Opti
     import_maps = maps_with(project_symbols)
     # 2026-11-03: a root spelled through another module's constant (`CM.REPO /
     # "x"`, `from _paths import REPO`) is read once the import maps exist
-    consts = Consts(files, module_paths, import_maps)
-    second = syspath_tiers(files, consts, project_root, roots)
+    consts = view.consts(module_paths, import_maps)
+    second = view.back(syspath_tiers(view.files, consts, project_root, roots))
     if second != tiers:
         tiers = second
         import_maps = maps_with(project_symbols)
-    outside = outside_roots(files, consts, project_root, outside_declared)
+    outside = view.back(outside_roots(view.files, consts, project_root, outside_declared))
     reexports = build_reexports(files, module_paths, import_maps, project_symbols)
     if reexports:
         through = {**project_symbols, **{k: project_symbols[v] for k, v in reexports.items() if v in project_symbols}}
@@ -895,13 +926,14 @@ def syspath_report(files: Dict[str, dict], project_root: Optional[str] = None,
     report behind `vibegraph import-roots`."""
     module_paths = {fp: ir.get("modulePath", "") for fp, ir in files.items()}
     project_modules = {m for m in module_paths.values() if m}
-    tiers = syspath_tiers(files, None, project_root, roots)
+    view = _SysPathView(files, project_root)
+    tiers = view.back(syspath_tiers(view.files, None, project_root, roots))
     maps = {fp: resolve_syspath_roots(resolve_script_dir_siblings(build_import_map(ir, module_paths[fp]), module_paths[fp], project_modules),
                                       tiers[fp], project_modules, module_paths[fp]) for fp, ir in files.items()}
-    consts = Consts(files, module_paths, maps)
+    consts = view.consts(module_paths, maps)
     out: Dict[str, List[dict]] = {}
     for fp, ir in files.items():
-        edits = syspath_edits(ir, fp, consts, project_root)
+        edits = syspath_edits(ir, view.rel[fp], consts, project_root)
         if edits:
             out[fp] = edits
     return out

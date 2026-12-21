@@ -608,6 +608,11 @@ It is treated differently from the real knowledge:
     agent's `set-objective` is recorded as an open question, `Proposed
     objective: …`. A person adopts it with `set-objective` (the Plan panel's
     **Adopt** does that and drops the question).
+  - **In autonomous mode the plan is the agent's.** It may start the plan,
+    set its objective, agree, close and reopen, settle questions and
+    `plan promote` a rule (the rule lands agent-stated and agent-ratified).
+    Every such change is marked as the agent's; a rule in force stays yours
+    to change or remove.
 - **Planned rules are advice.** `plan check` runs their checks through the
   same checkers as `check`, but they block nothing. `plan promote` copies one
   into `.vibegraph/constraints.json` as a human-stated rule, with its reason

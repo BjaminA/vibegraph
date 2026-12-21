@@ -121,9 +121,30 @@ test("mode on: other decisions are stamped as the agent's (a document, the inbox
 });
 
 // 2026-12-08: the plan's items became the agent's in autonomous mode
-// (test:autonomous-plan); promoting a planned rule stays a person's
-test("mode on: taking down what is in force, promoting a planned rule and the mode itself stay a person's", () => {
-  for (const args of [["constraints", "remove", "c1"], ["autonomous", "off"], ["trace", "enable"], ["init", "--remove-hooks"], ["plan", "promote", "p1"]]) {
+// (test:autonomous-plan); 2026-12-21: the plan's own steps too, promoting a
+// planned rule included: it lands agent-stated and agent-ratified, logged
+test("mode on: Claude starts the plan, closes it, and promotes a planned rule, agent-ratified and logged", () => {
+  const init = claude("plan", "init", "Every write goes through main");
+  assert.equal(init.status, 0, init.stdout + init.stderr);
+  assert.match(init.stdout, /plan started by the agent: autonomous mode/);
+  const add = claude("plan", "edit", JSON.stringify({ op: "add", section: "policies", item: { id: "p1", text: "Only main writes", why: "one writer" } }));
+  assert.equal(add.status, 0, add.stdout + add.stderr);
+  const pr = claude("plan", "promote", "p1");
+  assert.equal(pr.status, 0, pr.stdout + pr.stderr);
+  assert.match(pr.stdout, /agent-stated and ratified by the agent in autonomous mode/);
+  const c = loadConstraints(proj).find((x) => /Only main writes/.test(x.text));
+  assert.equal(c.source, "agent", "never made a person's");
+  assert.deepEqual({ by: c.ratified.by, via: c.ratified.via }, { by: "agent", via: "autonomous" });
+  assert.equal(rulesMayBlock(c), true);
+  const close = claude("plan", "close");
+  assert.equal(close.status, 0, close.stdout + close.stderr);
+  const steps = readFileSync(join(proj, ".vibegraph", "autonomous-log.jsonl"), "utf-8").trim().split("\n").map((l) => JSON.parse(l).step);
+  for (const s of ["plan init", "plan promote", "plan close"]) assert.ok(steps.includes(s), `${s} is logged`);
+  assert.equal(claude("plan", "reopen").status, 0);
+});
+
+test("mode on: taking down or loosening what is in force, and the mode itself, stay a person's", () => {
+  for (const args of [["constraints", "remove", "c1"], ["constraints", "waive", "c1"], ["autonomous", "off"], ["trace", "enable"], ["init", "--remove-hooks"], ["setup", "grant", "github", "o"]]) {
     const r = claude(...args);
     assert.equal(r.status, 1, `${args.join(" ")} should be refused`);
     assert.match(r.stderr, /refused:/);

@@ -89,7 +89,7 @@ test.describe("docs screenshots — fleet-telemetry", () => {
     await boot(page);
     await page.click('[data-side-panel-tab="files"]');
     await page.click('[data-file-tree-row="telemetry/http_client.py"]');
-    await page.click('button[title="Show source for the active file"]');
+    await page.click('button[data-tip="Show source for the active file"]');
     await expect(page.locator("[data-code-view]")).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(1500);
     await shot(page, "06-code-insight.png");

@@ -144,22 +144,22 @@ export const IN_SESSION_ROUTE = "autonomous mode, in the agent's own session: yo
 export const whoDecidesText = (auto: boolean, person: string, agent: string): string => (auto ? agent : person);
 
 /** The person's steps that stay a person's even with the mode on: taking
- *  down what is already in force (or the checks themselves), a person's
- *  GitHub login, running the project's code, the mode itself, and starting,
- *  closing or reopening the plan, promoting a planned rule, and dropping an
- *  open question. Since 2026-12-08 the plan's items are the agent's to agree
- *  (`plan agree`, `plan review --agree/--reject`; plan_ops.ts lets an agent
- *  in autonomous mode agree), as the plan scope already was. */
+ *  down or loosening what is already in force (or the checks themselves), a
+ *  person's GitHub login, running the project's code, and the mode itself.
+ *  Since 2026-12-08 the plan's items are the agent's to agree; since
+ *  2026-12-21 (Ben: "the llm to have full control on planning and writing
+ *  these rules … then once in there, work with it until we have a review")
+ *  the plan's own steps are too: starting, closing and reopening it, its
+ *  objective, its questions, and promoting a planned rule (which lands
+ *  agent-stated and agent-ratified, plan_promote.ts). */
 export function staysPersons(step: string): boolean {
-  return /\b(remove|waive|restore|grant)\b|--remove|^trace\b|^autonomous\b|^plan (?!scope\b|agree\b|review\b)/.test(step);
+  return /\b(remove|waive|restore|grant)\b|--remove|^trace\b|^autonomous\b/.test(step);
 }
 
-/** A whole command line (`vibegraph-knowledge inbox agree objective:q1`) that
- *  stays a person's with the mode on: `staysPersons`, and an inbox decision on
- *  the plan's objective or its open questions (an agent's objective is an open
- *  question, mode or not). Plan items, decisions and sensor findings are the
- *  agent's in autonomous mode since 2026-12-08. */
+/** A whole command line (`vibegraph-knowledge constraints remove c3`) that
+ *  stays a person's with the mode on: `staysPersons` on the step it runs.
+ *  An inbox decision on the plan (items, decisions, sensor findings, a
+ *  proposed objective) is the agent's in autonomous mode since 2026-12-21. */
 export function staysPersonsCommand(run: string): boolean {
-  const step = run.replace(/^\S*vibegraph(-knowledge)?\s+/, "");
-  return staysPersons(step) || /^inbox (agree|reject) (objective|questions)[:\s]/.test(step);
+  return staysPersons(run.replace(/^\S*vibegraph(-knowledge)?\s+/, ""));
 }

@@ -3,6 +3,49 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.71.0 (2026-12-21): the plan is the agent's in autonomous mode, the app links sys.path imports, one styled tooltip
+
+- **In autonomous mode the agent runs the plan.** With the mode on, the agent
+  may start the plan (`plan init`, `plan observe`, or `set-objective` on no
+  plan), set or change its objective, close and reopen it, close, drop or
+  reopen its questions, adopt a proposed objective in the inbox, and
+  `plan promote` a planned rule. Each change is marked as the agent's in the
+  plan's changelog, and each lifted command is in `autonomous report`. A
+  promoted rule lands agent-stated and agent-ratified: it blocks like your
+  rules, and `autonomous off` hands its ratification back to you, as for any
+  rule the agent ratified. **Not changed:** a rule in force is still yours
+  to change, waive, restore or remove; so are taking out the hooks, skills or
+  pane, a GitHub grant, the run recorder, and turning the mode on or off.
+  **Behaviour change:** with the mode on, an agent's `set-objective` sets the
+  objective instead of filing a "Proposed objective" question, and the
+  setup guide labels `plan promote` and `inbox agree objective:…` as
+  Claude's steps. With the mode off nothing changes.
+- **A promise's confirm line follows the mode.** `promise add` said "A person
+  confirms it" with the mode on too; it now says the agent may confirm it.
+
+- **The app links an import that a `sys.path` edit or a launcher's
+  `PYTHONPATH` answers.** The app's server gave the linker absolute file
+  paths, and the `sys.path` reader took each file's folder from that path, so
+  a root such as `Path(__file__).parent.parent` matched no module. Every such
+  import was unlinked in the app's threads, map and code view, while the
+  command line (relative paths) linked it. A launcher's `PYTHONPATH` went
+  unread in the app for the same reason. **Behaviour change:** threads in the
+  app now walk into these modules, as the exported knowledge already did.
+- **The missing-packages chip counts packages, not the project's own
+  scripts.** It now reads the linker's answer, so a script imported by plain
+  name from its own folder, or through a `sys.path` edit, is never listed. On
+  a field project the count went from 47 to 1. Its tooltip says who imports
+  each package and whether a requirements, pyproject or Pipfile names it
+  (from the importing file's folder up to the root). **Behaviour change:** the
+  tooltip no longer prints a `pip install` command. An import name is not
+  proof of a package name, and the old list would have installed unrelated
+  packages from PyPI under the project's script names.
+- **One tooltip for the toolbar.** Every toolbar button and chip shows a
+  styled tooltip (heading, lines, `code`) instead of the browser's plain one.
+  It shows on hover after a short wait, at once on keyboard focus, and it
+  stays inside the window. Any element gets it by carrying `data-tip`
+  (`src/webview/controls/tip.ts`); its look is `src/webview/styles/tooltip.css`.
+
 ## 0.70.3 (2026-12-21): dependencies updated for 13 reported vulnerabilities
 
 `npm audit` reported 13 vulnerabilities in the packages VibeGraph is built

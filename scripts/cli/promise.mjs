@@ -15,6 +15,7 @@ import { HARMS, KINDS, blindSpots, promisesFor, questionsFor, readPromises } fro
 import { isTestFile } from "../../src/shared/path_match.ts";
 import { confirmedPromises, ticketPromises } from "../../src/server/promise_ticket.ts";
 import { actorOf } from "./actor.mjs";
+import { autonomousMode, whoDecidesText } from "../../src/server/autonomy.ts";
 import { pipelineHere } from "./pipeline.mjs";
 import { MAX_PICKED, WIDE, briefText, gapsText, pickText, rulingsText } from "./promise_pick.mjs";
 
@@ -241,7 +242,8 @@ export function runPromise(args, env = process.env, io = undefined) {
     const p = { id: `p${n}`, entry: o.entry ?? null, kind: o.kind, harm: o.harm, text: o.text, wrong: o.wrong, where: o.where ? [relFile(root, o.where)] : [],
       origin: o["from-bug"] ? "regression" : "forward", decision: "proposed", by: actorOf(env, io), source: o.quote ? { ref: o.ref, quote: o.quote } : null };
     save({ ...f, promises: [...f.promises, p] });
-    return ok(`${p.id} proposed${p.source ? "" : " (nothing quoted: it is a guess until a person confirms it)"}. A person confirms it: promise confirm ${p.id}`
+    const auto = autonomousMode(root);
+    return ok(`${p.id} proposed${p.source ? "" : ` (nothing quoted: it is a guess until ${whoDecidesText(auto, "a person confirms", "it is confirmed")} it)`}. ${whoDecidesText(auto, "A person confirms it", "Autonomous mode is on, so you may confirm it")}: promise confirm ${p.id}`
       + `\n\nIs it wide enough? ${WIDE}\n\n${rulingsText(root, p.text).join("\n")}`);
   }
   if (sub === "confirm" || sub === "drop") {

@@ -58,9 +58,11 @@ export async function runPlanDraft(args) {
   // zero-token guess from the documents named, for the person to edit and run.
   if (!plan) {
     const guess = objectiveGuess(root, parsed.values.from ?? []);
+    // 2026-12-21: in autonomous mode starting the plan is the agent's step
+    const auto = autonomousMode(root);
     return done([
-      `no plan yet, and starting one is a person's step: \`vibegraph-knowledge plan observe\` (from the code, zero tokens — the objective is left for ${parsed.values.direction ? "this draft" : "a draft"}) or \`vibegraph-knowledge plan init "<objective>"\`; then run this again — nothing was spent`,
-      ...(guess ? [`a starting objective, read from ${guess.from} (a guess — edit it, then a person runs it):`, `  vibegraph plan init ${JSON.stringify(guess.text)}`] : []),
+      `no plan yet, and starting one is ${auto ? "yours (autonomous mode)" : "a person's step"}: \`vibegraph-knowledge plan observe\` (from the code, zero tokens — the objective is left for ${parsed.values.direction ? "this draft" : "a draft"}) or \`vibegraph-knowledge plan init "<objective>"\`; then run this again — nothing was spent`,
+      ...(guess ? [`a starting objective, read from ${guess.from} (a guess — edit it, then ${auto ? "run it" : "a person runs it"}):`, `  vibegraph plan init ${JSON.stringify(guess.text)}`] : []),
     ].join("\n"), 1);
   }
   // 2026-12-04 (plan feedback 9): a direction draft proposes principles as

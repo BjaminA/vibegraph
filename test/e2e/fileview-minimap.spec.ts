@@ -31,7 +31,7 @@ test.describe("file view — minimap (W5)", () => {
   test("minimap hides when the CodeView dock opens", async ({ page }) => {
     await openFile(page, "login_manager.py");
     await expect(page.locator(".react-flow__minimap")).toHaveCount(1);
-    await page.click('button[title="Show source for the active file"]');
+    await page.click('button[data-tip="Show source for the active file"]');
     await expect(page.locator("[data-code-view]")).toBeVisible({ timeout: 15_000 });
     // The dock narrows the canvas and would sit over the bottom-right
     // minimap, so it unmounts.
