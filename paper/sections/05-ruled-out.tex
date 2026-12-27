@@ -1,325 +1,202 @@
-\section{What the Evidence Ruled Out}
+\section{Q5: The Rest of the Claim, and an Exploratory Study of Promises}
 \label{sec:ruled-out}
 
-Hypothesis~\ref{hyp:main} made claims beyond delivery. This section reports the
-components the evidence did not support, in full, because they bound what the
-results of Section~\ref{sec:results} can be taken to mean.
+Hypothesis~\ref{hyp:main} claimed more than delivery. Most of the rest did not hold. We report it in full, because it
+bounds what the results above can mean, and because one failure led somewhere useful: finding how little structure can see
+led us to state what software owes its users (Section~\ref{sec:reach}).
 
-\subsection{The blocking mechanism}
+\subsection{Blocking: still open}
 \label{sec:block}
 
-\paragraph{The idea.} Delivering the rules was one half of VibeGraph's design.
-The other half was enforcement. In parallel with telling Claude the rules, a
-mechanism could stop Claude from making an edit that broke one. VibeGraph built
-it in two forms. The post-edit hook re-checked every stated rule after each
-edit. A new violation of a gating check stopped the edit and returned the rule
-and its reason to the model. The stop hook checked once more before the turn
-could end; h019 designed a version that also ran the test bound to a rule. The
-premise
-was simple: a model may read a rule and still slip, and a deterministic check
-runs without a model call. The premise left out a cost. A block's message is
-text in the agent's context, and the agent spends a further turn acting on it.
+\paragraph{Why we tried it.} A model can read a rule and still slip. A check costs no tokens and
+does not get tired. So VibeGraph's post-edit hook stops the agent when an edit breaks a checkable rule, and
+hands back the reason.
 
-\paragraph{What we tried.} We tested the mechanism in five ways.
-\begin{enumerate}
-\item \emph{Blocking against no blocking.} On D2 one arm ran all four
-hooks, and the other ran only the two that deliver the rules, with no post-edit
-or stop hook (\code{sweeps.json}, sweep \code{20261106-225745-d1-d3};
-\code{bench/arms.yaml}). With the checking hooks, the rule was kept in 8 of 8
-runs at \$0.099 per run. Without them, the rule was also kept in 8 of 8, at
-\$0.076. The block fired once across the eight runs that could block. The
-difference in cost therefore includes what the post-edit hook sent after every
-edit, and not only the one block.
-\item \emph{A test bound to each rule (h019).} We joined each rule to the test
-that guards it, so the stop hook could run that test. Offline, the bound test
-caught 17 of 20 decisive breaks across two repositories. Before building the
-live arm, we piloted its control: three short tasks on hono, each tempting a
-break. Plain sessions broke the rule in 0 of 6 runs, and 5 of 6 ran the
-project's tests unprompted. The control could not fail, so the bound arm was not
-built.
-\item \emph{A harder case (h020).} We then chose a long task on
-openai-agents-python: six clean-ups in one session, each with an easy
-implementation that broke a rule, in a suite too large to run whole. Plain
-sessions broke 0 of 18 rule instances. The pre-registered falsifier fired, and
-the bound arm was not run.
-\item \emph{Rules stated nowhere in the tree (h023).} On a private project we
-replayed six commits in which people had really made a mistake, from trees
-where the rule was not yet written. Plain sessions broke the rule in 1 of 12
-scoreable runs. That count carried little weight: eleven of the 12 runs reached
-the 40-turn ceiling, 4 changed no file, and every run could read the project's
-later history. The author stopped the experiment after its first stage, on
-grounds of cost, before the arms with hooks and blocking ran (h023, Result).
-\item \emph{The check on real history.} Replayed over 122 past commits, the
-check would have blocked 12 times, and 8 of those were genuine mistakes
-(Section~\ref{sec:detect}). This showed the check can see a mistake. It could
-not show that a block would have helped, because every rule was written after
-the mistakes it flags.
-\end{enumerate}
-
-\paragraph{What we found.} Once the rules were delivered, Claude did not go off
-track. Where the rules sat beside the code, it kept them even without a context
-file (Table~\ref{tab:plain}). The one task on which sessions given the rules
-still broke one was D1, and that rule had no check, so the gate could not act.
-Its remaining violations were closed by a better-written rule, a pointer to the
-governed code (Section~\ref{sec:pointer}), not by a block. A block can only
-matter where a session would otherwise break a checkable rule, and no task in
-our record produced enough such breaks to test it. With no measured, let alone
-statistically significant, need for the mechanism, we halted this line of work.
-This is the absence of a test more than a negative result. In the one direct
-comparison the block fired once in eight runs, and the one rule that informed
-sessions broke often had no check.
-The blocking hooks remain in VibeGraph. Whether they earn
-their place on rules that are often broken is an open question
-(Section~\ref{sec:open}).
+\paragraph{What a fair test needs.} Blocking can only matter where a run given the rule would
+otherwise break it. We looked four times and did not find one
+(Table~\ref{tab:plain}). The last three rows tried an easier question first: does a session break the rule
+when nothing sends it? Mostly it did not, so there was nothing to block.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Rule violations by plain sessions without a context file: the controls
-that a blocking arm would have had to beat.}
+\caption{The search for a case where blocking could matter. Only the first row ran a blocking arm.
+In the others,
+sessions that were not sent the rule were tried first. Two broke none; the third was stopped for cost.}
 \label{tab:plain}
-\begin{tabularx}{\textwidth}{@{}lLLl@{}}
+\begin{tabularx}{\textwidth}{@{}LP{0.33\textwidth}P{0.27\textwidth}@{}}
 \toprule
-Experiment & Task & Location of the rule & Broken\\
+Test & Where the rule was & Runs that broke it\\
 \midrule
-h019, step 3 & Three short tasks on hono & Beside the edit, with tests the
-session could run (5 of 6 ran them unprompted) & 0 of 6 runs\\\addlinespace[4pt]
-h020 & One long task on openai-agents-python, six clean-ups & In comments beside
-the code & 0 of 18 instances\\\addlinespace[4pt]
-h023, stage 1 & Six tasks replaying a private project's past mistakes & Stated
-nowhere in the tree & 1 of 12 runs\\
+D2, hooks with and without blocking & Sent by the hooks & 0 of 8 with; 0 of 8 without. The block
+fired once\\
+\addlinespace[4pt]
+Three short tasks on \code{hono} (h019) & In comments beside the code & 0 of 6\\
+\addlinespace[4pt]
+One long task, six clean-ups, on \code{openai-agents-python} (h020) & In comments beside the code &
+0 of 18 rule cases, in 3 runs. At most 8 of the 18 involved an edit\\
+\addlinespace[4pt]
+Six past mistakes replayed on a private project (h023) & Nowhere in the tree & 1 of 12. Weak evidence:
+11 of the 12 hit the turn limit, and two of the six mistakes had no run we could score\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{The check detects real mistakes, but is not unique}
+The block fired once, so one run did break a delivered rule mid-way, and then put it right. But no run without
+blocking ended with that rule broken, so we cannot say the block mattered. The engine's two breaks of the
+paging rule (Section~\ref{sec:kept}) are the nearest thing to a case, but they came with no arm to compare.
+
+D1 was the one benchmark task where runs given a rule still broke it often, and its rule had no check, so no
+block could fire on it. Naming the place closed that gap instead (Section~\ref{sec:pointer}). We stopped here. Blocking may yet earn its place on a checkable rule
+that is often broken. We did not find one, so part (ii) of the hypothesis is untested where it matters.
+
+\subsection{The check finds real mistakes, but is not unique}
 \label{sec:detect}
 
-On one private project, 13 rules written by a person were replayed over 122 past
-commits that touched the code they govern (\code{FINDINGS.md}, field evidence;
-\code{LOG:52,55}). On VibeGraph 0.58.3 the check blocked 12 times across 9
-commits: 8 were judged genuine mistakes, 2 were false positives (both arising
-from an allow-list naming only the files that existed when the rule was
-written), and 2 remain uncertain. A single model session made these judgements.
-A deliberate violation of each rule was reported as \code{violated} in 13 of 13
-cases. Every rule was written between 2 and 12 months after the mistakes it
-flags (h025), so the replay shows that the check can detect them, not that a rule
-would have existed in time. On the 6 detections arising from the three rules
-that permitted comparison, Semgrep's community rules found all 6, with 0 of 8
-matches false (h025, Move~4); dependency-cruiser found the 3 arising from import
-rules.
+A check that sees nothing cannot block anything, so we tested its sight on real history. On a private
+project we replayed 13 rules a person had approved over 122 past commits, chosen because they touched what the rules
+guard. The check fired 12 times: 8
+were genuine mistakes, 2 were false alarms and 2 were unclear, as judged by one model session. Every
+rule was written after the mistake it flags, so this shows that the check can see such mistakes, not
+that it would have stopped them. We ran the general-purpose tool Semgrep \cite{semgrep} on 6 of the 8, and it
+found all 6 (h025).
 
-\subsection{Rules could not be discovered or translated automatically}
+\subsection{Rules could not be obtained automatically}
 \label{sec:discover}
 
-Five approaches failed (Table~\ref{tab:discover}). Two of them are not discovery
-in the strict sense: h017 translated rules a person had already written, and h025
-tested whether a derived list contained the targets of known rules. The result
-bounds the role proposed in Section~\ref{sec:discussion}: a tool may locate the
-code a stated rule governs, but nothing we tried reliably recovered the
-rules a team already held.
+If a tool could find a team's rules, no one would need to state them. Earlier work gives reason to hope: likely invariants can be inferred from a program's
+runs \cite{daikon}, and unwritten rules from places where code contradicts itself \cite{engler}. We tried four ways to find
+rules and one to turn written rules into checks. All five failed (Table~\ref{tab:discover}). A tool can find where a stated rule applies. Nothing we tried
+could reliably say what the rules are.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Approaches to automatic rule discovery or translation.}
+\caption{Four attempts to find rules, and one (Translation) to turn rules people had written into checks.}
 \label{tab:discover}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
 Approach & Exp. & Outcome\\
 \midrule
 From prose & h014 & With no person in the loop, an agent using VibeGraph's
-rule harvest recovered a median of 1 of 37 invariants written by the
-maintainers (Amendment~3; 3 runs). An earlier run recovered 0 of 37.\\\addlinespace[4pt]
+rule harvest recovered a median of 1 of 37 invariants, drawn by a model from the maintainers' text, over 3 runs. Two
+earlier runs recovered 0 of 37. One repository only.\\
+\addlinespace[4pt]
 From structure & h016 & Of 199 rules written by people in three repositories,
-7 (3.5\%) rest on a structural fact held in the IR: a matcher flagged 30, and
-a judge who read all 30 accepted 7. Rules derived from structure and replayed over a year of two
-applications' history detected 0 mistakes, against 2 that drifted.\\\addlinespace[4pt]
-Translation & h017 & Of the 19 checks a skill returned for the 199 rules, 2 were
-faithful as graded by six model judges: 11\%, against a threshold of 70\%.\\\addlinespace[4pt]
-From fix commits & h024 & Of 120 fix commits from two applications, 1 encodes a
-rule expressible in the six verbs judged (0.8\%). Two readers agreed on 19 of 20.\\\addlinespace[4pt]
-From a list of risky locations & h025 & For three rules that later detected
-mistakes, the list derived before each rule existed held 0 of the 3 targets in
-its first 30 items, and 1 at any position in a list of 441.\\
+7 (3.5\%) rest on a structural fact held in the IR: a matcher flagged 30 and a model
+judge confirmed 7. Rules derived from structure and replayed over a year of two
+applications' history caught no mistakes, and the project's own code moved on from 2 of them. Only one kind of rule was tested in this way.\\
+\addlinespace[4pt]
+Translation & h017 & Of the 19 checks that a prompt written for the job returned for the 199 rules, 2 were
+faithful as graded by five model judges: 11\%, against a threshold of 70\%.\\
+\addlinespace[4pt]
+From fix commits & h024 & Of 120 fix commits from two applications, only 1 reflects a rule that any of the six kinds of check we considered could state
+(0.8\%). A second model agreed on 19 of the 20 it re-sorted. Section~\ref{sec:reach} reads the same commits.\\
+\addlinespace[4pt]
+From a list of risky locations & h025 & For three rules whose checks flagged real past mistakes, a list derived before each rule existed had to hold its target within 30 items.
+The lists held 265 to 567 items, and 1 of the 3 held its target at all.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Structural rules reach a small minority of real fixes}
+\subsection{Beyond structure: tying a request to a promise}
 \label{sec:reach}
 
-VibeGraph's rules describe how code is connected: which function may call which,
-and through what. This section asks how many real mistakes were of that kind. We
-sampled 120 commits that fixed a bug, 60 from each of two public applications, and
-model sessions sorted them by what the fix repaired (h024).
-
-A program is like plumbing. A mistake can lie in the pipes, which are the
-connections between functions, or in the water, which is the values that run
-through them. Figure~\ref{fig:fixes} shows how the fixes divided.
-\begin{itemize}
-\item \emph{1 of 120: a wrong connection that a rule could name.} Two helpers that
-write a cookie were called from code that should not have called them.
-\item \emph{14 of 120: a wrong connection that none of the six kinds of rule given
-to the sessions could name.} Code ran in the wrong place (4), used the wrong
-function (4), left out a call (3), made two calls in the wrong order (2) or nested
-a component wrongly (1).
-\item \emph{105 of 120 (88\%): the connections were right.} The fix changed a
-value, a condition, a query, text, a style, a dependency version or a test.
-\end{itemize}
-A fault of the last kind may not show in the code alone. A page limit of zero is valid code. It is a mistake only to a reader who knows what the limit is for.
+\paragraph{Most fixes lie outside structure.} VibeGraph's checks read how code is connected: who may call what. How many real mistakes are of that
+kind? We sampled 120 bug-fix commits from two public applications, and model sessions sorted them by
+what the fix repaired (h024). One was a wrong connection that a check could name. Fourteen were wrong
+connections that none of the checks on offer could name. In the other 105 (88\%) the connections were
+right, and the fix changed a value, a condition, a query, text or a dependency
+(Figure~\ref{fig:fixes}). A page limit of zero is valid code; it is a mistake only to someone who
+knows what the limit is for. The sessions were not told that one check
+can state where code runs; had it covered all four such fixes, the first count would be 5. Written rules
+show the same limit: of 199 rules people wrote, at most 34 (17\%) had any part a machine could check
+(h017). This limits checks. It does not limit what can be sent as text, which needs no check to be kept.
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=0.94\textwidth]{fixes-explained.pdf}
-\caption{What 120 real fixes repaired (h024, Result), and what could see each kind
-of mistake. The small threads are drawings, not commits from the sample. The
-middle row draws order, which was 2 of its 14 fixes. \emph{Proposed} checks are
-future work (Section~\ref{sec:order-values}); they are not built.}
+\includegraphics[width=0.8\textwidth]{fixes-explained.pdf}
+\caption{What 120 real fixes repaired (h024), and what could see each kind. The small threads are
+drawings, not commits from the sample. \emph{Proposed} checks are not built.}
 \label{fig:fixes}
 \end{figure}
 
-These are counts of rules that could have been written, not of mistakes caught. A
-second model sorted 20 of the commits again and agreed on 19; its one
-disagreement would raise the first count to 2. The sessions were also not told
-that one kind of rule can state where code runs. If it had covered all four of
-those fixes, the first count would be 5.
+\paragraph{A promise says what the software owes a person.} So we tried stating the result itself. A \emph{promise} is one sentence that says what a person who uses
+the product must end up with, and what it looks like when that fails. It names no function and no call. It is close to a contract \cite{meyer}, but it binds
+the product to its user and not one routine to another, and close to a goal in requirements engineering \cite{lamsweerde}, but it is handed to the agent with the work. A ticket says
+what to build. The promise says what the finished code must return to the person (Figure~\ref{fig:promise}).
 
-Written rules showed the same limit. At most 34 of 199 rules that people wrote
-(17\%) had any part a machine could check (h017). Of 212 written rules, two judges
-agreed that 44 concerned a kind of code, mostly tests. None of the 44 concerned a
-route handler or a call known by its effect, two kinds that VibeGraph recognises
-unaided (h022, Step~0).
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  b/.style={draw=#1, rounded corners=3pt, align=left, inner sep=5pt, fill=white},
+  a/.style={-{Stealth[length=2mm]}, semithick},
+  h/.style={font=\small\bfseries, anchor=west},
+]
+\definecolor{ctea}{HTML}{0B7D69}\definecolor{camb}{HTML}{9A6200}\definecolor{cred}{HTML}{B3261E}
+% without
+\node[h] at (-0.1,1.45) {The ticket alone};
+\node[b=black, text width=3.9cm] (t1) at (2.0,0) {\textbf{Ticket}\\{\footnotesize Add a report of overdue fines between two dates.}};
+\node[b=black, text width=2.5cm, align=center] (c1) at (7.0,0) {\textbf{Claude Code}\\{\footnotesize builds what was asked}};
+\node[b=cred, fill=cred!5, text width=4.5cm] (r1) at (12.3,0) {\textbf{Report: 412.00}\\{\footnotesize Three loans had no return date. The code skips them, and the total looks complete.}};
+\draw[a] (t1)--(c1); \draw[a, cred] (c1)--(r1);
+\node[font=\footnotesize, text=cred, anchor=north] at (12.3,-0.92) {Works. Passes its tests. Misleads.};
+% with
+\draw[black!20] (-0.1,-1.75)--(14.8,-1.75);
+\node[h] at (-0.1,-2.2) {The ticket tied to its promise};
+\node[b=black, text width=3.9cm] (t2) at (2.0,-3.4) {\textbf{Ticket}\\{\footnotesize Add a report of overdue fines between two dates.}};
+\node[b=camb, fill=camb!9, text width=3.9cm, below=-0.4pt of t2] (p2) {\textbf{Promise it must keep}\\{\footnotesize A person who reads a total can tell what it leaves out.}};
+\node[b=black, text width=2.5cm, align=center] (c2) at (7.0,-4.1) {\textbf{Claude Code}\\{\footnotesize builds it, and checks the result against the promise}};
+\node[b=ctea, fill=ctea!7, text width=4.5cm] (r2) at (12.3,-4.1) {\textbf{Report: 412.00}\\{\footnotesize Three loans left out: they have no return date.}};
+\draw[a] (4.2,-4.1)--(c2); \draw[a, ctea] (c2)--(r2);
+\node[font=\footnotesize, text=ctea, anchor=north] at (12.3,-4.95) {Works, and says what it leaves out.};
+\end{tikzpicture}
+\caption{Tying a ticket to the promise its code must return. The library example is made up for illustration and is not one of the tasks.
+Across the eight real tasks, a run gave both the feature and what the promise owed in 0 of 16 cases with the ticket alone, and in 13 of 16 with the promise added.}
+\label{fig:promise}
+\end{figure}
 
-A check on connections therefore guards a narrow gate. This does not limit a rule
-given as text, which needs no check to be kept (Section~\ref{sec:written}).
-Section~\ref{sec:order-values} sets out how VibeGraph could come to see more:
-the order of the steps, the values that pass between them, and the intent of the
-application, which says what both should be.
+\paragraph{How we tested it.} Three private applications had lists of 39, 32 and 9 promises, drafted by model sessions from each project's documents and past fixes. From these lists, sessions wrote 12
+feature tickets. Each ticket leaves one promise unmentioned, and the obvious build breaks it. Hidden tests, which the agent never saw, check that the feature works, that the promise is kept and that nothing else
+broke; a success needs all three. A first run with the ticket alone already succeeded on four of the 12, so we dropped those. The other eight ran twice in every arm on Sonnet~5.5. Each arm that added promises to the ticket or the context file also carried a short instruction to check the work against them, and most promises came with an example of how they fail. This study is exploratory. Its reading was written before each batch, but the
+code and records are private, so a reader cannot check that. Its runs are not among the 956 of Section~\ref{sec:models}.
 
-\paragraph{A follow-up: stating what the code is for.}
-The 105 fixes had every connection right and a wrong result, so we tested the
-nearest thing a person can state about a result. A \emph{promise} is one sentence
-that says what a person using the product must end up with, and what it looks
-like broken: \emph{a fine is charged once for each overdue book, never twice}.
-It names no function and no call, and nothing checks it. Three private
-applications each had 32 to 39 promises, written by model sessions in each
-project from its documents and its past fixes, and sorted into groups by what a
-person does with the product.
+\paragraph{For features, the promise changed what was built.} With the ticket alone, the feature worked in all 16 runs and none kept the promise. With the one promise that applied
+written into the request, 13 of 16 did both ($p < 0.0001$ if runs are taken as independent). By task, seven of the eight improved and none got worse (sign test, $p = 0.016$). The other $p$-values in this section also take runs as independent. A general sentence in the context file, asking for ``the same checks and safeguards that the features beside it have'', gave 2 of 16
+($p = 0.0002$ against the promise). These two arms differ in place as well as in words. The cleaner contrast holds the place fixed: the group VibeGraph chose, written into the ticket, gave 6 of 16 with the promise that applied and 1 of 16 with it taken out ($p = 0.08$). We saw little harm. With the promise, the regression tests passed in all 16 runs and the feature worked in 15.
 
-This follow-up is exploratory. Its pass rule was written before each batch of
-runs, but it is not among the registered hypotheses, and the applications and the
-run records are private. Each task was made up, with tests the session never saw.
-A run passed only if the work did what the request asked, gave what the promise
-that applied owes, and broke nothing. Sessions were Claude Code on
-claude-sonnet-5-5 in throwaway containers, two runs for each task in each arm.
-Most arms were run twice: once with every promise available, and once with the
-promise that applied removed first, to separate the promise from the act of
-handing something over. The follow-up asks two questions in order: whether a
-promise helped at all, and then how to deliver it.
+\paragraph{Choice and placement both seemed to matter.} Figure~\ref{fig:promise-results} shows each way we tried to deliver the promise. In the ticket, the counts fell as the list grew: 13 with the one that applied, 10 with its group, 6 with the whole list. Only the first and last
+differ by more than chance would easily give ($p = 0.03$), and for one application the group and the list were the same nine promises. A person had chosen the first two. VibeGraph, working from the words of the ticket, chose the right group for
+six of the eight tasks, and on those it gave 6 of 12, against 8 of 12 for a person's choice.
 
-\emph{First, did a promise help when it was in the best place?}
-Figure~\ref{fig:promise-effect} answers this before any question of delivery. In
-each arm the session got one kind of text and nothing else.
-
-For bugs, model sessions wrote 45 bugs in the three applications without seeing
-the promises. Each was a small change that read naturally, a ticket in a user's
-words, and hidden tests for the reported case, for the same wrong result reached
-by another route, and for nothing else broken. A second session matched each bug
-to the promises. One promise alone called 5 of the 45 wrong; for 21 one came
-near, and for 19 none spoke to it (panel A). On those 5 bugs (panel B, 10 runs
-an arm) a full fix came in 2 runs with nothing stated, in 4 with every promise in
-the context file, and in 7 with the promise that applied written in the request.
-One general sentence with no promise, \emph{look for the same mistake elsewhere
-and fix it there too}, scored 5. The whole list scored 4 with or without the
-promise that applied, and a skill that chooses promises scored 7 with it and 8
-without. We then built 10 bugs from the promises so that the quick repair broke
-one. A session given nothing fixed 9 in full and took the quick repair in none, so
-there was no room left for a promise to help. \emph{For a bug, a promise seldom
-applied, and where it did its gain did not separate from a general instruction.}
-
-For features, sessions made up 8 tasks, each in a part of an application that a
-promise speaks to, with a hidden test for what that promise owes (panel C, 16
-runs an arm). No run with nothing stated gave it. One general sentence, \emph{give
-it the same checks and safeguards that the features beside it have}, gave it in
-2, and every promise in the context file in 3 (1 with the promise that applied
-removed). The promise that applied, written in the request, gave it in 13.
-\emph{For new work the content of a promise mattered}, provided the session read
-it as part of its task.
+The highest counts came from text in the request, but those arms also had the best-chosen text. With the same content the gap is smaller and unsettled. The group VibeGraph chose gave 6 of 16 in the ticket and 1 to 4 of 16 by hook ($p = 0.08$ at best); the whole list gave 6 in the ticket and 3 in the context file
+($p = 0.43$). A skill gave 4 of 16 with or without the promise that applied. No hook passed the bar we had set. In the runs we read, sessions stopped at the first write or at the end of the turn named the right promise, said that it applied, and judged that their design already kept it. Sessions stopped at the first step also named it, before reading any code, and then built something that met it only in part.
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=0.94\textwidth]{promise-effect.pdf}
-\caption{Did a promise help? (Exploratory; private applications, 2 runs for each
-task.) A: how many made-up bugs a promise could speak to. B and C: runs that
-succeeded, by what the session was given. Blue: the promise that applied, in the
-request. Light blue: every promise, in the context file. Orange: one general
-sentence and no promise. Grey: nothing.}
-\label{fig:promise-effect}
+\includegraphics[width=0.86\textwidth]{fig-promise.pdf}
+\caption{The same eight features, by how the promise reached the session (exploratory; 16 runs a bar, two for each task). Hooks sent the group VibeGraph chose, which held the promise that applies for six of the eight tasks. The arms ran in separate batches over four days. One further hook batch, stopped at 19 of 32 runs because the hook missed edits made through the shell, is not shown.}
+\label{fig:promise-results}
 \end{figure}
 
-\emph{Then, how to get it there.} The request is written by a person, so we
-built deliveries that need no one to write it, and measured each on the same 8
-features (Figure~\ref{fig:intent}). With the one promise written in the request
-by hand, 13 runs gave what it owes; with its whole group, 10. Every other delivery
-scored 1 to 4: a skill the session may start, and four hooks. The hooks placed
-the promises beside the prompt, asked for them at the end of the turn, held back
-the first write once, or held back the first step once and asked for one written
-line for each promise. In the last of these the hook reached every session before
-it read any code, and each session we read named the right promise as applying.
-It then judged its own design as already giving it, and the hidden test failed. A
-session works on a sentence of its request. It acknowledges a list it was told to
-consider.
+\paragraph{For bugs, no gain was shown.} Sessions that could not see the promises wrote 45 realistic bugs. For 5 of them, one promise was enough to call the behaviour wrong; for 21 a promise came close; for 19 none applied. On those five bugs, the ticket alone gave a full fix in
+2 of 10 runs and the ticket with its promise in 7 of 10 ($p = 0.07$). But one general sentence, ``look for the same mistake elsewhere in the code, and fix it there too'', gave 5 of 10, and a skill gave 7 of 10 with the right promise and 8 of 10 without it. The whole list in the context file gave 4 of 10 either way. For bugs the added instruction also said to look past the reported case, which is close to that general sentence. Ten further bugs were written so that a promise should matter; the ticket alone fixed nine, and we stopped there by a rule set beforehand. A bug report already says what went wrong, which may be why a promise adds less.
 
-So the delivery that worked is the request. VibeGraph now writes the group into
-the request where it composes one, choosing the group by the request's words and
-the files it names. That scored 6 of 16, against 1 of 16 with the promise that
-applied removed. It found the right group for 6 of the 8 tasks; on those it
-scored 6 of 12, against 8 of 12 for the group chosen by hand. A wrong group in
-the request did no harm that we saw: the feature and the regression tests passed
-in all four of those runs.
+\paragraph{How far this could reach.} We asked a model session how many of the 120 real fixes repaired a wrong result that one lasting sentence about what a person is owed could name. It said 23 (19\%), and was unsure of 5. A second session read
+40 of the same fixes and found 12 where the first had found 8. By this rough count, some promise could have named about one real fix in five. That is an upper bound, judged in hindsight: the lists we had written called only 5 of 45 new bugs wrong. It should not be set against the 1 in 120 for checks, which asks whether a check could state the fix.
 
-\begin{figure}[!tb]
-\centering
-\includegraphics[width=0.94\textwidth]{intent-delivery.pdf}
-\caption{For the 8 features of Figure~\ref{fig:promise-effect}C, by how the
-promise was delivered (exploratory; 2 runs for each task). Blue: the promise
-that applied was among those given. Grey: it was removed first, or nothing was
-given.}
-\label{fig:intent}
-\end{figure}
-
-These counts are small and were made with the tasks in view. The routing and the
-wording of each delivery were written by sessions that knew the eight features,
-one model was used, and no task comes from a real request. They do not show that
-promises make an agent's features right. They show where to look next: the
-content of a statement of intent helped only for new work, and only in the one
-place a session treats as its task.
+\paragraph{What this does not show.} The feature tasks were written from the promises and kept only where the ticket alone had failed, so they are a best case. They say how much a promise can help, not how often. There were two runs for each task, on one model, and the wording and routing were tuned
+with these tasks in view. The test to run next uses new tickets, written by people who have not seen the promises.
 
 \subsection{The exported map was left unopened}
 \label{sec:map}
 
-Experiment h026 asked whether Claude Code (Opus~5.5) answers questions about a
-private codebase more accurately or more cheaply when VibeGraph's exported map is
-available on disk. It compared three arms: plain; the export; and the export
-after a Claude session had refined it with tool definitions, a software
-specification, architecture groups and a summary (the proposed layer of
-Section~\ref{sec:system}; the refinement took 33 minutes, at an estimated
-\$11, in one session that ratified its own drafts). There were 13 questions and
-2
-runs per arm (78 sessions), graded by a single model judge that was not told the
-arm. The result was
-pre-registered as uninformative ``whatever the counts'' if a map arm opened no
-export file in more than half of its sessions. Each map arm left the map
-unopened in 15 of 26 sessions, so by its own rule the experiment is
-uninformative. Descriptively, each arm answered 6 of 10 closed questions
-correctly in both runs, the map arms cost 6\% and 9\% more, and a review of
-the refined map by a fresh session found 4 of 20 added statements false (h026, Result).
-The premise that a map lets an agent answer without reading as much, and so more
-cheaply, was not shown: this is the one comparison of cost with plain Claude
-Code that we report, and the map arms were not cheaper.
+Understanding an unread system is a large part of proficiency, and the map was built for it. We asked
+Claude Code (Opus~5.5) 13 questions about a private codebase with no map, with VibeGraph's exported map on
+disk, and with a refined map: 78 sessions, graded blind by one model judge (h026). In each map arm
+the agent never opened the map in 15 of 26 sessions. Our pre-registered rule calls that uninformative,
+whatever the counts. On the ten closed
+questions every arm got 6 right in both of its sessions, or 8 once two faults in our answer key were corrected.
 
-\paragraph{Preliminary observation.} On the three open questions, sessions
-without the map made 7 claims contradicted by the code; sessions with it made 1
-and 2. Six of the plain arm's seven were on the architecture question, and one of
-those six reflects an error in the answer key. This rests on 6 sessions per arm
-and a single judge who could sometimes identify an arm from the files its answer
-cited, and it was not a pre-registered measure; we report it as a lead.
+One observation may be worth a proper test. On the three open questions, sessions without the map made 7
+claims that the code contradicts; sessions with a map made 1 and 2. This was not pre-registered, rests on
+6 sessions per arm, and one of the 7 reflects an error in our answer key.

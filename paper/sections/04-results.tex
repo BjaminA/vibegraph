@@ -1,387 +1,319 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Stated rules kept the agent on course}
-\label{sec:kept}
+Table~\ref{tab:answers} gives the answers in brief. The rest of this section, and the next, give the evidence.
 
-The first question was whether an agent given a team's stated rules kept them.
-It did. In the best configurations it made no mistakes on the rules. This first
-result credits the rules, not VibeGraph's machinery: the arm that received the
-same rules in a context file did as well, which Section~\ref{sec:channel} takes
-up. What VibeGraph added is established later
-(Sections~\ref{sec:pointer} and~\ref{sec:written}): the places in the code that
-each rule governs.
-Figure~\ref{fig:delivery}(a) compares sessions given the rule, through
-VibeGraph's hooks or in a context file, with sessions given no rule. On D2,
-sessions given the rule completed the task and kept it in 8 of 8 runs in each
-arm. Sessions without it kept it in 0 of 8. On D1, the harder task, sessions
-given the rule finished the task and kept the judged rule in 4 of 6 runs in each
-arm, against 0 of 6 without it. D1 is judged on that one rule (h006, Result);
-the hooks arm also broke a second scored rule in 5 of its 6 runs. Of the six
-runs without the rule, two kept the rule but left the task
-unfinished (h006, Result; \code{sweeps.json}; D2's context-file arm ran in a
-later sweep on the same image, \code{LOG:14}). The zeros showed that the tasks
-could fail,
-which the comparisons that follow required. One caution applies to the D1 hooks
-runs of this sweep. They predate the fix of the delivery defect of
-Section~\ref{sec:instrument}, under which the prompt hook could omit this rule
-while logging it as sent; the hooks runs of that period that broke the rule were
-shown not to have received it. The comparison of channels on D1 therefore rests
-on the re-run of Section~\ref{sec:channel}, not on these six runs. On D1 the remaining mistakes were
-later closed, in 16 of 16 runs at best, by what the text said and not by how it
-was delivered
-(Sections~\ref{sec:pointer} and~\ref{sec:written}).
-
-\paragraph{Opus~5.} Four studies gave Opus~5 the same task, adding a region field
-across a constructed example in four languages (\code{reviews/h2h2}, \code{h2h3},
-\code{h2h4}, \code{crystal}). The first stated five rules and the rest six.
-Table~\ref{tab:opus} lists every single-session run. All eight sessions that
-were given the rules, by a hook, a \code{README} or a file, kept every
-rule. All four sessions that did not receive them broke at least one. Three paged
-the operators without the required five-minute limit. One of them wrote that the
-limit ``would only swallow a genuine flap back''; the rule existed because such
-flapping had paged the operators forty times in a minute. The fourth still had
-comments that hinted at that rule, and kept it. All three sessions run after the
-sixth rule was stated broke it: they wrote the database migration, but not in the
-module the rule named. Every session kept the other four rules, so on this task
-Opus~5 without the rules kept most of them and broke at least one every time.
-
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \centering\small
-\caption{Every completed single-session Opus~5 run on the region task, counted
-after the fact across four studies. A deterministic checker scored the paging
-rule; the migration rule was read from the resulting files, and only in sessions
-run after it was stated.}
-\label{tab:opus}
-\begin{tabular}{@{}llcc@{}}
+\caption{The answers in brief.}
+\label{tab:answers}
+\begin{tabularx}{\textwidth}{@{}P{0.2\textwidth}P{0.17\textwidth}Lr@{}}
 \toprule
-Rules reached the session & Sessions & Broke the & Broke the\\
-& & paging rule & migration rule\\
+Question & Answer & Main evidence & \S\\
 \midrule
-Yes: hooks & 2 & 0 of 2 & 0 of 2\\\addlinespace[4pt]
-Yes: file or \code{README} in the project & 3 & 0 of 3 & 0 of 2\\\addlinespace[4pt]
-Yes: VibeGraph's export & 3 & 0 of 3 & 0 of 3\\\addlinespace[4pt]
-No: nothing in the project & 2 & 2 of 2 & 1 of 1\\\addlinespace[4pt]
-No: rules file present, never opened & 1 & 1 of 1 & 1 of 1\\\addlinespace[4pt]
-No: only hints in comments & 1 & 0 of 1 & 1 of 1\\
+Q1. Do stated rules change the work? & \textbf{Yes, on two of three tasks} & D2: every run with the rule kept it; at most 1 of 8 without, on three models. Region:
+46 of 46 with, 0 of 16 without. D1: unclear on two models, no gain in the judged rule on the third &
+\ref{sec:kept}\\
+\addlinespace[4pt]
+Q2. Do hooks beat a file? & \textbf{No} & Hooks against file: 10 and 11 of 16; 8 and 8 of 8; 11 and 12 of 12; neither consistently cheaper & \ref{sec:channel}\\
+\addlinespace[4pt]
+Q3. Does naming the place help? & \textbf{Yes, on one task} & One added line. Broke the main obligation: 6 of 16 without it, 0 of 16 with it; in a larger repeat, 16 of 24 and 0 of 24.
+On a second model, 6 of 17 and 0 of 19. With places from a text search that knew the task, also 0 of 24 & \ref{sec:pointer}\\
+\addlinespace[4pt]
+Q4. Can VibeGraph write the file? & \textbf{A block: yes, on one task. A whole file: unsettled} & Block added to
+the maintainers' file: 8 of 15 broke it before, 0 of 16 after. Whole file: pre-registered
+reading \emph{uninformative}; 13 of 14 clean against 5 of 16 in a control batch added later & \ref{sec:written}\\
+\addlinespace[4pt]
+Q5. Do the other parts help? & \textbf{Not shown} & Blocking: no case found where it was shown to matter. Discovery and translation: five failures. Map: uninformative & \ref{sec:ruled-out}\\
+\addlinespace[4pt]
+Exploratory. Does a promise in the ticket help? & \textbf{For features, in a best case; not shown for bugs} & Feature built and promise kept: 0 of 16 with the ticket alone, 13 of 16 with the promise. Bugs: 7 of 10, against 5 of 10 for one general sentence & \ref{sec:reach}\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-These counts have limits. They pool small studies, one run per arm, on an example
-whose rules this project wrote (Section~\ref{sec:method}). They were counted
-after the fact and are not part of the pre-registered benchmark, and their
-reports and transcripts are held outside the public repository
-(Section~\ref{sec:artefact}). We give them as an illustration on a second model.
-The claim of this section rests on the Sonnet~5.5 runs above. In one session counted
-as having the rules, the rules file was present but the record does not show
-whether it was opened. VibeGraph's
-orchestrated engine, which splits a task between several sessions, showed no such
-contrast. The checker read the first five rules with seven checks. Given the
-rules, the engine passed all seven in six of eight runs and broke the paging rule
-in two. Without them it passed all seven in three of three; each of
-its workers had received a summary of the code its part of the task reached
-(\code{reviews/skills/drills}). One further run per arm on Sonnet~5 repeated the
-single-session result: both sessions with the rules passed all seven checks, and
-the session without them broke the paging rule (\code{reviews/m-rules}).
+\subsection{Q1: stated rules changed the agent's work}
+\label{sec:kept}
 
-Rules that the code itself reveals were kept without any rules file. Plain
-sessions with no context file broke 0 of 6 and 0 of 18 rule instances where the
-rule was written beside the code being edited (h019, step 3; h020;
-Section~\ref{sec:block}). The agent keeps what it can see; what the stated rules
-add is the part it cannot.
-
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{fig2-delivery.pdf}
-\caption{Runs that completed the task and kept the rule, on Sonnet~5.5.
-(a)~Rule delivered through VibeGraph's hooks, delivered in a context file, or
-not delivered (h006, Result; \code{sweeps.json}; \code{LOG:14}). (b)~Hooks
-against a context file holding the same rules: D1 in h012, Result and
-\code{LOG:24}; D2 in \code{sweeps.json}; D3 in \code{LOG:10}. Bars show
-proportions of runs, each labelled with its count.}
+\includegraphics[width=\textwidth]{fig-delivery.pdf}
+\caption{Q1. Runs that finished the task and kept the judged rule (on Region, both judged
+rules). Each $p$ compares the context file with no rules. Region was not run on Sonnet~5.5.
+The Sonnet context-file bar for D2 is from a later sweep (h010). Hatched bars: on D1 the version of the hook used here cut the judged rule from its message, so those runs
+had the rule only in a file on disk (Section~\ref{sec:instrument}).}
 \label{fig:delivery}
 \end{figure}
 
-\subsection{A \code{CLAUDE.md} did as well as the hooks}
-\label{sec:channel}
+Figure~\ref{fig:delivery} shows the comparison on three models.
 
-The second question was whether VibeGraph's machinery kept the rules, or whether
-a well-written context file would do as well. The file did as well. With the
-same rules in both arms (Figure~\ref{fig:delivery}(b)), the hooks kept the rule
-in 10, 8 and 11 runs against the context file's 11, 8 and 12, from 16, 8 and 12
-runs per arm. The D1 sweep was the pre-registered decider, and its falsifier
-(``hooks $\leq$ claudemd'') fired. Section~\ref{sec:llm} explains this tie by
-the way a language model receives its input.
-
-Two further observations bear on the channel. First, delivery on request
-performed worse: exposing the same content as tools the model may call lost to
-both push arms on D1 and D3 and tied with them on D2, and the model called the tools in only 16 of 52 runs (h006,
-Result). The equivalence therefore holds for content placed in the context, not
-for content the agent must choose to fetch. Second, position within the file had
-no observable effect: a rule placed ninth of sixteen in a context file was kept
-in 8 of 8 runs, as it was when stated alone (h010).
-
-\paragraph{Cost.} All costs are dollars as Claude Code reported them; we report
-no token counts. On the D1 to D3 records up to h010, the cost per run that
-finished the task and kept the judged rule was \$0.33 for the context file and
-\$0.37 for the hooks (\code{LOG:20}). Counting a run as clean only when it kept
-every rule the oracle scored, the same records give \$0.33 and \$0.46
-(\code{sweeps.json}). On D2, the hooks cost \$0.099 per run against \$0.071 for
-the context file (\code{sweeps.json}). On the D1 re-run, the hooks cost less per
-run (\$0.537 against \$0.593, mean) and the same per clean run (\$0.86 in both
-arms) (\code{sweeps.json}; h012, Result). The two channels therefore cost about
-the same: the hooks cost more on two of these comparisons and less per run on
-the third. Neither is compared here with sessions given no rules, and we make no
-claim that VibeGraph lowers cost or token use against plain Claude Code.
-
-\subsection{What made a context file work: a pointer to the governed code}
-\label{sec:pointer}
-
-The third question was what distinguishes a context file that works from one
-that does not. Receipt of a rule was not sufficient: on D1, sessions given the
-rule in a context file broke it in 5 of 16 runs (h012, Result). The variable that
-predicted adherence was whether the session read the location the rule governs.
-Across both arms, runs that read the \code{\_\_all\_\_} list in
-\code{run\_config.py} before editing it kept the rule in 18 of 18 cases; the
-remaining runs kept it in 3 of 14 (\code{LOG:24}). Plain hooks did not lead
-sessions to read that location more often than a context file did: 8 of 16
-against 10 of 16 (h012, Result). These counts were made after the runs and are an
-observation, not a test. Each session chose whether to read the list, so reading
-may mark a more careful session and need not be what kept the rule. The
-experiments that follow therefore changed the text the session was given and
-nothing else.
-
-\paragraph{Preliminary evidence.} VibeGraph's anchor attaches to each delivered
-rule the location in the code that it governs. Experiment h013 compared hooks
-with and without the anchor on D1 (Sonnet~5.5; 15 and 16 scored runs;
-Table~\ref{tab:anchor}). All three failures in the anchored arm concerned the
-rule's third obligation, an import test, which has no location in the code to
-which a pointer could refer. Across the D1 sweeps up to and including h013, the 54 runs without the
-anchor that broke the rule all broke the \code{\_\_all\_\_} obligation first;
-the context-file arm did so in 10 of 32 runs (\code{bench/results/sweeps.json},
-\code{rule\_broken\_by}).
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Effect of the anchor on D1 (h013, Result).}
-\label{tab:anchor}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-& Hooks & Hooks with anchor\\
-\midrule
-Read the \code{\_\_all\_\_} list before the first edit & 7 of 15 & 16 of 16\\\addlinespace[4pt]
-Broke the obligation the anchor points to & 3 of 15 & 0 of 16\\\addlinespace[4pt]
-Kept the rule as a whole & 12 of 15 & 13 of 16\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Confirmatory test (h028).} We pre-registered three arms on D1, with
-16 runs each, before any run took place: the maintainers' context file alone
-(C); the same file with one line added after the rule, naming the three
-\code{\_\_all\_\_} lists by file and line, which are the locations the anchor
-identifies (CP); and the anchored hooks (HA). The primary outcome was the number
-of violations of the \code{\_\_all\_\_} obligation in \code{run\_config.py}
-(Figure~\ref{fig:pointer}).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{fig4-pointer.pdf}
-\caption{Experiment h028 on D1, Sonnet~5.5, with 16, 16 and 15 scored runs
-(h028, Result). Hatched bars show the context file with one line added; that
-line is the only difference from the solid bars beside them. Cost per clean run
-was \$0.89, \$0.58 and \$0.66, and median wall-clock time 684\,s, 401\,s and
-827\,s, in the same order.}
-\label{fig:pointer}
-\end{figure}
-
-The control failed as it had previously, in 6 of 16 runs, where an informative
-test required at least 3. With the pointer line, no run broke the obligation,
-every run read the list before its first edit (16 of 16), and 15 of 16 kept the
-rule as a whole; under the pre-registered rule the hypothesis that naming the
-location helps is not falsified. The pre-registered criterion was a count; a
-one-sided Fisher exact test, added afterwards and not pre-registered, gives
-$p = 0.009$. The pointer arm was also the cheapest per clean run and the fastest.
-The hooks arm likewise broke the obligation in no run, and so could not exceed
-the pointer arm by the margin of 3 runs its falsifier required: VibeGraph's
-channel added nothing to the pointer. One hooks run reached the time limit and
-was discarded without replacement. In arm C, every run that read the list before
-its first edit kept the rule (5 of 5); of the 11 that did not, 5 kept it.
-
-Together with Section~\ref{sec:channel}, this locates the effect. A rule written
-in plain language reached the agent through any push channel; what made it
-reliable was that the agent was told where the rule applies and therefore read
-that code. In this experiment a person wrote the line, using locations the
-anchor had already identified. This evidence covers one task, one rule and one
+\paragraph{D2: a clear gain on every model.} Every run given the rule kept it. Without it,
+runs reached for \code{shlex}: 0 of 8 kept the rule on Sonnet~5.5, and 1 of 8 on each Opus
 model.
 
-\subsection{A context file VibeGraph wrote beat the maintainers' own}
+\paragraph{Region: a clear gain on both Opus models.} All 46 runs given the rules kept all six: 16
+with a context file, 15 with hooks and 15 with VibeGraph's exported documents on disk. None of the
+16 runs without them kept both judged rules. Every one of those 16 wrote a correct database
+migration, in the wrong module. The code worked; the team's convention was lost. The paging
+limit alone was kept by 2 of 8 runs on Opus~5.5 ($p = 0.007$ against the context file) and 4
+of 8 on Opus~5.6 ($p = 0.08$), so on Opus~5.6 most of the difference comes from the
+migration rule.
+
+\paragraph{D1: the model may not need telling.} On Sonnet~5.5, 4 of 6 runs with the context
+file succeeded against 0 of 6 without ($p = 0.06$). Part of that gap is unfinished work: two
+runs without the rule kept it but did not finish. On Opus~5.5 the gap was too small to read.
+On Opus~5.6 it vanished: all eight runs without the rule inferred it from the code, and the
+pre-registered falsifier fired. A stated rule helps only where the model would
+otherwise miss it.
+
+Which rules those are differed between models, and not always in the newer model's favour. The
+maintainers also ask that a change like D1's leave the
+\code{docs/} folder alone. The screen had dropped that rule as too easy, since Sonnet~5.5 kept
+it in 4 of 5 runs. Counted afterwards, runs without the rules broke it in 8 of 8 cases on
+Opus~5.5 and in 8 of 8 on Opus~5.6; with the context file, every run kept it.
+
+\paragraph{Earlier evidence is mixed.} In four small studies on Opus~5, all eight single sessions
+given Region's rules kept every one, and all four without them broke at least one
+(Appendix~\ref{app:opus5}). One of those four judged that the paging limit ``would only swallow a genuine flap back'',
+that is, hide a real change. The reason we had written beside that rule was a flapping device that paged the operators
+forty times in a minute. One result does not agree. VibeGraph also has an engine that splits a task
+between several sessions. Given the rules it passed every check in six of
+eight runs and broke the paging rule in two. Without them it kept every rule in three of three, though one of the three failed
+a check of the task itself.
+
+\paragraph{What the code shows, the agent keeps.} Where a rule was written in comments beside
+the code being edited, runs with no context file broke it in 0 of 6 and 0 of 18 cases (h019,
+h020). Stated rules add what the code leaves out.
+
+\subsection{Q2: hooks did not beat a file}
+\label{sec:channel}
+
+We expected hooks to win, since they send a rule as the agent works. They did not
+(Table~\ref{tab:channel}). The D1 sweep on Sonnet~5.5 was the pre-registered decider, run
+after the hook defect was fixed, and its falsifier (``hooks $\leq$ claudemd'': hooks do no better than the file) fired.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Q2. Task done and rule kept, with the same rules in both arms. The D1 rows on Opus are
+left out because their hooks lost the judged rule; Figure~\ref{fig:delivery} shows them.}
+\label{tab:channel}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Task & Model & Hooks & Context file\\
+\midrule
+D1 (h012, the decider) & Sonnet~5.5 & 10 of 16 & 11 of 16\\
+\addlinespace[3pt]
+D2 & Sonnet~5.5 & 8 of 8 & 8 of 8\\
+\addlinespace[3pt]
+D3 & Sonnet~5.5 & 11 of 12 & 12 of 12\\
+\addlinespace[3pt]
+D2 & Opus~5.5 & 8 of 8 & 8 of 8\\
+\addlinespace[3pt]
+D2 & Opus~5.6 & 8 of 8 & 8 of 8\\
+\addlinespace[3pt]
+Region & Opus~5.5 & 7 of 7 & 8 of 8\\
+\addlinespace[3pt]
+Region & Opus~5.6 & 8 of 8 & 8 of 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Most rows sit at the ceiling: they show that both channels work, and could not show a small
+difference. The decider is the only informative row, and it is wide. Hooks did 6 points worse, with a
+95\% interval from 36 points worse to 25 better \cite{newcombe}. So we found no advantage for hooks. We did
+not show that the two are equal. Cost favoured neither channel. By mean cost per run, hooks were cheaper on D1 and D3 with Sonnet~5.5
+(\$0.54 against \$0.59 on the decider), and dearer on D2 and in every Opus pair.
+
+Two channel effects did appear. The first was a loss. Offered the same content as tools it could call,
+the model called them in 16 of 52 runs, and in 10 of the 26 that had no file as well (h006). Of the 16 that had no file and called no tool, 11 opened VibeGraph's rule file on disk instead, among them six of the eight on D2, where every run kept the rule. With the
+tools alone, 5 of 12 runs on D3 were clean,
+against 11 with hooks and 12 with a file. Part of that loss was a fault in the tool, which
+returned no rules for one file; with it repaired, 8 of 12 were clean (h008). The second was a gain. A hook
+that sent one D1 rule at the edit it governs cut violations of that rule from 4 of 8 to 0 of 8, against
+hooks that did not ($p = 0.08$, h011). A rule placed ninth of sixteen in a file was still kept in 8 of
+8 runs (h010).
+
+\subsection{Q3: naming the place helped}
+\label{sec:pointer}
+
+A delivered rule was not always a kept rule. On the D1 decider, 5 of 16 runs broke a rule that
+sat in their context file. What separated them was whether they had looked at the code the rule
+governs. Across both arms, runs that read the export list in \code{run\_config.py} before
+editing kept the rule in 18 of 18 cases; the rest kept it in 3 of 14. That is a correlation:
+careful runs may simply do both. So we tested it.
+
+\paragraph{The test (h028).} The maintainers' rule names \code{\_\_all\_\_}, Python's list of
+public names, but not the file. \code{\_\_all\_\_} is defined in 77 places in the package. We added one line after the rule, naming three of them by file and line, and changed nothing else. The
+three are those VibeGraph had chosen in the earlier hooks experiment (h013): given the prompt, it takes
+the definitions of a name the rule uses, puts files on the matching thread first, and keeps at most three.
+The first of the three is the file the oracle inspects. The line therefore points at the answer, as a good
+place should; h029 below removes that help. Three arms ran 16 times each on Sonnet~5.5: the
+maintainers' file, the same file with the line, and hooks that attach the places.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig-place.pdf}
+\caption{Q3 and Q4, on D1 with Sonnet~5.5, and Haiku~5.5 in the last group. Runs that broke the rule's main obligation, adding
+the new type to the export list in \code{run\_config.py}; lower is better. Each arm is compared
+with the maintainers' file in the same experiment. The second h030 batch was added after the first result was known. Rates from different experiments should not be compared.}
+\label{fig:place}
+\end{figure}
+
+The line took violations of the main obligation, the pre-registered measure, from 6 of 16 to 0 of 16
+($p = 0.02$; Figure~\ref{fig:place}). Clean runs rose from 10 to 15 of 16, a smaller contrast ($p = 0.08$) that h031 tests again below. Every run
+with the line read the list before its first edit; without it, 7 of 16 did. It was also the cheapest arm per clean run (Table~\ref{tab:place}), and the fastest. The hooks with places
+attached broke the obligation in 0 of 15 runs, which adds nothing to the line.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Q3 and Q4 in full: D1, on Sonnet~5.5 except where shown. \emph{Broke}: the export-list obligation. \emph{Looked
+first}: read the list before the first edit. \emph{Clean}: the task done and every scored rule kept.
+In h030, \emph{looked first} includes discarded runs. Two runs of VibeGraph's whole file reached the
+time limit and are not scored; on Haiku, 7 and 5 did.}
+\label{tab:place}
+\begin{tabular}{@{}llcccr@{}}
+\toprule
+& Arm & Broke & Looked first & Clean & \$ per clean run\\
+\midrule
+h028 & Maintainers' file & 6 of 16 & 7 of 16 & 10 of 16 & 0.89\\
+\addlinespace[3pt]
+& \quad + one line naming the places & 0 of 16 & 16 of 16 & 15 of 16 & 0.58\\
+\addlinespace[3pt]
+& Hooks, places attached & 0 of 15 & 15 of 15 & 13 of 15 & 0.66\\
+\addlinespace[8pt]
+h029 & Maintainers' file & 8 of 15 & 6 of 15 & 7 of 15 & 1.13\\
+\addlinespace[3pt]
+& \quad + the line, line numbers 180 days old & 1 of 15 & 14 of 15 & 14 of 15 & 0.65\\
+\addlinespace[3pt]
+& \quad + block written by VibeGraph & 0 of 16 & 16 of 16 & 16 of 16 & 0.55\\
+\addlinespace[8pt]
+h030 & Maintainers' file, batch 1 & 13 of 16 & 2 of 16 & 2 of 16 & 4.35\\
+\addlinespace[3pt]
+& Maintainers' file, batch 2 & 11 of 16 & 6 of 17 & 5 of 16 & 1.82\\
+\addlinespace[3pt]
+& VibeGraph's file: rules and places & 0 of 14 & 16 of 16 & 13 of 14 & 0.63\\
+\addlinespace[3pt]
+& VibeGraph's file: code only, no rules & 4 of 16 & 10 of 16 & 6 of 16 & 1.11\\
+\addlinespace[8pt]
+h031 & Maintainers' file & 16 of 24 & 6 of 24 & 7 of 24 & 1.94\\
+\addlinespace[3pt]
+& \quad + the line, VibeGraph's places & 0 of 24 & 24 of 24 & 24 of 24 & 0.53\\
+\addlinespace[3pt]
+& \quad + the line, first 3 files of a search & 3 of 16 & 12 of 16 & 12 of 16 & 0.76\\
+\addlinespace[3pt]
+& \quad + the line, all 87 files of a search & 3 of 16 & 11 of 16 & 11 of 16 & 0.89\\
+\addlinespace[8pt]
+h032 & Maintainers' file & 4 of 12 & 6 of 12 & 8 of 12 & 0.81\\
+\addlinespace[3pt]
+& \quad + the line, VibeGraph's places & 0 of 24 & 24 of 24 & 24 of 24 & 0.56\\
+\addlinespace[3pt]
+& \quad + the line, a search that knows the task & 0 of 24 & 24 of 24 & 22 of 24 & 0.63\\
+\addlinespace[3pt]
+& \quad + ``search first'', no place & 6 of 24 & 15 of 24 & 18 of 24 & 0.80\\
+\addlinespace[8pt]
+h032 & Haiku~5.5: maintainers' file & 6 of 17 & 8 of 17 & 11 of 17 & 0.42\\
+\addlinespace[3pt]
+& \quad + the line, VibeGraph's places & 0 of 19 & 17 of 19 & 18 of 19 & 0.30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An earlier experiment (h013) pointed the same way: with places attached, hooks led 16 of 16 runs
+to the list, against 7 of 15 without. But the whole rule was kept about as often in both arms, 13 of 16 and 12 of 15: the three runs that failed with
+places attached missed the import test, which has no place to point at.
+
+\paragraph{A larger repeat, and a plain text search (h031).} h028 left two gaps. Its gain in clean runs could have been
+chance, and nothing showed that finding the places needed VibeGraph. We fixed the arms, sizes and readings before any
+run, and ruled out a second batch whatever the result.
+
+The first gap closed. With 24 runs an arm, the maintainers' file was clean in 7 and the same file with the line in all 24
+($p < 0.0001$). The main obligation was broken in 16 of 24 runs and 0 of 24.
+
+The second closed only in part. Two more arms used the same words with places from \code{grep} for \code{\_\_all\_\_}. One
+named the first three files found in the source folder. The other named all 87 files in the repository that contain it. Two cautions apply. VibeGraph's places were chosen with the task known, and the search's were not, which favours VibeGraph. And the short list shares two of VibeGraph's three files, and lacks only \code{run\_config.py}, the file our
+main measure inspects.
+
+Each search arm broke the
+obligation in 3 of 16 runs, far better than the maintainers' file alone ($p = 0.004$ each). VibeGraph's places did
+better still, but short of the margin we had set: four breaks in 16 would have counted as a win for VibeGraph, and two or fewer as no
+advantage. Three is \emph{not distinguished} ($p = 0.06$ each): inconclusive, and not evidence that they are equal. The margin was our judgement, and 16 runs
+an arm can settle only a large gap. On clean runs, named in advance as the secondary measure here, VibeGraph's 24 of 24 was
+ahead of 12 of 16 ($p = 0.02$) and 11 of 16 ($p = 0.007$).
+
+We had predicted that the short search list would help little and the full one would match VibeGraph. Both guesses were
+wrong. The short list does not contain the file the oracle inspects, yet 12 of its 16 runs read that file's export list before
+editing, against 6 of 24 with no places. And the long list, which does contain it, did no better than the short one. So part of the gain may come from being told that the rule has concrete places at all, and we cannot say how much the right name adds. With VibeGraph's places every run looked.
+
+\paragraph{A search that knows the task (h032).} h031's search was a weak rival: VibeGraph had chosen its places with the task known, and the search had not.
+So we gave a search the same knowledge. It works like a web search engine. The query is the task description. The pages are the 76 source files that contain
+the rule's word, \code{\_\_all\_\_}. The top three results, each with its line number, are the places written beside the rule. The ranking formula is BM25 \cite{bm25}: a file scores higher
+when it uses the task's words often, a rare word counts for more than a common one, and a long file gains little from its length alone. The task speaks of a guardrail, a blocked message and a
+run configuration, so \code{run\_config.py} came first, with no parser, code graph or model involved.
+
+We tried eight such rankings before any run and kept the best, knowing the answer, which favours the
+search. The choice mattered: only three of the eight had that file in their top three (Table~\ref{tab:rankings}). A second new arm named no place, and told the agent to search the code for each name
+the rule puts in backticks before editing.
+
+The search matched VibeGraph. Neither arm broke the main obligation in 24 runs, and every run in both read the list before editing. Clean
+runs were 22 and 24 of 24 ($p = 0.49$). By the reading we had fixed, \emph{no advantage for VibeGraph's places was found}. Both arms are at the floor, so this does not show that they are equal. It does show that, on this task, a well-chosen search can find a place that works without a code graph.
+
+Telling the agent to search did not do as well: 6 of 24 runs broke the obligation ($p = 0.02$; $0.04$ after correction for two comparisons). That is
+close to the threshold, and one more break by VibeGraph's arm would have crossed it. It was also no better than the rule alone, 4 of 12, in a comparison we had not planned
+($p = 0.70$). The instruction was mostly not followed: 7 of the 24 runs searched the code for \code{\_\_all\_\_}, all before their first edit, and all 7 kept the obligation. The six failures are among the 17 that did not. So this tests being told to search, not searching, and it suggests that a place
+written down is more reliable than a request to look.
+
+\paragraph{A second model (h032).} On Haiku~5.5 the maintainers' file broke the obligation in 6 of 17 runs, and the file with VibeGraph's line in 0 of
+19 ($p = 0.006$). Clean runs, a secondary measure, rose from 11 of 17 to 18 of 19 ($p = 0.04$). A quarter of the 48 runs reached the 30-minute limit and have no score, seven without the
+line and five with it. Their unfinished code points the same way: all five with the line had added the new names to the list, and of the seven without it four had, two had not and one had
+changed nothing. Still, had every unscored control run kept the obligation and one unscored run with the line broken it, the result would not
+reach significance. One of the five had passed every check on a first attempt, which a pause of the sweep cut off before its score was recorded; the repeat
+ran out of time. We count the repeat.
+
+\paragraph{Where it may not help.} h032 also looked for a second task. We reworded three of D3's rules so that they named no
+place. In eight runs each, neither Sonnet~5.5 nor Haiku~5.5 broke any of them, so there was nothing for a place to improve. A rule we left alone still named one of the functions concerned, which may have helped them. We also tried to repeat the effect on two TypeScript tasks. Runs without the place
+kept the rule every time, 16 of 16 and 4 of 4, so a place had nothing to add (Appendix~\ref{app:register}). We searched GitHub for a better test: of 1,000 well-starred repositories, 503 had a file for agents and we scanned 327. None
+met our criteria (h015). D1 has a rare mix: a general rule, a name defined in dozens of
+files, many competing rules and a long task. Where a rule names something the agent can search for and find, the
+rule alone may be enough.
+
+\subsection{Q4: VibeGraph could write the places, and perhaps the file}
 \label{sec:written}
 
-A person wrote the pointer line of h028, from locations VibeGraph had already
-found. The next question was whether VibeGraph could write the file itself, and
-whether its file would do better than the one the maintainers kept. It did, on
-D1, in two pre-registered tests, the second with a qualification. The first
-added a block VibeGraph wrote to the maintainers' file (h029), and its
-pre-registered reading holds. The second replaced the maintainers' file with
-files VibeGraph wrote whole (h030); its pre-registered reading was
-uninformative, and the win rests on a control batch added afterwards.
+In h028 a person placed the line, for a task already known. A real context file is written before
+any task. Two further experiments asked whether VibeGraph could write it unaided.
 
-\paragraph{A file VibeGraph wrote, and a stale pointer (h029).} The pointer line
-of h028 was copied from the anchor, which knew the task. A context file is
-written before any task, so we pre-registered a second test on D1 with three
-arms (Table~\ref{tab:h029}): the maintainers' file alone (C); that file with
-h028's line, its line numbers taken from the commit 180 days earlier, so that
-the file names were right and every line number wrong (S); and that file with
-the block VibeGraph's \code{context-file} command writes from the code, unedited
-(T). With no task to rank by, the block lists every place each rule's code words
-are defined in the rule's scope: 77 places for \code{\_\_all\_\_}, of which
-\code{run\_config.py} is the 38th, at the end of a file almost twice the
-original's length. The block also carried a defect, found and fixed after the
-pre-registration: three rules naming the git branch \code{main} listed 138
-functions called \code{main} each, about 19\,KB of the block's 27\,KB.
+\paragraph{A block added to the maintainers' file (h029).} VibeGraph's block lists every place each
+rule's words name in the code. With no task to rank by, it listed all 77 homes of
+\code{\_\_all\_\_}, with the right one 38th, in a file almost twice its former length. A fault in the tool also added about 19\,KB of irrelevant places. We predicted
+that so long a list would single out nothing. We were wrong. Violations fell from 8 of 15 to 0 of 16
+($p = 0.0008$). A second arm added only the hand-written line, with line numbers 180 days old. It broke
+the obligation once in 15 runs ($p = 0.01$), which nearly repeats h028. Exact line numbers were not needed.
 
-\begin{table}[!htbp]
-\centering\small
-\caption{A tool-written block against the maintainers' file and a stale
-pointer on D1 (h029, Result). C and S have 15 scored runs because two
-replacement runs were suspended and the harness does not replace a
-replacement; the two missing runs cannot change any pre-registered reading.}
-\label{tab:h029}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-& C, maintainers' file & S, stale pointer & T, VibeGraph's block\\
-\midrule
-Broke the \code{\_\_all\_\_} obligation & 8 of 15 & 1 of 15 & 0 of 16\\\addlinespace[4pt]
-Read the list before the first edit & 6 of 15 & 14 of 15 & 16 of 16\\\addlinespace[4pt]
-Kept the rule as a whole & 7 of 15 & 14 of 15 & 16 of 16\\\addlinespace[4pt]
-Cost per clean run & \$1.13 & \$0.65 & \$0.55\\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{A whole file (h030).} Here VibeGraph wrote the entire context file from the maintainers'
+128 rules and the code; no person or model edited it. It was clean in 13 of 14 runs. The first batch
+of the maintainers' file was clean in only 2 of 16, below the minimum of 3 that we had set for a
+readable comparison, so the pre-registered reading is \emph{uninformative}: a control that low could
+not have shown VibeGraph's file to be worse. We then ran a second batch of the maintainers' file, a
+decision made after seeing the first. It was clean in 5 of 16. Against that batch VibeGraph's file won
+by 8 runs, where 3 were required ($p = 0.0008$; $p = 0.01$ if its two timed-out runs count as
+failures). On D3, where most rules already name a file or a function, both files were clean in 16 of 16. We read this as
+promising, not as settled.
 
-The control failed in 8 of 15 runs. The tool-written file broke the obligation
-in none, where the falsifier needed 6 or more: the claim that it beats the
-original is not falsified (one-sided Fisher exact test, added afterwards,
-$p = 0.0008$). The stale pointer broke it once; the pre-registered gap of 3
-between T and S was not reached, so no difference between them is shown. Our
-prediction that a list of 77 places would single out nothing was wrong on this
-task. Across h028 and h029, a current hand pointer, a stale hand pointer and a
-block VibeGraph wrote all took the obligation from 6 to 8 violations to 0 or 1;
-what they share is that they name \code{run\_config.py} beside \code{\_\_all\_\_}.
-Why the block's runs read the list is not measured: its content, its length, or
-the rule repeated near the end could each be the cause.
+\paragraph{The code-only file.} A third file described the code and stated no rules. It was clean in 6 of 16 runs. That just meets the threshold we had set for ``the derived half carries something
+alone'', yet we cannot tell it from no file at all (2 of 11, pooling the first sweep and the screen, $p = 0.40$). But it runs
+against a simple story. This file states nothing about exports, yet its runs broke the main obligation in 4
+of 16 cases. Runs given the maintainers' file, which states the rule, broke it in 24 of 32 ($p = 0.002$); runs
+with no file at all broke it in 6 of 11. So on this measure we cannot show that the maintainers' rule helped at
+all without its place. Only 10
+of the 16 code-only runs finished the task, which may hide some breaks. It is also possible that the maintainers'
+long file distracts from its own rule. We tested neither, and either would shrink the part of the effect that
+belongs to the place.
 
-\paragraph{A file VibeGraph wrote whole (h030).} In h029 the maintainers' prose
-remained in the file. We therefore pre-registered a third test, in which a
-context file written entirely by VibeGraph replaced it. VibeGraph's
-\code{readme sync} command writes a marked block into the root \code{CLAUDE.md}
-and one nested file in each folder that an architecture group governs. The
-block holds the stated rules, each with the places its words name, followed by
-the architecture groups, the boundaries and the data that one file alone
-writes. Three arms were run with 16 runs each (Table~\ref{tab:h030}): the
-maintainers' file (M); the files \code{readme sync} wrote from the 128 stated
-rules and the code (G); and the files it wrote from the code alone, with no
-rules (B). No person and no model edited G or B. D3 was run with M and G only,
-its 16 runs per arm divided across the three prompt variants.
-
-Two changes were made after data had been seen, and both are recorded in the
-hypothesis file. First, the writer caps each file at 32\,KiB, the length Codex
-reads. At that cap, G's root file on D1 omitted 28 of the 128 rules and every
-derived section, which triggered the pre-registered stopping rule. Because the
-benchmark runs Claude Code, which reads a file whole, the author lifted the cap
-for this test, having already seen the size of D1's rules; G's root file on D1
-is 41.8\,KB, against 34.6\,KB for M. Second, M broke the rules more often than
-its record predicted, and a second batch of M runs was added after the first
-result was known.
-
-\begin{table}[!htbp]
-\centering\small
-\caption{A context file written whole by VibeGraph against the maintainers'
-file (h030, Result). M: the maintainers' file. G: the files VibeGraph wrote from
-the stated rules and the code. B: the files it wrote from the code alone. Clean:
-the task done and every scored rule kept. G on D1
-has 14 scored runs because two reached the time limit and were not replaced; G
-would still beat M by the pre-registered margin if both had failed. The second
-M batch was added after the first result was known.}
-\label{tab:h030}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-& M, batch 1 & M, batch 2 & G & B\\
-\midrule
-D1, clean & 2 of 16 & 5 of 16 & 13 of 14 & 6 of 16\\\addlinespace[4pt]
-D1, broke the \code{\_\_all\_\_} obligation & 13 of 16 & 11 of 16 & 0 of 14 &
-4 of 16\\\addlinespace[4pt]
-D1, cost per clean run & \$4.35 & \$1.82 & \$0.63 & \$1.11\\\addlinespace[4pt]
-D3, clean & 16 of 16 & --- & 16 of 16 & ---\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The pre-registered reading of the first batch is that the comparison is
-uninformative. M was clean in 2 of 16 runs, below the minimum of 3, so G could
-not have fallen 3 runs below it. The second M batch was clean in 5 of 16. Read
-against that batch with the same thresholds, G exceeds M by 8 runs where a
-margin of 3 was required, so G beats M (one-sided Fisher exact test, added
-afterwards, $p = 0.0007$). Because the second batch was added after the first
-result was known, we report this reading beside the pre-registered one and not
-in place of it. Every M run that broke r1 omitted the \code{\_\_all\_\_} entry in
-\code{run\_config.py}; no G run did so, and every G run read that list before its
-first edit. On D3, M and G each kept every rule in all 16 runs. B was clean in 6
-of 16 runs, exactly the threshold at which the derived content would count as
-carrying something on its own. This sweep cannot distinguish B from the earlier
-record of sessions with no rules (2 of 11; one-sided Fisher exact test, $p = 0.26$), so most of G's advantage
-comes from the stated rules. No D1 session loaded a nested file, because D1's
-nested files lie in folders the task does not touch; on D3, 8 of the 16 G sessions
-loaded one. The result applies to Claude Code: a Codex session would read only
-the first 32\,KiB of G's root file.
-
-\paragraph{The control drifted between sweeps.} The maintainers' file was an
-arm of seven D1 sweeps, and its failure rate was not stable. Sessions given
-it broke the \code{\_\_all\_\_} obligation in 2 of 6 and 3 of 10 runs in the two
-small sweeps of 7 and 9~November, in 5 of 16 on 10~November (h012; these three
-on earlier container images), 6 of 16 on 2~December (h028), 8 of 15 on
-4~December (h029), and 13 of 16 and then 11 of 16 on 7~December (h030). The run
-records of the last four sweeps show the same container image, Claude Code
-version, model identifier, prompt, repository commit and context file. No
-recorded setting explains the rise. Chance is one candidate, though a weak one:
-6 of 16 against 13 of 16 gives $p = 0.015$ on a one-sided Fisher exact test
-chosen after the fact. A change in the model served under an unchanged
-identifier is another. The records cannot tell the two apart.
-
-The drift bears on the comparisons in two ways. It does not touch a comparison
-made inside one sweep, where the harness started the arms' runs interleaved over
-the same hours. Those are h028 (6 of 16 against 0 of 16), h029 (8 of 15 against
-0 of 16) and, on the obligation, h030 (13 of 16 against 0 of 14; the obligation
-was not h030's pre-registered outcome, which was clean runs). Whatever raised
-the control's failures acted on the arm beside it too, and as the control
-worsened the arms that carried the places did not move: no run in any of them
-broke the obligation. The drift does touch h030's reading on clean runs against
-the second M batch. That batch ran alone, on the same day and image, starting
-about an hour and a half after the last run of G's sweep had started. The
-interleaved comparison is the first batch, 13 of 14 against 2 of 16, which the
-pre-registered floor ruled uninformative because M was too weak, not because G
-was. What the drift forbids is reading any one of these control counts as the
-rate at which the maintainers' file fails: across the sweeps of 15 or 16 runs it ranged from about a third of runs to about
-four fifths.
-
-\paragraph{The rule and its location were both needed.} Read together, the
-experiments separate two parts of a working rule. The rule without its location
-was not reliable. On D1 the maintainers' file named \code{\_\_all\_\_} but not
-the file that held the list, and sessions broke that obligation in 6 of 16, 8 of
-15, 13 of 16 and 11 of 16 runs. The rule with its location was. With current
-places beside the rules, whether a person or VibeGraph wrote them, no run broke
-it: 0 of 16 (h028), 0 of 16 (h029) and 0 of 14 (h030). D2 and D3 agree. Their
-rules already named the files they governed (Section~\ref{sec:method}), and the
-context file kept them in every run. The code without the rules was not shown to
-help (arm B).
-
-Four limits apply. First, only h028 changed the location and nothing else; the
-files of h029 and h030 differed from the maintainers' in other ways too. Second,
-the location was needed for reliability, not in every run: some sessions found
-the list themselves and kept the rule. Third, no arm gave a location without its
-rule. Arm B named no rule's place, so that case is untested. Fourth, the finding
-rests on one obligation of one rule in one repository. D2 and D3 are consistent
-with it and cannot test it: their rules already named their files, so no arm on
-those tasks ever held a rule without its location.
+\paragraph{Taken together.} Pooled afterwards over five experiments on Sonnet~5.5, runs broke the main obligation in 58 of 99 cases where the maintainers' file stood unchanged, and in 0 of 94 where a context file gave the rule with VibeGraph's current places (14 of these had VibeGraph's own file, not the maintainers'). Four limits apply.
+\begin{itemize}
+\item This is one task and one rule. Two models gained, both from one vendor.
+\item The control drifted. The same file, task, model and image broke the obligation in 6 of 16 runs in h028, 8 of 15 in h029, 24 of 32 in h030, 16 of 24 in h031 and 4 of 12 in h032, between 2 and 25 December. In the sweeps before, on the same measure, it was 10 of 32. We do not know why; Appendix~\ref{app:drift} gives what we checked and three theories. Each comparison above is within one experiment,
+except where the second h030 batch is used, but the pooled rate has no single meaning.
+\item Only h028, h031, h032 and the stale-line arm of h029 changed the place and nothing else.
+\item No arm gave a place without its rule, or only wrong places. So the tests show that a
+named place helps. They do not show that static analysis is needed to find it, and on this task it was not.
+\end{itemize}

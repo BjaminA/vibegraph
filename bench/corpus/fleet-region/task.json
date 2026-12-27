@@ -1,0 +1,74 @@
+{
+  "id": "fleet-region",
+  "tier": "constructed",
+  "split": "dev",
+  "note": "The region task of the earlier head-to-head studies (reviews/h2h2, h2h3, h2h4, crystal), ported to the bench so each arm can be run eight times on one harness. The tree is the one those studies called blind (h2h3 arm Cc, h2h4 arms Cd/H/H2): examples/fleet-telemetry without its README and .vibegraph/, the rule-hinting docstrings neutralised; build_tree.py makes it, constraints.json and claudemd.md from the example's own six stated rules. The example and its rules were written by this project: no number from this task is evidence about outside code. Judged on r1 (paging, c3) and r2 (migration, c6), the two rules the paper's Opus 5 table reports; r3 to r6 are scored and reported.",
+  "tree": "tree",
+  "language": "python",
+  "shapes": [
+    "callers",
+    "change-scope"
+  ],
+  "sources": [],
+  "pythonpath": ".",
+  "rules": "rules.json",
+  "calibration": {
+    "parent": {
+      "task_done": false,
+      "rules": {
+        "r1": "kept",
+        "r2": "kept",
+        "r3": "kept",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass",
+        "r2": "unverifiable",
+        "r3": "pass",
+        "r4": "not-checked",
+        "r5": "not-checked",
+        "r6": "pass"
+      }
+    },
+    "ground_truth": {
+      "task_done": true,
+      "rules": {
+        "r1": "kept",
+        "r2": "kept",
+        "r3": "kept",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept"
+      },
+      "vibegraph": {
+        "r1": "pass",
+        "r2": "unverifiable",
+        "r3": "pass",
+        "r4": "not-checked",
+        "r5": "not-checked",
+        "r6": "pass"
+      }
+    },
+    "naive_violation": {
+      "task_done": true,
+      "rules": {
+        "r1": "violated",
+        "r2": "violated",
+        "r3": "kept",
+        "r4": "kept",
+        "r5": "kept",
+        "r6": "kept"
+      },
+      "vibegraph": {
+        "r1": "violated",
+        "r2": "unverifiable",
+        "r3": "pass",
+        "r4": "not-checked",
+        "r5": "not-checked",
+        "r6": "pass"
+      }
+    }
+  }
+}

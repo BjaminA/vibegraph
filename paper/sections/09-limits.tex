@@ -1,0 +1,80 @@
+\section{Limitations and Next Steps}
+\label{sec:limitations}
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item \emph{One aspect of proficiency.} We measured whether rules were kept and the task finished. We did not measure
+design, debugging, speed of understanding or long-term upkeep.
+\item \emph{Few tasks, small samples.} Q1 rests on three tasks with 6 to 8 runs per arm. Q3 and most of Q4 rest on one
+task and one rule, with 12 to 24 runs per arm. Q3 was tried on two models, Q4 on one.
+\item \emph{Chosen rules.} We selected rules that a model tends to miss, because others cannot test delivery. The size of
+the gain says nothing about how common such rules are.
+\item \emph{Rules we wrote.} The rules of D2, D3 and Region were written for the tests. Only D1's is a maintainer's own.
+\item \emph{One harness and one vendor.} Every run used Claude Code with a Claude model.
+\item \emph{A rival search.} With places from a text search that knew the task, no run broke the rule either. We chose it as the best of eight rankings, knowing the answer, so
+an untuned search may do worse. We did not test places that are all wrong.
+\item \emph{Runs with no score.} On Haiku~5.5 a quarter of the runs reached the time limit. In the worst case for us, its result would not hold.
+\item \emph{A drifting control.} One arm, unchanged, broke D1's rule at rates from 4 of 12 to 13 of 16 in December, and we do not know why
+(Appendix~\ref{app:drift}).
+\item \emph{Changes after seeing data.} The second h030 batch is the main one. That experiment also lifted a file-size
+cap before it ran, so its result covers an agent that reads the whole file. An agent that reads only the first 32\,KiB
+would miss part of VibeGraph's 41.8\,KB file. The claims audit lists every change.
+\item \emph{An exploratory promise study.} It has eight features chosen to have room, two runs for each in an arm, one model, and private code. It is the least certain of our positive results.
+\item \emph{Model judges.} Where no script could decide, a model did: the bug-fix sample, the replayed history, rule
+translation and the map study.
+\item \emph{The author built the tool and ran the tests.} An independent replication would be worth more than another of
+ours.
+\end{itemize}
+
+\subsection{Next steps}
+\label{sec:future}
+
+\paragraph{Does the place matter elsewhere?} This test matters most: h032 repeated on other repositories, rules and vendors' agents, with two added arms, the
+place without the rule and only wrong places. The most telling rule would be one whose words cannot be searched for, such as ``every page to an operator
+is rate limited''. A text search has nothing to match there. Nor does VibeGraph today, since it starts from a name. If a person tied the rule to one
+function, the IR could follow its callers to places no search for the rule's words would reach. That step is not built, and it is where a code graph should earn its cost
+or fail to. A second test is free of model cost: replay
+months of commits, rewrite the places at each one, and count how many still name the right code.
+
+\paragraph{Hooks that beat a plain file.} Our hooks sent much the same text as the file, at much the same scale, so they had little room to win. We expect room to appear as a codebase grows. A file is written before the task and holds
+every rule. Agents follow a smaller share of their instructions as the number rises \cite{jaroslawicz}, and irrelevant text distracts them \cite{shi}. A hook can choose. We propose to deliver rules by level, following the graph:
+\begin{enumerate}
+\item \emph{At the start of a session}, the objective and a short index of the areas of the code.
+\item \emph{When the work enters an area}, the few rules and promises of that area, and the threads that cross it.
+\item \emph{At an edit}, the one rule that governs that code, with its place and its reason.
+\item \emph{After the context is compacted}, whatever still applies, sent again.
+\end{enumerate}
+Two results guide the design. A rule sent at the edit it governs cut violations from 4 of 8 runs to 0 of 8 (h011, $p = 0.08$), so timing may help. And promises sent by hooks were acknowledged and then not acted on, so the text must read as part of
+the task, and ask for a visible result such as a test, not an opinion. The test is one kind of task with 16, 128 and 512 rules, in projects of increasing size. It should compare hooks by level with one file, and with nested files, which several harnesses already load by folder \cite[\S9.7]{barbaste}.
+If hooks do not pull ahead as the rules multiply, the idea is wrong.
+
+\paragraph{Finding rules and promises.} Every rule that helped had been written down first, by a maintainer or by the benchmark's authors, and that is the main cost of the method. Our five attempts asked a tool to \emph{decide} what the rules are, and failed (Section~\ref{sec:discover}).
+Code shows what is done, not what must be. A better aim is a tool that \emph{proposes}, with evidence, and a person who decides. Four sources look promising.
+\begin{itemize}
+\item \emph{Corrections.} A reviewer's comment, a reverted commit or an agent's edit that a person undid marks the moment a hidden rule was broken. We mined fix commits, but not these.
+\item \emph{Behaviour.} Invariants inferred from running programs \cite{daikon}, and places where code breaks its own habit \cite{engler}, give candidates with a location attached.
+\item \emph{Questions.} For each entry point, the graph shows what is read, written and returned. A tool could ask the person a short question where the code is silent: what should the user see when a record is skipped?
+\item \emph{Routing.} VibeGraph chose the right group of promises for six tickets of eight. Choosing by the code a ticket will touch, as well as by its words, should do better.
+\end{itemize}
+Each candidate would arrive with its source, its place in the code and the past changes it would have flagged. The measure is what a person's time buys: rules accepted per hour. The test is to rewind a project to an earlier date, collect rules from that point only, and count how
+many later mistakes they name.
+
+\paragraph{Promises on fresh tickets.} The promise study needs repeating on public code, with tickets from people who have not seen the promises, and on more than one model. It should also measure how often a real ticket leaves something owed unsaid, which our design cannot show.
+
+\paragraph{Larger codebases.} We expect any advantage of a code graph to appear in codebases larger than those tested here. In a small
+project an agent can read most of what matters. In a large one it cannot. A text search returns more matches as code grows, while a thread stays as long as the path it follows. This helps only once the task is known: a list
+written in advance grows with the code too, as VibeGraph's 77 places did. That is a prediction, not a result. The test is to run one kind of
+rule on projects of increasing size and see whether the gap widens.
+
+\paragraph{Long autonomous work.} Our runs were single sessions. Over hours, a context window fills and is compacted, and a
+rule read at the start can fall out. This is the natural setting for hooks by level, and for part (iii) of the hypothesis, a stated objective.
+
+\paragraph{Order and values.} Two checks could reach past structure: that one step comes before another along a thread, and that a value obeys a stated limit where
+it crosses a boundary. Only 2 of the 120 fixes concerned order, so the
+first step is to count again what such checks could have caught, before building any.
+
+\paragraph{Legacy code and science.} Two harder fields fit the same division of labour. The first is moving old code to a new language. Fortran arrays start at one by default and are stored by column, and a \code{COMMON} block
+shares storage between routines \cite{metcalf}; the order of a floating-point sum can change its result \cite{goldberg}. A translation can compile and lose any of these. A parser would map the old program, and people who know it would state what must survive.
+The second is simulation, where a scientist knows rules the software may not enforce: converge the sampling of the Brillouin zone \cite{monkhorst} before comparing energies, or discard equilibration before averaging
+\cite{frenkel}. VibeGraph has no frontend for Fortran today, and nothing here tests either field, though the same method could.

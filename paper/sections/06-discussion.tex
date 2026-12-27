@@ -1,35 +1,16 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{How a language model receives a rule}
-\label{sec:why-channel}
+\subsection{The words may matter more than the channel}
 \label{sec:llm}
 
-The tie between the hooks and a \code{CLAUDE.md} surprised us. It followed from
-how a language model works. Claude is a large language model. Its internals are
-not published. Models of its class are decoder-only transformers
-\cite{vaswani,radford,brown}, and our account rests on that class.
-Figure~\ref{fig:llm} draws it.
+We expected hooks to win. How such models work suggests why they might not. Claude is a large language
+model, and models of its class read one thing: a sequence of tokens \cite{vaswani,radford,brown}. The harness
+builds that sequence from the system prompt, the context file, hook output, the person's prompt and every file
+the model opens \cite{claudecode}. Each is marked with its role, and a model may be trained to weigh roles differently, but a hook has no
+separate path into the model (Figure~\ref{fig:llm}).
 
-\paragraph{One sequence of tokens.} A model of this class read one thing: a
-sequence of tokens. A tokenizer cut text into tokens, short pieces of words and
-symbols. Each token became a vector. A stack of transformer blocks then updated
-every vector. In each block, self-attention let each position draw on every
-earlier position, and a feed-forward layer transformed the result. The last
-vector gave a probability for each possible next token. The model sampled one
-token, appended it to the sequence, and ran again. It wrote one token at a time.
-
-\paragraph{One context, many sources.} An agent harness such as Claude Code
-built that sequence. The system prompt, the \code{CLAUDE.md}, the text a hook
-printed, the person's prompt and the output of every tool the model called,
-including each file it read, all went into the same context, one after another
-\cite{claudecode}. When the model wrote a tool call, the harness ran it and
-appended the result. Roles and headings were marked, but the marks were tokens
-too. Nothing in the architecture gave text from a hook its own path into the
-model. Attention weighed every token in the window by what it said and where it
-sat.
-
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
   font=\small,
@@ -42,14 +23,14 @@ sat.
   arr/.style={-{Stealth[length=2.2mm]}, semithick},
   loop/.style={-{Stealth[length=2.2mm]}, semithick, dashed},
 ]
-\colorlet{cT}{red!14}\colorlet{cS}{gray!18}\colorlet{cC}{blue!14}
-\colorlet{cH}{orange!24}\colorlet{cP}{green!16}
+\colorlet{cT}{red!14}\colorlet{cS}{gray!18}\colorlet{cC}{orange!24}
+\colorlet{cH}{blue!14}\colorlet{cP}{green!16}
 % Sources of text.
-\node[src=cT] (sT) at (-6.0,0) {Tool results\\{\scriptsize file reads, commands}};
-\node[src=cS] (sS) at (-3.0,0) {System prompt\\{\scriptsize the harness}};
-\node[src=cC] (sC) at ( 0.0,0) {\code{CLAUDE.md}\\{\scriptsize read at start}};
-\node[src=cH] (sH) at ( 3.0,0) {Hook output\\{\scriptsize start, prompt, block}};
-\node[src=cP] (sP) at ( 6.0,0) {Person's prompt\\{\scriptsize the task}};
+\node[src=cT] (sT) at ( 6.0,0) {Tool results\\{\scriptsize file reads, commands}};
+\node[src=cS] (sS) at (-6.0,0) {System prompt\\{\scriptsize the harness}};
+\node[src=cC] (sC) at (-3.0,0) {\code{CLAUDE.md}\\{\scriptsize read at start}};
+\node[src=cH] (sH) at ( 0.0,0) {Hook output\\{\scriptsize start, prompt, block}};
+\node[src=cP] (sP) at ( 3.0,0) {Person's prompt\\{\scriptsize the task}};
 % The context window: one sequence of tokens.
 \foreach \l/\c [count=\i] in {S/cS,S/cS,S/cS,C/cC,C/cC,C/cC,H/cH,H/cH,P/cP,
     P/cP,T/cT,T/cT,T/cT,H/cH,T/cT,T/cT,T/cT,T/cT,H/cH,T/cT} {
@@ -59,159 +40,80 @@ sat.
 \node[draw, rounded corners=3pt, inner sep=4pt, fit=(t1)(tnext)] (ctx) {};
 \node[anchor=north west, font=\scriptsize] at (ctx.south west)
   {context window: one sequence of tokens};
-\foreach \s in {sT,sS,sC,sH,sP} { \draw[arr] (\s.south) -- ++(0,-0.95); }
+\foreach \s in {sT,sS,sC,sH,sP} { \draw[arr] (\s.south) -- (\s.south |- ctx.north); }
 % The model.
 \node[stage] (emb) at (0,-3.45) {Each token $\rightarrow$ a vector};
-\node[stage, minimum height=1.25cm] (blk) at (0,-4.85)
+\node[stage, minimum height=1.25cm] (blk) at (0,-5.0)
   {\textbf{Transformer block} $\times N$\\[1pt]
    {\scriptsize self-attention: each position draws on every earlier token,
    whatever its source}\\
    {\scriptsize feed-forward layer}};
-\node[stage] (prob) at (0,-6.25) {Probability for each possible next token};
-\node[stage] (samp) at (0,-7.35) {Sample one token};
+\node[stage] (prob) at (0,-6.6) {Probability for each possible next token};
+\node[stage] (samp) at (0,-7.7) {Sample one token};
 \draw[arr] (ctx.south -| emb.north) -- (emb.north);
 \draw[arr] (emb) -- (blk);
 \draw[arr] (blk) -- (prob);
 \draw[arr] (prob) -- (samp);
 % Autoregressive loop and tool loop.
-\draw[loop] (samp.east) -- ++(3.6,0) |- ($(tnext.south)+(0,-0.35)$) -- (tnext.south);
-\node[font=\scriptsize, align=left, anchor=west] at ($(samp.east)+(0.1,0.85)$)
+\draw[loop] ([yshift=1.2mm]samp.east) -- ++(2.6,0) |- ($(tnext.south)+(0,-0.35)$) -- (tnext.south);
+\node[font=\scriptsize, align=left, anchor=west] at ($(samp.east)+(0.1,0.65)$)
   {appended;\\run again};
-\draw[loop] (samp.west) -- ++(-0.8,0) -| ($(sT.west)+(-0.45,0)$) -- (sT.west);
-\node[font=\scriptsize, align=left, anchor=south west] at ($(sT.west)+(-0.3,-7.2)$)
-  {a tool call:\\the harness runs it\\and appends the result};
+\draw[loop] ([yshift=-1.2mm]samp.east) -| ($(sT.east)+(0.5,0)$) -- (sT.east);
+\node[font=\scriptsize, align=left, anchor=north west] at ($(samp.east)+(0.15,-0.2)$)
+  {a tool call: the harness\\runs it, appends the result};
 \end{tikzpicture}
-\caption{How a decoder-only language model, the class to which Claude belongs,
-received a rule. Every source of text (top) entered one context window as
-tokens. The letters mark each token's source: T tool result, S system prompt, C
-\code{CLAUDE.md}, H hook output, P the person's prompt. Self-attention drew on
-every earlier token, whatever its source. The model wrote one token at a time,
-and a tool call returned its result to the same window. A rule from a hook and
-the same rule from \code{CLAUDE.md} therefore reached the model as the same kind
-of input. The drawing shows the general class \cite{vaswani}; Claude's own
-internals are not published.}
+\caption{How a rule reaches a model of Claude's class. Every source of text enters one context window as
+tokens. Letters mark each token's source: T tool result, S system prompt, C \code{CLAUDE.md}, H hook output,
+P the person's prompt. Attention draws on every earlier token, whatever its source, so a rule from a hook and
+the same rule from \code{CLAUDE.md} arrive as the same kind of input. The drawing shows the general class
+\cite{vaswani}; Claude's internals are not published.}
 \label{fig:llm}
 \end{figure}
 
-\paragraph{Why the channel did not matter.} On this reading, only two things
-could differ between channels: whether the text was in the window when it was
-needed, and what it said. Three results followed. First, two push channels that
-placed the same text in the window should tie, and they did
-(Section~\ref{sec:channel}). Second, a pull channel lost when the model did not
-fetch the text. Offered the rules as tools, the model called them in 16 of 52
-runs, so in 36 runs the text never entered the window (h006). Third, even the
-block acted through language. When VibeGraph's post-edit hook stopped an edit,
-Claude Code returned the hook's message to the model as text. The gate informed
-the model in words, as the file did.
+On this reading, what matters is what the text says and whether it is in the window when it is needed. That fits what we saw.
+\begin{itemize}
+\item \emph{Same words, two channels, no difference found.} We found no difference between hooks and a file that carried the same rules, though only one comparison could have shown one (Section~\ref{sec:channel}).
+\item \emph{Words that never arrived did nothing.} The tools arm did worse on D3, where runs that never fetched the text lost the rules. On D2, runs that called no tool read the rules from disk, and kept them.
+\item \emph{Better words did better.} Naming the place changed only what the text said. The model then opened the governed code, which put that code in the window beside the edit.
+\end{itemize}
+So a clear \code{CLAUDE.md} that holds its own against our hooks is compatible with VibeGraph's main idea: the value lies in finding and stating the right words. VibeGraph could write those words into a plain file (Section~\ref{sec:written}).
 
-The lever left was the words. The pointer of Section~\ref{sec:pointer} changed
-them. The model then read the governed code itself, which brought that code into
-the window next to the edit it was about to make. No session given the pointer
-broke the obligation it named. The files VibeGraph wrote worked the same way (Section~\ref{sec:written}).
+\paragraph{The request may carry more weight.} The promise study hints at a limit. Promises written into the ticket were acted on more often than promises sent by a hook, though the best ticket arms also held better-chosen promises. With the same group the counts were 6 of 16 and 1 to 4 of 16 (Section~\ref{sec:reach}). Both are words in the same window. But a request is what the model has been asked to do, and other text is something to bear in mind. Models can be trained to give
+instructions from some sources priority over others \cite{wallace}, which may be part of the reason. One possibility is that a model gives more weight to text it reads as part of the request.
 
-\paragraph{What the reading did not cover.} Position could matter in principle.
-Models have used information in the middle of a long context less well than
-information at its ends \cite{liu-lost}. We saw no such effect at the scale we
-tested: a rule placed ninth of sixteen was kept in 8 of 8 runs (h010), in
-agreement with a factorial study in which file size, position and the number of
-files produced no detectable contrast while the task did \cite{mcmillan}. In a
-long session the window filled and was compacted, and a rule given only at the
-start could leave it; a hook could then send it again. The interpretation is
-ours and was not tested directly. No experiment varied a rule's wording with the
-channel held fixed, and wording effects that differ by model have been reported
-\cite{tsuchida}.
+All of this is conjecture. It fits our results and we did not test it directly. Length and position also matter. Models follow a smaller share of their instructions as the number grows \cite{jaroslawicz}, are distracted by irrelevant text \cite{shi}, and
+use the middle of a long context less well than its ends \cite{liu-lost}. In a long session the window fills and is compacted, and a rule read once at the start can be lost. There a hook may still win (Section~\ref{sec:future}).
 
-\subsection{What a well-written context file contains}
+\subsection{What a context file should contain}
 \label{sec:well-written}
 
-If the channel is not the lever, the content is. The results characterise the
-content that worked.
+If the words are the lever, which words? The results suggest four properties.
 \begin{enumerate}
-\item \emph{The rules the code does not reveal.} Rules written beside the code
-were kept without any rules file (Section~\ref{sec:kept}); restating them adds
-little. This agrees with the finding that repository overviews do not help while
-non-standard practices are the use for which context files are recommended
-\cite{gloaguen}.
-\item \emph{A pointer from each rule to the code it governs.} Reading the governed
-code predicted adherence, and naming it made every session read it
-(Section~\ref{sec:pointer}).
-\item \emph{Pointers that stay correct.} A line number written by hand becomes
-stale after the next edit above it; a pointer resolved from the code's structure
-does not. On D1 this mattered less than expected: a pointer whose line numbers
-were six months stale still worked, because its file names were right (h029). A
-pointer to a file that has moved or been deleted is untested.
-\item \emph{Rules stated, not derived.} Every arm that kept the rules received them
-as written text. Five attempts to obtain a project's rules automatically failed
-(Section~\ref{sec:discover}), and generated context files underperformed
-developer-written ones elsewhere \cite{gloaguen}.
+\item \emph{The rules the code does not show.} Rules visible beside the code were kept without a file.
+\item \emph{The place each rule governs.} On D1 this turned an unreliable rule into a reliable one.
+\item \emph{A few files, the right one among them.} Line numbers six months old still worked. Three files without the right one, and 87 files with it, each worked less often than three
+that included it, though not by a margin we can call settled. An instruction to go and look did worse than a written place, mostly because it was not followed. A file that has since moved is untested.
+\item \emph{Stated rules, not mined ones.} Every rule that helped had been written down first, by a maintainer or by
+the benchmark's authors. No attempt to derive a team's rules from its code or history succeeded.
 \end{enumerate}
-Whether a stated reason improves adherence is open (Section~\ref{sec:open}).
+The maintainers' rule failed often on D1, and the rules Claude had written for D2 and D3 did not. That does not
+make Claude the better author. Most of its rules
+named a file or a function, and the maintainers' did not; with one line naming the places, the main obligation of the maintainers' rule was kept in 64 of 64 runs on Sonnet~5.5 (14 of 15 with old line numbers). Naming is not the whole story: one judged D3 rule names no place, and
+every run given it in a file kept it.
 
-\paragraph{Rules written by people, and by Claude.} The benchmark held rules of
-both kinds, and at first sight Claude's did better. Given in a context file, the
-maintainers' rule on D1 was broken in 6 of 16, 8 of 15, 13 of 16 and 11 of 16
-runs. The rules a Claude session constructed for D2 and D3 were kept in 8 of 8,
-12 of 12 and 16 of 16. This does not compare the authors. The tasks differed, and
-so did the rules: Claude's named the files they governed, and the maintainers' did
-not. With one line naming its places, the maintainers' rule was broken in 0 of 16
-runs (h028). The location accounts for that gain. No result credits the author.
-
-The two kinds of rule also had different origins. The maintainers recorded what
-their project needed. Claude's rules were constructed for a test, and no team had
-held them. Where a tool or an agent had to recover rules a team did hold, it
-mostly failed (Section~\ref{sec:discover}). The 13 rules a person wrote for the
-private project detected 8 genuine mistakes in its history, although each was
-written after the mistakes it flags (Section~\ref{sec:detect}). We read this as a
-division of labour. A person knows which rule matters, and a tool can find where
-it applies. A direct comparison of authors has not been run
-(Section~\ref{sec:open}).
-
-\subsection{VibeGraph as the means of writing one}
+\subsection{What this says about proficiency, and about VibeGraph}
 \label{sec:toolset}
 
-The comparison we ran set VibeGraph against a well-written file, and the result
-was a tie. The files teams actually keep are often not well written in this
-sense: most directives give no reason \cite{zarzycki}, 33 of 184 dependency
-rules in one study were broken on the day they were written \cite{ghimire}, and
-on D1 the maintainers' own file, without a pointer, still lost the obligation in
-6 of 16 runs. The comparison that would justify a structural tool is therefore
-against a poor or absent file. Its lower bound is measured, since no counted
-session without the rules both finished D1 or D2 and kept the rule
-(Section~\ref{sec:kept}). Against the
-maintainers' own file it has now been run once: the same file with a block
-VibeGraph wrote from the code, with no person editing, broke the obligation in 0
-of 16 runs against the original's 8 of 15 (h029). It did not beat a hand pointer
-gone stale, which a person had once written for this kind of task. A file that
-VibeGraph wrote whole, with the maintainers' 128 rules but none of their prose,
-was clean in 13 of 14 runs against the maintainers' 5 of 16 (h030); that reading
-rests on a second batch of the maintainers' file, added after the first
-(2 of 16) fell below the pre-registered minimum. The same writer, given no
-rules, could not be distinguished from no file. The value therefore lies in the
-stated rules and the places attached to them, not in the derived description of
-the code. One task and one rule do not show that a tool-written file wins in
-general, and a file that states its rules vaguely or omits them is untested.
+The tests support one aspect of a proficient developer and one way to help with it. In these tests, an agent told what a
+team had decided, and where that applied, mostly worked within the stack it was given. On two of three tasks it rarely got there alone in the benchmark sweeps, on any model tried. The third task shows the other side: a rule
+that a sibling in the code hints at may need no stating.
 
-The role we propose is a toolset through which the agent writes the
-well-written file. A person states each rule in their own words. The agent,
-working through VibeGraph, records it, attaches the locations the structural map
-resolves for it, and writes both into the context file the agent already reads.
-The person ratifies. On each export the pointers are resolved again from the
-code's structure, so they move with the code. The parts exist separately:
-VibeGraph resolves the anchor (it named the correct three locations on D1), it
-writes a marked block into \code{CLAUDE.md}, and it holds a ratification step
-for every stated item. Its \code{readme sync} command, which wrote the files of
-h030, re-writes a marked block from the code, leaves the text outside the
-markers unchanged byte for byte, refuses to overwrite a block edited by hand,
-and with \code{-{}-check} fails when the block is stale and names what changed.
-What does not yet exist is the rest of the loop: running that check before each
-commit and in continuous integration, so that a stale block cannot be merged, and
-a measurement over a project's history of whether the regenerated places remain
-correct.
-Sections~\ref{sec:open} and~\ref{sec:future} set out what must be tested before
-the role can be claimed.
-
-The visual platform of Section~\ref{sec:gui} belongs to the same division of
-labour. The agent writes and edits; the person decides what is stated, reviews
-what the agent proposes, plans what is to be built, and inspects a thread when
-something goes wrong. Whether the platform makes the person faster or more
-accurate at these steps has not been measured (Section~\ref{sec:future}).
+VibeGraph began as a system to steer an agent. Where it helped, it did so by a simpler route: it turned what a team knows into text the agent could act on. It was not a better channel, and its checks were not shown to change results. What the evidence points to is a way to
+write a good context file, tie a ticket to what it owes, and keep both true. A person states each
+rule. VibeGraph finds the places, from the code's structure, and writes both into the file the agent already reads. For a rule that
+names a searchable word, a simple search can do the finding: with places from one that ranked files by the task's words, no run broke the rule either (Section~\ref{sec:pointer}). VibeGraph also starts from the names in a rule, or in its check. It knows which matches are definitions and, once the task is known, which lie on the thread
+the task touches. On the one task we have, we found no extra value in that knowledge. If it has one, it must lie where a search fails, and we have not found such a case.
+Teams need the help: in one study, 33 of 184 dependency rules in context files were broken on the day they were
+written \cite{ghimire}. The parts exist. The command that wrote h030's files can also rewrite its block when the
+code changes, and report when the block is stale. Whether the places stay right over months of commits is not yet
+measured.

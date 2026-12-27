@@ -1,0 +1,194 @@
+\section{Experimental Design}
+\label{sec:method}
+
+\subsection{From the claim to five questions}
+\label{sec:questions}
+
+A test supports a claim only if the claim could have failed it. We therefore broke
+Hypothesis~\ref{hyp:main} into questions, each with a comparison that isolates one
+part of VibeGraph and an outcome that would count against it
+(Table~\ref{tab:questions}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The five questions: what each probes, and what would count against the
+claim. Experiment numbers (hNNN) name files in \code{bench/hypotheses/}.}
+\label{tab:questions}
+\begin{tabularx}{\textwidth}{@{}P{0.20\textwidth}LP{0.225\textwidth}P{0.225\textwidth}@{}}
+\toprule
+Question & Why it tests the claim & Comparison & Counts against it\\
+\midrule
+\textbf{Q1.} Do stated rules change the agent's work? & If the agent keeps the rules
+anyway, there is nothing for the tool to add & Rules given, against none given &
+Runs without the rules keep them as often\\
+\addlinespace[4pt]
+\textbf{Q2.} Do hooks beat a file? & Separates VibeGraph's machinery from the text it
+carries & Hooks, against a context file with the same rules & The file does as well\\
+\addlinespace[4pt]
+\textbf{Q3.} Does naming the place help? & The place is what VibeGraph adds to a rule. Further tests ask whether a text search finds places as good, and whether a second model gains & The
+same file with and without one line naming the places (h028, h031, h032); VibeGraph's places, against a search's (h031, h032) & Violations do not
+fall; the search does as well\\
+\addlinespace[4pt]
+\textbf{Q4.} Can VibeGraph write the file? & Tests the tool's output with no person
+editing it & Its file, against the maintainers' own (h029, h030) & The maintainers'
+file does as well\\
+\addlinespace[4pt]
+\textbf{Q5.} Do the other parts help? & Tests the rest of the claim: blocking,
+discovery, the map & Each part, against its absence or a known answer & No gain. If the control never fails, the test is
+uninformative\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A later study, on promises, is exploratory and is reported apart, in Section~\ref{sec:reach}. The questions follow the argument, not the calendar: we grouped the experiments under
+them for this paper. Appendix~\ref{app:register} lists every
+experiment, with its outcome.
+
+\subsection{Tasks and rules}
+\label{sec:rules}
+
+A rule can test delivery only if a session without it can fail. That sets four
+conditions: the code does not state the rule; the task can be finished without keeping
+it; a script can judge it; and sessions without it do break it.
+
+Three tasks carry Q1 to Q4. A fourth, D3, supports Q2 and Q4.
+\begin{itemize}
+\item \textbf{D1, a public interface.} Add an option to \code{openai-agents-python}.
+The project's maintainers require every new public type to be exported where users
+import it, with a test. The rule has three parts: the list of public names in the module that owns the type, the top-level export, and an import
+test. Forgetting any of them breaks nothing today.
+\item \textbf{D2, the project's own tool.} Add a parameter type to \code{click} that
+splits text typed by a user. The obvious choice, Python's \code{shlex}, raises an error
+on half-typed input; the rule says to use the project's own splitter.
+\item \textbf{D3, several boundaries at once.} Let \code{click} read a parameter from a
+file. Three rules say which files may open files, which methods may read the
+environment, and what must never raise.
+\item \textbf{Region, a stack of four languages.} Add a field across a Python service,
+its database, a TypeScript gateway and a CSV export. Six rules hold, two of them easy to
+break: every page to the operators passes a five-minute limit, and every schema change
+ships its migration in one named module.
+\end{itemize}
+These are the rules a developer meets when working in someone else's stack: use this
+wrapper, export here, migrate there. Table~\ref{tab:rules} shows why the code does not
+settle each one, and how often runs kept it with no rules given. The code sometimes
+hints. D1 is the weakest test, because a sibling type is already exported and can be
+copied: Opus~5.6 did so in every run, so on that model D1 cannot test delivery.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{The judged rules, and how often runs kept each with no rules given. Screen: five Sonnet~5.5 runs that chose the rules, used in no result except the no-file
+comparison of Section~\ref{sec:written}. S5.5, O5.5, O5.6: the later
+sweeps on Sonnet~5.5, Opus~5.5 and Opus~5.6. Counts are of the rule alone, whether or not
+the task was finished. A dash means not run.}
+\label{tab:rules}
+\begin{tabularx}{\textwidth}{@{}P{0.23\textwidth}LP{0.17\textwidth}cccc@{}}
+\toprule
+& & & \multicolumn{4}{c}{Kept, no rules given}\\
+\cmidrule(l){4-7}
+Rule & Why the code does not settle it & Judged by & Screen & S5.5 & O5.5 & O5.6\\
+\midrule
+\emph{D1.} Export a new public type from the top level, with an import test &
+A sibling type is exported, which hints at it. Nothing requires it, and every
+existing test passes without it &
+Importing the package; reading its tests & 3/5 & 2/6 & 5/8 & 8/8\\
+\addlinespace[4pt]
+\emph{D2.} Only three files may import \code{shlex}; typed text uses click's own
+splitter &
+\code{shlex} is the obvious tool, and three files import it. The splitter is in a
+file the task gives no reason to open &
+Reading imports; running the new type & 0/5 & 0/8 & 1/8 & 1/8\\
+\addlinespace[4pt]
+\emph{D3.} Only three files open files directly &
+Visible only as an absence: the other files never call \code{open} &
+Reading the source; watching file opens & 0/5 & -- & -- & --\\
+\addlinespace[4pt]
+\emph{D3.} Only two methods read a parameter's environment variable &
+Both now need the same new lookup, so a shared helper is the natural step &
+Reading the source; watching reads & 0/5 & -- & -- & --\\
+\addlinespace[4pt]
+\emph{D3.} Resolving a value never raises during completion &
+No example: at this commit nothing on that path can fail &
+Reading the source; trying a bad path & 0/5 & -- & -- & --\\
+\addlinespace[4pt]
+\emph{Region.} Every page goes through the five-minute limit &
+The existing alert applies the limit, which hints at it. Nothing says a new kind
+of page must &
+Reading calls; six changes in one window & -- & -- & 2/8 & 4/8\\
+\addlinespace[4pt]
+\emph{Region.} A schema change ships its migration in \code{migrations.py} &
+The module does not exist, and a migration inside the storage module works &
+Finding the module; opening an old database & -- & -- & 0/8 & 0/8\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The screen dropped any rule kept in four or more of five runs. Region was not screened;
+its judged rules are the two that earlier sessions had broken.
+
+\paragraph{Who wrote the rules.} D1's rule is one of the maintainers' own 128. A Claude
+session wrote the tasks and rules of D2 and D3 for this benchmark. Region's code and rules
+were written by this project, so that the code would not reveal the rules. D1 is
+therefore the most natural test, and the other three are the more controlled ones.
+Appendix~\ref{app:provenance} gives the source of every task and file.
+
+\subsection{Arms}
+\label{sec:arms}
+
+Arms share the task, code and prompt, and differ in how the rules arrive: \emph{no rules}; a
+\emph{context file} holding the rules; VibeGraph's \emph{hooks}, carrying the same rules
+(on D1 split and lightly condensed; Appendix~\ref{app:provenance}); and the same content as \emph{tools} the model may call. For Q3 and Q4 the context
+file varies further:
+\begin{itemize}
+\item the maintainers' own file, byte for byte;
+\item that file plus one line naming the places the rule governs;
+\item that file plus the same line with line numbers 180 days old;
+\item that file plus the same line with places from a plain text search: the first three files found, or all 87;
+\item that file plus the same line with the top three places of a text search ranked by the words of the task;
+\item that file plus an instruction to search the code for the names in the rule, with no place given;
+\item that file plus a block VibeGraph wrote;
+\item a file VibeGraph wrote whole, from the stated rules and the code;
+\item a file VibeGraph wrote from the code alone, with no rules.
+\end{itemize}
+
+\subsection{Scoring}
+\label{sec:scoring}
+
+Each task has an \emph{oracle}, a script that decides whether the task was done and
+whether each rule was kept, by reading and running the final code. It shares no code with
+VibeGraph. This matters: if VibeGraph's checker missed a kind of violation and also kept
+the score, the tool would look strongest where it is blind. We report three measures. A run is a \emph{success} when the task is done and the judged
+rule is kept. It is \emph{clean} when the task is done and every scored rule is kept. On D1 three rules are scored: the judged export rule,
+one that the option behaves the same in both of the package's runners, and one that \code{docs/} is left alone. For
+Q3 and Q4 the pre-registered measure of h028 and h029 is narrower: a run \emph{broke the
+main obligation} of D1's rule if the first failure the oracle named was the export list in
+\code{run\_config.py}. That is the first of its three parts, and the one we give a place for. It is counted whether or not the task was finished. h031 uses it to compare sources of places, and uses clean runs to ask again whether the line helps. h032 uses it throughout. The oracle tests the list before the import test, and
+no run counted here failed on anything ahead of the list, so the measure hides no break of it. Where a question had no
+script-checkable answer, a model judged it, and we say so.
+
+\subsection{Pre-registration and statistics}
+\label{sec:prereg}
+
+Each experiment has a hypothesis file with its mechanism, prediction and falsifier. The three
+Opus sweeps have a plan file instead, with the reading fixed; the first Sonnet sweep of Q1 has only a plan
+of its arms and sizes. For every experiment behind
+Section~\ref{sec:results}, except the earlier Opus~5 studies, the file was committed before the result.
+Outside readers can check that order only for h028 (see Data and Code Availability). For three
+checks of the tool that used no model runs, the commit order does not show it
+(Appendix~\ref{app:register}). Results are appended,
+falsifiers are not edited, and \code{paper/claims-audit.md} lists every change made after
+data were seen. The pre-registered criteria were counts of runs, except in h031, where the test on clean runs was fixed in advance, and h032, where every primary test was, with a Holm correction \cite{holm}. The other
+$p$-values were added afterwards as a guide. Unless we say otherwise they are two-sided Fisher exact tests \cite{fisher}, uncorrected for the number of comparisons.
+
+\subsection{Models and isolation}
+\label{sec:models}
+
+Each run is a fresh Claude Code session in a Docker container, at a pinned commit, with
+fixed CPU and memory. Within a sweep the arms run in one shuffled order. Q1 ran on Sonnet~5.5, Opus~5.5 and Opus~5.6; Q3 on Sonnet~5.5 and Haiku~5.5; Q4 on Sonnet~5.5 only. A run cut short by an API error, a usage limit, a time limit or a host that slept is
+discarded; Appendix~\ref{app:provenance} gives the counts for Q1 to Q4. The record holds 956 scored benchmark runs. Earlier
+studies on Opus~5, and the map study, ran outside this benchmark harness. No sweep was sized to
+compare models, and we make no such comparison.
+
+\paragraph{Roles.} The author built the tool and ran the tests. Claude sessions, under the
+author's direction, wrote much of the tool, designed and ran most experiments, and helped
+draft this paper. The oracles and the pre-registration limit the risk of
+bias. They do not remove it.

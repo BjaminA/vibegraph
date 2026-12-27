@@ -1,212 +1,124 @@
-\section{System Description}
+\section{What We Built, and Why}
 \label{sec:system}
 
-VibeGraph maintains four separate layers. Scripts write the first, people state
-the second, a model drafts the third for a person to decide, and the fourth is a
-plan.
+VibeGraph starts from a division of labour. People know what the code must do. A
+parser can find what the code is. An agent needs both, joined, at the moment it
+edits. Figure~\ref{fig:pipeline} shows the parts and where each question of
+Section~\ref{sec:questions} tests them.
 
-\paragraph{Derived layer (what the code is).} Six language frontends (Python,
-TypeScript, bash, C++, Rust and SQL) parse source code into an intermediate
-representation (IR) of structural paths. From the IR, scripts trace each entry
-point forward across files as a \emph{thread}, and write a per-thread
-\emph{contract} recording data in and out, external effects, and the point at
-which static knowledge ends. They also construct an architecture map of
-processes, tools and the protocols between them: the solid boxes and edges of
-Figure~\ref{fig:map}. Making this layer is deterministic and involves no model
-call. Reading it is not free: whatever part of it a hook or a file puts in front
-of the agent enters the context window and is paid for there as input
-(Section~\ref{sec:llm}).
-
-\paragraph{Stated layer (what the code must do).} Rules are written in English,
-each optionally accompanied by a \emph{check}: a verb over IR facts. Examples are
-\code{callers-only} (only the named files or functions may call a target),
-\code{import-only} (only the named files may import a module) and
-\code{calls-through} (every caller of a target also calls a guard). Twenty-five
-further kinds of check cover layering, ordering, loops, failure handling, who
-may write which data, and similar properties. Running a check involves no model call. A person may also ratify a
-\emph{software specification}: what an outside tool does and requires, drawn
-from that tool's own documents. Each statement in it carries a verbatim
-quotation or is marked as inferred, and VibeGraph lists the calls in the code
-that use the tool. One arm of the map study carried such a specification
-(Section~\ref{sec:map}).
-
-\paragraph{Proposed layer (what a model drafts on top).} The first design
-stopped at the two layers above. We later attached Claude to the derived layer,
-to structure it and to add what a parser cannot read from code. A Claude session
-is shown the IR's facts and drafts: the deployment and trust groups of the map
-and the names of its boxes (the dashed regions of Figure~\ref{fig:map}); the
-check that goes with a rule written in English; the statements of a software
-specification, from the tool's documents; and the role of a tool that no table
-of ours knows. A draft is held apart from the derived and stated layers. A group
-or a specification statement must quote material the model was shown, or it is
-dropped or marked as inferred; a check must be one the rule grammar accepts, and
-one that names code the IR does not hold returns \code{unverifiable}. A draft is designed to take effect only when a
-person ratifies it. This layer does cost model tokens, once, when the draft is
-made. It appears in the experiments twice. Neither appearance
-followed the design in full. One translator session wrote the checks for the
-hooks arms (Section~\ref{sec:method}). Its cost was not recorded, no record
-shows that a person reviewed its output, and its rules were installed as
-stated by a person. One session refined the exported map for the map study
-(Section~\ref{sec:map}). It took 33 minutes, at about \$11 estimated from its
-token counts, since no dollar figure was reported. It ran in VibeGraph's
-autonomous mode and ratified its own drafts; no person did.
-
-\paragraph{Planned layer (what the code will become).} A plan holds an
-objective, planned processes, data boundaries and threads, each compared with
-the code as it is built. This layer played no part in the experiments reported
-here.
-
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{arch-map-fleet.png}
-\caption{VibeGraph's architecture map (Overview lens) of
-\code{examples/fleet-telemetry}, a constructed example comprising a Python Flask
-API, a TypeScript Express gateway, bash operations scripts and a C++
-command-line tool (32 source files). Solid boxes and edges are derived from the
-IR without any model call. Boxes on the left and centre are the code's entry
-points, clustered by framework family; boxes on the right are the tools through
-which the code leaves the project. Each edge carries the protocol read from a
-fact (HTTP, SQL, SSH) and, where known, the direction of access, with a count of
-call sites. Dashed regions are deployment and trust groups; these, and the box
-names, were \emph{proposed} by a single Claude Code call. Each proposed group
-must cite material shown to the model; uncited groups are marked INFERRED, and
-the gate refused 13 items. A proposal is not used until a person ratifies it,
-and this one has not been ratified.}
-\label{fig:map}
+\begin{tikzpicture}[
+  font=\small,
+  b/.style={draw, rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.15cm, text width=#1, fill=white},
+  a/.style={-{Stealth[length=2mm]}, semithick},
+  q/.style={circle, fill=black, text=white, font=\scriptsize\bfseries, inner sep=1.4pt},
+  n/.style={font=\scriptsize, align=center},
+]
+\definecolor{ctea}{HTML}{0B7D69}\definecolor{camb}{HTML}{9A6200}\definecolor{cblu}{HTML}{1F6FD1}
+\node[b=2.5cm, draw=ctea, fill=ctea!7] (code) at (0,0) {\textbf{Code}\\{\scriptsize six languages}};
+\node[b=3.1cm, draw=ctea, fill=ctea!7] (ir) at (4.0,0) {\textbf{IR and threads}\\{\scriptsize parsed, no model call}};
+\node[b=2.5cm, draw=camb, fill=camb!9] (ppl) at (0,-2.3) {\textbf{People}\\{\scriptsize what the code does not show}};
+\node[b=3.1cm, draw=camb, fill=camb!9] (rules) at (4.0,-2.3) {\textbf{Stated rules}\\{\scriptsize plain English, a person's}};
+\node[b=2.9cm, very thick, minimum height=2.3cm] (join) at (8.1,-1.15) {\textbf{Rule + place}\\{\scriptsize what must hold, and where in the code}};
+\node[b=2.5cm, draw=cblu, fill=cblu!7] (hooks) at (12.2,0) {\textbf{Hooks}\\{\scriptsize sent as it works}};
+\node[b=2.5cm, draw=cblu, fill=cblu!7] (file) at (12.2,-2.3) {\textbf{Context file}\\{\scriptsize \code{CLAUDE.md}}};
+\node[b=2.5cm, very thick] (agent) at (12.2,-4.6) {\textbf{Claude Code}\\{\scriptsize edits the project}};
+\node[b=2.6cm] (check) at (8.1,-4.6) {\textbf{Check}\\{\scriptsize rules against the IR, on each edit}};
+\node[b=4.0cm, dashed] (oracle) at (12.2,-6.7) {\textbf{Independent oracle}\\{\scriptsize scores the final code; shares no code with VibeGraph}};
+\draw[a] (code) -- node[n, above] {parse} (ir);
+\draw[a] (ppl) -- node[n, above] {state} (rules);
+\draw[a] (ir.east) -- (join);
+\draw[a] (rules.east) -- (join);
+\draw[a] (join) -- (hooks.west);
+\draw[a] (join) -- (file.west);
+\draw[a] (file) -- (agent);
+\draw[a] (hooks.east) -- ++(0.45,0) |- (agent.east);
+\draw[a] ([yshift=2mm]agent.west) -- node[n, above] {edit} ([yshift=2mm]check.east);
+\draw[a] ([yshift=-2mm]check.east) -- node[n, below] {block} ([yshift=-2mm]agent.west);
+\draw[a, dashed] (agent) -- (oracle);
+\node[q] at (rules.north east) {Q1};
+\node[q] at (12.2,-1.15) {Q2};
+\node[q] at (join.north) {Q3};
+\node[q] at (join.south) {Q4};
+\node[q] at (check.north west) {Q5};
+\end{tikzpicture}
+\caption{VibeGraph, and where the tests probe it. The code gives the structure
+(green) and people give the rules (amber). VibeGraph joins each rule to the places it
+governs and sends both through hooks or a context file (blue). Q1: do stated rules change the
+result? Q2: do hooks beat a file? Q3: does naming the place help? Q4: can VibeGraph write
+the file? Q5: do the other parts help? (Of those, only the check is drawn; discovery and the map are not.)
+The oracle sits outside the tool.}
+\label{fig:pipeline}
 \end{figure}
 
-Every check returns one of three verdicts: \code{pass}; \code{violated}, naming
-the offending file and call; or \code{unverifiable}. An \code{unverifiable}
-verdict is never counted as a pass, and a pass also reports what it could not
-follow. Four Claude Code hooks connect the layers to a session
-(Table~\ref{tab:hooks}); the same rules can instead be written into a context
-file, which is the comparison at the centre of Section~\ref{sec:channel}.
-Figure~\ref{fig:vocab} illustrates the terminology used in the remainder of the
-paper on a single thread of the example in Figure~\ref{fig:map}.
+\paragraph{The derived layer: what the code is.} Six frontends (Python, TypeScript,
+bash, C++, Rust and SQL) parse source into one intermediate representation (IR). Each
+call, function and import becomes a node, addressed by its place in the code's
+structure and not by a line number. From the IR, scripts follow each entry point across
+files as a \emph{thread}: a web route, say, through the functions it calls to the
+database it writes. A map groups the threads into processes and the tools they reach.
+\emph{Why:} structure decides what a change can affect, and a parser finds it the same
+way every time, at no cost in model tokens. What a parser cannot settle, such as a call
+chosen at run time, is reported as unknown and never guessed.
 
-\begin{table}[!htbp]
-\centering\small
-\caption{Claude Code hooks through which VibeGraph acts on a session.}
-\label{tab:hooks}
-\begin{tabularx}{\textwidth}{@{}llL@{}}
-\toprule
-Hook & Kind & Function\\
-\midrule
-Session start & Delivery & Supplies an orientation and the stated rules\\\addlinespace[4pt]
-Prompt & Delivery & Routes the prompt to the threads it names and adds their
-contracts and rules\\\addlinespace[4pt]
-Post-edit & Gate & Re-checks every rule after each edit; a new violation of a
-gating verb stops the edit, reporting the rule and its reason\\\addlinespace[4pt]
-Stop & Gate & Checks once more before the turn may end\\
-\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{The stated layer: what the code must do.} A person writes each rule in
+English. A rule may also carry a \emph{check}, a small test over IR facts:
+\code{import-only} (only these files may import this module), \code{callers-only},
+\code{calls-through} (every caller also calls a guard), and others. A check answers
+\code{pass}, \code{violated} (naming the file and call) or \code{unverifiable}, which
+never counts as a pass. \emph{Why:} the code cannot say what a team decided, so a
+person must; and a checked rule can be tested on every edit.
 
-\begin{figure}[t]
+A person can also state a \emph{promise}: one sentence on what someone who uses the software must end up with. It names no code and has no check. VibeGraph sorts promises into groups
+and can write the group that fits a ticket into the ticket itself. \emph{Why:} code can be correct in every connection and still give a person the wrong result (Section~\ref{sec:reach}).
+
+\paragraph{The join: where a rule applies.} VibeGraph resolves the names in a rule's
+text to the places the IR holds for them. We call such a place an \emph{anchor}
+(Figure~\ref{fig:thread}). \emph{Why:} a rule in prose floats free of the code. An agent
+has to know that it bears on the file it is about to edit, or open the right file by
+luck.
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{vocabulary.pdf}
-\caption{Terminology, illustrated on the thread of the Python API's
-\code{POST /ingest} route in \code{examples/fleet-telemetry}. \emph{Derived:}
-the route is the thread's \emph{entry point} (its seed), and the thread follows
-its \emph{steps} across files. A \emph{funnel} is a project module that wraps a
-tool, through which the rest of the code reaches that tool. A \emph{data
-boundary} is a call that leaves the project; it carries its effect (a
-\code{db} write, \code{http}) and the tool through which it leaves. A call
-resolved only at run time is \emph{dynamic}; VibeGraph reports it as such and
-does not guess. Each call is an \emph{IR node}, addressed by its structural path
-instead of a line number. The \emph{contract} is the thread written out for a
-reader (one abridged line shown). \emph{Stated:} rule c1 in English, its
-\emph{check} (a verb over IR facts) and its \emph{verdict}. The \emph{anchor} is
-the location in the code that the rule governs, of the kind named by the single
-added line in experiment h028 (Section~\ref{sec:pointer}). \emph{Delivered:} the
-four hooks, or the same text in a context file. Names, node identifier and
-verdict are taken from the example; the figure is generated by
-\code{paper/scripts/make\_vocab\_figure.py}.}
-\label{fig:vocab}
+\begin{tikzpicture}[
+  font=\small,
+  s/.style={draw=#1, rounded corners=3pt, align=left, inner sep=4pt, minimum height=1.25cm, text width=3.0cm, fill=white},
+  a/.style={-{Stealth[length=2mm]}, semithick},
+]
+\definecolor{ctea}{HTML}{0B7D69}\definecolor{camb}{HTML}{9A6200}\definecolor{cblu}{HTML}{1F6FD1}
+\node[s=ctea] (e) at (0,0) {\textbf{POST /ingest}\\{\scriptsize entry point, \code{app.py}}};
+\node[s=ctea] (i) at (4.1,0) {\textbf{ingest\_batch}\\{\scriptsize step, \code{ingest.py}}};
+\node[s=ctea] (r) at (8.2,0) {\textbf{insert\_readings}\\{\scriptsize step, \code{storage.py}}};
+\node[s=cblu, fill=cblu!7] (d) at (12.3,0) {\textbf{executemany}\\{\scriptsize leaves the project: writes the database}};
+\node[s=ctea] (v) at (4.1,-2.0) {\textbf{alerts.evaluate}\\{\scriptsize step, \code{alerts.py}}};
+\node[s=ctea, very thick] (p) at (8.2,-2.0) {\textbf{post\_json}\\{\scriptsize step, \code{http\_client.py}}};
+\node[s=cblu, fill=cblu!7] (h) at (12.3,-2.0) {\textbf{session.post}\\{\scriptsize leaves the project: HTTP, by \code{requests}}};
+\draw[a, ctea] (e)--(i); \draw[a, ctea] (i)--(r); \draw[a, ctea] (r)--(d);
+\draw[a, ctea] (i)--(v); \draw[a, ctea] (v)--(p); \draw[a, ctea] (p)--(h);
+\node[draw=camb, fill=camb!9, rounded corners=3pt, align=left, inner sep=5pt, text width=6.9cm] (rule) at (3.0,-4.55)
+ {\textbf{Rule, in English}\\ Every outbound HTTP call leaves through \code{http\_client.py}: it routes via the egress proxy.\\[2pt]
+  \textbf{Place it governs} (the anchor)\\ \code{telemetry/http\_client.py:10}};
+\node[draw=camb, rounded corners=3pt, align=left, inner sep=5pt, text width=5.1cm] (chk) at (11.25,-4.55)
+ {\textbf{Check over the IR}\\ \code{import-only requests}\\ in \code{telemetry/http\_client.py}\\[2pt] \textbf{Verdict:} \code{pass}};
+\draw[a, camb, thick] (6.0,-3.42) -- (p.south west);
+\draw[a, camb] (rule) -- (chk);
+\end{tikzpicture}
+\caption{One thread and one rule from the constructed fleet-telemetry example, slightly
+abridged. The parser derives the thread (green) and the calls that leave the project
+(blue). A person states the rule (amber). VibeGraph finds the place it governs and
+checks it.}
+\label{fig:thread}
 \end{figure}
 
-\subsection{A visual platform beside the agent}
-\label{sec:gui}
+\paragraph{Delivery and enforcement.} Four Claude Code hooks \cite{claudecode} carry the layers into a session. Two deliver: at session start, the rules; at each prompt, the rules and code
+summaries for the threads the prompt touches. Two enforce: after each edit, every rule is checked again, and if a check that is allowed to block
+finds a new violation, the agent is stopped and sent the rule and its reason (the edit stays on disk
+for the agent to correct); before the turn ends, the rules are checked once more. The same
+rules can instead be written into a context file. \emph{Why hooks:} we expected text
+that arrives at the right moment to beat text read once at the start. Q2 tests that
+expectation, and it failed.
 
-VibeGraph was also built to give the person directing an agent a live view of
-what the agent is working on. A local web application, run beside a Claude Code
-session and sharing its \code{.vibegraph/} folder, presents the same derived,
-stated, proposed and planned layers as slices a person can move between
-(Figure~\ref{fig:gui}).
-\begin{itemize}
-\item \emph{Threads.} Each entry point traced across files and languages, drawn
-at three levels: \emph{Primary} (the calls that leave the project and the steps
-on the way to them), \emph{Secondary} and \emph{All}. Chips list the tests that
-reach the thread and the configuration it reads.
-\item \emph{Code.} The source with each line's rank along the threads that reach
-it in the gutter, environment reads marked, and code no entry point reaches
-dimmed with its reason.
-\item \emph{Architecture.} The map of Figure~\ref{fig:map} under several lenses
-(tools, flows, payloads, trust, configuration, data, journeys).
-\item \emph{Plan.} A hypothetical project beside the real one: its objective,
-processes, boundaries and threads, each compared with the code as realised,
-drifted or not yet built, and drawn over the map.
-\end{itemize}
-Control stays with the person. Proposals made by the agent (rules, groups, plan
-items) wait in an inbox until a person agrees to them, and the Agent Manager runs
-one Claude Code session with the hooks, streams its tool calls and hook blocks,
-collects the evidence of what changed, and restores the tree byte for byte on
-Reject.
-
-Debugging proceeds along the thread axis (Figure~\ref{fig:debug}).
-\emph{Run to here} executes the real code up to a chosen node in a throwaway
-copy of the project, behind a consent gate that lists the external effects the run
-could cause, and reports the value it captured. \emph{Observe} runs the
-enclosing function to a dynamic call and reports what the receiver actually
-was, and a \emph{trace run} records every call site one consented run of an
-entry point touched, as an overlay beside the IR and never in it. An
-investigation board collects nodes pinned from several threads, each with a
-question and a note, and hands them to the agent as a single brief. None of the
-visual platform was evaluated with users; Section~\ref{sec:future} sets out the test.
-
-\begin{figure}[p]
-\centering
-\begin{subfigure}{\textwidth}\centering
-\includegraphics[width=0.92\textwidth]{02-thread.png}
-\caption{A thread at the Primary level: the ingest route, the batch it accepts,
-the rows it writes and the four database calls it makes.}
-\end{subfigure}\par\medskip
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{06-code-insight.png}
-\caption{The code view: rank bars in the gutter, environment reads marked.}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{17-plan-map.png}
-\caption{A plan drawn on the architecture map.}
-\end{subfigure}\par\medskip
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{16-plan-panel.png}
-\caption{The Plan panel: each item's status against the code.}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{12-agent-manager.png}
-\caption{The Agent Manager: a hook's block, the newly violated rule, Accept
-and Reject.}
-\end{subfigure}
-\caption{Slices of the visual platform on the constructed examples, captured by
-\code{scripts/docs\_screenshots.sh} from the application as released.}
-\label{fig:gui}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{run-to-here.png}
-\caption{Run to here on a step that reads a data file: the run used a
-synthesised example file in a throwaway copy, and says so.}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}\centering
-\includegraphics[width=\textwidth]{09-investigation.png}
-\caption{The investigation board: two pins from the ingest route, a question
-and a note.}
-\end{subfigure}
-\caption{Debugging along a thread. Panel (a) was captured in August 2026 on an
-earlier version, whose toolbar has since changed; panel (b) is from the current
-release.}
-\label{fig:debug}
-\end{figure}
+VibeGraph also holds a plan of what is to be built and a visual application for the
+person directing the agent. Neither was evaluated; Appendix~\ref{app:platform} describes
+them.

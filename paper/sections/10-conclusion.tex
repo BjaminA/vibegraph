@@ -1,0 +1,12 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We built VibeGraph to help a coding agent work as a developer who knows the team would: within the rules its code does not show. The tests support its central idea, within limits. An agent told the rules kept them on two
+of three tasks, where an agent left alone mostly did not. On the third, one line naming the place a rule governs took violations from 6 of 16 runs to 0 of 16, from 16 of 24 to 0 of 24 in a larger repeat, and
+from 6 of 17 to 0 of 19 on a second model. VibeGraph could write those places into the maintainers' own context file unaided, and violations fell from 8 of 15 to 0 of 16. On feature tickets chosen as a best case, adding the promise the code must keep took full success from 0 of 16 to 13 of 16, in an exploratory study.
+
+Some of our machinery was not shown to be necessary. We found no advantage for our hooks over a plain \code{CLAUDE.md}, nor for the graph's places over those of a text search that knew the task. We do not read this as a loss, because it suggests where the gain came from. A coding agent acts on the text it is given. What helped was the right words: what must hold, where it applies, and what the result owes a person. Most of the work is finding those words, and a tool can do part of it.
+
+That leaves a division of labour. People decide the rules, because our attempts to derive them failed. The promises we tested were drafted by a model from each project's documents and past fixes; whether a person must write them is untested. A tool supplies the place, and writes all three where the agent will act on them. Whether hooks can do better than a file in larger
+codebases, and whether a tool can propose the rules as well as place them, are the next questions. Until they are answered, our advice is cheap to follow. When you
+write a rule for an agent, name the file it governs, or a few likely ones. When you write a ticket, say what the person must end up with.

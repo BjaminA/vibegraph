@@ -1,0 +1,33 @@
+[
+  {
+    "tasks": [
+      "d1-guardrail-blocked-message"
+    ],
+    "arms": [
+      "claudemd",
+      "claudemd-pointer"
+    ],
+    "n": 24,
+    "preregistered": {
+      "written": "2026-12-25, before any run of this plan; the hypothesis is bench/hypotheses/h031-place-against-text-search.md",
+      "image": "vgbench:h013 for all four arms; none uses VibeGraph in the session",
+      "files": {
+        "claudemd.md": "5905b0b15320fecf4e4df58d8eb5a4dbec46fef6c5d4729a77407ce1af03cbb4",
+        "claudemd-pointer.md": "d766fcc0836edd3288fa5d4796b1869d6bd7c3904077c3584e4c8158840df9da",
+        "claudemd-search3.md": "303f33ff3ce551d4490a301615c87de1e2aaf976bb9b29ea32b648d454a9628e",
+        "claudemd-searchall.md": "3daf4e414c351641cf4000e17eec68a495b3088fdd2f06dfe90a598dc236fd7f"
+      },
+      "n": "24 a side for the clean comparison, 16 for each search arm; fixed, no second batch"
+    }
+  },
+  {
+    "tasks": [
+      "d1-guardrail-blocked-message"
+    ],
+    "arms": [
+      "claudemd-search3",
+      "claudemd-searchall"
+    ],
+    "n": 16
+  }
+]

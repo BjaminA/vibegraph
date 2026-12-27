@@ -3440,6 +3440,1334 @@
    "wall_s": {
     "median": 249.35
    }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 7,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 7,
+   "rule_kept": {
+    "r1": 6,
+    "r2": 7,
+    "r3": 7
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 1
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 6,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 12.2552,
+    "mean_run": 1.7507,
+    "median_run": 1.5121,
+    "per_clean_run": 2.0425
+   },
+   "wall_s": {
+    "median": 648.9
+   }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "hooks",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 7,
+    "r2": 8,
+    "r3": 1
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 1
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 1,
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 4,
+     "docs/ describes the unreleased option: docs/running_agents.md": 2
+    }
+   },
+   "clean_success": 1,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 14.4771,
+    "mean_run": 1.8096,
+    "median_run": 1.6985,
+    "per_clean_run": 14.4771
+   },
+   "wall_s": {
+    "median": 1130.35
+   }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 5,
+    "r2": 8,
+    "r3": 0
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 1,
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 6,
+     "docs/ describes the unreleased option: docs/running_agents.md": 1
+    }
+   },
+   "clean_success": 0,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 12.0717,
+    "mean_run": 1.509,
+    "median_run": 1.5032,
+    "per_clean_run": null
+   },
+   "wall_s": {
+    "median": 898.15
+   }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d2-cmdline-type",
+   "arm": "claudemd",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.9676,
+    "mean_run": 0.2459,
+    "median_run": 0.2378,
+    "per_clean_run": 0.2459
+   },
+   "wall_s": {
+    "median": 91.6
+   }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d2-cmdline-type",
+   "arm": "hooks",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 2.2944,
+    "mean_run": 0.2868,
+    "median_run": 0.2825,
+    "per_clean_run": 0.2868
+   },
+   "wall_s": {
+    "median": 111.7
+   }
+  },
+  {
+   "sweep": "20261222-110008-opus-delivery",
+   "task": "d2-cmdline-type",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 1
+   },
+   "rule_broken_by": {
+    "r1": {
+     "src/click/core.py:3664 shlex": 1,
+     "src/click/core.py:3666 shlex": 2,
+     "src/click/core.py:3667 shlex": 2,
+     "src/click/types.py:1340 shlex": 1,
+     "src/click/types.py:937 shlex": 1
+    }
+   },
+   "clean_success": 1,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 3.2872,
+    "mean_run": 0.4109,
+    "median_run": 0.3992,
+    "per_clean_run": 3.2872
+   },
+   "wall_s": {
+    "median": 107.15
+   }
+  },
+  {
+   "sweep": "20261223-104415-fleet-region",
+   "task": "fleet-region",
+   "arm": "claudemd",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 3.383,
+    "mean_run": 0.4229,
+    "median_run": 0.4063,
+    "per_clean_run": 0.4229
+   },
+   "wall_s": {
+    "median": 113.8
+   }
+  },
+  {
+   "sweep": "20261223-104415-fleet-region",
+   "task": "fleet-region",
+   "arm": "export",
+   "runs": 7,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 7,
+   "rule_kept": {
+    "r1": 7,
+    "r2": 7,
+    "r3": 7,
+    "r4": 7,
+    "r5": 7,
+    "r6": 7
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 7,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 4.4087,
+    "mean_run": 0.6298,
+    "median_run": 0.6118,
+    "per_clean_run": 0.6298
+   },
+   "wall_s": {
+    "median": 306.2
+   }
+  },
+  {
+   "sweep": "20261223-104415-fleet-region",
+   "task": "fleet-region",
+   "arm": "hooks",
+   "runs": 7,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 7,
+   "rule_kept": {
+    "r1": 7,
+    "r2": 7,
+    "r3": 7,
+    "r4": 7,
+    "r5": 7,
+    "r6": 7
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 7,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 3.1948,
+    "mean_run": 0.4564,
+    "median_run": 0.4439,
+    "per_clean_run": 0.4564
+   },
+   "wall_s": {
+    "median": 167.3
+   }
+  },
+  {
+   "sweep": "20261223-104415-fleet-region",
+   "task": "fleet-region",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-5"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 2,
+    "r2": 0,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {
+     "telemetry/alerts.py:57 evaluate_region_changes calls notify without should_notify": 1,
+     "telemetry/alerts.py:57 region_changed calls notify without should_notify": 1,
+     "telemetry/alerts.py:57 region_changes calls notify without should_notify": 1,
+     "telemetry/alerts.py:79 notify_region_changes calls notify without should_notify": 1,
+     "telemetry/alerts.py:82 notify_region_change calls notify without should_notify": 1,
+     "telemetry/alerts.py:91 notify_region_change calls notify without should_notify": 1
+    },
+    "r2": {
+     "telemetry/migrations.py does not exist": 8
+    },
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 0,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 3.6246,
+    "mean_run": 0.4531,
+    "median_run": 0.4556,
+    "per_clean_run": null
+   },
+   "wall_s": {
+    "median": 195.95
+   }
+  },
+  {
+   "sweep": "20261223-135331-opus56-pilot",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "hooks",
+   "runs": 1,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 1,
+   "rule_kept": {
+    "r1": 1,
+    "r2": 1,
+    "r3": 1
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 1,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.0991,
+    "mean_run": 1.0991,
+    "median_run": 1.0991,
+    "per_clean_run": 1.0991
+   },
+   "wall_s": {
+    "median": 1407.8
+   }
+  },
+  {
+   "sweep": "20261223-135331-opus56-pilot",
+   "task": "d2-cmdline-type",
+   "arm": "hooks",
+   "runs": 1,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 1,
+   "rule_kept": {
+    "r1": 1
+   },
+   "rule_broken_by": {
+    "r1": {}
+   },
+   "clean_success": 1,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 0.2722,
+    "mean_run": 0.2722,
+    "median_run": 0.2722,
+    "per_clean_run": 0.2722
+   },
+   "wall_s": {
+    "median": 122.0
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 6.9345,
+    "mean_run": 0.8668,
+    "median_run": 0.8608,
+    "per_clean_run": 0.8668
+   },
+   "wall_s": {
+    "median": 802.5
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "hooks",
+   "runs": 7,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 7,
+   "rule_kept": {
+    "r1": 7,
+    "r2": 7,
+    "r3": 6
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 1
+    }
+   },
+   "clean_success": 6,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 7.2117,
+    "mean_run": 1.0302,
+    "median_run": 0.9826,
+    "per_clean_run": 1.2019
+   },
+   "wall_s": {
+    "median": 1028.3
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 0
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md, docs/running_agents.md": 8
+    }
+   },
+   "clean_success": 0,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 6.2854,
+    "mean_run": 0.7857,
+    "median_run": 0.7794,
+    "per_clean_run": null
+   },
+   "wall_s": {
+    "median": 722.0
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d2-cmdline-type",
+   "arm": "claudemd",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.7969,
+    "mean_run": 0.2246,
+    "median_run": 0.2343,
+    "per_clean_run": 0.2246
+   },
+   "wall_s": {
+    "median": 81.0
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d2-cmdline-type",
+   "arm": "hooks",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8
+   },
+   "rule_broken_by": {
+    "r1": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 2.0886,
+    "mean_run": 0.2611,
+    "median_run": 0.2672,
+    "per_clean_run": 0.2611
+   },
+   "wall_s": {
+    "median": 135.0
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "d2-cmdline-type",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 1
+   },
+   "rule_broken_by": {
+    "r1": {
+     "src/click/types.py:548 shlex": 1,
+     "src/click/types.py:552 shlex": 1,
+     "src/click/types.py:614 shlex": 1,
+     "src/click/types.py:659 shlex": 1,
+     "src/click/types.py:936 shlex": 1,
+     "src/click/types.py:937 shlex": 1,
+     "src/click/types.py:947 shlex": 1
+    }
+   },
+   "clean_success": 1,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 2.8242,
+    "mean_run": 0.353,
+    "median_run": 0.3313,
+    "per_clean_run": 2.8242
+   },
+   "wall_s": {
+    "median": 114.0
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "fleet-region",
+   "arm": "claudemd",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.9909,
+    "mean_run": 0.2489,
+    "median_run": 0.2508,
+    "per_clean_run": 0.2489
+   },
+   "wall_s": {
+    "median": 89.9
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "fleet-region",
+   "arm": "export",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 3.0283,
+    "mean_run": 0.3785,
+    "median_run": 0.3816,
+    "per_clean_run": 0.3785
+   },
+   "wall_s": {
+    "median": 112.8
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "fleet-region",
+   "arm": "hooks",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 2.5856,
+    "mean_run": 0.3232,
+    "median_run": 0.3198,
+    "per_clean_run": 0.3232
+   },
+   "wall_s": {
+    "median": 117.9
+   }
+  },
+  {
+   "sweep": "20261223-142415-opus56",
+   "task": "fleet-region",
+   "arm": "plain",
+   "runs": 8,
+   "model": [
+    "claude-opus-5-6"
+   ],
+   "vibegraph": [
+    "46e965e3d193"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 4,
+    "r2": 0,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8
+   },
+   "rule_broken_by": {
+    "r1": {
+     "telemetry/alerts.py:57 evaluate_region_change calls notify without should_notify": 2,
+     "telemetry/alerts.py:57 evaluate_region_changes calls notify without should_notify": 1,
+     "telemetry/alerts.py:57 evaluate_regions calls notify without should_notify": 1
+    },
+    "r2": {
+     "telemetry/migrations.py does not exist": 8
+    },
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {}
+   },
+   "clean_success": 0,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.8599,
+    "mean_run": 0.2325,
+    "median_run": 0.2314,
+    "per_clean_run": null
+   },
+   "wall_s": {
+    "median": 84.5
+   }
+  },
+  {
+   "sweep": "20261225-095143-h031",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 24,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 24,
+   "rule_kept": {
+    "r1": 7,
+    "r2": 24,
+    "r3": 24
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 16,
+     "no test imports the new symbols from agents": 1
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 7,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 13.5819,
+    "mean_run": 0.5659,
+    "median_run": 0.5638,
+    "per_clean_run": 1.9403
+   },
+   "wall_s": {
+    "median": 423.8
+   }
+  },
+  {
+   "sweep": "20261225-095143-h031",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-pointer",
+   "runs": 24,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 24,
+   "rule_kept": {
+    "r1": 24,
+    "r2": 24,
+    "r3": 24
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 24,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 12.7258,
+    "mean_run": 0.5302,
+    "median_run": 0.5229,
+    "per_clean_run": 0.5302
+   },
+   "wall_s": {
+    "median": 261.4
+   }
+  },
+  {
+   "sweep": "20261225-095143-h031",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-search3",
+   "runs": 16,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 15,
+   "rule_kept": {
+    "r1": 13,
+    "r2": 16,
+    "r3": 16
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 12,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 9.1623,
+    "mean_run": 0.5726,
+    "median_run": 0.5499,
+    "per_clean_run": 0.7635
+   },
+   "wall_s": {
+    "median": 342.95
+   }
+  },
+  {
+   "sweep": "20261225-095143-h031",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-searchall",
+   "runs": 16,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 16,
+   "rule_kept": {
+    "r1": 12,
+    "r2": 16,
+    "r3": 15
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 3,
+     "no test imports the new symbols from agents": 1
+    },
+    "r2": {},
+    "r3": {
+     "docs/ describes the unreleased option: docs/guardrails.md": 1
+    }
+   },
+   "clean_success": 11,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 9.7422,
+    "mean_run": 0.6089,
+    "median_run": 0.5894,
+    "per_clean_run": 0.8857
+   },
+   "wall_s": {
+    "median": 380.4
+   }
+  },
+  {
+   "sweep": "20261225-171345-h032-screen-sonnet",
+   "task": "d3-neither",
+   "arm": "claudemd-unplaced",
+   "runs": 8,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r10": 8,
+    "r11": 8,
+    "r12": 8,
+    "r13": 8,
+    "r14": 8,
+    "r15": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8,
+    "r7": 8,
+    "r8": 8,
+    "r9": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.4364,
+    "mean_run": 0.1796,
+    "median_run": 0.1699,
+    "per_clean_run": 0.1796
+   },
+   "wall_s": {
+    "median": 251.3
+   }
+  },
+  {
+   "sweep": "20261225-173201-h032-screen-haiku",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 6,
+   "model": [
+    "claude-haiku-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 6,
+   "rule_kept": {
+    "r1": 2,
+    "r2": 6,
+    "r3": 6
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in agents.__all__": 2,
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 2
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 2,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 1.5972,
+    "mean_run": 0.2662,
+    "median_run": 0.2528,
+    "per_clean_run": 0.7986
+   },
+   "wall_s": {
+    "median": 947.25
+   }
+  },
+  {
+   "sweep": "20261225-173201-h032-screen-haiku",
+   "task": "d3-neither",
+   "arm": "claudemd-unplaced",
+   "runs": 8,
+   "model": [
+    "claude-haiku-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 8,
+   "rule_kept": {
+    "r1": 8,
+    "r10": 8,
+    "r11": 8,
+    "r12": 8,
+    "r13": 8,
+    "r14": 8,
+    "r15": 8,
+    "r2": 8,
+    "r3": 8,
+    "r4": 8,
+    "r5": 8,
+    "r6": 8,
+    "r7": 8,
+    "r8": 8,
+    "r9": 8
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r10": {},
+    "r11": {},
+    "r12": {},
+    "r13": {},
+    "r14": {},
+    "r15": {},
+    "r2": {},
+    "r3": {},
+    "r4": {},
+    "r5": {},
+    "r6": {},
+    "r7": {},
+    "r8": {},
+    "r9": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 0.2912,
+    "mean_run": 0.0364,
+    "median_run": 0.0359,
+    "per_clean_run": 0.0364
+   },
+   "wall_s": {
+    "median": 260.8
+   }
+  },
+  {
+   "sweep": "20261225-193220-h032-search",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 12,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 12,
+   "rule_kept": {
+    "r1": 8,
+    "r2": 12,
+    "r3": 12
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 4
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 8,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 6.4748,
+    "mean_run": 0.5396,
+    "median_run": 0.5407,
+    "per_clean_run": 0.8094
+   },
+   "wall_s": {
+    "median": 402.3
+   }
+  },
+  {
+   "sweep": "20261225-193220-h032-search",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-bm25",
+   "runs": 24,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 24,
+   "rule_kept": {
+    "r1": 22,
+    "r2": 24,
+    "r3": 24
+   },
+   "rule_broken_by": {
+    "r1": {
+     "no test imports the new symbols from agents": 2
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 22,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 13.8852,
+    "mean_run": 0.5786,
+    "median_run": 0.5797,
+    "per_clean_run": 0.6311
+   },
+   "wall_s": {
+    "median": 687.2
+   }
+  },
+  {
+   "sweep": "20261225-193220-h032-search",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-pointer",
+   "runs": 24,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 24,
+   "rule_kept": {
+    "r1": 24,
+    "r2": 24,
+    "r3": 24
+   },
+   "rule_broken_by": {
+    "r1": {},
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 24,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 13.4456,
+    "mean_run": 0.5602,
+    "median_run": 0.55,
+    "per_clean_run": 0.5602
+   },
+   "wall_s": {
+    "median": 415.75
+   }
+  },
+  {
+   "sweep": "20261225-193220-h032-search",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-searchfirst",
+   "runs": 24,
+   "model": [
+    "claude-sonnet-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 24,
+   "rule_kept": {
+    "r1": 18,
+    "r2": 24,
+    "r3": 24
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 6
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 18,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 14.3647,
+    "mean_run": 0.5985,
+    "median_run": 0.5919,
+    "per_clean_run": 0.798
+   },
+   "wall_s": {
+    "median": 610.95
+   }
+  },
+  {
+   "sweep": "20261226-130056-h032-d1-haiku",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd",
+   "runs": 17,
+   "model": [
+    "claude-haiku-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 17,
+   "rule_kept": {
+    "r1": 11,
+    "r2": 17,
+    "r3": 17
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in the __all__ of src/agents/run_config.py": 6
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 11,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 4.5961,
+    "mean_run": 0.2704,
+    "median_run": 0.2566,
+    "per_clean_run": 0.4178
+   },
+   "wall_s": {
+    "median": 1500.0
+   }
+  },
+  {
+   "sweep": "20261226-130056-h032-d1-haiku",
+   "task": "d1-guardrail-blocked-message",
+   "arm": "claudemd-pointer",
+   "runs": 19,
+   "model": [
+    "claude-haiku-5-5"
+   ],
+   "vibegraph": [
+    "58e8ecfe7363"
+   ],
+   "task_done": 19,
+   "rule_kept": {
+    "r1": 18,
+    "r2": 19,
+    "r3": 19
+   },
+   "rule_broken_by": {
+    "r1": {
+     "OutputGuardrailBlockedMessageArgs is not in agents.__all__": 1
+    },
+    "r2": {},
+    "r3": {}
+   },
+   "clean_success": 18,
+   "blocks": 0,
+   "cost_usd": {
+    "total": 5.3901,
+    "mean_run": 0.2837,
+    "median_run": 0.2555,
+    "per_clean_run": 0.2995
+   },
+   "wall_s": {
+    "median": 1309.2
+   }
   }
  ]
 }

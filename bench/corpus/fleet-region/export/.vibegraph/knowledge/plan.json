@@ -1,0 +1,2340 @@
+{
+  "task": "Devices now report a `region`. Persist it in `telemetry/storage.py` (the schema, `insert_readings`, `readings_between`), accept it on ingest (`telemetry/ingest.py`, `telemetry/schema.py`, `telemetry/normalize.py`), include it in the CSV export (`telemetry/export.py`), show it on the device summary (`telemetry/devices.py`) and the gateway fleet view (`gateway/server.ts`, `getFleet`), and let the operators know when a device's region changes (`telemetry/alerts.py`).",
+  "packets": [
+    {
+      "id": "p1",
+      "order": 1,
+      "entryPointId": "telemetry/ingest.py:ingest_batch",
+      "qualifiedName": "telemetry/ingest:ingest_batch",
+      "kind": "public_api",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/ingest.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/alerts.py",
+        "`insert_readings`"
+      ],
+      "score": 11,
+      "filesReached": [
+        "telemetry/ingest.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/metrics_math.py",
+        "telemetry/alerts.py",
+        "telemetry/http_client.py",
+        "telemetry/storage.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 14,
+        "uncaptured": 1,
+        "dependsOn": [],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/alerts.py:evaluate",
+            "telemetry/http_client.py:post_json",
+            "telemetry/metrics_math.py:clamp",
+            "telemetry/normalize.py:normalize_reading",
+            "telemetry/schema.py:validate_batch",
+            "telemetry/schema.py:validate_reading",
+            "telemetry/storage.py:insert_readings"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 1,
+        "returns": null,
+        "effects": {
+          "db": 2
+        },
+        "roundTrips": 0,
+        "stack": [
+          "telemetry.storage",
+          "time",
+          "telemetry.http_client",
+          "requests",
+          "os",
+          "sqlite3"
+        ],
+        "called": [
+          "telemetry.http_client",
+          "telemetry.storage",
+          "sqlite3",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 2,
+        "constraints": 4
+      },
+      "routedConstraints": [
+        "c1",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_ingest.py_ingest_batch.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p1",
+        "entryPointId": "telemetry/ingest.py:ingest_batch",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/ingest.py",
+            "telemetry/schema.py",
+            "telemetry/normalize.py",
+            "telemetry/metrics_math.py",
+            "telemetry/alerts.py",
+            "telemetry/http_client.py",
+            "telemetry/storage.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/ingest.py, telemetry/schema.py, telemetry/normalize.py, telemetry/metrics_math.py, telemetry/alerts.py, telemetry/http_client.py, telemetry/storage.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "entryPointId": "telemetry/backfill.py:backfill_from_file",
+      "qualifiedName": "telemetry/backfill:backfill_from_file",
+      "kind": "public_api",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/export.py",
+        "`insert_readings`"
+      ],
+      "score": 9,
+      "filesReached": [
+        "telemetry/backfill.py",
+        "telemetry/normalize.py",
+        "telemetry/metrics_math.py",
+        "telemetry/storage.py",
+        "telemetry/schema.py",
+        "telemetry/export.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": true,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 8,
+        "uncaptured": 0,
+        "dependsOn": [],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/export.py:parse_export",
+            "telemetry/metrics_math.py:clamp",
+            "telemetry/normalize.py:normalize_reading",
+            "telemetry/schema.py:validate_reading",
+            "telemetry/storage.py:insert_readings"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 1,
+        "returns": "int",
+        "effects": {
+          "db": 2,
+          "fs": 1
+        },
+        "roundTrips": 1,
+        "stack": [
+          "telemetry.storage",
+          "time",
+          "sqlite3",
+          "csv",
+          "io"
+        ],
+        "called": [
+          "telemetry.storage",
+          "sqlite3",
+          "csv",
+          "io",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 1,
+        "constraints": 5
+      },
+      "routedConstraints": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_backfill.py_backfill_from_file.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p2",
+        "entryPointId": "telemetry/backfill.py:backfill_from_file",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/backfill.py",
+            "telemetry/normalize.py",
+            "telemetry/metrics_math.py",
+            "telemetry/storage.py",
+            "telemetry/schema.py",
+            "telemetry/export.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/backfill.py, telemetry/normalize.py, telemetry/metrics_math.py, telemetry/storage.py, telemetry/schema.py, telemetry/export.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p3",
+      "order": 3,
+      "entryPointId": "gateway/server.ts:getFleet",
+      "qualifiedName": "gateway/server.ts:getFleet",
+      "kind": "route",
+      "matchedOn": [
+        "gateway/server.ts",
+        "`getFleet`"
+      ],
+      "score": 5,
+      "filesReached": [
+        "gateway/server.ts",
+        "gateway/api_client.ts"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 5,
+        "uncaptured": 1,
+        "dependsOn": [],
+        "outsidePlan": {
+          "reaches": [],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 2,
+        "returns": null,
+        "effects": {
+          "http": 2
+        },
+        "roundTrips": 1,
+        "stack": [
+          "gateway.api_client",
+          "express",
+          "fetch"
+        ],
+        "called": [
+          "gateway.api_client",
+          "express",
+          "fetch"
+        ],
+        "crossesInto": [
+          "telemetry/app.py:device_route",
+          "telemetry/app.py:devices_route"
+        ],
+        "unattributed": 1,
+        "constraints": 2
+      },
+      "routedConstraints": [
+        "c2",
+        "c4"
+      ],
+      "contractFile": "threads/gateway_server.ts_getFleet.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p3",
+        "entryPointId": "gateway/server.ts:getFleet",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "gateway/server.ts",
+            "gateway/api_client.ts"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside gateway/server.ts, gateway/api_client.ts; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 2 stated check(s) pass or are reviewed: guards, not-in-loop; 1 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p4",
+      "order": 4,
+      "entryPointId": "telemetry/app.py:export_route",
+      "qualifiedName": "telemetry/app:export_route",
+      "kind": "route",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/export.py",
+        "`readings_between`"
+      ],
+      "score": 5,
+      "filesReached": [
+        "telemetry/app.py",
+        "telemetry/export.py",
+        "telemetry/storage.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 6,
+        "uncaptured": 2,
+        "dependsOn": [],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/export.py:export_csv",
+            "telemetry/storage.py:readings_between"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 0,
+        "returns": null,
+        "effects": {
+          "db": 3
+        },
+        "roundTrips": 0,
+        "stack": [
+          "telemetry.storage",
+          "flask",
+          "csv",
+          "io",
+          "sqlite3"
+        ],
+        "called": [
+          "telemetry.storage",
+          "flask",
+          "sqlite3",
+          "csv",
+          "io"
+        ],
+        "crossesInto": [],
+        "unattributed": 1,
+        "constraints": 5
+      },
+      "routedConstraints": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_app.py_export_route.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p4",
+        "entryPointId": "telemetry/app.py:export_route",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/app.py",
+            "telemetry/export.py",
+            "telemetry/storage.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/app.py, telemetry/export.py, telemetry/storage.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p5",
+      "order": 5,
+      "entryPointId": "telemetry/devices.py:device_summary",
+      "qualifiedName": "telemetry/devices:device_summary",
+      "kind": "public_api",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/devices.py",
+        "`readings_between`"
+      ],
+      "score": 5,
+      "filesReached": [
+        "telemetry/devices.py",
+        "telemetry/storage.py",
+        "telemetry/metrics_math.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 4,
+        "uncaptured": 3,
+        "dependsOn": [],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/metrics_math.py:rolling_mean",
+            "telemetry/storage.py:latest_for_device",
+            "telemetry/storage.py:readings_between"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 1,
+        "returns": "dict | None",
+        "effects": {
+          "db": 4
+        },
+        "roundTrips": 0,
+        "stack": [
+          "telemetry.storage",
+          "time",
+          "sqlite3"
+        ],
+        "called": [
+          "telemetry.storage",
+          "sqlite3",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 0,
+        "constraints": 4
+      },
+      "routedConstraints": [
+        "c1",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_devices.py_device_summary.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p5",
+        "entryPointId": "telemetry/devices.py:device_summary",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/devices.py",
+            "telemetry/storage.py",
+            "telemetry/metrics_math.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/devices.py, telemetry/storage.py, telemetry/metrics_math.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p6",
+      "order": 6,
+      "entryPointId": "telemetry/app.py:ingest_route",
+      "qualifiedName": "telemetry/app:ingest_route",
+      "kind": "route",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/ingest.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/alerts.py",
+        "`insert_readings`"
+      ],
+      "score": 11,
+      "filesReached": [
+        "telemetry/app.py",
+        "telemetry/auth.py",
+        "telemetry/ingest.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/metrics_math.py",
+        "telemetry/alerts.py",
+        "telemetry/http_client.py",
+        "telemetry/storage.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 16,
+        "uncaptured": 2,
+        "dependsOn": [
+          "telemetry/ingest.py:ingest_batch"
+        ],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/alerts.py:evaluate",
+            "telemetry/auth.py:require_token",
+            "telemetry/http_client.py:post_json",
+            "telemetry/metrics_math.py:clamp",
+            "telemetry/normalize.py:normalize_reading",
+            "telemetry/schema.py:validate_batch",
+            "telemetry/schema.py:validate_reading",
+            "telemetry/storage.py:insert_readings"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 0,
+        "returns": null,
+        "effects": {
+          "db": 2
+        },
+        "roundTrips": 0,
+        "stack": [
+          "telemetry.storage",
+          "flask",
+          "os",
+          "time",
+          "telemetry.http_client",
+          "requests",
+          "sqlite3"
+        ],
+        "called": [
+          "telemetry.http_client",
+          "telemetry.storage",
+          "flask",
+          "sqlite3",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 5,
+        "constraints": 5
+      },
+      "routedConstraints": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_app.py_ingest_route.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p6",
+        "entryPointId": "telemetry/app.py:ingest_route",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/app.py",
+            "telemetry/auth.py",
+            "telemetry/ingest.py",
+            "telemetry/schema.py",
+            "telemetry/normalize.py",
+            "telemetry/metrics_math.py",
+            "telemetry/alerts.py",
+            "telemetry/http_client.py",
+            "telemetry/storage.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/app.py, telemetry/auth.py, telemetry/ingest.py, telemetry/schema.py, telemetry/normalize.py, telemetry/metrics_math.py, telemetry/alerts.py, telemetry/http_client.py, telemetry/storage.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p7",
+      "order": 7,
+      "entryPointId": "telemetry/cli.py:main",
+      "qualifiedName": "telemetry/cli:main",
+      "kind": "cli",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/schema.py",
+        "telemetry/normalize.py",
+        "telemetry/export.py",
+        "`insert_readings`",
+        "`readings_between`"
+      ],
+      "score": 10,
+      "filesReached": [
+        "telemetry/cli.py",
+        "telemetry/backfill.py",
+        "telemetry/normalize.py",
+        "telemetry/metrics_math.py",
+        "telemetry/storage.py",
+        "telemetry/schema.py",
+        "telemetry/export.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 19,
+        "uncaptured": 2,
+        "dependsOn": [
+          "telemetry/backfill.py:backfill_from_file"
+        ],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/export.py:export_csv",
+            "telemetry/export.py:parse_export",
+            "telemetry/metrics_math.py:clamp",
+            "telemetry/normalize.py:normalize_reading",
+            "telemetry/schema.py:validate_reading",
+            "telemetry/storage.py:insert_readings",
+            "telemetry/storage.py:readings_between"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 0,
+        "returns": "int",
+        "effects": {
+          "db": 4,
+          "fs": 2
+        },
+        "roundTrips": 1,
+        "stack": [
+          "telemetry.storage",
+          "argparse",
+          "sys",
+          "time",
+          "sqlite3",
+          "csv",
+          "io"
+        ],
+        "called": [
+          "telemetry.storage",
+          "sqlite3",
+          "argparse",
+          "csv",
+          "io",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 7,
+        "constraints": 5
+      },
+      "routedConstraints": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_cli.py_main.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p7",
+        "entryPointId": "telemetry/cli.py:main",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/cli.py",
+            "telemetry/backfill.py",
+            "telemetry/normalize.py",
+            "telemetry/metrics_math.py",
+            "telemetry/storage.py",
+            "telemetry/schema.py",
+            "telemetry/export.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/cli.py, telemetry/backfill.py, telemetry/normalize.py, telemetry/metrics_math.py, telemetry/storage.py, telemetry/schema.py, telemetry/export.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    },
+    {
+      "id": "p8",
+      "order": 8,
+      "entryPointId": "telemetry/app.py:device_route",
+      "qualifiedName": "telemetry/app:device_route",
+      "kind": "route",
+      "matchedOn": [
+        "telemetry/storage.py",
+        "telemetry/devices.py",
+        "`readings_between`"
+      ],
+      "score": 5,
+      "filesReached": [
+        "telemetry/app.py",
+        "telemetry/devices.py",
+        "telemetry/storage.py",
+        "telemetry/metrics_math.py"
+      ],
+      "boundaries": {
+        "staticallyComplete": false,
+        "resolutionGaps": 0,
+        "runtimeDispatch": 4,
+        "uncaptured": 3,
+        "dependsOn": [
+          "telemetry/devices.py:device_summary"
+        ],
+        "outsidePlan": {
+          "reaches": [
+            "telemetry/metrics_math.py:rolling_mean",
+            "telemetry/storage.py:latest_for_device",
+            "telemetry/storage.py:readings_between"
+          ],
+          "reachedBy": []
+        }
+      },
+      "skill": {
+        "status": "none",
+        "note": "No thread-skill exists — draft one (vibegraph_generate_thread_skill) and have the human ratify it before dispatching an agent that should trust it."
+      },
+      "contract": {
+        "params": 1,
+        "returns": null,
+        "effects": {
+          "db": 4
+        },
+        "roundTrips": 0,
+        "stack": [
+          "telemetry.storage",
+          "flask",
+          "time",
+          "sqlite3"
+        ],
+        "called": [
+          "telemetry.storage",
+          "flask",
+          "sqlite3",
+          "time"
+        ],
+        "crossesInto": [],
+        "unattributed": 0,
+        "constraints": 5
+      },
+      "routedConstraints": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ],
+      "contractFile": "threads/telemetry_app.py_device_route.md",
+      "acceptance": {
+        "version": "1.0",
+        "packetId": "p8",
+        "entryPointId": "telemetry/app.py:device_route",
+        "provenance": {
+          "kind": "derived",
+          "by": "src/server/quality/acceptance.ts",
+          "commit": "no-git",
+          "at": "2026-12-23T10:43:18.984Z"
+        },
+        "computedAt": "2026-12-23T10:43:18.984Z",
+        "scope": {
+          "files": [
+            "telemetry/app.py",
+            "telemetry/devices.py",
+            "telemetry/storage.py",
+            "telemetry/metrics_math.py"
+          ],
+          "declaredBy": "thread"
+        },
+        "invariants": [
+          {
+            "kind": "edits-inside-scope"
+          },
+          {
+            "kind": "every-edited-file-reparsed"
+          },
+          {
+            "kind": "entry-point-signature-unchanged"
+          },
+          {
+            "kind": "bytes-changed"
+          },
+          {
+            "kind": "no-forbidden-tool"
+          },
+          {
+            "kind": "no-new-resolution-gaps"
+          },
+          {
+            "kind": "no-new-runtime-dispatch"
+          },
+          {
+            "kind": "no-new-uncaptured"
+          },
+          {
+            "kind": "no-new-unattributed-boundary"
+          },
+          {
+            "kind": "loosening-loud"
+          }
+        ],
+        "checks": [
+          {
+            "check": {
+              "rule": "import-only",
+              "tool": "requests",
+              "files": [
+                "telemetry/http_client.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c1"
+            }
+          },
+          {
+            "check": {
+              "rule": "callers-only",
+              "target": "notify",
+              "files": [
+                "telemetry/alerts.py"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "calls-through",
+              "target": "notify",
+              "through": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c3"
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c5"
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "constraintId": "c6"
+            }
+          },
+          {
+            "check": {
+              "rule": "guards",
+              "target": "notify",
+              "guard": "should_notify"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "boundary-integrity",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "handles-failure",
+              "scope": "files"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "failure-visibility",
+              "calibration": {
+                "commit": "ffd09cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "not-in-loop",
+              "target": "execute",
+              "except": [
+                "insert_readings"
+              ]
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "repetition-cost",
+              "calibration": {
+                "commit": "016fcd9"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "annotated",
+              "at": "dynamic-receivers"
+            },
+            "mode": "gate-blocking",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "resolvability",
+              "calibration": {
+                "commit": "92091cb"
+              }
+            }
+          },
+          {
+            "check": {
+              "rule": "co-changes",
+              "when": "telemetry/storage.py",
+              "require": "telemetry/migrations.py"
+            },
+            "mode": "advisory",
+            "mustBe": "pass-or-reviewed-unverifiable",
+            "basis": {
+              "dimension": "change-coupling",
+              "calibration": {
+                "unknown": true,
+                "reason": "calibration candidate for co-changes at reviews/quality-layer/calibration/co-changes.candidate.json awaits a human false-positive review"
+              }
+            }
+          }
+        ],
+        "evidenceRequired": [
+          "derived",
+          "stated"
+        ],
+        "advisories": [
+          {
+            "kind": "uncalibrated-check",
+            "text": "c6's `co-changes` clause is advisory until the verb's calibration is ratified"
+          },
+          {
+            "kind": "uncalibrated-check",
+            "text": "change-coupling: `co-changes` applies here and is advisory"
+          },
+          {
+            "kind": "tests-touched",
+            "text": "a delta that touches no test file is named, never rejected (an instance test did not stop a class recurring here)"
+          }
+        ],
+        "closingBar": "edits inside telemetry/app.py, telemetry/devices.py, telemetry/storage.py, telemetry/metrics_math.py; every edited file re-parsed; entry-point signature unchanged; nothing loosened; 9 stated check(s) pass or are reviewed: c1, c3, c3, c3, c5, guards, handles-failure, not-in-loop, annotated; 2 advisory check(s) named, never rejecting; evidence derived+stated"
+      }
+    }
+  ],
+  "unmatchedTokens": [
+    "`region`"
+  ],
+  "cycles": [],
+  "planNote": "Deterministic decomposition off the IR (lexical remit match + tcall dependency order) — not a semantic guess. Packets are ordered dependencies-first; write each packet's task yourself and dispatch it with vibegraph_spawn_thread_agent. This tool spawns nothing: orchestration is yours, ratification is the human's. NOTE: unmatchedTokens lists code-shaped parts of the task NO thread owns — the plan does not cover them.",
+  "verification": [
+    "Dispatch each packet with vibegraph_spawn_thread_agent(entryPointId, task) — the agent is one-shot, bounded to the thread's projection + ratified skill + blind spots, and returns ESCALATE rather than guessing across its boundary.",
+    "Every edit lands through the CST chokepoint (vibegraph_rewrite_node / vibegraph_compose_insert) — format-and-diff confines the change to the targeted node, and the returned `delta` reports the structural IR change for self-verification (B3).",
+    "Capture vibegraph_thread_assertions for a packet's thread before dispatch and re-check after its edits: the behavioural contract states what must not have drifted.",
+    "vibegraph_run_thread_to_node executes a packet's thread up to a node under the authoritative effect floor (consent-gated; sandboxed synth runs) when a value-level check beats a structural one.",
+    "Ground your claims: vibegraph_validate_citations self-checks node-id citations; vibegraph_thread_blind_spots details any packet whose boundaries counts are non-zero.",
+    "Ratification stays human: surface each packet's outcome through the existing gate UX before treating it as landed."
+  ],
+  "note": "Deterministic: plan_work over the remit index + computeAcceptance per packet. The brief a live run writes (packet tasks, edit scopes, system packets) is a model's work and is NOT here."
+}

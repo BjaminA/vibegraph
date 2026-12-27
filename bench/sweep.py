@@ -188,8 +188,13 @@ def main():
     ap.add_argument("--claude-bin")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--keep-trees", action="store_true")
+    # the dev model is arms.yaml's; a named model (the release gate's, or a reviewer's question about another) runs
+    # the same schedule on it, recorded in the manifest's config and in every run record
+    ap.add_argument("--model", help="the model the agent runs on (default: arms.yaml's model)")
     a = ap.parse_args()
     cfg = load_arms()
+    if a.model:
+        cfg["model"] = a.model
     arms = a.arms.split(",") if a.arms else list(cfg["arms"])
     unknown = [x for x in arms if x not in cfg["arms"]]
     if unknown:

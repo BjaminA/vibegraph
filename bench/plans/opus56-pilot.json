@@ -1,0 +1,13 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message", "d2-cmdline-type"],
+    "arms": ["hooks"],
+    "n": 1,
+    "preregistered": {
+      "written": "2026-12-23",
+      "why": "plans/opus56.json's pilot: does the image's Claude Code (2.1.318), which does not recognise claude-opus-5-6, run full sessions on it without errors, early compaction or cut output? Not counted in the plan's result.",
+      "model": "claude-opus-5-6",
+      "image": "vgbench:46e965e3"
+    }
+  }
+]

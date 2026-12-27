@@ -135,3 +135,17 @@ Not systematic: it may have missed work.
 - **Pre-registration:**
   - Pre-registered on Zenodo (10.5281/zenodo.23608308).
   - Not fetched: the match between registration and report rests on the paper's own account.
+
+## Added 2026-12-27 (sixteen works)
+
+**Abstract read, on arXiv:** Shi 2023 (2302.00093), Wallace 2024 (2404.13208), Jaroslawicz 2025 (2507.11538). Used only for what the abstract says: irrelevant context lowers accuracy; models can be trained to prioritise some instruction sources; adherence falls as instruction density rises.
+
+**Abstract read, on the author's page or OpenAlex; record checked on Crossref where it has one:** Ernst 2007 (Daikon), Engler 2001, van Lamsweerde 2001, Robertson and Zaragoza 2009 (BM25), Newcombe 1998, Holm 1979 (no Crossref record; details from OpenAlex), Goldberg 1991.
+
+**Record checked on Crossref only, text not read for this paper:** Meyer 1992, Fisher 1922 (the last page, 94, is not in the record), Monkhorst and Pack 1976, Metcalf, Reid and Cohen 2018, Frenkel and Smit 2002. Cited for textbook facts or as the origin of a method; nothing is quoted.
+
+**Documentation:** docs.semgrep.dev, front page read.
+
+**Abstract read, on arXiv, later the same day (requests that leave something out):** Zhou 2026, SWE-RPG (2608.09072); Vijayvargiya 2025, Ambig-SWE (2502.13069, ICLR 2026 by its comments field); Mathews and Nagappan 2024 (2402.13521). Used only for what the abstract says.
+
+**Cited for a general fact about language models, no note of what was read:** Vaswani 2017, Radford 2019, Brown 2020 (a model reads one sequence of tokens); Liu, "Lost in the Middle" (the middle of a long context is used less well). Nothing is quoted.

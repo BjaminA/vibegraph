@@ -1,0 +1,21 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message", "d2-cmdline-type"],
+    "arms": ["hooks", "claudemd", "plain"],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-12-22, before any run of this plan",
+      "why": "the paper's Figure 2(a) (given the rule, or not) is Sonnet 5.5 only; its Opus evidence is a pooled table of single runs on a constructed task. A reviewer asks whether the benefit of the rules holds on Opus.",
+      "model": "claude-opus-5-5 (sweep.py --model), every other setting arms.yaml's",
+      "image": "vgbench:46e965e3, the image of the Sonnet sweep behind Figure 2(a) (20261106-225745-d1-d3), so the arms are what they were there, the D1 hooks arm's cut-rule defect (fixed later in h012) included",
+      "measure": "clean runs per arm: task done and the rule kept (bench/d_report.py clean(); D1 judged on r1), as Figure 2(a)",
+      "read": {
+        "per task, hooks_clean > plain_clean and claudemd_clean > plain_clean": "the benefit of delivering the rule holds on Opus 5.5 for that task",
+        "per task, a delivered arm's clean <= plain_clean": "the falsifier fires for that arm and task: on Opus the delivered rule adds nothing measurable there",
+        "plain keeps the rule in some runs": "reported as Opus inferring the rule from the code, not as a failure of the comparison"
+      },
+      "sonnet_reference": "Figure 2(a): D1 hooks 4/6, claudemd 4/6, plain 0/6; D2 hooks 8/8, claudemd 8/8, plain 0/8",
+      "discards": "truncated runs (usage limit, suspend, timeout) are discarded and counted per arm, replacements run as in every sweep"
+    }
+  }
+]

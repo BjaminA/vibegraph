@@ -23,10 +23,15 @@
 # claudemd-pointer.md beside claudemd.md).
 # claudemd-stale and claudemd-tool are h029's arms: the claudemd arm with a
 # stale hand pointer, and with the block 'vibegraph context-file' writes.
+# claudemd-search3 and claudemd-searchall are h031's arms: h028's line with its
+# places taken from a plain text search instead of VibeGraph.
 # claudemd-gen and claudemd-derived are h030's arms: no maintainer file, only the
 # files 'vibegraph readme sync' wrote (root and nested), installed from the
 # task's gen/ or derived/ folder (context_tree): from the stated rules plus the
 # code, or from the code alone.
+# export is h2h3's arm D on the bench: VibeGraph's export for the task, the
+# stated rules on disk and a CLAUDE.md pointing at both, frozen in the task's
+# export/ folder (fleet-region/build_export.sh) and installed as a context_tree.
 # hooks-anchor is h013's arm: the hooks arm with VG_ANCHORS=1 (a delivered rule
 # says where its subject is defined); its control is hooks on the same image.
 # tools and tools+claudemd are PULL: VibeGraph as tools the model calls, nothing
@@ -45,10 +50,17 @@
     "plain": {"rules": [], "hooks": false},
     "claudemd": {"rules": ["claudemd"], "hooks": false},
     "claudemd-pointer": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-pointer.md"},
+    "claudemd-search3": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-search3.md"},
+    "claudemd-searchall": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-searchall.md"},
+    "claudemd-bm25": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-bm25.md"},
+    "claudemd-searchfirst": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-searchfirst.md"},
+    "claudemd-unplaced": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-unplaced.md"},
+    "claudemd-placed": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-placed.md"},
     "claudemd-stale": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-stale.md"},
     "claudemd-tool": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-tool.md"},
     "claudemd-gen": {"rules": [], "hooks": false, "context_tree": "gen"},
     "claudemd-derived": {"rules": [], "hooks": false, "context_tree": "derived"},
+    "export": {"rules": [], "hooks": false, "context_tree": "export"},
     "hooks": {"rules": ["vibegraph"], "hooks": true},
     "hooks-noscope": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_PUSH_SCOPE": "0"}},
     "hooks-anchor": {"rules": ["vibegraph"], "hooks": true, "env": {"VG_ANCHORS": "1"}},

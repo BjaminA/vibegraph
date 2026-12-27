@@ -1,0 +1,43 @@
+[
+  {
+    "tasks": ["d1-guardrail-blocked-message", "d2-cmdline-type"],
+    "arms": ["hooks", "claudemd", "plain"],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-12-23, before any run of this plan and before its pilot",
+      "why": "the paper's Figure 6 shows the comparison of Figure 5(a) on Sonnet 5.5 and Opus 5.5. This adds a third panel on Opus 5.6, every other setting unchanged.",
+      "model": "claude-opus-5-6 (sweep.py --model), every other setting arms.yaml's",
+      "image": "vgbench:46e965e3, the image of Figure 6's two panels, so the arms are what they were there, the D1 hooks arm's cut-rule defect included. Its Claude Code (2.1.318) predates the model: it prints unrecognized_model and runs it (probed 2026-12-23, the reply's usage names claude-opus-5-6). Its recorded cost_usd for this model may be priced wrongly, so token counts are reported beside it.",
+      "pilot": "one hooks run on D1 and one on D2 (plans/opus56-pilot.json), read for errors, early compaction or cut output from the unrecognised model before this plan starts; the pilot's runs are not counted",
+      "measure": "clean runs per arm: task done and the rule kept (bench/d_report.py clean(); D1 judged on r1), as Figure 6",
+      "read": {
+        "per task, hooks_clean > plain_clean and claudemd_clean > plain_clean": "the benefit of delivering the rule holds on Opus 5.6 for that task",
+        "per task, a delivered arm's clean <= plain_clean": "the falsifier fires for that arm and task: on Opus 5.6 the delivered rule adds nothing measurable there",
+        "plain keeps the rule in some runs": "reported as Opus 5.6 inferring the rule from the code, not as a failure of the comparison",
+        "between models": "described, not tested: eight runs per arm cannot measure a difference between models"
+      },
+      "reference": "Figure 6: Sonnet 5.5 D1 hooks 4/6, claudemd 4/6, plain 0/6, D2 8/8, 8/8, 0/8; Opus 5.5 D1 7/8, 6/7, 5/8, D2 8/8, 8/8, 1/8",
+      "discards": "truncated runs (usage limit, suspend, timeout) are discarded and counted per arm; replacements run as in every sweep"
+    }
+  },
+  {
+    "tasks": ["fleet-region"],
+    "arms": ["hooks", "claudemd", "export", "plain"],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-12-23, before any run of this plan and before its pilot",
+      "why": "the region task ran on the harness on Opus 5.5 (plans/fleet-region.json, sweep 20261223-104415-fleet-region); this repeats it on Opus 5.6, every other setting unchanged.",
+      "model": "claude-opus-5-6",
+      "image": "vgbench:46e965e3, as plans/fleet-region.json; export/ unchanged (made by that image's VibeGraph 0.55.1)",
+      "measure": "clean runs per arm: task done and both judged rules kept (r1 paging, r2 migration in telemetry/migrations.py), bench/d_report.py clean(); r3 to r6 reported as scored",
+      "read": {
+        "per delivered arm, clean > plain_clean": "the benefit of delivering the rules holds on Opus 5.6 for that arm",
+        "per delivered arm, clean <= plain_clean": "the falsifier fires for that arm",
+        "plain keeps a judged rule in some runs": "reported as inference from the code; a migration written correctly but outside telemetry/migrations.py is reported as such",
+        "between delivered arms, and between models": "described, not tested"
+      },
+      "reference": "Opus 5.5: hooks 7/7, claudemd 8/8, export 7/7, plain 0/8 (plain broke r1 in 6, r2 in 8, every r2 break an inline migration)",
+      "discards": "as above"
+    }
+  }
+]

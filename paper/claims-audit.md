@@ -257,3 +257,92 @@ A second pass the same day found the second statement still standing in section 
 
 4. **"Every arm that kept the rules received text a person had written."** Sections 6.2 and 8 said this. The rules of D2 and D3 were written by a Claude session working to a brief, as the method section states and `bench/corpus/d2-cmdline-type/rules.json` records ("constructed for the bench, no human source"). Both sections now say so, and section 6.2 sets the two kinds of rule side by side without ranking their authors: the tasks differed, and only Claude's rules named the files they governed.
 5. **"14 were structural but beyond any verb."** h024's judges were given six verbs (`bench/h024_judge.md`), not every verb VibeGraph has, and were not told of `import-only`'s `runsIn` option. Section 5.4 and Table 10 now say six, and give the count with that option (at most 5 of 120). Section 5.4 is rewritten with a new figure (`scripts/make_fixes_figure.py`); `fig3-fixes` is now used only by `paper.md`.
+
+## Corrections, 2026-12-25 (the paper's rewrite)
+
+Falsifiers, counts and recorded readings are unchanged. These correct labels and wording.
+
+- **p-values.** The paper now gives two-sided Fisher tests only. h028: 6 of 16 against 0 of 16 is p = 0.018 two-sided (0.009 was one-sided). h029: 8 of 15 against 0 of 16 is p = 0.0008 one-sided or two-sided, so that figure stands. h030, code-only file against no file: the clean counts, 6 of 16 against 2 of 11, give p = 0.40. The 0.22 printed in h030 belongs to the counts of runs that kept r1 (12 of 16 against 5 of 11).
+- **h028, clean runs.** 10 of 16 against 15 of 16 is p = 0.08. The paper now reports it beside the pre-registered measure.
+- **h016 test 1.** "Extrapolated from a judged sample of 30" is wrong. The matcher flagged 30 of 199 and the judge read all 30 and accepted 7.
+- **h025.** The lists were not ranked. The bar was a list of at most 30 items; the lists held 265 to 567.
+- **The control on D1 drifted.** The maintainers' file broke the main obligation in 10 of 32 runs before December, 6 of 16 in h028, 8 of 15 in h029 and 24 of 32 in h030. The pooled "38 of 63" uses only the last three, and is no longer the paper's headline.
+- **The Opus sweeps are not hypothesis files.** `bench/plans/opus-delivery.json`, `fleet-region.json` and `opus56.json` were each written before their runs, with the reading fixed. On D1, Opus 5.6 kept the rule unaided in 8 of 8 runs, so that plan's falsifier fired there.
+
+### Second cold review, same day
+
+A second fresh reader compared the paper with itself. Checked against `bench/results/sweeps.json`, the oracle and the hypothesis files:
+
+- **Fixed.** "Rules work where the model does not infer them" did not hold on D1 with Sonnet 5.5: on the main obligation, no file broke it in 6 of 11 runs, the maintainers' file in 24 of 32 (p = 0.26). The paper now says "on two of three tasks" and states that the rule cannot be shown to help there without its place.
+- **Fixed.** The screen's five runs are used in one result (the no-file comparison in 4.4); Table 3 had said none.
+- **Fixed.** The stale-line arm of h029 also changed the place and nothing else: 1 of 15 against 8 of 15, p = 0.014.
+- **Fixed.** The regression tasks' other outcomes are now reported, h011's repeat (8 of 8 against 5 of 8) included.
+- **Checked, stands.** "10 of 32" before December is the same measure as the later counts (2, 3 and 5 breaks of the export list). "Ten failed hooks runs" is nine breaks of the judged rule and one of another cut rule. The oracle tests the list before the import test, and no counted run failed on anything ahead of the list, so "broke the main obligation" hides no break.
+
+### h031, same day
+
+- **The clean-run gap in h028 (p = 0.08) is settled by a new, larger sample, not by adding to the old one:** 7 of 24 against 24 of 24. h028's own figure still stands and is still printed.
+- **"No arm used places found by a text search" is no longer true.** Two did. The pre-registered reading is *not distinguished*, so the paper does not say VibeGraph beats a search. The clean-run p-values (0.02, 0.007) are secondary and labelled so.
+- **The pooled count is now 54 of 87 against 0 of 70** (h028 to h031).
+- **The drift.** An earlier draft called machine load the weakest theory. h031 reverses that: load is the one known change that tracks the failures, though confounded with date.
+
+### Third cold review, same day (a referee and a numbers audit, after h031)
+
+- **Fixed: a wrong setting.** h028 went from two sessions at once to three after 5 runs, so the load split is 10 of 34 against 54 of 85 (p = 0.001), not 16 of 48 against 48 of 71.
+- **Fixed: one measure, two definitions.** "Looked first" mixed h013's two registered markers with a later set of three. Every row now uses the two. No direction changes.
+- **Fixed: an argument the tool does not support.** The paper said a parser's best case is a rule with no searchable word. VibeGraph also starts from a name (`rule_anchors.ts`), so it would find nothing there either. Said now, and the missing step is named as not built. The larger-codebase argument now says it holds only once the task is known.
+- **Fixed: a comparison that favours VibeGraph.** Its places in h031 were chosen with the task known; the search's were not. Said beside the result and in the limitations.
+- **Fixed.** Discards of h028, h029 and h030 listed in full; 24 pilot runs, not 22; "needed no telling" narrowed to the tested rule.
+- **Kept.** The margin of 4 in 16 stands as fixed, with "inconclusive, not equal" added.
+
+### Older counts traced to raw data, same day
+
+Each mismatch was found by one session and checked again in the raw files by another.
+
+- **Fixed: h017 had five model judges, not six.** Five answer files exist; the sixth judge that day graded h016. The counts are unchanged. Rows above that say six are wrong.
+- **Fixed: h018's bound test caught 6 of 6, not 6 of 7.** In the seventh run (I71) pytest crashed and recorded no test, and the harness read that as a miss. All six are in one repository. This favours the idea, and is an after-the-fact reading. The combined figure with h019 step 2 (17 of 20) has the same slip; the paper does not cite it.
+- **Fixed: the engine without rules.** It kept every rule in three of three, but passed every check in two of three: one failed a task check (`reviews/skills/drills/PROTOCOL.md`).
+- **Tightened.** h014's 37 items were drawn by a model from the maintainers' text. h015 scanned 327 of 1,000 repositories. At most 8 of h020's 18 cases involved an edit. Two of h023's six mistakes had no scoreable run.
+- **Matched on a recount:** h014, h015, h016, h017's tallies, h019, h020, h024, h026, ten of twelve Region sessions on Opus 5, and the outside figure 33 of 184.
+- **No raw record in the repository:** h023, h025, two of the twelve Region sessions, six of the engine's eight runs with rules and its three without. The appendix says so.
+
+### h032, 2026-12-26
+
+- **"A text search came close" is no longer the claim.** Given the task, a search matched VibeGraph: 0 of 24 each. The registered reading is *no advantage found*. The search was the best of seven tried with the answer known; the paper says so.
+- **"One model" is no longer true of the place result.** Haiku 5.5: 6 of 17 against 0 of 19 (p = 0.006). 12 of 48 runs timed out and have no score; the paper gives their diffs and the case in which the result fails.
+- **"One task" still is.** D3, reworded to name no place, had no room on either model.
+- **The control fell back to 4 of 12.** Pooled on Sonnet 5.5: 58 of 99 against 0 of 94. h032 ran three sessions at once with a low rate, which weakens the load theory.
+- **Fixed: three Opus 5.6 discards were not sleep.** The harness summed small clock corrections. No result changes.
+- **The Haiku screen's decision rests on discards read as valid** (4 of 8; 2 of 6 without them). The appendix says so.
+
+### Fourth cold review, 2026-12-26 (a referee and an independent recount, after h032)
+
+Every h032 count and p-value matched the raw runs. Fixed:
+
+- **"Telling the agent to search did not help" was too strong.** Registered: it did worse than named places. Only 7 of 24 runs followed it, and all 7 kept the obligation.
+- **The search was the best of seven, and four of the seven missed the file.** Now said in the abstract and the results. Both arms are at zero, so equality is not claimed.
+- **The tools arm (h006).** 16 of 26 runs called no tool, but 11 of those opened the rule file on disk. The paper had said they never fetched the text.
+- **Disclosed:** a finished Haiku run lost to a pause; both pauses; the hint left in D3's rule r15; 11 of h029's discards were probably the clock fault.
+- **Narrowed:** "two tasks" is two of three; 0 of 94 includes 14 runs with VibeGraph's own file; the Haiku worst case is in the limits.
+- **Fixed:** section 3.6 still said 814 runs and Sonnet only.
+
+### Revision, 2026-12-27
+
+- **Fixed: the search was the best of eight rankings, not seven.** The count of words in backticks (rank 12) had been left out of the table. The paper now says what the search does in plain words, and the appendix gives all eight. `bench/h032_search.py` reproduces them.
+- **Title changed** to "VibeGraph: Guiding Coding Agents with Stated Rules Anchored to a Code Graph".
+- **Added: the promise study (section 5.4).** Exploratory. All counts were recomputed from the private run records: 304 feature runs over seven sweeps, 70 bug runs, and the screens. An earlier draft said each project had 32 to 39 promises; the files hold 39, 32 and 9. An unfinished sweep (19 of 32 runs, stopped because the hook missed shell edits; 2 of 7 against 2 of 12) is not in the figure.
+- **Not claimed: that most bugs are of the kind a promise reaches.** One reader found 23 of 120 real fixes (19%); a second, on 40 of them, found 12 where the first found 8. For bugs the promise did not separate from one general sentence.
+- **Hooks and a file: still "no advantage found".** The discussion reads this as evidence that the words matter more than the channel, and says that is conjecture.
+
+### Fifth cold review, 2026-12-27 (a referee who recounted the promise study)
+
+Every count and p-value it recomputed matched. The faults were in what we concluded from them. Fixed:
+
+- **"The request was the best place" compared unlike things.** The 13 of 16 arm held one promise chosen by hand; the hooks sent a group VibeGraph chose. With the same group: 6 of 16 in the ticket, 1 to 4 by hook (p = 0.08 at best). Placement and choice are not separated.
+- **"The content did the work" did not follow.** The promise and the general sentence differ in place too. The clean contrast is 6 against 1 of 16 (p = 0.08).
+- **The best case is now said** in the abstract, both summary tables, the introduction and the conclusion.
+- **Results that had been left out are in:** the skill with its promise on bugs (7 of 10), the whole list on bugs (4 and 4 of 10), ten trap bugs (nine fixed by the ticket alone), and the stopped hook batch.
+- **p-values:** runs of one task are not independent. By task, seven of eight improved and none got worse (sign test, p = 0.016).
+- **"Did as well" is now "no advantage found"** for hooks against a file and for search against the graph.
+- **"One fix in five against one in 120" is withdrawn as a comparison.** The two counts ask different questions.
+- **What sessions did at the first-step hook was misreported.** They took the promise up and met it only in part.

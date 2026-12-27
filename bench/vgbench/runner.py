@@ -14,6 +14,7 @@ from pathlib import Path
 from . import hooklog, stream, toollog, vg_verdict, warm, workspace
 from .config import hook_events, load_task
 from .execute import hook_settings
+from .sleepwatch import SleepWatch
 
 SCHEMA = "vgbench.run/1"
 
@@ -76,16 +77,19 @@ def run_one(task_id: str, arm_name: str, index: int, sweep_dir: Path, cfg: dict,
             "env": arm.get("env", {}),
         }
         started, started_awake = time.time(), time.monotonic()
-        agent = executor.agent(run_id, work, out, cfg, settings is not None, cfg["wall_seconds"], arm.get("mods", ()), cache if filled else None, arm.get("env", {}))
+        with SleepWatch() as watch:
+            agent = executor.agent(run_id, work, out, cfg, settings is not None, cfg["wall_seconds"], arm.get("mods", ()), cache if filled else None, arm.get("env", {}))
         ended, awake = time.time(), time.monotonic() - started_awake
         # whole: a credential is passed by NAME (`-e NAME`), never by value
         record["invocation"]["argv"] = agent["argv"]
         events, bad_lines = stream.read_events(out / "stream.jsonl")
-        # wall counts a suspend, awake does not (the cap is on awake time): the gap is the machine asleep
+        # wall counts a suspend, awake does not (the cap is on awake time). The gap is NOT the time asleep: it
+        # also holds the host's small clock corrections, so only large jumps count (vgbench/sleepwatch.py)
         record.update({"started_at": started, "ended_at": ended, "wall_s": round(ended - started, 1),
-                       "awake_s": round(awake, 1), "suspended_s": round(max(0.0, (ended - started) - awake), 1)})
+                       "awake_s": round(awake, 1), "suspended_s": round(watch.slept_s, 1),
+                       "clock_gap_s": round((ended - started) - awake, 1)})
         record["claude"] = {**stream.summarise(events), "exit_code": agent["exit_code"], "unparsed_lines": bad_lines}
-        record["truncation"] = stream.suspended(ended - started, awake) or stream.classify(events, agent["exit_code"], agent["timed_out"])
+        record["truncation"] = stream.suspended(watch.slept_s) or stream.classify(events, agent["exit_code"], agent["timed_out"])
         diff = workspace.agent_diff(work)
         (rdir / "agent.diff").write_bytes(diff.pop("patch"))
         record["diff"] = diff

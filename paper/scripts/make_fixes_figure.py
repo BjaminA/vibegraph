@@ -19,11 +19,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#b9b9b9"
 INK, SOFT, RULE, BAD = "#191919", "#5c5c5c", "#dddddd", "#c62828"
-plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "path", "text.color": INK})
+plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "path", "pdf.fonttype": 42, "text.color": INK})
 
 W, H = 100, 88
-fig, ax = plt.subplots(figsize=(7.4, 6.5))
-ax.set_xlim(-0.6, W + 0.6)
+fig, ax = plt.subplots(figsize=(7.0, 6.2))
+ax.set_xlim(-0.6, 107)
 ax.set_ylim(0, H)
 ax.axis("off")
 
@@ -35,7 +35,7 @@ def label(x, y, s, size=8.6, color=INK, weight="normal", ha="left", va="center")
 def step(x, y, s, bad=False, w=12.4):
     ax.add_patch(FancyBboxPatch((x, y - 2.5), w, 5, boxstyle="round,pad=0,rounding_size=0.9", zorder=3,
                                 facecolor="white", edgecolor=BAD if bad else SOFT, linewidth=1.5 if bad else 1.1))
-    ax.text(x + w / 2, y, s, fontsize=8.2, ha="center", va="center", zorder=4, color=BAD if bad else INK)
+    ax.text(x + w / 2, y, s, fontsize=7.6, ha="center", va="center", zorder=4, color=BAD if bad else INK)
 
 
 def arrow(x0, y0, x1, y1, bad=False):
@@ -58,7 +58,7 @@ def thread(y, names, bad=()):
 label(0, 86, "120 real bug fixes, by what was wrong", 9.6, weight="bold")
 x = 0
 for n, c in ((1, BLUE), (14, ORANGE), (105, GRAY)):
-    w = n / 120 * W
+    w = n / 120 * 106
     ax.add_patch(Rectangle((x, 77.5), w, 5.2, facecolor=c, edgecolor="white", linewidth=1.2))
     if n > 1:
         ax.text(x + w / 2, 80.1, str(n), fontsize=9.4, ha="center", va="center", fontweight="bold")
@@ -69,10 +69,10 @@ RIGHT = 70
 
 
 def row(top, colour, count, title, seen, note):
-    ax.plot([0, W], [top + 2.6, top + 2.6], color=RULE, lw=0.9)
+    ax.plot([0, 106], [top + 2.6, top + 2.6], color=RULE, lw=0.9)
     ax.add_patch(Rectangle((0, top - 2.5), 2.2, 3, facecolor=colour, edgecolor="none"))
     label(3.6, top - 1, count, 9.2, weight="bold")
-    label(19.5, top - 1, title, 9)
+    label(21, top - 1, title, 9)
     label(RIGHT, top - 6.6, seen, 8.6, weight="bold", va="top")
     label(RIGHT, top - 10, note, 8, SOFT, va="top")
 
@@ -80,17 +80,17 @@ def row(top, colour, count, title, seen, note):
 row(69.5, BLUE, "1 of 120", "The connection was wrong, and a rule could say so.",
     "Checked today", "A rule names who may make\nthe call.")
 thread(60, ["Request", "Check", "Database", "Reply"])
-step(17.2, 50.6, "Other code", bad=True)
+step(17.2, 50.6, "New code", bad=True)
 arrow(29.6, 50.6, 39.5, 57.3, bad=True)
 label(40, 50.6, "a caller that is not allowed", 8, BAD)
 
 row(43.5, ORANGE, "14 of 120", "The connection was wrong, but no rule on offer could say so.",
-    "Proposed: order (2 of the 14)", "Walk the thread step by step;\nname the step that came\ntoo early.")
+    "Proposed: order (2 of 14)", "Walk the thread step by step;\nname the step that came\ntoo early.")
 thread(34, ["Request", "Database", "Check", "Reply"], bad=(1, 2))
 label(17.2, 28.6, "the check runs too late", 8, BAD)
 
 row(21, GRAY, "105 of 120", "The connections were right. The fault was a value, text, a version.",
-    "Proposed: values (not counted)", "Compare a value with its rule\nwhere it crosses a boundary.\nText and versions stay with\ntests and review.")
+    "Proposed: values", "Compare a value with its rule\nwhere it crosses a boundary.\nText and versions stay with\ntests and review.")
 thread(10, ["Request", "Check", "Database", "Reply"])
 label(32, 14.6, "limit = 0", 8.4, BAD, ha="center")
 label(17.2, 4.6, "a wrong number on the right path", 8, BAD)

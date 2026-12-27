@@ -220,7 +220,7 @@ The author stopped h023 before its second and third stages, for cost; it is reco
 |---|---|---|
 | From prose | h014 | With no person in the loop, an agent with VibeGraph's rule harvest stated rules from a public repository's prose and code. It recovered a median of 1 of 37 invariants its maintainers had written (`h014`, Amendment 3; 3 runs). An earlier run stated 0 of 37. |
 | From structure | h016 | Of 199 rules people wrote in three repositories, about 7 (3.5%) sit on a structural fact the IR holds. That figure is extrapolated from a judged sample of 30. Separately, rules derived from structure and replayed over a year of two applications' history caught 0 mistakes, against 2 that drifted (`h016`, tests 1 and 2). |
-| By translating stated rules | h017 | A skill turned the same 199 rules into checks. 2 of the 19 checks it returned were faithful, as six fresh model judges graded them: 11%, against a bar of 70%. A reviewer would make 3.75 edits or rejects per accepted rule (`h017`, Result). |
+| By translating stated rules | h017 | A skill turned the same 199 rules into checks. 2 of the 19 checks it returned were faithful, as five fresh model judges graded them: 11%, against a bar of 70%. A reviewer would make 3.75 edits or rejects per accepted rule (`h017`, Result). |
 | From fix commits | h024 | Of 120 fix commits sampled from two applications, 1 encodes a rule the verbs can state (0.8%). Two readers agreed on 19 of 20 (`h024`, Result). |
 | From a derived list of risky places | h025 | For three rules that later caught mistakes, the list VibeGraph derives from the tree before each rule existed contained 0 of the 3 targets within 30 items. It contained 1 at all, in a list of 441. The lists ran to 265 to 567 items (`h025`, Result). |
 

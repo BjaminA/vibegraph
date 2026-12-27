@@ -12,19 +12,37 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from vgbench import awake, stream  # noqa: E402
+from vgbench import awake, sleepwatch, stream  # noqa: E402
 import sweep  # noqa: E402
 
 
 class Suspend(unittest.TestCase):
     def test_threshold(self):
-        self.assertIsNone(stream.suspended(1000.0, 995.0))
-        self.assertIsNone(stream.suspended(1000.0, 971.0))
-        t = stream.suspended(12340.8, 1796.0)  # h013 hooks/1
+        self.assertIsNone(stream.suspended(0.0))
+        self.assertIsNone(stream.suspended(29.0))
+        t = stream.suspended(10544.8)  # h013 hooks/1
         self.assertEqual(t["kind"], "suspend")
         self.assertTrue(t["truncated"])
         self.assertIn("10545", t["detail"])
         self.assertIn("suspend", stream.KINDS)
+
+    def test_small_clock_corrections_are_not_sleep(self):
+        """2026-12-25, h032: 0.73 s every 36 s, over 1,722 s, read as 34 s asleep."""
+        gaps, g = [], 0.0
+        for i in range(861):
+            g += 0.73 if i and i % 18 == 0 else 0.0
+            gaps.append(g)
+        self.assertGreater(gaps[-1] - gaps[0], stream.SUSPEND_LIMIT_S)
+        self.assertEqual(sleepwatch.slept(gaps), 0)
+
+    def test_a_real_sleep_is_one_large_jump(self):
+        self.assertAlmostEqual(sleepwatch.slept([0.0, 0.7, 0.7, 10545.5, 10546.2]), 10544.8)
+
+    def test_the_watch_reads_both_ends(self):
+        with sleepwatch.SleepWatch(sample_s=0.01) as w:
+            pass
+        self.assertGreaterEqual(len(w.gaps), 2)
+        self.assertEqual(w.slept_s, 0)
 
     def test_a_resumed_sweep_owes_a_replacement_for_a_suspend(self):
         sdir = Path(tempfile.mkdtemp())

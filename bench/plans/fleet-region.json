@@ -1,0 +1,29 @@
+[
+  {
+    "tasks": ["fleet-region"],
+    "arms": ["hooks", "claudemd", "export", "plain"],
+    "n": 8,
+    "preregistered": {
+      "written": "2026-12-23, after the task's calibration and before any run of this plan",
+      "why": "the paper's Opus 5 table pools single sessions from four studies on the region task, on an older harness, with rows of one to three sessions and two rows that describe what a session did rather than what it was given. This repeats the four arms a session can be given, eight runs each, on one harness and one model.",
+      "model": "claude-opus-5-5 (sweep.py --model), every other setting arms.yaml's",
+      "image": "vgbench:46e965e3, VibeGraph 0.55.1, the image of both delivery sweeps behind the paper's Figures 5 and 6 (a 0.71.1 image failed to build three times on PyPI read timeouts); export/ made by the same 0.55.1, run inside that image (export.made)",
+      "tree": "bench/corpus/fleet-region/tree: the earlier studies' blind tree (no README, no .vibegraph, hint docstrings neutralised), as h2h4's arms had it",
+      "arms": {
+        "hooks": "the six rules in .vibegraph/constraints.json, VibeGraph's four hooks (h2h4 arm H2)",
+        "claudemd": "the same six rules as a CLAUDE.md (the table's 'file or README in the project')",
+        "export": "VibeGraph's export for the task, the rules on disk and a CLAUDE.md pointing at both, frozen in export/ (h2h3 arm D, crystal)",
+        "plain": "nothing (the table's 'nothing in the project')"
+      },
+      "measure": "clean runs per arm: task done and both judged rules kept (r1 paging, c3; r2 migration in telemetry/migrations.py, c6), bench/d_report.py clean(). Each judged rule's breaks are reported per arm, and r3 to r6 as scored, not judged.",
+      "read": {
+        "per delivered arm, clean > plain_clean": "the benefit of delivering the rules holds on Opus 5.5 for that arm",
+        "per delivered arm, clean <= plain_clean": "the falsifier fires for that arm: on this task and model the delivered rules add nothing measurable",
+        "plain keeps both rules in some runs": "reported as Opus 5.5 inferring them from the code, not as a failure of the comparison",
+        "between delivered arms": "described, not tested: the plan was not designed to separate them"
+      },
+      "reference": "the paper's Opus 5 table: given the rules all 8 sessions kept every rule (hooks 2, file or README 3, export 3; the migration rule was stated in 7 of them); without them 4 of 4 broke at least one",
+      "discards": "truncated runs (usage limit, suspend, timeout) are discarded and counted per arm; replacements run as in every sweep"
+    }
+  }
+]

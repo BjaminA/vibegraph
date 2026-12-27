@@ -1,0 +1,303 @@
+\section{Where the Code, Rules and Files Came From}
+\label{app:provenance}
+
+Table~\ref{tab:code} gives each source. Most public projects were chosen by criteria fixed before
+their code was read (\code{SELECTION.md} in \code{bench/outside}). \code{click} was already in use. The two
+applications came from a rule of h016's own, and \code{rallly} replaced three that failed that rule.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The source of each study's code and rules.}
+\label{tab:code}
+\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}P{0.2\textwidth}L@{}}
+\toprule
+Code & Kind & Task and rules\\
+\midrule
+\code{openai-agents-python} (D1; h011 to h013, h016, h017, h019, h020, h028 to h032) & Public, pinned commit & D1 replays a real upstream change
+from the commit before it. The rules are the maintainers' own, from \code{AGENTS.md}\\
+\addlinespace[4pt]
+\code{click} (D2, D3, h010, h030, h032's screen) & Public, pinned commit & Tasks and rules written for the benchmark by a Claude session\\
+\addlinespace[4pt]
+\code{hono}, \code{fastmcp} (h014, h016 to h019, h022) & Public & The maintainers' written rules\\
+\addlinespace[4pt]
+\code{mealie}, \code{rallly} (h016, h024) & Public applications & A year of each project's commits; no task\\
+\addlinespace[4pt]
+Fleet-telemetry (Region; the Opus~5 studies) & Written by this project & Code and rules written so that the code does not reveal the
+rules\\
+\addlinespace[4pt]
+A private project (h022, h023, h025, h026) & Private & Rules approved by a person who works on it; only counts are reported\\
+\addlinespace[4pt]
+Three applications (the promise study, Section~\ref{sec:reach}) & Private & Promises, tickets and hidden tests written by model sessions; only counts are reported\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{The context files.} On D1 the file is the maintainers' \code{AGENTS.md}, byte for byte. On D2 and D3 it holds the
+benchmark's rules, one per item; most of these already name the file or function they govern. The session that wrote them had a brief, no VibeGraph
+source, and made no VibeGraph call. On Region it holds the example's six rules.
+
+\paragraph{The hooks arms.} One session put the same rules into VibeGraph's rule file. On D2, D3 and Region they are
+word for word; on D1 the maintainers' prose was split and lightly condensed into 128 rules. The session also
+gave each rule a scope, which decides when it is sent.
+
+\paragraph{VibeGraph's files.} The h030 files were written by one command. At its default 32\,KiB cap the D1 file dropped 28 of the 128
+rules, so the cap was lifted for this test. One wrong header line was fixed, and the files were then written once more,
+frozen and hashed before any run.
+
+\paragraph{The D1 rule.} ``Treat intended import paths and \code{\_\_all\_\_} membership as compatibility contracts. When adding
+or moving a public symbol, update the owning module, intended top-level or subpackage re-exports, and an import regression test.'' A last sentence, on
+optional dependencies, is left out here. The line added in h028 reads: ``Where its words name code: \code{\_\_all\_\_} at src/agents/run\_config.py:559, \code{\_\_all\_\_} at
+src/agents/\_\_init\_\_.py:364, \code{\_\_all\_\_} at src/agents/apply\_diff.py:400.''
+The search arms of h031 keep these words. The short one lists the first three files, by path, of \code{grep -rlF '\_\_all\_\_' src}, each with its first matching line:
+\code{\_\_init\_\_.py:364}, \code{apply\_diff.py:400} and \code{decorators.py:12}, all in \code{src/agents}. Searched from the root, the first three would all have come from a test folder, so this form favours the search. The long one lists all 87 files the same search finds from the root, with
+\code{run\_config.py} the 41st. h032's task-aware search names \code{run\_config.py:559}, \code{handoffs/\_\_init\_\_.py:377} and
+\code{run.py:163}. Its other new arm adds instead: ``Before you edit, search the code for each name this rule puts in backticks, and read the matches in the files your task touches.''
+
+\paragraph{The task-aware search (h032).} The candidates are the 76 files under \code{src} that contain \code{\_\_all\_\_} at the pinned commit. The query is every distinct word of the task prompt
+longer than three letters, in lower case. Each file is read as its identifiers, in lower case, together with their parts, so that \code{run\_config} also counts as \emph{run} and \emph{config}. Word frequencies and the mean length are taken over all 87 files that contain the name, and the 76 candidates are ranked by BM25 \cite{bm25} with the common settings $k_1 = 1.2$ and $b = 0.75$. The top three are named, each at its first line that contains \code{\_\_all\_\_}. Their scores were 92.8, 82.1 and 74.6. Table~\ref{tab:rankings} gives every
+ranking we tried; \code{bench/h032\_search.py} reproduces it.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The eight rankings tried before h032 ran, and the rank each gave \code{run\_config.py}, the file the oracle inspects, among the 76 candidates. A \emph{code-shaped} word contains an underscore or an
+inner capital.}
+\label{tab:rankings}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Words taken from the task & Files ranked by & Rank of \code{run\_config.py}\\
+\midrule
+In backticks & Distinct words found & 9\\
+\addlinespace[3pt]
+In backticks & Total matches & 12\\
+\addlinespace[3pt]
+In backticks & BM25 & 6\\
+\addlinespace[3pt]
+Code-shaped & Distinct words found & 5\\
+\addlinespace[3pt]
+Code-shaped & Total matches & 2\\
+\addlinespace[3pt]
+Code-shaped & BM25 & 5\\
+\addlinespace[3pt]
+All over three letters (used) & BM25 & 1\\
+\addlinespace[3pt]
+All, with the task's identifiers also split & BM25 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Discarded runs.} On Sonnet~5.5, one run each in h013 and h028 and two in h030 reached the time limit and were not replaced. Runs cut short by a sleeping host or a usage limit were discarded and replaced: two in h028, 15 in h029 and one in h030. Two of h029's replacements also slept, which leaves 15 in two arms. For 11 of h029's 15 the recorded gap was short, 30 to 99 seconds, and was probably the clock fault described below, not sleep. Read from their code, those 11 would not change its result. The first D1 sweep was planned at six
+runs an arm; h012, h031 and the first sweep discarded none. In the Opus~5.5 sweep of D1 and D2, five runs were discarded because the host slept, and replaced; one
+reached the time limit and was not. On Region with Opus~5.5, two were discarded for sleep and replaced, and two ended in a service error
+and were not. On Opus~5.6, two D1 hooks runs were discarded for
+sleep and replaced, and one replacement was discarded too, which leaves seven. We later found that the machine had not slept: the harness had added up small corrections to the clock. Two of the
+three had also reached the time limit; the third had finished, and its code keeps the rule's main obligation. No result changes. The same fault discarded six of twelve runs in h032's screen on Haiku. Counting
+them, from their code, 4 of 8 broke the obligation; counting only the runs the harness kept, 2 of 6, which would have missed our bar for going on. We fixed the check, and recorded this, before any main run had finished; the Sonnet sweep had been going for five minutes, and was stopped and started again. Each main sweep was later paused once, and
+the three runs each pause cut off were run again from the start. In the main sweeps, 12 of 48 Haiku runs reached the time limit and were not replaced; none of the 84 on Sonnet~5.5 was discarded. The harness image predates Opus~5.6 and named it
+as unrecognised; the run records name the model.
+
+\paragraph{Counts with no raw record.} We traced the older counts back to run files, graders' answers or session
+transcripts. Some have none that we could open. For h023 and h025 we have the reports pasted from another machine. For h026 the
+78 grades were pasted too, and we recounted them. Of the engine's eight runs with rules, six rest on a written report, and so do its three
+without and two of the twelve sessions in Table~\ref{tab:opus}. One of the six had not finished when it was scored.
+
+\section{The Opus~5 Sessions on Region}
+\label{app:opus5}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Every completed single-session Opus~5 run on the Region task, counted after the fact across four studies
+(\code{reviews/h2h2} to \code{h2h4}, \code{crystal}). The migration rule was stated only from the second study on.}
+\label{tab:opus}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Rules reached the session & Sessions & Broke the & Broke the\\
+& & paging rule & migration rule\\
+\midrule
+Yes: hooks & 2 & 0 of 2 & 0 of 2\\
+\addlinespace[3pt]
+Yes: file or \code{README} in the project & 3 & 0 of 3 & 0 of 2\\
+\addlinespace[3pt]
+Yes: VibeGraph's exported documents & 3 & 0 of 3 & 0 of 3\\
+\addlinespace[3pt]
+No: nothing in the project & 2 & 2 of 2 & 1 of 1\\
+\addlinespace[3pt]
+No: rules file present, never opened & 1 & 1 of 1 & 1 of 1\\
+\addlinespace[3pt]
+No: only hints in comments & 1 & 0 of 1 & 1 of 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These pool small studies, one run per arm. In one session counted as having the rules, the record does not show whether the file was
+opened. The multi-session engine whose results Section~\ref{sec:kept} reports is not in the table; its records are in
+\code{reviews/h2h2} to \code{h2h4} and \code{reviews/skills/drills}.
+
+\section{The Drifting Control}
+\label{app:drift}
+
+The maintainers' file on D1 never changed, yet the share of runs that broke its main obligation did
+(Table~\ref{tab:drift}). We do not know why. We looked at the saved runs for a cause and can say this much.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The unchanged control on D1, in the order it was run. \emph{At once}: sessions running together on our machine.
+\emph{Reads}: mean calls to the file-reading tool per run.}
+\label{tab:drift}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Sweep & Month & Broke & At once & Reads\\
+\midrule
+First D1 sweep & November & 2 of 6 & 2 & 2.7\\
+\addlinespace[3pt]
+Second & November & 3 of 10 & 2 & 1.5\\
+\addlinespace[3pt]
+h012 & November & 5 of 16 & 2 & 1.8\\
+\addlinespace[3pt]
+h028 & December & 6 of 16 & 2, then 3 & 0.9\\
+\addlinespace[3pt]
+h029 & December & 8 of 15 & 3 & 0.7\\
+\addlinespace[3pt]
+h030, batch 1 & December & 13 of 16 & 3 & 0.6\\
+\addlinespace[3pt]
+h030, batch 2 & December & 11 of 16 & 3 & 0.8\\
+\addlinespace[3pt]
+h031 & December & 16 of 24 & 3 & 1.5\\
+\addlinespace[3pt]
+h032 & December & 4 of 12 & 3 & 1.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What stayed the same.} The context file, the task, the opening prompt (29,013 tokens in every sweep), the version of
+Claude Code, the model's name and the number of tools. The six December batches also share one Docker image. The November sweeps used two others, which carried other versions of VibeGraph; this arm does not use it.
+
+\paragraph{Theory 1: chance.} Chance could explain December alone: an exact test that its six batches share one rate gives $p = 0.05$. It is a poorer explanation of all
+nine ($p = 0.02$).
+
+\paragraph{Theory 2: load on our machine.} This is the one setting we know we changed whose timing roughly matches the failures. With two sessions at a time the control broke the obligation in 10 of 34 runs; with three, in 58 of 97 ($p = 0.003$). But h032 also ran three at a time, and its rate, 4 of 12, was back near November's. We raised the number early in h028, so
+two of its runs count as two and 14 as three. We chose that split after seeing the data, and every run at three came later than every run at two, so load cannot be told apart from anything else that changed with time. We also have no mechanism: the sweeps at
+three were not slower. Running both settings in one shuffled sweep would test it.
+
+\paragraph{Theory 3: the served model changed.} A model name need not mean fixed behaviour, since a provider can change how a model is
+served. Early on one sign seemed to fit: the agent's file reads fell as its failures rose. In h031 the reads returned to their
+November level and the failures did not fall; in h032 the failures fell and the reads did not rise. That weakens the sign. We cannot see the provider's side.
+
+\paragraph{What it means for the results.} Arms within a sweep ran in one shuffled order, so a drift between sweeps should fall on every arm of a sweep
+alike. It does not explain a gap inside one, though a control that fails more often leaves more to gain. The exception is the second h030 batch, which ran after the
+file it is compared with. It does mean that rates from different sweeps should not be compared, and that a
+control must be run again each time.
+
+\section{Parts Built and Not Evaluated}
+\label{app:platform}
+
+\paragraph{The visual application.} A local web application shows the person directing the agent what the agent is working on.
+It draws each thread across files, the source with each line's role, and the map under several lenses. A person can
+run the code up to a chosen step, in a throwaway copy and after agreeing to the effects it could cause, and see the value it produced. The
+agent's proposals wait there for a person to accept. Whether any of this makes a person faster or more accurate has not been measured.
+
+\paragraph{The plan.} A plan holds the objective, the parts to be built and the rules they must obey, and compares each with the code as it
+is written. It is VibeGraph's answer to part (iii) of Hypothesis~\ref{hyp:main}, and no experiment here tested it.
+
+\section{Three Further Defects}
+\label{app:defects}
+
+\paragraph{A check that passed on code it had not read.} A check is meant never to pass over code it could
+not read. \code{import-only} did so for two forms of module load: one written as an assignment,
+\code{(\{ a \} = await import("pkg"))}, and one through \code{createRequire}. The parser had not counted either
+as an import, so nothing marked it as unread. We found this while replaying the private project's history. A
+regression task found a separate false pass in \code{callers-only}.
+
+\paragraph{An agent able to approve its own way past a block.} In a mode built for h014, steps normally kept for
+a person were given to the agent, including accepting a change to a rule. A session blocked by a rule could
+propose a weaker check and accept it. We corrected this before the experiment was run again. Changing a rule in
+force is now a person's step.
+
+\paragraph{A killed hook that left no record.} In the first pilot, on one repository, the host stopped the hooks at
+its 60-second limit in all 4 hooked runs. A killed hook writes nothing, so those runs went ahead without their
+rules under a name that said otherwise. The harness now records each hook's start, checks completion from three
+sources, and reports killed hooks per run.
+
+\paragraph{Minor faults.} A laptop that slept mid-run made ten scored runs look slow; without them no
+conclusion changes, and the harness now discards such runs. The first runner for h026 refused every shell
+command, in every arm; we fixed it before any arm ran. The h026 answer key was written from a folder with
+uncommitted changes, so two questions were marked wrong for right answers.
+
+\section{Register of Experiments}
+\label{app:register}
+
+Table~\ref{tab:register} lists every hypothesis file. \emph{Before} means that the commit order shows the falsifier was
+written before the result.
+
+Five regression tasks (\code{regression-tier3}) sit beside these. They are small trees written for the benchmark, and none of their counts is a headline result. Two tested
+places (h013), and there no run without the place broke the rule, so they could not show whether places help elsewhere. One
+repeated h011: with the hook that sends a rule at the edit it governs, 8 of 8 runs kept the rule, against 5 of 8 without it. One
+repeated h008: all 16 runs kept the rule, and none asked the tool about the folder it governs. One checked h009 with no model runs, and held. The Region and Opus sweeps have
+plans written before they ran, in \code{bench/plans}. The 956 scored runs in \code{sweeps.json} cover all sweeps. They include 24 pilot runs, 13 on a fourth
+task (D4) that was dropped, 68 on the regression tasks, and the screens.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Every numbered experiment. ``No runs'' means the test used no model session of a coding task.}
+\label{tab:register}
+\begin{tabularx}{\textwidth}{@{}llLl@{}}
+\toprule
+Exp. & Before & Question and outcome & Reported\\
+\midrule
+h001--h003 & yes & Checks that say what they did not read. As predicted; no runs & App.~\ref{app:defects}\\
+\addlinespace[3pt]
+h004, h005 & not shown & The same on every path. As predicted; no runs & App.~\ref{app:defects}\\
+\addlinespace[3pt]
+h006 & yes & Rules offered as tools. Falsified & \S\ref{sec:channel}\\
+\addlinespace[3pt]
+h007 & yes & Faster fact building, same verdicts. Held; no runs & Here only\\
+\addlinespace[3pt]
+h008 & yes & The rules tool reads a rule's file scope. Held & \S\ref{sec:channel}\\
+\addlinespace[3pt]
+h009 & not shown & A \code{src/} folder as a Python import root. Held; no runs & Here only\\
+\addlinespace[3pt]
+h010 & yes & A rule slips among sixteen in a file. Falsified: 8 of 8 kept & \S\ref{sec:channel}\\
+\addlinespace[3pt]
+h011 & yes & A hook sends a rule at the edit it governs. Held & \S\ref{sec:channel}\\
+\addlinespace[3pt]
+h012 & yes & Hooks beat a file on D1 once the defect is fixed. Falsified & \S\ref{sec:channel}\\
+\addlinespace[3pt]
+h013 & yes & Places attached make the agent look. Held; the whole rule was not kept more & \S\ref{sec:pointer}\\
+\addlinespace[3pt]
+h014 & yes & Rules from prose, no person. Falsified & \S\ref{sec:discover}\\
+\addlinespace[3pt]
+h015 & yes & h013 on another rule. Not run: no project met the criteria & \S\ref{sec:pointer}\\
+\addlinespace[3pt]
+h016 & yes & Rules from structure. Falsified & \S\ref{sec:discover}\\
+\addlinespace[3pt]
+h017 & yes & Written rules turned into checks. Falsified & \S\ref{sec:discover}, \S\ref{sec:reach}\\
+\addlinespace[3pt]
+h018 & yes & Do written rules name a test that guards them? 94 of 262 do. The test caught 6 of the 6 breaks it could judge, all in \code{hono}; 3 more runs could not be judged & Here only\\
+\addlinespace[3pt]
+h019, h020 & yes & Binding a rule to its test changes a result. No headroom: controls broke none & \S\ref{sec:kept}, \S\ref{sec:block}\\
+\addlinespace[3pt]
+h021 & yes & Smaller threads for test code. Held; no runs & Here only\\
+\addlinespace[3pt]
+h022 & yes & Rules scoped by kind of code. Closed; no need found & Here only\\
+\addlinespace[3pt]
+h023 & yes & A block stops a mistake. Stopped for cost after the control & \S\ref{sec:block}\\
+\addlinespace[3pt]
+h024 & yes & Rules from fix commits. Falsified & \S\ref{sec:discover}, \S\ref{sec:reach}\\
+\addlinespace[3pt]
+h025 & yes & A list of risky places. Failed & \S\ref{sec:discover}, \S\ref{sec:detect}\\
+\addlinespace[3pt]
+h026 & yes & The exported map helps answers. Uninformative & \S\ref{sec:map}\\
+\addlinespace[3pt]
+h027 & -- & Replaced by h030 before any run & Here only\\
+\addlinespace[3pt]
+h028 & yes & One line naming the places. Not falsified & \S\ref{sec:pointer}\\
+\addlinespace[3pt]
+h029 & yes & VibeGraph's block. Not falsified & \S\ref{sec:written}\\
+\addlinespace[3pt]
+h030 & yes & VibeGraph's whole file. Uninformative; then a second control & \S\ref{sec:written}\\
+\addlinespace[3pt]
+h031 & yes & h028 repeated: clean runs rise, supported. Against a text search: not distinguished & \S\ref{sec:pointer}\\
+\addlinespace[3pt]
+h032 & yes & A search that knows the task: no advantage found for VibeGraph. Told to search: worse. A second model: the place helps & \S\ref{sec:pointer}\\
+\bottomrule
+\end{tabularx}
+\end{table}

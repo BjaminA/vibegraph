@@ -1,0 +1,187 @@
+diff --git a/gateway/server.ts b/gateway/server.ts
+index 7d9cb58..32ccf78 100644
+--- a/gateway/server.ts
++++ b/gateway/server.ts
+@@ -48,7 +48,7 @@ export async function getFleet(req, res) {
+   const fleet = [];
+   for (const id of ids) {
+     const summary = await fetchDevice(id);
+-    if (summary) fleet.push({ device_id: id, latest: summary.latest.map(formatReading) });
++    if (summary) fleet.push({ device_id: id, region: summary.region ?? null, latest: summary.latest.map(formatReading) });
+   }
+   res.json({ fleet });
+ }
+diff --git a/telemetry/alerts.py b/telemetry/alerts.py
+index 1500391..bfd8bb1 100644
+--- a/telemetry/alerts.py
++++ b/telemetry/alerts.py
+@@ -54,6 +54,16 @@ def evaluate(reading: dict) -> dict | None:
+     return event
+ 
+ 
++def check_region_change(device_id: str, previous: str | None, current: str | None) -> dict | None:
++    """Page when a device reports a region other than its last one."""
++    if current is None or previous is None or previous == current:
++        return None
++    now = int(time.time())
++    event = {"device_id": device_id, "metric": "region", "from": previous, "region": current, "sent_at": now}
++    notify(event)
++    return event
++
++
+ def recent_events(limit: int) -> list:
+     """Newest events first."""
+     return list(reversed(_events[-limit:]))
+diff --git a/telemetry/devices.py b/telemetry/devices.py
+index 33d0277..0ec5cd9 100644
+--- a/telemetry/devices.py
++++ b/telemetry/devices.py
+@@ -3,7 +3,7 @@
+ import time
+ 
+ from telemetry.metrics_math import rolling_mean
+-from telemetry.storage import latest_for_device, list_devices, readings_between, upsert_device
++from telemetry.storage import latest_for_device, latest_regions, list_devices, readings_between, upsert_device
+ 
+ 
+ def register_device(device_id: str, label: str | None = None) -> None:
+@@ -24,6 +24,7 @@ def device_summary(device_id: str) -> dict | None:
+     temps = [r["value"] for r in readings_between(hour_ago, None) if r["device_id"] == device_id and r["metric"] == "temp"]
+     return {
+         "device_id": device_id,
++        "region": latest_regions([device_id]).get(device_id),
+         "latest": latest,
+         "temp_hour_mean": rolling_mean(temps) if temps else None,
+     }
+diff --git a/telemetry/export.py b/telemetry/export.py
+index b6cc647..776a9eb 100644
+--- a/telemetry/export.py
++++ b/telemetry/export.py
+@@ -3,7 +3,7 @@
+ import csv
+ import io
+ 
+-EXPORT_COLUMNS = ["device_id", "ts", "metric", "value"]
++EXPORT_COLUMNS = ["device_id", "ts", "metric", "value", "region"]
+ 
+ 
+ def export_csv(rows: list) -> str:
+diff --git a/telemetry/ingest.py b/telemetry/ingest.py
+index d990cb7..26a7f6f 100644
+--- a/telemetry/ingest.py
++++ b/telemetry/ingest.py
+@@ -6,10 +6,10 @@ reported by index; the valid remainder is stored and evaluated.
+ 
+ import time
+ 
+-from telemetry.alerts import evaluate
++from telemetry.alerts import check_region_change, evaluate
+ from telemetry.normalize import normalize_reading
+ from telemetry.schema import validate_batch, validate_reading
+-from telemetry.storage import insert_readings
++from telemetry.storage import insert_readings, latest_regions
+ 
+ 
+ def ingest_batch(payload):
+@@ -26,7 +26,12 @@ def ingest_batch(payload):
+             continue
+         accepted.append(normalize_reading(raw, received_at=int(time.time())))
+     if accepted:
++        regions = latest_regions(sorted({r["device_id"] for r in accepted}))
+         insert_readings(accepted)
+         for reading in accepted:
+             evaluate(reading)
++            device, region = reading["device_id"], reading.get("region")
++            check_region_change(device, regions.get(device), region)
++            if region is not None:
++                regions[device] = region
+     return {"accepted": len(accepted), "errors": errors}
+diff --git a/telemetry/normalize.py b/telemetry/normalize.py
+index 5b549b2..0135506 100644
+--- a/telemetry/normalize.py
++++ b/telemetry/normalize.py
+@@ -40,4 +40,5 @@ def normalize_reading(raw, received_at):
+         "metric": metric,
+         "value": value,
+         "received_at": received_at,
++        "region": raw.get("region"),
+     }
+diff --git a/telemetry/schema.py b/telemetry/schema.py
+index 33b23cb..0347b45 100644
+--- a/telemetry/schema.py
++++ b/telemetry/schema.py
+@@ -38,4 +38,6 @@ def validate_reading(raw) -> list:
+         problems.append("value must be a number")
+     if not isinstance(raw["ts"], int):
+         problems.append("ts must be epoch seconds")
++    if "region" in raw and not isinstance(raw["region"], str):
++        problems.append("region must be a string")
+     return problems
+diff --git a/telemetry/storage.py b/telemetry/storage.py
+index 3a8553f..0a0b6d1 100644
+--- a/telemetry/storage.py
++++ b/telemetry/storage.py
+@@ -14,7 +14,8 @@ create table if not exists readings (
+   ts integer not null,
+   metric text not null,
+   value real not null,
+-  received_at integer not null
++  received_at integer not null,
++  region text
+ );
+ create table if not exists devices (
+   device_id text primary key,
+@@ -28,6 +29,9 @@ create index if not exists readings_device_ts on readings (device_id, ts);
+ def _get_conn() -> sqlite3.Connection:
+     conn = sqlite3.connect(DB_PATH)
+     conn.executescript(SCHEMA)
++    if not any(row[1] == "region" for row in conn.execute("pragma table_info(readings)")):
++        conn.execute("alter table readings add column region text")
++        conn.commit()
+     return conn
+ 
+ 
+@@ -35,8 +39,8 @@ def insert_readings(readings: list) -> int:
+     """Insert a batch in ONE transaction; returns the row count."""
+     conn = _get_conn()
+     conn.executemany(
+-        "insert into readings (device_id, ts, metric, value, received_at) values (?, ?, ?, ?, ?)",
+-        [(r["device_id"], r["ts"], r["metric"], r["value"], r["received_at"]) for r in readings],
++        "insert into readings (device_id, ts, metric, value, received_at, region) values (?, ?, ?, ?, ?, ?)",
++        [(r["device_id"], r["ts"], r["metric"], r["value"], r["received_at"], r.get("region")) for r in readings],
+     )
+     conn.commit()
+     conn.close()
+@@ -67,15 +71,29 @@ def readings_between(since: int, until: int | None) -> list:
+     conn = _get_conn()
+     if until is None:
+         rows = conn.execute(
+-            "select device_id, ts, metric, value from readings where ts >= ? order by ts", (since,)
++            "select device_id, ts, metric, value, region from readings where ts >= ? order by ts", (since,)
+         ).fetchall()
+     else:
+         rows = conn.execute(
+-            "select device_id, ts, metric, value from readings where ts between ? and ? order by ts",
++            "select device_id, ts, metric, value, region from readings where ts between ? and ? order by ts",
+             (since, until),
+         ).fetchall()
+     conn.close()
+-    return [{"device_id": r[0], "ts": r[1], "metric": r[2], "value": r[3]} for r in rows]
++    return [{"device_id": r[0], "ts": r[1], "metric": r[2], "value": r[3], "region": r[4]} for r in rows]
++
++
++def latest_regions(device_ids: list) -> dict:
++    """The newest reported region per device, in one query."""
++    if not device_ids:
++        return {}
++    conn = _get_conn()
++    marks = ", ".join("?" for _ in device_ids)
++    rows = conn.execute(
++        f"select device_id, region, max(ts) from readings where region is not null and device_id in ({marks}) group by device_id",
++        list(device_ids),
++    ).fetchall()
++    conn.close()
++    return {r[0]: r[1] for r in rows}
+ 
+ 
+ def upsert_device(device_id: str, label: str | None, first_seen: int) -> None:

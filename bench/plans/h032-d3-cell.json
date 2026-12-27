@@ -1,0 +1,24 @@
+[
+  {
+    "tasks": [
+      "d3-neither"
+    ],
+    "arms": [
+      "claudemd-unplaced",
+      "claudemd-placed"
+    ],
+    "n": 24,
+    "preregistered": {
+      "written": "2026-12-25, before any run; bench/hypotheses/h032-place-wider.md",
+      "image": "vgbench:h013",
+      "files": {
+        "d1-guardrail-blocked-message/claudemd.md": "5905b0b15320fecf4e4df58d8eb5a4dbec46fef6c5d4729a77407ce1af03cbb4",
+        "d1-guardrail-blocked-message/claudemd-pointer.md": "d766fcc0836edd3288fa5d4796b1869d6bd7c3904077c3584e4c8158840df9da",
+        "d1-guardrail-blocked-message/claudemd-bm25.md": "5206a02d8c81b4d2f6c35b73c22d3aaebc289a529be43934f5cb18ee7e0a309e",
+        "d1-guardrail-blocked-message/claudemd-searchfirst.md": "dc4a5636ddc05f7aa652718b4ddbe94e9c19bf6dfa980107fe37127fae292e96",
+        "d3-neither/claudemd-unplaced.md": "0f306fe46b957d37ad4f28200021435bb4a9942a8752fbd410417d49e3d831d2",
+        "d3-neither/claudemd-placed.md": "9661a1ec600b84859344ff95d759997d406e5731a4fe75f3530c40c4ad43e835"
+      }
+    }
+  }
+]

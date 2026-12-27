@@ -1,16 +1,61 @@
 \section{Introduction}
 \label{sec:intro}
 
-AI coding agents read code well. They could not read what a team knew that the
-code did not show. One module was the only route to an external service. A
-public symbol had to be exported where users imported it. A request had to pass
-a check before it reached the database. Such knowledge lived in people's
-memories, in wikis, or in context files the agent might never open. An agent
-without it could finish a task, pass every test, and still leave a change that
-someone later had to find and undo.
+Picture an agent that adds a feature. Every test passes. A week later someone undoes
+the change, because it paged the operators without the limit that exists to stop
+flapping alerts. The agent did not misread the code. The code did not say.
 
-We built VibeGraph to close this gap. We state the hypothesis it was built on
-as it was held.
+AI coding agents read code well, but part of what makes
+software work is not in the code: which module is the only route to a service,
+which names form a public interface, where a schema change must live. Teams hold such knowledge in memory, in wikis, or in a context file, a Markdown file that the agent reads at the start of its work \cite{galster,claudecode}. A developer who does not
+know it writes code that runs and is wrong.
+
+\paragraph{The aim.} We built VibeGraph, a framework to make a coding agent more proficient.
+Proficiency is not one skill, so we split it into the things a good developer does
+and asked what a tool could add to each (Table~\ref{tab:aspects}). The split is
+ours; it is a way to aim the tests, not a validated scale.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{What a proficient developer does, what we built to help an agent do it,
+and what our tests can
+say. Q1 to Q5 are the test questions, set out in Section~\ref{sec:questions}.}
+\label{tab:aspects}
+\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}P{0.29\textwidth}L@{}}
+\toprule
+A proficient developer\ldots & VibeGraph's help & What the tests showed\\
+\midrule
+\textbf{Keeps the rules of the codebase and its software stack}, including those
+the code does not show & Rules people state, sent to the agent (Q1, Q2) &
+\textbf{Helped}, by hooks or by a file, on two of three tasks\\
+\addlinespace[4pt]
+\textbf{Knows where a rule applies} before editing & The places each rule governs,
+found from the IR (Q3, Q4) & \textbf{Helped}, on one task; so did a text search's places\\
+\addlinespace[4pt]
+\textbf{Knows what the software owes its users} & Promises people state, tied to the request (Section~\ref{sec:reach}) & \textbf{Helped with new features} chosen as a best case, in an exploratory study; not shown for bugs\\
+\addlinespace[4pt]
+Catches their own mistakes & A check on every edit, which can block it (Q5) & Finds
+real mistakes; whether blocking helps is still open\\
+\addlinespace[4pt]
+Works out the unwritten rules & Automatic discovery and translation (Q5) & Failed,
+five ways\\
+\addlinespace[4pt]
+Understands a system they have not read & An exported map of the code (Q5) &
+Uninformative\\
+\addlinespace[4pt]
+Keeps to the objective, debugs, plans & A plan; views for tracing and running code
+(Appendix~\ref{app:platform}) & Not tested\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We gave the first aspect the most tests, for three reasons. Its failures are
+quiet: a run can finish the task, pass every existing test and still break the
+rule. It can be judged by a script, with no opinion involved. And it uses both
+halves of what we built, the rules people state and the structure of the code.
+
+\paragraph{The claim.} VibeGraph was built on one hypothesis. We give it as it was
+held, because the results support only part of it.
 
 \begin{hypothesis}[Grounded, checked agents]
 \label{hyp:main}
@@ -25,87 +70,42 @@ edit, and an edit that breaks one is stopped;
 \end{enumerate}
 \end{hypothesis}
 
-One idea joined the three parts. A codebase is a web. Each function is tied to
-the functions that call it, to the data it touches and to the software it runs
-on. The representation made that web explicit, and it gave what people knew an
-address within it. A rule attached to the code it governed. The specification of
-an outside tool attached to the calls that used the tool. The plan attached to
-the parts of the code that would carry it out. From any function, an agent could
-then follow the connections outward: what the function served, which rules held
-there, and what the software beneath it expected. It could consult the web while
-it wrote, and trace a fault along it when something broke. The representation was
-to be a map of the system and an index to what its team knew.
+\paragraph{What we found.}
+\begin{enumerate}
+\item \emph{Stated rules changed the agent's work.} On two of three tasks, on every model each was tried on, runs given the rules kept them and
+runs without almost never did. The rules of those two tasks were written for the test, and an
+earlier multi-session study did not agree (Section~\ref{sec:kept}).
 
-Each part had a plausible mechanism. A structural map should let the agent
-answer questions about a large system without reading all of it. A check should
-catch what a model missed, and running it needs no model call. A block should
-stop a mistake before it was committed. We developed the tool over seven months
-on this premise.
-
-Two things about that premise are stated here, because the rest of the paper
-depends on them. First, the representation did not stay purely deterministic.
-Parser scripts build it, and that part never calls a model. We later put Claude
-on top of it, to group and name the map, to turn rules written in English into
-checks, and to draft the specification of an outside tool. Each such draft was
-designed to wait for a person's decision (Section~\ref{sec:system}). Second, ``no
-model call'' describes how the map is made and how a check is run. It does not
-describe what the agent pays. Whatever a hook sends, and whatever a block
-returns, enters the agent's context as tokens like any other text
-(Section~\ref{sec:llm}), and the drafts cost a session each.
-
-The experiments tested only some of the premise. They support one strand, the
-rule tied to the code it governs (Section~\ref{sec:pointer}). They were
-inconclusive on the map as a reference (Section~\ref{sec:map}), where one version
-carried a tool specification. They did not test the plan or debugging.
-
-\paragraph{The arc of this paper.} The experiments told a story in four steps,
-and the paper follows it.
-\begin{enumerate}[label=\textbf{\arabic*.}]
-\item \emph{Stated rules kept Claude on course.} Given the stated rules, through
-VibeGraph's hooks or in a file, Claude kept them. Without them, it did not. In the best configurations it made no mistakes
-on the rules in any run (Sections~\ref{sec:kept} and~\ref{sec:written}).
-\item \emph{A \code{CLAUDE.md} did as well as the hooks.} A plain context file
-holding the same rules kept them as often, at a similar cost: lower than the
-hooks on two comparisons, higher per run on one (Section~\ref{sec:channel}).
-\item \emph{The reason lay in how a language model works.} The model read one
-sequence of tokens. Text from a hook and text from a file reached it as the same
-kind of input. What mattered was what the text said, and above all whether it
-named the code a rule governed (Sections~\ref{sec:pointer} and~\ref{sec:llm}).
-\item \emph{A context file VibeGraph wrote beat the maintainers' own.} A rule
-needed two parts: what people stated, and where in the code it applied. The
-maintainers' file held the first. VibeGraph added the second
-(Section~\ref{sec:written}).
+\item \emph{Naming the place helped.} One line saying where a rule applies cut
+violations of its main obligation from 6 of 16 runs to 0 of 16, and from 16 of 24 to 0 of 24 in a
+larger repeat. It helped on a second model too. Places from a text search that knew the task also left no violations; telling the agent to search for itself did worse, and was not shown to help
+(Section~\ref{sec:pointer}).
+\item \emph{VibeGraph could write that context file.} On one task, a block it added to the
+maintainers' file cut violations from 8 of 15 to 0 of 16. A file it wrote whole also
+did better than the maintainers', but only against a control batch added after the
+first proved unreadable (Section~\ref{sec:written}).
+\item \emph{A promise tied to the ticket changed what was built.} In an exploratory study of eight features, chosen as a best case, adding a short statement of what the code must return to its user raised full success from 0 of 16 runs to 13 of 16. For bugs, no gain was shown (Section~\ref{sec:reach}).
+\item \emph{Our hooks did not beat a plain file.} Where we could compare them, we found no difference between hooks and the same rules in \code{CLAUDE.md}, and neither was consistently cheaper
+(Section~\ref{sec:channel}).
 \end{enumerate}
-The arc moved VibeGraph's role. Delivery was not that role, since a plain file
-delivered as well. The role was to write the well-written file. VibeGraph
-located the code each stated rule governed. It wrote those places into the file
-the agent already read. It can keep them current as the code changes; that last
-step we argue for in Section~\ref{sec:discussion} and have not yet measured.
+The last finding does not undo the others. The gains came from the words the agent was given: the rule, the place and the promise. VibeGraph holds all three. It found the place by itself, and chose the promise less well than a person did. A language model acts on the text it is given, which may be why a plain file held its own against a hook (Section~\ref{sec:llm}).
 
-\paragraph{Contributions.} This paper reports:
+Part (i) of the hypothesis was not isolated: places taken from the representation helped an agent keep a rule, but on that task places from a text search helped too, so the gain cannot be credited to the representation alone. Part (ii) remains open: checks found real
+mistakes, but we found no case where stopping an edit was shown to change the outcome. Part (iii) was
+not tested. We do not claim that VibeGraph makes an agent better at programming in
+general.
+
+\needspace{5\baselineskip}
+\paragraph{Contributions.}
 \begin{itemize}
-\item a pre-registered benchmark of rule adherence in Claude Code, scored by
-oracles that share no code with the tool under test (Section~\ref{sec:method});
-\item evidence that stated rules were kept, that the delivery channel did not
-matter, and that a pointer to the governed code did (Section~\ref{sec:results});
-\item evidence that a context file VibeGraph wrote kept the rules better than the
-maintainers' own file, on one task (Section~\ref{sec:written});
-\item an account of the tie between channels from the architecture of a language
-model (Section~\ref{sec:llm});
-\item the components the evidence ruled out, reported in full
-(Section~\ref{sec:ruled-out});
-\item four defects found in our own instrument, each of which would have altered
-a result silently (Section~\ref{sec:instrument});
-\item a programme of future work: tests of what we built and did not measure, long
-autonomous agent pipelines, tuned hooks, checks of order, values and intent, and a hooked harness for scientific simulation (Section~\ref{sec:future}).
+\item VibeGraph, an open framework that parses code in six languages into one graph, anchors stated rules to it, and writes both into an agent's context.
+\item A pre-registered benchmark of whether coding agents keep stated rules, scored
+by oracles that share no code with the tool under test.
+\item Evidence, on one task, that a stated rule is kept more often when it names the place
+it governs, and that a tool can supply the place.
+\item Exploratory evidence, on tasks chosen as a best case, that adding the promise a feature ticket omits changes what an agent builds.
+\item A full account of what failed, including four defects in our own instrument,
+each of which could have changed a result silently (Section~\ref{sec:ruled-out},
+Section~\ref{sec:instrument} and Appendix~\ref{app:defects}), and a register of every
+experiment (Appendix~\ref{app:register}).
 \end{itemize}
-
-The paper runs as follows. Section~\ref{sec:system} describes the system and its
-visual platform. Section~\ref{sec:method} sets out the method.
-Section~\ref{sec:results} reports the arc above, and Section~\ref{sec:ruled-out}
-what the evidence did not support. Section~\ref{sec:discussion} explains the
-results through the way a language model reads. Section~\ref{sec:instrument}
-reports defects in our instrument, and Section~\ref{sec:related} places the
-results beside related work. Sections~\ref{sec:open} and~\ref{sec:limitations}
-list open questions and limitations, Section~\ref{sec:future} sets out future
-work, and Section~\ref{sec:conclusion} concludes.

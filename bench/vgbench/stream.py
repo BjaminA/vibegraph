@@ -24,12 +24,11 @@ KINDS = ("timeout", "no-result", "max-turns", "usage-limit", "rate-limit", "auth
 SUSPEND_LIMIT_S = 30
 
 
-def suspended(wall_s: float, awake_s: float, limit: float = SUSPEND_LIMIT_S) -> dict | None:
-    """A truncation for a run the machine slept through, or None."""
-    gone = wall_s - awake_s
-    if gone < limit:
+def suspended(slept_s: float, limit: float = SUSPEND_LIMIT_S) -> dict | None:
+    """A truncation for a run the machine slept through (sleepwatch.py), or None."""
+    if slept_s < limit:
         return None
-    return {"truncated": True, "kind": "suspend", "detail": f"the machine was suspended for about {gone:.0f} s of this run (wall {wall_s:.0f} s, awake {awake_s:.0f} s)"}
+    return {"truncated": True, "kind": "suspend", "detail": f"the machine was suspended for about {slept_s:.0f} s of this run"}
 
 # auth-error (2026-11-04, the first pilot: all 20 runs answered "401 Invalid
 # bearer token"): the credential was rejected. Not transient, so a sweep stops
