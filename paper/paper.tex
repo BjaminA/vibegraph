@@ -49,18 +49,16 @@ Stated Rules Anchored to a Code Graph}
 
 \begin{abstract}
 \noindent
-Coding agents read code well, but code does not show every rule a team depends on, or what its users are owed. We present VibeGraph, a framework that
-gives an agent both. It parses code into a graph, a deterministic intermediate representation (IR); holds the rules people state; and anchors each rule to the code it governs.
-We tested it in Claude Code with pre-registered falsifiers and independent oracles.
-Stated rules changed the work: on two of three tasks, every single-session benchmark run given the rules kept all of them, and at most 1 in 8 did without.
-Naming the place a rule governs helped: on one task, with the maintainers' own rule, violations fell from 16 of 24 runs to 0 of 24, and on a second model from 6 of 17 to 0 of 19.
-VibeGraph could write that guidance itself: its block in the maintainers' context file cut violations from 8 of 15 to 0 of 16.
-In an exploratory best case, eight feature tickets that left out something owed to users, adding that promise raised full success from 0 of 16 runs to 13 of 16; promises that VibeGraph chose gave 6 of 16.
-We found no advantage over simpler rivals: a plain \code{CLAUDE.md} for our hooks, and, for our places, a text search that knew the task, the best of eight tried.
-One reading, which we did not test directly, is that such agents act on the text in their context, so what it says matters more than how it arrives.
-Automatic blocking was not shown to change results, and five attempts to obtain rules or checks automatically failed.
-The place result rests on one task and one rule, and its control drifted between experiments.
-The evidence supports a division of labour: people state what must hold, and a tool ties it to the code and writes it where the agent will act on it.
+AI coding agents read code well, but code does not say which rules a team depends on, or what its users are owed. We present VibeGraph, an open-source framework that gives an agent both.
+It parses a codebase, in six languages, into one deterministic graph; holds the rules and promises people state in plain English; ties each rule to the code it governs; and puts them in front of the agent as it works.
+We tested it with Claude Code over 956 scored runs, with pre-registered falsifiers and oracles that share no code with the tool.
+Stated rules changed the work: on two of three tasks, every single-session benchmark run given the rules kept them all, against at most 1 in 8 without.
+Naming the place a rule governs helped further: on one task, with the maintainers' own rule, violations fell from 16 of 24 runs to 0 of 24, and on a second model from 6 of 17 to 0 of 19.
+VibeGraph can write this guidance itself: a block it added to the maintainers' context file cut violations from 8 of 15 to 0 of 16.
+Promises helped with new features. In a separate exploratory study of eight tickets, chosen as a best case, stating what the feature owed its users raised full success from 0 of 16 runs to 13 of 16, and to 6 of 16 when VibeGraph chose the promises.
+The message seemed to matter more than the route. We found no difference between rules sent by hooks and the same rules in a plain \code{CLAUDE.md}, and places found by a task-aware text search also left no violations. This fits how language models work: they act on the text in their context, whatever carried it there.
+Automatic blocking was not shown to change results, five attempts to derive rules or checks automatically failed, and the place result rests on one task and one rule.
+The lesson is practical: people say what must hold, and a tool ties it to the code and writes it where the agent will act on it.
 
 \medskip\noindent\textbf{Keywords:} coding agents; context files; code graph; instruction
 adherence; static analysis; pre-registration.

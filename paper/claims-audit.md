@@ -346,3 +346,7 @@ Every count and p-value it recomputed matched. The faults were in what we conclu
 - **"Did as well" is now "no advantage found"** for hooks against a file and for search against the graph.
 - **"One fix in five against one in 120" is withdrawn as a comparison.** The two counts ask different questions.
 - **What sessions did at the first-step hook was misreported.** They took the promise up and met it only in part.
+
+### Submitted to arXiv, 2026-12-27
+
+- **The abstract was rewritten before submission.** It says what VibeGraph is in plain terms, gives the promise result its own sentence, and states hooks against a file as "no difference found", not as equal. No count changed. The control's drift is no longer in the abstract; it stays in the limitations and Appendix C.
