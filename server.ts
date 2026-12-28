@@ -158,6 +158,7 @@ import { handlePlanMessage, planToolText, planToolEdit } from "./src/server/plan
 import { planDirectionRun } from "./src/server/plan_direction_run";
 import { roadmapCheckFor } from "./src/server/roadmap_check_server";
 import { rulesState, handleRulesOp } from "./src/server/rules_server";
+import { ruleRewriteRun, type RuleRewriteCtx } from "./src/server/rule_rewrite";
 import { personName } from "./src/server/person";
 import { handleSoftwareMessage, softwareToolText } from "./src/server/software_server";
 import { draftSystemPlan } from "./src/server/system_draft";
@@ -566,9 +567,9 @@ function taskRun(task: GuiTaskHandle, tier: ModelTier = "thinking"): (prompt: st
 /** Start a task, run it to its end whatever its panel does, say how it ended. */
 function runGuiTask<R extends { ok: boolean; error?: string }>(
   kind: GuiTaskKind, label: string, open: string,
-  work: (task: GuiTaskHandle) => Promise<R>, summarise: (r: R) => string, reply: (payload: unknown) => void,
+  work: (task: GuiTaskHandle) => Promise<R>, summarise: (r: R) => string, reply: (payload: unknown) => void, subject?: string,
 ): void {
-  const task = guiTasks.start(kind, label, open);
+  const task = guiTasks.start(kind, label, open, subject);
   if ("refused" in task) { reply({ ok: false, error: task.refused }); return; }
   task.step("reading the code's facts");
   work(task).then(
@@ -628,6 +629,13 @@ const ruleDraftCtx: RuleDraftCtx = {
   envelope: () => (isDirectory ? { files: relativeProjectFiles() as Record<string, any>, entryPoints: latestEntryPoints, threads: latestThreads } : null),
   stack: () => latestStack, claudeAvailable: () => claudeCliAvailable,
   run: (prompt) => _runReadmeLlm(prompt, "thinking", "gen"), modelLabel: () => tierLabel("thinking"),
+  changed: () => broadcastProjectUpdate(),
+};
+
+// 2026-12-28 — "Ask Claude to rewrite" on one rule (src/server/rule_rewrite.ts)
+const ruleRewriteCtx: RuleRewriteCtx = {
+  root: () => (isDirectory ? readmeRootDir() : null), claudeAvailable: () => claudeCliAvailable,
+  run: (prompt) => _runReadmeLlm(prompt, "thinking", "gen"), person: (root) => personName(root),
   changed: () => broadcastProjectUpdate(),
 };
 
@@ -8886,7 +8894,9 @@ function setupWebSocket() {
             const who = personName(root);
             const r = msg.type === "rules-op" ? handleRulesOp(root, msg, who) : { changed: false };
             const env = { files: relativeProjectFiles() as any, threads: latestThreads as any[], entryPoints: latestEntryPoints as any[] };
-            ws.send(JSON.stringify({ type: "rules-state", payload: { ...rulesState(root, env, latestStack, who), ...("error" in r && r.error ? { error: r.error } : {}), ...("message" in r && r.message ? { message: r.message } : {}) } }));
+            ws.send(JSON.stringify({ type: "rules-state", payload: { ...rulesState(root, env, latestStack, who), ...("error" in r && r.error ? { error: r.error } : {}), ...("message" in r && r.message ? { message: r.message } : {}),
+              // which step this answers: an open edit form closes, or shows why not
+              ...(msg.type === "rules-op" ? { answers: { op: msg.payload?.op, id: msg.payload?.id } } : {}) } }));
             if (r.changed) broadcastProjectUpdate();
           }
         } else if (msg.type === "plan-get" || msg.type === "plan-op" || msg.type === "plan-promote") {
@@ -8981,6 +8991,14 @@ function setupWebSocket() {
           else runGuiTask("rules", "Proposing rules from the architecture", "rules",
             (task) => ruleDraftRun({ ...ruleDraftCtx, run: taskRun(task) }),
             (r) => { const n = (r as { stored?: string[] }).stored?.length ?? 0; return `${n} rule${n === 1 ? "" : "s"} proposed: decide them in the Rules panel`; }, reply);
+        } else if (msg.type === "rule-rewrite") {
+          // 2026-12-28 — one model call; its result is a proposal on the rule, for a person to accept
+          const str = (v: unknown) => (typeof v === "string" ? v : "");
+          const ask = { id: str(msg.payload?.id), guidance: str(msg.payload?.guidance), ...(msg.payload?.pid ? { pid: str(msg.payload.pid) } : {}) };
+          runGuiTask("rule-rewrite", `Rewriting rule ${ask.id.slice(0, 64)}`, "rules",
+            (task) => ruleRewriteRun({ ...ruleRewriteCtx, run: taskRun(task) }, ask),
+            () => "decide it in the Rules panel, before and after side by side",
+            (payload) => ws.send(JSON.stringify({ type: "rule-rewrite-result", payload: { ...(payload as object), id: ask.id } })), ask.id);
         } else if (msg.type === "setup-run-preview" || msg.type === "setup-run") {
           // 2026-10-21 — the setup guide's run (src/server/setup_run.ts): the
           // preview spends nothing; the run is one task of model calls over the

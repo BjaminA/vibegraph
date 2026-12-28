@@ -4,13 +4,14 @@
 // bullet draws the checkable half with typed chips; the history is folded.
 
 import React from "react";
-import { Check, X, Trash2, ShieldCheck } from "lucide-react";
+import { Check, X, Trash2, ShieldCheck, Pencil, Sparkles } from "lucide-react";
 import type { ChipRef, ItemFact } from "../../shared/kinds";
 import { kindOfPath } from "../../shared/kinds";
 import { ItemFrame } from "../panels/ItemFrame";
 import { Verdict } from "../panels/Chip";
 import { sendRulesOp, type RuleRowView } from "../useRulesState";
 import { proposalWhyInWords, readableRule } from "../../shared/rule_readable";
+import { RuleEditForm, RuleRewriteForm, RuleRewriteStatus, useRuleRewriting } from "./RuleForms";
 import { claimCorrectionInWords, claimInWords, isClaimCheck } from "../../shared/rule_claim_types";
 
 type CheckShape = Record<string, unknown> & { rule?: string };
@@ -67,8 +68,11 @@ function History({ c }: { c: RuleRowView["constraint"] }) {
   );
 }
 
-export function RuleItem({ row, review }: { row: RuleRowView; review?: boolean }) {
+export function RuleItem({ row, review, editable = review }: { row: RuleRowView; review?: boolean; /** its words can be changed here (a tool classification's cannot) */ editable?: boolean }) {
   const c = row.constraint;
+  const [form, setForm] = React.useState<"edit" | "rewrite" | null>(null);
+  const rewriting = useRuleRewriting();
+  const toggle = (f: "edit" | "rewrite") => setForm((was) => (was === f ? null : f));
   const check = (c.checks?.[0] ?? c.check) as CheckShape | undefined;
   const lead = row.checks[0];
   const parts = checkParts(check, lead?.described);
@@ -113,17 +117,31 @@ export function RuleItem({ row, review }: { row: RuleRowView; review?: boolean }
           <History c={c} />
         </>,
       }}
-      actions={review && c.source !== "human" ? <>
-        <button className="vg-btn" data-tone="go" data-rule-ratify={c.id} onClick={() => sendRulesOp("ratify", c.id)}
+      actions={editable || (review && c.source !== "human") ? <>
+        {review && c.source !== "human" && <button className="vg-btn" data-tone="go" data-rule-ratify={c.id} onClick={() => sendRulesOp("ratify", c.id)}
           title="You reviewed it: it becomes human-stated and may gate (constraints ratify)">
           <ShieldCheck size={12} strokeWidth={1.5} /> Ratify
-        </button>
-        <button className="vg-btn" data-tone="no" data-rule-remove={c.id} onClick={() => sendRulesOp("remove", c.id)}
+        </button>}
+        {editable && <>
+          <button className="vg-btn" data-rule-edit={c.id} aria-expanded={form === "edit"} onClick={() => toggle("edit")}
+            title="Change the rule's words yourself (constraint edit)">
+            <Pencil size={12} strokeWidth={1.5} /> Edit
+          </button>
+          <button className="vg-btn" data-rule-rewrite={c.id} aria-expanded={form === "rewrite"} disabled={!!rewriting} onClick={() => toggle("rewrite")}
+            title={rewriting ? `${rewriting.label}: one rewrite at a time` : "Say what should change; Claude proposes new words for you to accept"}>
+            <Sparkles size={12} strokeWidth={1.5} /> Ask Claude to rewrite
+          </button>
+        </>}
+        {review && c.source !== "human" && <button className="vg-btn" data-tone="no" data-rule-remove={c.id} onClick={() => sendRulesOp("remove", c.id)}
           title="Remove the rule (constraints remove)">
           <Trash2 size={12} strokeWidth={1.5} /> Remove
-        </button>
+        </button>}
       </> : null}
-    />
+    >
+      {editable && form === "edit" && <RuleEditForm id={c.id} text={c.text} checked={!!check} onClose={() => setForm(null)} />}
+      {editable && form === "rewrite" && <RuleRewriteForm id={c.id} onClose={() => setForm(null)} />}
+      {editable && form !== "rewrite" && <RuleRewriteStatus id={c.id} />}
+    </ItemFrame>
   );
 }
 
@@ -132,6 +150,10 @@ export function ProposalItem({ row, p }: { row: RuleRowView; p: NonNullable<Rule
   const c = row.constraint as unknown as Record<string, unknown> & RuleRowView["constraint"];
   const patch = p.patch as Record<string, unknown>;
   const fields = Object.keys(patch);
+  const [revise, setRevise] = React.useState(false);
+  const rewriting = useRuleRewriting();
+  // a rewrite works on words: a proposal that also moves the scope or the check is accepted or rejected whole
+  const wordsOnly = fields.length === 1 && fields[0] === "text";
   const render = (field: string, v: unknown) =>
     field === "check" ? (checkParts(v as CheckShape)?.map((x) => (typeof x === "string" ? x : x.id)).join(" ") ?? show(v)) : show(v);
   return (
@@ -151,6 +173,10 @@ export function ProposalItem({ row, p }: { row: RuleRowView; p: NonNullable<Rule
           title={`Drop it (constraint reject ${c.id} ${p.id})`}>
           <X size={12} strokeWidth={1.5} /> Reject
         </button>
+        {wordsOnly && <button className="vg-btn" data-rule-revise={`${c.id}:${p.id}`} aria-expanded={revise} disabled={!!rewriting} onClick={() => setRevise((v) => !v)}
+          title="Say what is still wrong; Claude's next attempt replaces this one">
+          <Sparkles size={12} strokeWidth={1.5} /> Ask Claude to revise
+        </button>}
       </>}
     >
       <div className="vg-diff" data-rule-diff>
@@ -161,6 +187,7 @@ export function ProposalItem({ row, p }: { row: RuleRowView; p: NonNullable<Rule
           </React.Fragment>
         ))}
       </div>
+      {revise && <RuleRewriteForm id={c.id} pid={p.id} onClose={() => setRevise(false)} />}
     </ItemFrame>
   );
 }

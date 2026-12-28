@@ -46,6 +46,12 @@ export function splitWhy(text: string): { statement: string; why: string | null 
   return { statement: t.slice(0, i).trim(), why: t.slice(i + WHY.length, -1).trim() || null };
 }
 
+/** The inverse of splitWhy: a statement and its reason as one stored text. */
+export function joinWhy(statement: string, why?: string | null): string {
+  const s = statement.trim(), w = (why ?? "").trim();
+  return w ? `${s} ${WHY} ${w})` : s;
+}
+
 const FACT_WORDS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^crossing:\d+$/, () => "a hop between processes"],
   [/^funnel:(.+)$/, (m) => `${m[1]}, the module the calls go through`],

@@ -2,7 +2,7 @@
 // can review them. Until now they lived half-way down the Agent Manager's
 // legacy form, with no id, no verdict, no proposals and no way to accept one
 // — every review step was CLI-only. Sections:
-//   Awaiting you   agent-stated rules (Ratify / Remove) and proposed changes
+//   Awaiting you   agent-stated rules (Ratify / Edit / Ask Claude to rewrite / Remove) and proposed changes
 //                  (before / after, Accept / Reject) — a person's steps
 //   All rules · Violated · Unverifiable · By thread · History
 //   Tool classifications  how `classify` filed tools no table knew (2026-10-17):
@@ -56,9 +56,11 @@ export function RulesPanel({ open, slot, state, stack, prefill, onPrefillConsume
     { id: "history", label: "History", count: history.length },
     ...(state.classifications.length ? [{ id: "classifications" as const, label: "Tool classifications", count: state.classifications.length }] : []),
   ];
-  const list = (rows: typeof rules, review = false) => rows
+  const proposalsOf = (r: (typeof rules)[number]) => (r.constraint.proposals ?? []).map((p) => <ProposalItem key={`${r.constraint.id}:${p.id}`} row={r} p={p} />);
+  const list = (rows: typeof rules, review = false, editable = review) => rows
     .slice().sort((a, b) => (a.constraint.id === focusRule ? -1 : b.constraint.id === focusRule ? 1 : 0))
-    .map((r) => <RuleItem key={r.constraint.id} row={r} review={review} />);
+    // where a rewrite can be asked for, its proposal is shown too, above its rule
+    .flatMap((r) => [...(editable ? proposalsOf(r) : []), <RuleItem key={r.constraint.id} row={r} review={review} editable={editable} />]);
   const subtitle = `${rules.length} stated · checked after every edit${state.pending ? ` · ${state.pending} await${state.pending === 1 ? "s" : ""} you` : ""}`;
 
   return (
@@ -83,7 +85,7 @@ export function RulesPanel({ open, slot, state, stack, prefill, onPrefillConsume
           <b>Awaiting you · a person's step (an agent cannot take these)</b>
           {!awaiting.length && <div style={small}>Nothing waits for you: every rule is human-stated and no change is proposed.</div>}
           {awaiting.flatMap((r) => [
-            ...(r.constraint.proposals ?? []).map((p) => <ProposalItem key={`${r.constraint.id}:${p.id}`} row={r} p={p} />),
+            ...proposalsOf(r),
             ...(r.constraint.source !== "human" ? [<RuleItem key={r.constraint.id} row={r} review />] : []),
           ])}
         </div>
@@ -114,7 +116,7 @@ export function RulesPanel({ open, slot, state, stack, prefill, onPrefillConsume
       {section === "classifications" && (
         <div data-rules-classifications style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={small}>How tools no table knew were filed — the role each has in the Stack panel and the system spec. They decide nothing and are never checked; an agent's filing waits for a person to ratify or remove it.</div>
-          {list(state.classifications, true)}
+          {list(state.classifications, true, false)}
         </div>
       )}
     </div>

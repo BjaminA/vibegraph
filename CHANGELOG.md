@@ -3,6 +3,20 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## Unreleased
+
+- **A rule can be reworded in the Rules panel.** A card offered only Ratify
+  and Remove, so a rule whose point was right and wording was not had to be
+  changed from the command line. Every rule now also has **Edit** (its text and
+  its reason, applied at once and kept in its history) and **Ask Claude to
+  rewrite** (say what should change; one model call proposes new words, shown
+  before and after). A proposed rewording can be accepted, rejected, or sent
+  back with **Ask Claude to revise**, whose next attempt replaces it. Only the
+  words change: the scope and the check stay as they are. Neither ratifies the
+  rule.
+- **All rules shows a rule's open proposals** above it; they were listed only
+  under Awaiting you.
+
 ## 0.71.1 (2026-12-21): Windows batch parse, honest autonomy status, C++ sibling includes, layer coverage
 
 - **Python parses on Windows.** `parse_cst.py --batch` started its worker

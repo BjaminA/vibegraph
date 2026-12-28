@@ -400,6 +400,8 @@
     "test:configuration-deploy": "node --experimental-strip-types --no-warnings --test test/configuration_deploy.test.mjs",
     "test:rule-harvest": "node --experimental-strip-types --no-warnings --test test/rule_harvest.test.mjs",
     "test:rule-scope-groups": "node --experimental-strip-types --no-warnings --test test/rule_scope_groups.test.mjs",
+    "test:rule-rewrite": "node --experimental-strip-types --no-warnings --test test/rule_rewrite.test.mjs",
+    "test:e2e-rule-rewrite": "VG_FIXTURE=examples/fleet-telemetry VG_PORT=4397 PORT=4397 VG_CLAUDE_BIN=\"node $PWD/test/fixtures/rules/fake_claude_rule_rewrite.mjs\" playwright test test/e2e/rule-rewrite.spec.ts --reporter=list --workers=1",
     "test:rule-draft": "node --experimental-strip-types --no-warnings --test test/rule_draft.test.mjs",
     "test:e2e-rule-draft": "VG_FIXTURE=examples/fleet-telemetry VG_PORT=4395 PORT=4395 VG_CLAUDE_BIN=\"node $PWD/test/fixtures/rules/fake_claude_rule_draft.mjs\" playwright test test/e2e/rule-draft.spec.ts --reporter=list --workers=1",
     "test:e2e-rule-scope": "VG_FIXTURE=examples/fleet-telemetry VG_PORT=4394 PORT=4394 playwright test test/e2e/rule-scope.spec.ts --reporter=list --workers=1",
