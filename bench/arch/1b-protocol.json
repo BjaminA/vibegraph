@@ -65,21 +65,21 @@
     "changedAfterAScore": [],
     "changedBeforeAnyScore": "two rules were added after the first run on a copy of this repository's own src folder, which has no labels: weak helpers had chained 574 of its 751 files into one group. A helper now joins only users that share most of what they share, and a shared part with more code than users is a component"
   },
-  "hashes": "sha256 of each file's bytes; the set's hash is the sha256 of the lines `path<TAB>hash` in path order. The method files are METHOD_FILES in bench/arch/protocol1b.mjs. The held-out set is bench/arch/holdout.v1.json and every file under each case root it names",
+  "hashes": "sha256 of each file's bytes; the set's hash is the sha256 of the lines `path<TAB>hash` in path order. The method files are METHOD_FILES in bench/arch/protocol1b.mjs. The held-out set is bench/arch/holdout.v1.json and every file under each case root it names. In this public copy an internal label was removed from a comment in bench/arch/leiden.mjs, src/server/arch_candidates_blocks.ts, src/server/arch_candidates_evidence.ts, src/server/arch_candidates_partition.ts; the hashes of those files, and the method's, were taken again after that and are not the ones written at the freeze. No code in them changed",
   "freeze": {
     "commit": "a3f46d8ed151db9f10294a058132838e446bb50f",
     "at": "2026-12-28T20:24:46.917Z",
     "method": {
-      "sha256": "3a924b959e6dc14b9762ce04217702414a056d41d5cd0ea01982b68d725684be",
+      "sha256": "d915384884bc080dbc052d7451d7ba12c23a06276542cee09f5a686ab950d1ec",
       "files": {
-        "bench/arch/leiden.mjs": "9b371976cd20b83460229c3f94aa98754120be1524bfc77312dd4d102367e1c2",
+        "bench/arch/leiden.mjs": "f36534da1d90d42c516352a254df437cb416db76cfe166c12d3eb53045341639",
         "bench/arch/methods1b.mjs": "f2aeb7779ca6f92f0c3e29296443d1c1295951d7b0b4cdebec10442fd9db8e32",
         "bench/arch/score.mjs": "a369c6e6f7d1c616a6aabfe1fa0993077b6f43b17ebeb3b8489c57dc7ee1702b",
         "src/server/arch_candidates.ts": "965f2a41ca0a75d2e0fdca89ce1e0f4eee97a628c6ed95fdfa6d20c25d205dd0",
-        "src/server/arch_candidates_blocks.ts": "246142f554f632980c878822b3e7e4c203de022b734f6e15f7507f34d488af16",
-        "src/server/arch_candidates_evidence.ts": "fb75b89cef4ae9813658cb8f65343e7d7c5083413dbe3fc78cb304e0a220644a",
+        "src/server/arch_candidates_blocks.ts": "6dd97c8268840ee1f4a5937d5cb90c85c4e2446da54c03beb624f02cc04d4f1a",
+        "src/server/arch_candidates_evidence.ts": "25c0ea7275d0b076d1051404652e284a7bc1063cc5b60b4b76b93bf83fb9fe81",
         "src/server/arch_candidates_input.ts": "d9231dcd607a64a9b3f0d0811e4dfb607b56b9951b3cc993756ef5a69c52588d",
-        "src/server/arch_candidates_partition.ts": "54e578ba8b5fd32b33841074b8549d0d1257dff12b937ac2124af0a03d8cf308",
+        "src/server/arch_candidates_partition.ts": "27fabc612835cbdcd8a9818f1b4b2e39a6a3f4acd861510694e248215d53613a",
         "src/server/arch_candidates_types.ts": "cc30fe908beeb373d5c2148d4e11fcac568f9b75fa5aba35f5a7e05b7eddca06",
         "src/server/arch_candidates_view.ts": "d406ac468f3a34538a0f7b4c41820f4e1a4f9358db83427c0cc3a700a5d21446"
       }

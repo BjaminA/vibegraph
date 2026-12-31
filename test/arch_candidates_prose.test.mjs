@@ -1,4 +1,4 @@
-// WHAT THE CANDIDATE PREVIEW SAYS IN FIXED WORDS (RoadmapV2 1B), checked
+// WHAT THE CANDIDATE PREVIEW SAYS IN FIXED WORDS, checked
 // against the finished view: why something is shared, a start or unassigned,
 // what a boundary's one line says, what a subsystem and a cycle are, and the
 // printed limits. Every form is checked from the evidence, on every fixture

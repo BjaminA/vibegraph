@@ -3,7 +3,9 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
-## Unreleased: a rule reworded in the Rules panel
+## 0.72.0 (2026-12-31): rules reworded in the panel, Godot projects are read, a preview of candidate components
+
+### A rule reworded in the Rules panel
 
 - **A rule can be reworded in the Rules panel.** A card offered only Ratify
   and Remove, so a rule whose point was right and wording was not had to be
@@ -19,7 +21,7 @@ changed and, where an existing user would notice, how behaviour differs.
 - **All rules shows a rule's open proposals** above it; they were listed only
   under Awaiting you.
 
-## Unreleased: GDScript is read (files, references, calls and signals)
+### GDScript is read (files, references, calls and signals)
 
 - **A Godot project's `.gd`, `.tscn` and `project.godot` files are parsed**
   (tree-sitter-gdscript, vendored). Followed: `preload` / `load` of a `res://`
@@ -42,7 +44,7 @@ changed and, where an existing user would notice, how behaviour differs.
   defines a function of that name.
 - An export of a Godot project takes longer, since its code is now read.
 
-## Unreleased: a preview of candidate components
+### A preview of candidate components
 
 - **`architecture --candidates [--json]`** lists candidate components, each a
   guess at one responsibility, with the file and line of each piece of
@@ -67,7 +69,7 @@ changed and, where an existing user would notice, how behaviour differs.
 - **`npm run bench:arch:1b`** scores it against the existing boxes and a
   community method on labelled fixtures (`bench/results/arch/1b-partition.md`).
 
-## Unreleased: an unread language is named, not counted as assets
+### An unread language is named, not counted as assets
 
 - **`coverage` no longer says every code file was read when it was not.** A
   Godot game had 238 `.gd` files (65,617 lines) counted under "Documents, data
@@ -82,7 +84,7 @@ changed and, where an existing user would notice, how behaviour differs.
 - **`plan.md` says what was not read.** An empty plan on a project whose
   language no frontend reads looked like a task that touches nothing.
 
-## Unreleased: `readme sync` names files, not lines
+### `readme sync` names files, not lines
 
 - **A place in the written block is a name and its file.** It was `name` at
   `file:line`. Followed for a year in two projects, 22.5 % of the line places
@@ -95,7 +97,7 @@ changed and, where an existing user would notice, how behaviour differs.
 - **A block written by an earlier version reads stale once.** Run `readme sync`.
 - `context-file` and the prompt hooks' places keep their lines.
 
-## Unreleased: an empty plan says why
+### An empty plan says why
 
 - **`export --task`, `vibegraph_plan_work` and a refused work run give one cause
   and one next step when a plan has no packet**: the task names no code; it

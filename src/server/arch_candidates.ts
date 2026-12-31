@@ -1,4 +1,4 @@
-// CANDIDATE COMPONENTS (RoadmapV2 1B), one door: facts in, a candidate view
+// CANDIDATE COMPONENTS, one door: facts in, a candidate view
 // out. Evidence (arch_candidates_evidence.ts), blocks (_blocks.ts), partition
 // (_partition.ts), and here the answer: which files and entry points each
 // candidate holds, what serves several, what starts others, and what was left

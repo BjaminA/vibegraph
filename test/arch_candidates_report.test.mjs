@@ -1,4 +1,4 @@
-// WHAT THE CANDIDATE VIEW REPORTS, AND WHAT THE PREVIEW PRINTS (RoadmapV2 1B).
+// WHAT THE CANDIDATE VIEW REPORTS, AND WHAT THE PREVIEW PRINTS.
 // Every symbol, partly read file and package is named; every edge and every
 // boundary has a file and a line that exist, on every fixture project and on
 // this repository's src; and the preview prints them, writes nothing and says

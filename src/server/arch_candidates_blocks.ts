@@ -1,4 +1,4 @@
-// BLOCKS (RoadmapV2 1B): the smallest thing a partition moves, and the graph
+// BLOCKS: the smallest thing a partition moves, and the graph
 // between them. Two steps, both from structure and never from a name:
 //   1. inside one file, symbols stand together when one calls the other or both
 //      work on the one store they touch. Entry points are never joined by a

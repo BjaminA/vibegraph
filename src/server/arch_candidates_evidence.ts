@@ -1,4 +1,4 @@
-// THE EVIDENCE a candidate component rests on (RoadmapV2 1B): existing facts,
+// THE EVIDENCE a candidate component rests on: existing facts,
 // brought down from files and threads to SYMBOLS, because one file can hold
 // two responsibilities. Nothing is parsed here and nothing is guessed:
 //   call          the IR's linked reference edges;

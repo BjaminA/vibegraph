@@ -152,7 +152,7 @@ They are compared with the existing clusters read as components, which nothing i
 - Two standing parts are not merged because of something both of them use.
 - In `hostkeep`, a shell project, the stores that are files on disk were not seen.
 - A program that starts another, or calls it over HTTP: the start or the HTTP call itself never joins them. They are joined only by other evidence, such as writing one table.
-- In Python, a call to a function defined further down the same file has no link, so it is no evidence. See [issue 002](../../RoadmapV2/issues/002-calls-to-functions-defined-below.md).
+- In Python, a call to a function defined further down the same file has no link, so it is no evidence.
 
 **Stability.** Each case is disturbed four ways: shuffled facts, a folder renamed, an unrelated file added, one call added between two components. The measure is the pairs of units whose relation changed, together or not, among the units both runs hold.
 

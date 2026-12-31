@@ -1,4 +1,4 @@
-// `vibegraph architecture --candidates` (RoadmapV2 1B): candidate components,
+// `vibegraph architecture --candidates`: candidate components,
 // each a guess at one responsibility, however it is deployed. Zero tokens, and
 // it writes NOTHING: no group, no map, no export. A preview for a person.
 //

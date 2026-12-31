@@ -1,5 +1,5 @@
 // WHY A CANDIDATE COMPONENT IS ONE PART, and what the code says about a shared
-// service, a start and unassigned code (RoadmapV2 1B), in words that can be
+// service, a start and unassigned code, in words that can be
 // checked against the finished view. Read AFTER every placement is made:
 // nothing here is handed to the evidence, the blocks or the partition.
 //

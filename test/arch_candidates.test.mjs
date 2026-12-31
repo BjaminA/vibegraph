@@ -1,4 +1,4 @@
-// CANDIDATE COMPONENTS (RoadmapV2 1B). What is pinned here: billing and
+// CANDIDATE COMPONENTS. What is pinned here: billing and
 // reporting apart inside one deployment, with shared code owned by neither;
 // one file divided in two; a cycle kept whole and an unused library kept in
 // sight; the same answer under any input order and any folder name; and no file

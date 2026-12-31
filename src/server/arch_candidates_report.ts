@@ -1,4 +1,4 @@
-// WHAT A CANDIDATE VIEW ALSO REPORTS (RoadmapV2 1B): the symbols no part
+// WHAT A CANDIDATE VIEW ALSO REPORTS: the symbols no part
 // holds, the files a parser read only in part, and the package of each file.
 // Read AFTER every placement is made. Nothing here is handed to the evidence,
 // the blocks or the partition, so none of it can join or split anything.

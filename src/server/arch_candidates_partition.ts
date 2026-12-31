@@ -1,4 +1,4 @@
-// THE PARTITION (RoadmapV2 1B): blocks into candidate components. One pass over
+// THE PARTITION: blocks into candidate components. One pass over
 // the evidence, from the most telling to the least, each piece used once:
 //   1. a block with one user belongs to that user (callees first). A start that
 //      hands over to three or more parts that stand by themselves is wiring;

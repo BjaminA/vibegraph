@@ -1,4 +1,4 @@
-// What lies BETWEEN candidate components (RoadmapV2 1B): for each pair, the
+// What lies BETWEEN candidate components: for each pair, the
 // evidence kept inside each side, the evidence that crosses, and each shared
 // service, shared store or start both sides meet in, with one line of code for
 // each side, so a person can see why the line is there; workflows that pass

@@ -1,4 +1,4 @@
-// THE ARCHITECTURE GROUPING BENCHMARK (RoadmapV2 1A). The scorer has to be
+// THE ARCHITECTURE GROUPING BENCHMARK. The scorer has to be
 // trusted before any grouping is compared with it, so what is pinned here is
 // mostly the scorer: hand-made groupings with known answers, two bad controls
 // that must fail different measures, empty denominators that stay empty, and an

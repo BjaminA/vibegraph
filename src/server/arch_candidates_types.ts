@@ -1,4 +1,4 @@
-// CANDIDATE COMPONENTS (RoadmapV2 1B): the shapes and the parameters. A
+// CANDIDATE COMPONENTS: the shapes and the parameters. A
 // candidate is a guess at one responsibility, read from the code alone. It is
 // not a deployment box (arch_model.ts), nobody has approved it, and nothing
 // that ships reads it except `architecture --candidates`.

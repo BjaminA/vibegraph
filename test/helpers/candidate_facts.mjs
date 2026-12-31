@@ -1,4 +1,4 @@
-// A hand-made project for the candidate components (RoadmapV2 1B), for rules
+// A hand-made project for the candidate components, for rules
 // no fixture isolates, and the runs of both methods on every fixture project.
 // Used by the arch_candidates test files.
 import { join } from "node:path";

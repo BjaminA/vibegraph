@@ -1,4 +1,4 @@
-// THE ALTERNATIVE (RoadmapV2 1B): a small seeded Leiden, after Traag, Waltman
+// THE ALTERNATIVE: a small seeded Leiden, after Traag, Waltman
 // and van Eck (2019), on the same evidence as the simple method. Bench only:
 // nothing that ships imports it.
 //

@@ -1,4 +1,4 @@
-// THE FACTS a candidate view is built from (RoadmapV2 1B), gathered from the
+// THE FACTS a candidate view is built from, gathered from the
 // modules that already own them. Nothing new is derived here except two reads
 // of the disk: which files a generator says it wrote, and which code files no
 // frontend reads. Reads only.
