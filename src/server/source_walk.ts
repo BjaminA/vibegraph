@@ -15,7 +15,7 @@ import * as path from "path";
 import { COMPILED_OUTPUT_DIRS, admissionFor, languageForFile, shouldSkipDir } from "./languages.ts";
 import { projectIgnore, type ProjectIgnore } from "./project_ignore.ts";
 import { admitSources } from "./source_admission.ts";
-import { unreadKindOf, type CoverageLedger, type LedgerGroup } from "../shared/coverage_ledger.ts";
+import { countCalls, extensionOf, unreadKindOf, type CoverageLedger, type LedgerGroup } from "../shared/coverage_ledger.ts";
 import { inlineScripts } from "../../scripts/frontends/inline_scripts.mjs";
 import { embeddedHostOf, embeddedScripts } from "../../scripts/frontends/embedded_shell.mjs";
 import { runnerReach } from "./test_runners.ts";
@@ -166,7 +166,11 @@ export function walkSources(root: string, opts: { ig?: ProjectIgnore; count?: { 
   const workflows = (() => { try { return fs.readdirSync(path.join(root, ".github", "workflows")).map((f) => `.github/workflows/${f}`); } catch { return []; } })();
   for (const rel of [...rest, ...workflows.filter((w) => !scriptLines.has(w))]) {
     const kind = unreadKindOf(rel);
-    if (!kind) { ledger.other += 1; continue; }
+    if (!kind) {
+      const ext = extensionOf(rel) || "(no extension)";
+      ledger.other += 1; (ledger.otherKinds ??= {})[ext] = (ledger.otherKinds[ext] ?? 0) + 1;
+      continue;
+    }
     const g = groups.get(kind) ?? { kind, files: 0, lines: 0, examples: [] };
     g.files += 1; g.lines += countLines(fullOf.get(rel) ?? path.join(root, rel));
     if (g.examples.length < 3) g.examples.push(rel);
@@ -196,8 +200,10 @@ export function walkVisits(rel: string, ig: ProjectIgnore): boolean {
 }
 
 /** After the parse: a file with no IR moves from read to failed. */
-export function settleLedger(ledger: CoverageLedger, parseErrors: Record<string, string>, sources: readonly WalkedSource[]): CoverageLedger {
+export function settleLedger(ledger: CoverageLedger, parseErrors: Record<string, string>, sources: readonly WalkedSource[], irs?: Iterable<any>): CoverageLedger {
   const failed = Object.entries(parseErrors);
+  const calls = countCalls(irs ?? []);
+  if (Object.keys(calls).length) ledger = { ...ledger, calls };
   if (!failed.length) return ledger;
   const byRel = new Map(sources.map((s) => [s.rel, s]));
   const out: CoverageLedger = { ...ledger, parsed: { ...ledger.parsed, byLanguage: { ...ledger.parsed.byLanguage } }, failed: [...ledger.failed] };

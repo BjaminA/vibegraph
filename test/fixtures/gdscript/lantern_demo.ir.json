@@ -1,0 +1,3815 @@
+{
+  "core/keeper.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/keeper.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 14,
+        "name": "keeper",
+        "bases": [
+          "Node2D"
+        ],
+        "docstring": "Tends the lamps. Attached to the harbour scene.",
+        "scriptClass": true
+      },
+      {
+        "id": "module/StormLamp.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 4,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 55,
+        "module": "res://lamps/storm_lamp.gd",
+        "names": [
+          "StormLamp"
+        ],
+        "aliasTarget": "lamps/storm_lamp.gd"
+      },
+      {
+        "id": "module/lamps.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 15,
+        "name": "lamps",
+        "valueKind": "list",
+        "preview": "[]",
+        "inferredType": "Array"
+      },
+      {
+        "id": "module/_ready.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 9,
+        "endLine": 12,
+        "col": 0,
+        "endCol": 16,
+        "name": "_ready",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/_ready.fn/lamps.append.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 10,
+        "endLine": 10,
+        "col": 1,
+        "endCol": 30,
+        "funcName": "lamps.append",
+        "args": [
+          "StormLamp.new()"
+        ],
+        "isEffect": false,
+        "preview": "lamps.append(StormLamp.new())",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/lamps.append.call/StormLamp.new.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/lamps.append.call",
+        "line": 10,
+        "endLine": 10,
+        "col": 14,
+        "endCol": 29,
+        "funcName": "StormLamp.new",
+        "args": [],
+        "isEffect": false,
+        "preview": "StormLamp.new()",
+        "nested": true,
+        "nestedDepth": 1
+      },
+      {
+        "id": "module/_ready.fn/Weather.is_calm.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 11,
+        "endLine": 11,
+        "col": 4,
+        "endCol": 21,
+        "funcName": "Weather.is_calm",
+        "args": [],
+        "isEffect": false,
+        "preview": "Weather.is_calm()"
+      },
+      {
+        "id": "module/_ready.fn/if@0",
+        "type": "if_stmt",
+        "parentId": "module/_ready.fn",
+        "line": 11,
+        "endLine": 12,
+        "col": 1,
+        "endCol": 16,
+        "condition": "Weather.is_calm()",
+        "hasElse": false
+      },
+      {
+        "id": "module/_ready.fn/if@0/tend.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/if@0",
+        "line": 12,
+        "endLine": 12,
+        "col": 2,
+        "endCol": 16,
+        "funcName": "tend",
+        "args": [
+          "lamps[0]"
+        ],
+        "isEffect": false,
+        "preview": "tend(lamps[0])"
+      },
+      {
+        "id": "module/tend.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 16,
+        "endLine": 18,
+        "col": 0,
+        "endCol": 22,
+        "name": "tend",
+        "params": [
+          "lamp"
+        ],
+        "docstring": "`lamp` has no type, so what `lamp.light()` reaches is not written anywhere.",
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/tend.fn/lamp.light.call",
+        "type": "call",
+        "parentId": "module/tend.fn",
+        "line": 17,
+        "endLine": 17,
+        "col": 1,
+        "endCol": 13,
+        "funcName": "lamp.light",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "",
+        "preview": "lamp.light()",
+        "unlinked": "receiver-untyped"
+      },
+      {
+        "id": "module/tend.fn/print.call",
+        "type": "call",
+        "parentId": "module/tend.fn",
+        "line": 18,
+        "endLine": 18,
+        "col": 1,
+        "endCol": 22,
+        "funcName": "print",
+        "args": [
+          "cost_of(\"oil\")"
+        ],
+        "isEffect": true,
+        "preview": "print(cost_of(\"oil\"))",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine",
+        "effectKind": "log"
+      },
+      {
+        "id": "module/tend.fn/print.call/cost_of.call",
+        "type": "call",
+        "parentId": "module/tend.fn/print.call",
+        "line": 18,
+        "endLine": 18,
+        "col": 7,
+        "endCol": 21,
+        "funcName": "cost_of",
+        "args": [
+          "\"oil\""
+        ],
+        "isEffect": false,
+        "preview": "cost_of(\"oil\")",
+        "nested": true,
+        "nestedDepth": 1
+      },
+      {
+        "id": "module/cost_of.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 21,
+        "endLine": 23,
+        "col": 0,
+        "endCol": 26,
+        "name": "cost_of",
+        "params": [
+          "name: String"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "int"
+      },
+      {
+        "id": "module/cost_of.fn/tables.assign",
+        "type": "assignment",
+        "parentId": "module/cost_of.fn",
+        "line": 22,
+        "endLine": 22,
+        "col": 1,
+        "endCol": 43,
+        "name": "tables",
+        "valueKind": "other",
+        "preview": "load(\"res://core/tables.gd\")"
+      },
+      {
+        "id": "module/cost_of.fn/tables.import_from",
+        "type": "import_from",
+        "parentId": "module/cost_of.fn",
+        "line": 22,
+        "endLine": 22,
+        "col": 15,
+        "endCol": 43,
+        "module": "res://core/tables.gd",
+        "names": [
+          "tables"
+        ],
+        "aliasTarget": "core/tables.gd"
+      },
+      {
+        "id": "module/cost_of.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/cost_of.fn",
+        "line": 23,
+        "endLine": 23,
+        "col": 1,
+        "endCol": 26,
+        "value": "tables.price(name)",
+        "callTarget": "tables.price",
+        "receiverDecl": "",
+        "unlinked": "receiver-untyped"
+      },
+      {
+        "id": "module/close.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 27,
+        "endLine": 28,
+        "col": 0,
+        "endCol": 15,
+        "name": "close",
+        "params": [
+          "node: Node"
+        ],
+        "docstring": "`node` is typed as an engine class, and a script here defines `shutter`.",
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/close.fn/node.shutter.call",
+        "type": "call",
+        "parentId": "module/close.fn",
+        "line": 28,
+        "endLine": 28,
+        "col": 1,
+        "endCol": 15,
+        "funcName": "node.shutter",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "Node",
+        "preview": "node.shutter()",
+        "unlinked": "receiver-wider"
+      },
+      {
+        "id": "module/Weather.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 11,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://core/weather.gd",
+        "names": [
+          "Weather"
+        ],
+        "aliasTarget": "core/weather.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/lamps.append.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/lamps.append.call",
+        "target": "module/_ready.fn/lamps.append.call/StormLamp.new.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/Weather.is_calm.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/if@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/if@0",
+        "target": "module/_ready.fn/if@0/tend.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/tend.fn",
+        "target": "module/tend.fn/lamp.light.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/tend.fn",
+        "target": "module/tend.fn/print.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/tend.fn/print.call",
+        "target": "module/tend.fn/print.call/cost_of.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/cost_of.fn",
+        "target": "module/cost_of.fn/tables.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/cost_of.fn",
+        "target": "module/cost_of.fn/tables.import_from",
+        "type": "contains"
+      },
+      {
+        "source": "module/cost_of.fn",
+        "target": "module/cost_of.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/close.fn",
+        "target": "module/close.fn/node.shutter.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/lamps.append.call/StormLamp.new.call",
+        "target": "module/storm_lamp.class",
+        "type": "reference",
+        "targetFile": "lamps/storm_lamp.gd",
+        "qualifiedTarget": "lamps/storm_lamp.gd:storm_lamp"
+      },
+      {
+        "source": "module/_ready.fn/Weather.is_calm.call",
+        "target": "module/is_calm.fn",
+        "type": "reference",
+        "targetFile": "core/weather.gd",
+        "qualifiedTarget": "core/weather.gd:is_calm"
+      },
+      {
+        "source": "module/_ready.fn/if@0/tend.call",
+        "target": "module/tend.fn",
+        "type": "reference"
+      },
+      {
+        "source": "module/tend.fn/print.call/cost_of.call",
+        "target": "module/cost_of.fn",
+        "type": "reference"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:keeper",
+        "kind": "class",
+        "name": "keeper",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 14
+        },
+        "signature": "script keeper extends Node2D",
+        "docstring": "Tends the lamps. Attached to the harbour scene.",
+        "bases": [
+          "Node2D"
+        ],
+        "source": "extends Node2D"
+      },
+      {
+        "sym": "function:_ready",
+        "kind": "function",
+        "name": "_ready",
+        "scope": "module",
+        "loc": {
+          "line": 9,
+          "endLine": 12,
+          "col": 0,
+          "endCol": 16
+        },
+        "signature": "func _ready() -> void",
+        "docstring": null,
+        "source": "func _ready() -> void:\n\tlamps.append(StormLamp.new())\n\tif Weather.is_calm():\n\t\ttend(lamps[0])"
+      },
+      {
+        "sym": "function:tend",
+        "kind": "function",
+        "name": "tend",
+        "scope": "module",
+        "loc": {
+          "line": 16,
+          "endLine": 18,
+          "col": 0,
+          "endCol": 22
+        },
+        "signature": "func tend(lamp) -> void",
+        "docstring": "`lamp` has no type, so what `lamp.light()` reaches is not written anywhere.",
+        "source": "func tend(lamp) -> void:\n\tlamp.light()\n\tprint(cost_of(\"oil\"))"
+      },
+      {
+        "sym": "function:cost_of",
+        "kind": "function",
+        "name": "cost_of",
+        "scope": "module",
+        "loc": {
+          "line": 21,
+          "endLine": 23,
+          "col": 0,
+          "endCol": 26
+        },
+        "signature": "func cost_of(name: String) -> int",
+        "docstring": null,
+        "source": "func cost_of(name: String) -> int:\n\tvar tables := load(\"res://core/tables.gd\")\n\treturn tables.price(name)"
+      },
+      {
+        "sym": "function:close",
+        "kind": "function",
+        "name": "close",
+        "scope": "module",
+        "loc": {
+          "line": 27,
+          "endLine": 28,
+          "col": 0,
+          "endCol": 15
+        },
+        "signature": "func close(node: Node) -> void",
+        "docstring": "`node` is typed as an engine class, and a script here defines `shutter`.",
+        "source": "func close(node: Node) -> void:\n\tnode.shutter()"
+      }
+    ],
+    "modulePath": "core/keeper.gd",
+    "globalNames": [
+      {
+        "name": "Node2D",
+        "line": 1
+      },
+      {
+        "name": "Weather",
+        "line": 11
+      },
+      {
+        "name": "String",
+        "line": 21
+      },
+      {
+        "name": "Node",
+        "line": 27
+      }
+    ]
+  },
+  "core/tables.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/tables.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 18,
+        "name": "tables",
+        "bases": [
+          "RefCounted"
+        ],
+        "docstring": "Loaded at run time by its path.",
+        "scriptClass": true
+      },
+      {
+        "id": "module/price.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 5,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 33,
+        "name": "price",
+        "params": [
+          "name: String"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "int",
+        "isStatic": true
+      },
+      {
+        "id": "module/price.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/price.fn",
+        "line": 6,
+        "endLine": 6,
+        "col": 1,
+        "endCol": 33,
+        "value": "4 if name == \"oil\" else 1"
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/price.fn",
+        "target": "module/price.fn/return@0",
+        "type": "contains"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:tables",
+        "kind": "class",
+        "name": "tables",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 18
+        },
+        "signature": "script tables extends RefCounted",
+        "docstring": "Loaded at run time by its path.",
+        "bases": [
+          "RefCounted"
+        ],
+        "source": "extends RefCounted"
+      },
+      {
+        "sym": "function:price",
+        "kind": "function",
+        "name": "price",
+        "scope": "module",
+        "loc": {
+          "line": 5,
+          "endLine": 6,
+          "col": 0,
+          "endCol": 33
+        },
+        "signature": "static func price(name: String) -> int",
+        "docstring": null,
+        "source": "static func price(name: String) -> int:\n\treturn 4 if name == \"oil\" else 1"
+      }
+    ],
+    "modulePath": "core/tables.gd",
+    "globalNames": [
+      {
+        "name": "RefCounted",
+        "line": 1
+      },
+      {
+        "name": "String",
+        "line": 5
+      }
+    ]
+  },
+  "core/watch.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/Watch.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 16,
+        "name": "Watch",
+        "bases": [
+          "Node"
+        ],
+        "docstring": "Keeps an eye on the lamps. Every call here is through a value whose type the\nsource writes, or through a signal.",
+        "scriptClass": true,
+        "className": true
+      },
+      {
+        "id": "module/bell_rung.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 23,
+        "name": "bell_rung",
+        "valueKind": "other",
+        "preview": "signal bell_rung(times)",
+        "declares": "signal"
+      },
+      {
+        "id": "module/spare.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 8,
+        "endLine": 8,
+        "col": 0,
+        "endCol": 15,
+        "name": "spare",
+        "valueKind": "other",
+        "preview": "",
+        "annotation": "Lamp"
+      },
+      {
+        "id": "module/racks.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 9,
+        "endLine": 9,
+        "col": 0,
+        "endCol": 15,
+        "name": "racks",
+        "valueKind": "dict",
+        "preview": "{}",
+        "inferredType": "Dictionary"
+      },
+      {
+        "id": "module/row.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 10,
+        "endLine": 10,
+        "col": 0,
+        "endCol": 31,
+        "name": "row",
+        "valueKind": "list",
+        "preview": "[]",
+        "annotation": "Array[SignalLamp]"
+      },
+      {
+        "id": "module/check.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 14,
+        "endLine": 15,
+        "col": 0,
+        "endCol": 20,
+        "name": "check",
+        "params": [
+          "lamp: Lamp"
+        ],
+        "docstring": "A typed parameter.",
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/check.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/check.fn",
+        "line": 15,
+        "endLine": 15,
+        "col": 1,
+        "endCol": 20,
+        "value": "lamp.light()",
+        "callTarget": "lamp.light",
+        "receiverDecl": "Lamp"
+      },
+      {
+        "id": "module/dark.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 19,
+        "endLine": 20,
+        "col": 0,
+        "endCol": 24,
+        "name": "dark",
+        "params": [
+          "lamp: Lamp"
+        ],
+        "docstring": "The call is on `lamp`, not on `not lamp`.",
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/dark.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/dark.fn",
+        "line": 20,
+        "endLine": 20,
+        "col": 1,
+        "endCol": 24,
+        "value": "not lamp.light()"
+      },
+      {
+        "id": "module/dark.fn/lamp.light.call",
+        "type": "call",
+        "parentId": "module/dark.fn",
+        "line": 20,
+        "endLine": 20,
+        "col": 12,
+        "endCol": 24,
+        "funcName": "lamp.light",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "Lamp",
+        "preview": "lamp.light()"
+      },
+      {
+        "id": "module/price_of.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 24,
+        "endLine": 25,
+        "col": 0,
+        "endCol": 19,
+        "name": "price_of",
+        "params": [
+          "lamp: Lamp"
+        ],
+        "docstring": "Through a type, `cost` still has two answers.",
+        "isAsync": false,
+        "returns": "int"
+      },
+      {
+        "id": "module/price_of.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/price_of.fn",
+        "line": 25,
+        "endLine": 25,
+        "col": 1,
+        "endCol": 19,
+        "value": "lamp.cost()",
+        "callTarget": "lamp.cost",
+        "receiverDecl": "Lamp",
+        "unlinked": "overridden"
+      },
+      {
+        "id": "module/fresh.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 29,
+        "endLine": 31,
+        "col": 0,
+        "endCol": 20,
+        "name": "fresh",
+        "params": [],
+        "docstring": "`:=` takes the type the function says it returns.",
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/fresh.fn/lamp.assign",
+        "type": "assignment",
+        "parentId": "module/fresh.fn",
+        "line": 30,
+        "endLine": 30,
+        "col": 1,
+        "endCol": 25,
+        "name": "lamp",
+        "valueKind": "call",
+        "preview": "Lamp.make(2)",
+        "callTarget": "Lamp.make",
+        "args": [
+          "2"
+        ]
+      },
+      {
+        "id": "module/fresh.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/fresh.fn",
+        "line": 31,
+        "endLine": 31,
+        "col": 1,
+        "endCol": 20,
+        "value": "lamp.light()",
+        "callTarget": "lamp.light",
+        "receiverDecl": "=(=Lamp.make())"
+      },
+      {
+        "id": "module/use_spare.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 35,
+        "endLine": 37,
+        "col": 0,
+        "endCol": 18,
+        "name": "use_spare",
+        "params": [],
+        "docstring": "A typed member, and a member of a member.",
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/use_spare.fn/spare.burn.call",
+        "type": "call",
+        "parentId": "module/use_spare.fn",
+        "line": 36,
+        "endLine": 36,
+        "col": 1,
+        "endCol": 13,
+        "funcName": "spare.burn",
+        "args": [],
+        "isEffect": false,
+        "preview": "spare.burn()"
+      },
+      {
+        "id": "module/use_spare.fn/self.spare.burn.call",
+        "type": "call",
+        "parentId": "module/use_spare.fn",
+        "line": 37,
+        "endLine": 37,
+        "col": 1,
+        "endCol": 18,
+        "funcName": "self.spare.burn",
+        "args": [],
+        "isEffect": false,
+        "preview": "self.spare.burn()"
+      },
+      {
+        "id": "module/flash_all.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 41,
+        "endLine": 44,
+        "col": 0,
+        "endCol": 14,
+        "name": "flash_all",
+        "params": [],
+        "docstring": "An element of a typed array, by index and by loop.",
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/flash_all.fn/row_0_.flash.call",
+        "type": "call",
+        "parentId": "module/flash_all.fn",
+        "line": 42,
+        "endLine": 42,
+        "col": 1,
+        "endCol": 15,
+        "funcName": "row[0].flash",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "=row[]",
+        "preview": "row[0].flash()"
+      },
+      {
+        "id": "module/flash_all.fn/for@0",
+        "type": "for_loop",
+        "parentId": "module/flash_all.fn",
+        "line": 43,
+        "endLine": 44,
+        "col": 1,
+        "endCol": 14,
+        "target": "lamp",
+        "iterName": "row",
+        "iterSep": "in"
+      },
+      {
+        "id": "module/flash_all.fn/for@0/lamp.flash.call",
+        "type": "call",
+        "parentId": "module/flash_all.fn/for@0",
+        "line": 44,
+        "endLine": 44,
+        "col": 2,
+        "endCol": 14,
+        "funcName": "lamp.flash",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "=(=row{})",
+        "preview": "lamp.flash()"
+      },
+      {
+        "id": "module/from_rack.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 48,
+        "endLine": 49,
+        "col": 0,
+        "endCol": 19,
+        "name": "from_rack",
+        "params": [
+          "name: String"
+        ],
+        "docstring": "The dictionary's values have no written type.",
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/from_rack.fn/racks_name_.burn.call",
+        "type": "call",
+        "parentId": "module/from_rack.fn",
+        "line": 49,
+        "endLine": 49,
+        "col": 1,
+        "endCol": 19,
+        "funcName": "racks[name].burn",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "=racks[]",
+        "preview": "racks[name].burn()",
+        "unlinked": "receiver-expression"
+      },
+      {
+        "id": "module/_ready.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 52,
+        "endLine": 58,
+        "col": 0,
+        "endCol": 15,
+        "name": "_ready",
+        "params": [],
+        "docstring": null,
+        "isAsync": true,
+        "returns": "void"
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 53,
+        "endLine": 53,
+        "col": 1,
+        "endCol": 27,
+        "funcName": "bell_rung.connect",
+        "args": [
+          "on_bell"
+        ],
+        "isEffect": false,
+        "connects": "=on_bell",
+        "preview": "bell_rung.connect(on_bell)",
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call@1",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 54,
+        "endLine": 54,
+        "col": 1,
+        "endCol": 46,
+        "funcName": "bell_rung.connect",
+        "args": [
+          "on_named_bell.bind(\"noon\")"
+        ],
+        "isEffect": false,
+        "connects": "=on_named_bell",
+        "preview": "bell_rung.connect(on_named_bell.bind(\"noon\"))",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call@1/on_named_bell.bind.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/bell_rung.connect.call@1",
+        "line": 54,
+        "endLine": 54,
+        "col": 19,
+        "endCol": 45,
+        "funcName": "on_named_bell.bind",
+        "args": [
+          "\"noon\""
+        ],
+        "isEffect": false,
+        "preview": "on_named_bell.bind(\"noon\")",
+        "nested": true,
+        "nestedDepth": 1,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/Weather.wind_changed.connect.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 55,
+        "endLine": 55,
+        "col": 1,
+        "endCol": 42,
+        "funcName": "Weather.wind_changed.connect",
+        "args": [
+          "spare.light"
+        ],
+        "isEffect": false,
+        "connects": "=spare.light",
+        "preview": "Weather.wind_changed.connect(spare.light)",
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/later.assign",
+        "type": "assignment",
+        "parentId": "module/_ready.fn",
+        "line": 56,
+        "endLine": 56,
+        "col": 1,
+        "endCol": 21,
+        "name": "later",
+        "valueKind": "other",
+        "preview": "on_bell"
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call@2",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 57,
+        "endLine": 57,
+        "col": 1,
+        "endCol": 25,
+        "funcName": "bell_rung.connect",
+        "args": [
+          "later"
+        ],
+        "isEffect": false,
+        "preview": "bell_rung.connect(later)",
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/settle.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 58,
+        "endLine": 58,
+        "col": 7,
+        "endCol": 15,
+        "funcName": "settle",
+        "args": [],
+        "isEffect": false,
+        "preview": "settle()"
+      },
+      {
+        "id": "module/settle.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 61,
+        "endLine": 62,
+        "col": 0,
+        "endCol": 31,
+        "name": "settle",
+        "params": [],
+        "docstring": null,
+        "isAsync": true,
+        "returns": "void"
+      },
+      {
+        "id": "module/settle.fn/get_tree.call",
+        "type": "call",
+        "parentId": "module/settle.fn",
+        "line": 62,
+        "endLine": 62,
+        "col": 7,
+        "endCol": 17,
+        "funcName": "get_tree",
+        "args": [],
+        "isEffect": false,
+        "preview": "get_tree()",
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/on_bell.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 65,
+        "endLine": 66,
+        "col": 0,
+        "endCol": 13,
+        "name": "on_bell",
+        "params": [
+          "times: int"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/on_bell.fn/print.call",
+        "type": "call",
+        "parentId": "module/on_bell.fn",
+        "line": 66,
+        "endLine": 66,
+        "col": 1,
+        "endCol": 13,
+        "funcName": "print",
+        "args": [
+          "times"
+        ],
+        "isEffect": true,
+        "preview": "print(times)",
+        "unlinked": "engine",
+        "effectKind": "log"
+      },
+      {
+        "id": "module/on_named_bell.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 69,
+        "endLine": 70,
+        "col": 0,
+        "endCol": 19,
+        "name": "on_named_bell",
+        "params": [
+          "times: int",
+          "name: String"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/on_named_bell.fn/print.call",
+        "type": "call",
+        "parentId": "module/on_named_bell.fn",
+        "line": 70,
+        "endLine": 70,
+        "col": 1,
+        "endCol": 19,
+        "funcName": "print",
+        "args": [
+          "name",
+          "times"
+        ],
+        "isEffect": true,
+        "preview": "print(name, times)",
+        "unlinked": "engine",
+        "effectKind": "log"
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call/on_bell.on_signal.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/bell_rung.connect.call",
+        "line": 53,
+        "endLine": 53,
+        "col": 1,
+        "endCol": 27,
+        "funcName": "on_bell",
+        "args": [],
+        "isEffect": false,
+        "nested": true,
+        "nestedDepth": 1,
+        "onSignal": true,
+        "inCallback": [
+          {
+            "by": "bell_rung.connect",
+            "arg": 0,
+            "runs": "later"
+          }
+        ]
+      },
+      {
+        "id": "module/_ready.fn/bell_rung.connect.call@1/on_named_bell.on_signal.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/bell_rung.connect.call@1",
+        "line": 54,
+        "endLine": 54,
+        "col": 1,
+        "endCol": 46,
+        "funcName": "on_named_bell",
+        "args": [],
+        "isEffect": false,
+        "nested": true,
+        "nestedDepth": 1,
+        "onSignal": true,
+        "inCallback": [
+          {
+            "by": "bell_rung.connect",
+            "arg": 0,
+            "runs": "later"
+          }
+        ]
+      },
+      {
+        "id": "module/_ready.fn/Weather.wind_changed.connect.call/light.on_signal.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/Weather.wind_changed.connect.call",
+        "line": 55,
+        "endLine": 55,
+        "col": 1,
+        "endCol": 42,
+        "funcName": "light",
+        "args": [],
+        "isEffect": false,
+        "nested": true,
+        "nestedDepth": 1,
+        "onSignal": true,
+        "inCallback": [
+          {
+            "by": "Weather.wind_changed.connect",
+            "arg": 0,
+            "runs": "later"
+          }
+        ]
+      },
+      {
+        "id": "module/Lamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 8,
+        "endLine": 8,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/lamp.gd",
+        "names": [
+          "Lamp"
+        ],
+        "aliasTarget": "lamps/lamp.gd",
+        "byName": true
+      },
+      {
+        "id": "module/SignalLamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 10,
+        "endLine": 10,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/signal_lamp.gd",
+        "names": [
+          "SignalLamp"
+        ],
+        "aliasTarget": "lamps/signal_lamp.gd",
+        "byName": true
+      },
+      {
+        "id": "module/Weather.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 55,
+        "endLine": 55,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://core/weather.gd",
+        "names": [
+          "Weather"
+        ],
+        "aliasTarget": "core/weather.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/check.fn",
+        "target": "module/check.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/dark.fn",
+        "target": "module/dark.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/dark.fn",
+        "target": "module/dark.fn/lamp.light.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/price_of.fn",
+        "target": "module/price_of.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/fresh.fn",
+        "target": "module/fresh.fn/lamp.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/fresh.fn",
+        "target": "module/fresh.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/use_spare.fn",
+        "target": "module/use_spare.fn/spare.burn.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/use_spare.fn",
+        "target": "module/use_spare.fn/self.spare.burn.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/flash_all.fn",
+        "target": "module/flash_all.fn/row_0_.flash.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/flash_all.fn",
+        "target": "module/flash_all.fn/for@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/flash_all.fn/for@0",
+        "target": "module/flash_all.fn/for@0/lamp.flash.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/from_rack.fn",
+        "target": "module/from_rack.fn/racks_name_.burn.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/bell_rung.connect.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/bell_rung.connect.call@1",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/bell_rung.connect.call@1",
+        "target": "module/_ready.fn/bell_rung.connect.call@1/on_named_bell.bind.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/Weather.wind_changed.connect.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/later.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/bell_rung.connect.call@2",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/settle.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/settle.fn",
+        "target": "module/settle.fn/get_tree.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/on_bell.fn",
+        "target": "module/on_bell.fn/print.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/on_named_bell.fn",
+        "target": "module/on_named_bell.fn/print.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/check.fn/return@0",
+        "target": "module/light.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:light"
+      },
+      {
+        "source": "module/dark.fn/lamp.light.call",
+        "target": "module/light.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:light"
+      },
+      {
+        "source": "module/fresh.fn/lamp.assign",
+        "target": "module/make.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:make"
+      },
+      {
+        "source": "module/fresh.fn/return@0",
+        "target": "module/light.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:light"
+      },
+      {
+        "source": "module/use_spare.fn/spare.burn.call",
+        "target": "module/burn.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:burn"
+      },
+      {
+        "source": "module/use_spare.fn/self.spare.burn.call",
+        "target": "module/burn.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:burn"
+      },
+      {
+        "source": "module/flash_all.fn/row_0_.flash.call",
+        "target": "module/flash.fn",
+        "type": "reference",
+        "targetFile": "lamps/signal_lamp.gd",
+        "qualifiedTarget": "lamps/signal_lamp.gd:flash"
+      },
+      {
+        "source": "module/flash_all.fn/for@0/lamp.flash.call",
+        "target": "module/flash.fn",
+        "type": "reference",
+        "targetFile": "lamps/signal_lamp.gd",
+        "qualifiedTarget": "lamps/signal_lamp.gd:flash"
+      },
+      {
+        "source": "module/_ready.fn/settle.call",
+        "target": "module/settle.fn",
+        "type": "reference"
+      },
+      {
+        "source": "module/_ready.fn/bell_rung.connect.call",
+        "target": "module/_ready.fn/bell_rung.connect.call/on_bell.on_signal.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/bell_rung.connect.call/on_bell.on_signal.call",
+        "target": "module/on_bell.fn",
+        "type": "reference"
+      },
+      {
+        "source": "module/_ready.fn/bell_rung.connect.call@1",
+        "target": "module/_ready.fn/bell_rung.connect.call@1/on_named_bell.on_signal.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/bell_rung.connect.call@1/on_named_bell.on_signal.call",
+        "target": "module/on_named_bell.fn",
+        "type": "reference"
+      },
+      {
+        "source": "module/_ready.fn/Weather.wind_changed.connect.call",
+        "target": "module/_ready.fn/Weather.wind_changed.connect.call/light.on_signal.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/Weather.wind_changed.connect.call/light.on_signal.call",
+        "target": "module/light.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:light"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:Watch",
+        "kind": "class",
+        "name": "Watch",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 16
+        },
+        "signature": "class_name Watch extends Node",
+        "docstring": "Keeps an eye on the lamps. Every call here is through a value whose type the\nsource writes, or through a signal.",
+        "bases": [
+          "Node"
+        ],
+        "source": "class_name Watch"
+      },
+      {
+        "sym": "variable:bell_rung",
+        "kind": "variable",
+        "name": "bell_rung",
+        "scope": "module",
+        "loc": {
+          "line": 6,
+          "endLine": 6,
+          "col": 0,
+          "endCol": 23
+        },
+        "signature": "signal bell_rung(times)",
+        "docstring": null,
+        "source": "signal bell_rung(times)"
+      },
+      {
+        "sym": "function:check",
+        "kind": "function",
+        "name": "check",
+        "scope": "module",
+        "loc": {
+          "line": 14,
+          "endLine": 15,
+          "col": 0,
+          "endCol": 20
+        },
+        "signature": "func check(lamp: Lamp) -> bool",
+        "docstring": "A typed parameter.",
+        "source": "func check(lamp: Lamp) -> bool:\n\treturn lamp.light()"
+      },
+      {
+        "sym": "function:dark",
+        "kind": "function",
+        "name": "dark",
+        "scope": "module",
+        "loc": {
+          "line": 19,
+          "endLine": 20,
+          "col": 0,
+          "endCol": 24
+        },
+        "signature": "func dark(lamp: Lamp) -> bool",
+        "docstring": "The call is on `lamp`, not on `not lamp`.",
+        "source": "func dark(lamp: Lamp) -> bool:\n\treturn not lamp.light()"
+      },
+      {
+        "sym": "function:price_of",
+        "kind": "function",
+        "name": "price_of",
+        "scope": "module",
+        "loc": {
+          "line": 24,
+          "endLine": 25,
+          "col": 0,
+          "endCol": 19
+        },
+        "signature": "func price_of(lamp: Lamp) -> int",
+        "docstring": "Through a type, `cost` still has two answers.",
+        "source": "func price_of(lamp: Lamp) -> int:\n\treturn lamp.cost()"
+      },
+      {
+        "sym": "function:fresh",
+        "kind": "function",
+        "name": "fresh",
+        "scope": "module",
+        "loc": {
+          "line": 29,
+          "endLine": 31,
+          "col": 0,
+          "endCol": 20
+        },
+        "signature": "func fresh() -> bool",
+        "docstring": "`:=` takes the type the function says it returns.",
+        "source": "func fresh() -> bool:\n\tvar lamp := Lamp.make(2)\n\treturn lamp.light()"
+      },
+      {
+        "sym": "function:use_spare",
+        "kind": "function",
+        "name": "use_spare",
+        "scope": "module",
+        "loc": {
+          "line": 35,
+          "endLine": 37,
+          "col": 0,
+          "endCol": 18
+        },
+        "signature": "func use_spare() -> void",
+        "docstring": "A typed member, and a member of a member.",
+        "source": "func use_spare() -> void:\n\tspare.burn()\n\tself.spare.burn()"
+      },
+      {
+        "sym": "function:flash_all",
+        "kind": "function",
+        "name": "flash_all",
+        "scope": "module",
+        "loc": {
+          "line": 41,
+          "endLine": 44,
+          "col": 0,
+          "endCol": 14
+        },
+        "signature": "func flash_all() -> void",
+        "docstring": "An element of a typed array, by index and by loop.",
+        "source": "func flash_all() -> void:\n\trow[0].flash()\n\tfor lamp in row:\n\t\tlamp.flash()"
+      },
+      {
+        "sym": "function:from_rack",
+        "kind": "function",
+        "name": "from_rack",
+        "scope": "module",
+        "loc": {
+          "line": 48,
+          "endLine": 49,
+          "col": 0,
+          "endCol": 19
+        },
+        "signature": "func from_rack(name: String) -> void",
+        "docstring": "The dictionary's values have no written type.",
+        "source": "func from_rack(name: String) -> void:\n\tracks[name].burn()"
+      },
+      {
+        "sym": "function:_ready",
+        "kind": "function",
+        "name": "_ready",
+        "scope": "module",
+        "loc": {
+          "line": 52,
+          "endLine": 58,
+          "col": 0,
+          "endCol": 15
+        },
+        "signature": "func _ready() -> void",
+        "docstring": null,
+        "source": "func _ready() -> void:\n\tbell_rung.connect(on_bell)\n\tbell_rung.connect(on_named_bell.bind(\"noon\"))\n\tWeather.wind_changed.connect(spare.light)\n\tvar later := on_bell\n\tbell_rung.connect(later)\n\tawait settle()"
+      },
+      {
+        "sym": "function:settle",
+        "kind": "function",
+        "name": "settle",
+        "scope": "module",
+        "loc": {
+          "line": 61,
+          "endLine": 62,
+          "col": 0,
+          "endCol": 31
+        },
+        "signature": "func settle() -> void",
+        "docstring": null,
+        "source": "func settle() -> void:\n\tawait get_tree().process_frame"
+      },
+      {
+        "sym": "function:on_bell",
+        "kind": "function",
+        "name": "on_bell",
+        "scope": "module",
+        "loc": {
+          "line": 65,
+          "endLine": 66,
+          "col": 0,
+          "endCol": 13
+        },
+        "signature": "func on_bell(times: int) -> void",
+        "docstring": null,
+        "source": "func on_bell(times: int) -> void:\n\tprint(times)"
+      },
+      {
+        "sym": "function:on_named_bell",
+        "kind": "function",
+        "name": "on_named_bell",
+        "scope": "module",
+        "loc": {
+          "line": 69,
+          "endLine": 70,
+          "col": 0,
+          "endCol": 19
+        },
+        "signature": "func on_named_bell(times: int, name: String) -> void",
+        "docstring": null,
+        "source": "func on_named_bell(times: int, name: String) -> void:\n\tprint(name, times)"
+      }
+    ],
+    "modulePath": "core/watch.gd",
+    "globalNames": [
+      {
+        "name": "Node",
+        "line": 2
+      },
+      {
+        "name": "Lamp",
+        "line": 8
+      },
+      {
+        "name": "Array",
+        "line": 10
+      },
+      {
+        "name": "SignalLamp",
+        "line": 10
+      },
+      {
+        "name": "self",
+        "line": 37
+      },
+      {
+        "name": "String",
+        "line": 48
+      },
+      {
+        "name": "Weather",
+        "line": 55
+      }
+    ]
+  },
+  "core/weather.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/weather.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 12,
+        "name": "weather",
+        "bases": [
+          "Node"
+        ],
+        "docstring": "The weather over the harbour, made once when the game starts.",
+        "scriptClass": true
+      },
+      {
+        "id": "module/wind_changed.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 4,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 26,
+        "name": "wind_changed",
+        "valueKind": "other",
+        "preview": "signal wind_changed(speed)",
+        "declares": "signal"
+      },
+      {
+        "id": "module/CALM.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 15,
+        "name": "CALM",
+        "valueKind": "scalar",
+        "preview": "2",
+        "inferredType": "int",
+        "declares": "const"
+      },
+      {
+        "id": "module/wind.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 8,
+        "endLine": 8,
+        "col": 0,
+        "endCol": 16,
+        "name": "wind",
+        "valueKind": "other",
+        "preview": "CALM",
+        "inferredType": "=CALM"
+      },
+      {
+        "id": "module/_ready.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 11,
+        "endLine": 12,
+        "col": 0,
+        "endCol": 15,
+        "name": "_ready",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/_ready.fn/set_wind.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 12,
+        "endLine": 12,
+        "col": 1,
+        "endCol": 15,
+        "funcName": "set_wind",
+        "args": [
+          "CALM"
+        ],
+        "isEffect": false,
+        "preview": "set_wind(CALM)"
+      },
+      {
+        "id": "module/set_wind.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 15,
+        "endLine": 17,
+        "col": 0,
+        "endCol": 25,
+        "name": "set_wind",
+        "params": [
+          "speed: int"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/set_wind.fn/wind.assign",
+        "type": "assignment",
+        "parentId": "module/set_wind.fn",
+        "line": 16,
+        "endLine": 16,
+        "col": 1,
+        "endCol": 13,
+        "name": "wind",
+        "valueKind": "other",
+        "preview": "speed"
+      },
+      {
+        "id": "module/set_wind.fn/wind_changed.emit.call",
+        "type": "call",
+        "parentId": "module/set_wind.fn",
+        "line": 17,
+        "endLine": 17,
+        "col": 1,
+        "endCol": 25,
+        "funcName": "wind_changed.emit",
+        "args": [
+          "speed"
+        ],
+        "isEffect": false,
+        "preview": "wind_changed.emit(speed)",
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/is_calm.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 20,
+        "endLine": 21,
+        "col": 0,
+        "endCol": 20,
+        "name": "is_calm",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/is_calm.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/is_calm.fn",
+        "line": 21,
+        "endLine": 21,
+        "col": 1,
+        "endCol": 20,
+        "value": "wind <= CALM"
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/set_wind.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/set_wind.fn",
+        "target": "module/set_wind.fn/wind.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/set_wind.fn",
+        "target": "module/set_wind.fn/wind_changed.emit.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/is_calm.fn",
+        "target": "module/is_calm.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/set_wind.call",
+        "target": "module/set_wind.fn",
+        "type": "reference"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:weather",
+        "kind": "class",
+        "name": "weather",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 12
+        },
+        "signature": "script weather extends Node",
+        "docstring": "The weather over the harbour, made once when the game starts.",
+        "bases": [
+          "Node"
+        ],
+        "source": "extends Node"
+      },
+      {
+        "sym": "variable:wind_changed",
+        "kind": "variable",
+        "name": "wind_changed",
+        "scope": "module",
+        "loc": {
+          "line": 4,
+          "endLine": 4,
+          "col": 0,
+          "endCol": 26
+        },
+        "signature": "signal wind_changed(speed)",
+        "docstring": null,
+        "source": "signal wind_changed(speed)"
+      },
+      {
+        "sym": "function:_ready",
+        "kind": "function",
+        "name": "_ready",
+        "scope": "module",
+        "loc": {
+          "line": 11,
+          "endLine": 12,
+          "col": 0,
+          "endCol": 15
+        },
+        "signature": "func _ready() -> void",
+        "docstring": null,
+        "source": "func _ready() -> void:\n\tset_wind(CALM)"
+      },
+      {
+        "sym": "function:set_wind",
+        "kind": "function",
+        "name": "set_wind",
+        "scope": "module",
+        "loc": {
+          "line": 15,
+          "endLine": 17,
+          "col": 0,
+          "endCol": 25
+        },
+        "signature": "func set_wind(speed: int) -> void",
+        "docstring": null,
+        "source": "func set_wind(speed: int) -> void:\n\twind = speed\n\twind_changed.emit(speed)"
+      },
+      {
+        "sym": "function:is_calm",
+        "kind": "function",
+        "name": "is_calm",
+        "scope": "module",
+        "loc": {
+          "line": 20,
+          "endLine": 21,
+          "col": 0,
+          "endCol": 20
+        },
+        "signature": "func is_calm() -> bool",
+        "docstring": null,
+        "source": "func is_calm() -> bool:\n\treturn wind <= CALM"
+      }
+    ],
+    "modulePath": "core/weather.gd",
+    "globalNames": [
+      {
+        "name": "Node",
+        "line": 1
+      }
+    ]
+  },
+  "lamps/lamp.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/Lamp.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 15,
+        "name": "Lamp",
+        "bases": [
+          "RefCounted"
+        ],
+        "docstring": "A lamp with oil in it.",
+        "scriptClass": true,
+        "className": true
+      },
+      {
+        "id": "module/State.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 5,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 24,
+        "name": "State",
+        "valueKind": "other",
+        "preview": "enum State { DARK, LIT }",
+        "declares": "enum"
+      },
+      {
+        "id": "module/oil.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 7,
+        "endLine": 7,
+        "col": 0,
+        "endCol": 12,
+        "name": "oil",
+        "valueKind": "scalar",
+        "preview": "3",
+        "inferredType": "int"
+      },
+      {
+        "id": "module/state.assign",
+        "type": "assignment",
+        "parentId": null,
+        "line": 8,
+        "endLine": 8,
+        "col": 0,
+        "endCol": 23,
+        "name": "state",
+        "valueKind": "other",
+        "preview": "State.DARK",
+        "inferredType": "=State.DARK"
+      },
+      {
+        "id": "module/light.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 11,
+        "endLine": 16,
+        "col": 0,
+        "endCol": 12,
+        "name": "light",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/light.fn/if@0",
+        "type": "if_stmt",
+        "parentId": "module/light.fn",
+        "line": 12,
+        "endLine": 13,
+        "col": 1,
+        "endCol": 14,
+        "condition": "oil == 0",
+        "hasElse": false
+      },
+      {
+        "id": "module/light.fn/if@0/return@0",
+        "type": "return_stmt",
+        "parentId": "module/light.fn/if@0",
+        "line": 13,
+        "endLine": 13,
+        "col": 2,
+        "endCol": 14,
+        "value": "false"
+      },
+      {
+        "id": "module/light.fn/burn.call",
+        "type": "call",
+        "parentId": "module/light.fn",
+        "line": 14,
+        "endLine": 14,
+        "col": 1,
+        "endCol": 7,
+        "funcName": "burn",
+        "args": [],
+        "isEffect": false,
+        "preview": "burn()"
+      },
+      {
+        "id": "module/light.fn/state.assign",
+        "type": "assignment",
+        "parentId": "module/light.fn",
+        "line": 15,
+        "endLine": 15,
+        "col": 1,
+        "endCol": 18,
+        "name": "state",
+        "valueKind": "other",
+        "preview": "State.LIT"
+      },
+      {
+        "id": "module/light.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/light.fn",
+        "line": 16,
+        "endLine": 16,
+        "col": 1,
+        "endCol": 12,
+        "value": "true"
+      },
+      {
+        "id": "module/burn.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 19,
+        "endLine": 20,
+        "col": 0,
+        "endCol": 14,
+        "name": "burn",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/burn.fn/oil.assign",
+        "type": "assignment",
+        "parentId": "module/burn.fn",
+        "line": 20,
+        "endLine": 20,
+        "col": 1,
+        "endCol": 14,
+        "name": "oil",
+        "valueKind": "call",
+        "preview": "cost()",
+        "augmented": "-=",
+        "callTarget": "cost",
+        "unlinked": "overridden"
+      },
+      {
+        "id": "module/cost.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 24,
+        "endLine": 25,
+        "col": 0,
+        "endCol": 9,
+        "name": "cost",
+        "params": [],
+        "docstring": "How much oil one lighting takes. The storm lamp has its own answer.",
+        "isAsync": false,
+        "returns": "int"
+      },
+      {
+        "id": "module/cost.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/cost.fn",
+        "line": 25,
+        "endLine": 25,
+        "col": 1,
+        "endCol": 9,
+        "value": "1"
+      },
+      {
+        "id": "module/make.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 28,
+        "endLine": 31,
+        "col": 0,
+        "endCol": 12,
+        "name": "make",
+        "params": [
+          "oil_in: int"
+        ],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "Lamp",
+        "isStatic": true
+      },
+      {
+        "id": "module/make.fn/lamp.assign",
+        "type": "assignment",
+        "parentId": "module/make.fn",
+        "line": 29,
+        "endLine": 29,
+        "col": 1,
+        "endCol": 23,
+        "name": "lamp",
+        "valueKind": "call",
+        "preview": "Lamp.new()",
+        "callTarget": "Lamp.new"
+      },
+      {
+        "id": "module/make.fn/lamp.oil.assign",
+        "type": "assignment",
+        "parentId": "module/make.fn",
+        "line": 30,
+        "endLine": 30,
+        "col": 1,
+        "endCol": 18,
+        "name": "lamp.oil",
+        "valueKind": "other",
+        "preview": "oil_in"
+      },
+      {
+        "id": "module/make.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/make.fn",
+        "line": 31,
+        "endLine": 31,
+        "col": 1,
+        "endCol": 12,
+        "value": "lamp"
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/light.fn",
+        "target": "module/light.fn/if@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/light.fn/if@0",
+        "target": "module/light.fn/if@0/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/light.fn",
+        "target": "module/light.fn/burn.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/light.fn",
+        "target": "module/light.fn/state.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/light.fn",
+        "target": "module/light.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/burn.fn",
+        "target": "module/burn.fn/oil.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/cost.fn",
+        "target": "module/cost.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/make.fn",
+        "target": "module/make.fn/lamp.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/make.fn",
+        "target": "module/make.fn/lamp.oil.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/make.fn",
+        "target": "module/make.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/light.fn/burn.call",
+        "target": "module/burn.fn",
+        "type": "reference"
+      },
+      {
+        "source": "module/make.fn/lamp.assign",
+        "target": "module/Lamp.class",
+        "type": "reference"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:Lamp",
+        "kind": "class",
+        "name": "Lamp",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 15
+        },
+        "signature": "class_name Lamp extends RefCounted",
+        "docstring": "A lamp with oil in it.",
+        "bases": [
+          "RefCounted"
+        ],
+        "source": "class_name Lamp"
+      },
+      {
+        "sym": "variable:State",
+        "kind": "variable",
+        "name": "State",
+        "scope": "module",
+        "loc": {
+          "line": 5,
+          "endLine": 5,
+          "col": 0,
+          "endCol": 24
+        },
+        "signature": "enum State { DARK, LIT }",
+        "docstring": null,
+        "source": "enum State { DARK, LIT }"
+      },
+      {
+        "sym": "function:light",
+        "kind": "function",
+        "name": "light",
+        "scope": "module",
+        "loc": {
+          "line": 11,
+          "endLine": 16,
+          "col": 0,
+          "endCol": 12
+        },
+        "signature": "func light() -> bool",
+        "docstring": null,
+        "source": "func light() -> bool:\n\tif oil == 0:\n\t\treturn false\n\tburn()\n\tstate = State.LIT\n\treturn true"
+      },
+      {
+        "sym": "function:burn",
+        "kind": "function",
+        "name": "burn",
+        "scope": "module",
+        "loc": {
+          "line": 19,
+          "endLine": 20,
+          "col": 0,
+          "endCol": 14
+        },
+        "signature": "func burn() -> void",
+        "docstring": null,
+        "source": "func burn() -> void:\n\toil -= cost()"
+      },
+      {
+        "sym": "function:cost",
+        "kind": "function",
+        "name": "cost",
+        "scope": "module",
+        "loc": {
+          "line": 24,
+          "endLine": 25,
+          "col": 0,
+          "endCol": 9
+        },
+        "signature": "func cost() -> int",
+        "docstring": "How much oil one lighting takes. The storm lamp has its own answer.",
+        "source": "func cost() -> int:\n\treturn 1"
+      },
+      {
+        "sym": "function:make",
+        "kind": "function",
+        "name": "make",
+        "scope": "module",
+        "loc": {
+          "line": 28,
+          "endLine": 31,
+          "col": 0,
+          "endCol": 12
+        },
+        "signature": "static func make(oil_in: int) -> Lamp",
+        "docstring": null,
+        "source": "static func make(oil_in: int) -> Lamp:\n\tvar lamp := Lamp.new()\n\tlamp.oil = oil_in\n\treturn lamp"
+      }
+    ],
+    "modulePath": "lamps/lamp.gd",
+    "globalNames": [
+      {
+        "name": "RefCounted",
+        "line": 2
+      },
+      {
+        "name": "DARK",
+        "line": 5
+      },
+      {
+        "name": "LIT",
+        "line": 5
+      },
+      {
+        "name": "Lamp",
+        "line": 28
+      }
+    ]
+  },
+  "lamps/signal_lamp.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/SignalLamp.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 21,
+        "name": "SignalLamp",
+        "bases": [
+          "Lamp"
+        ],
+        "docstring": "Extends by CLASS NAME.",
+        "scriptClass": true,
+        "className": true
+      },
+      {
+        "id": "module/flash.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 6,
+        "endLine": 7,
+        "col": 0,
+        "endCol": 15,
+        "name": "flash",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "bool"
+      },
+      {
+        "id": "module/flash.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/flash.fn",
+        "line": 7,
+        "endLine": 7,
+        "col": 1,
+        "endCol": 15,
+        "value": "light()",
+        "callTarget": "light"
+      },
+      {
+        "id": "module/Lamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 2,
+        "endLine": 2,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/lamp.gd",
+        "names": [
+          "Lamp"
+        ],
+        "aliasTarget": "lamps/lamp.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/flash.fn",
+        "target": "module/flash.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/flash.fn/return@0",
+        "target": "module/light.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:light"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:SignalLamp",
+        "kind": "class",
+        "name": "SignalLamp",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 21
+        },
+        "signature": "class_name SignalLamp extends Lamp",
+        "docstring": "Extends by CLASS NAME.",
+        "bases": [
+          "Lamp"
+        ],
+        "source": "class_name SignalLamp"
+      },
+      {
+        "sym": "function:flash",
+        "kind": "function",
+        "name": "flash",
+        "scope": "module",
+        "loc": {
+          "line": 6,
+          "endLine": 7,
+          "col": 0,
+          "endCol": 15
+        },
+        "signature": "func flash() -> bool",
+        "docstring": null,
+        "source": "func flash() -> bool:\n\treturn light()"
+      }
+    ],
+    "modulePath": "lamps/signal_lamp.gd",
+    "globalNames": [
+      {
+        "name": "Lamp",
+        "line": 2
+      }
+    ]
+  },
+  "lamps/storm_lamp.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/storm_lamp.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 29,
+        "name": "storm_lamp",
+        "bases": [
+          "res://lamps/lamp.gd"
+        ],
+        "docstring": "Extends by PATH, and overrides `cost`.",
+        "scriptClass": true
+      },
+      {
+        "id": "module/lamp.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 8,
+        "endCol": 29,
+        "module": "res://lamps/lamp.gd",
+        "names": [
+          "lamp"
+        ],
+        "aliasTarget": "lamps/lamp.gd"
+      },
+      {
+        "id": "module/cost.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 5,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 9,
+        "name": "cost",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "int"
+      },
+      {
+        "id": "module/cost.fn/return@0",
+        "type": "return_stmt",
+        "parentId": "module/cost.fn",
+        "line": 6,
+        "endLine": 6,
+        "col": 1,
+        "endCol": 9,
+        "value": "2"
+      },
+      {
+        "id": "module/shutter.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 9,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 7,
+        "name": "shutter",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/shutter.fn/burn.call",
+        "type": "call",
+        "parentId": "module/shutter.fn",
+        "line": 10,
+        "endLine": 10,
+        "col": 1,
+        "endCol": 7,
+        "funcName": "burn",
+        "args": [],
+        "isEffect": false,
+        "preview": "burn()"
+      },
+      {
+        "id": "module/shutter.fn/bolt.call",
+        "type": "call",
+        "parentId": "module/shutter.fn",
+        "line": 11,
+        "endLine": 11,
+        "col": 1,
+        "endCol": 7,
+        "funcName": "bolt",
+        "args": [],
+        "isEffect": false,
+        "preview": "bolt()"
+      },
+      {
+        "id": "module/bolt.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 14,
+        "endLine": 15,
+        "col": 0,
+        "endCol": 5,
+        "name": "bolt",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/cost.fn",
+        "target": "module/cost.fn/return@0",
+        "type": "contains"
+      },
+      {
+        "source": "module/shutter.fn",
+        "target": "module/shutter.fn/burn.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/shutter.fn",
+        "target": "module/shutter.fn/bolt.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/shutter.fn/burn.call",
+        "target": "module/burn.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:burn"
+      },
+      {
+        "source": "module/shutter.fn/bolt.call",
+        "target": "module/bolt.fn",
+        "type": "reference"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:storm_lamp",
+        "kind": "class",
+        "name": "storm_lamp",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 29
+        },
+        "signature": "script storm_lamp extends res://lamps/lamp.gd",
+        "docstring": "Extends by PATH, and overrides `cost`.",
+        "bases": [
+          "res://lamps/lamp.gd"
+        ],
+        "source": "extends \"res://lamps/lamp.gd\""
+      },
+      {
+        "sym": "function:cost",
+        "kind": "function",
+        "name": "cost",
+        "scope": "module",
+        "loc": {
+          "line": 5,
+          "endLine": 6,
+          "col": 0,
+          "endCol": 9
+        },
+        "signature": "func cost() -> int",
+        "docstring": null,
+        "source": "func cost() -> int:\n\treturn 2"
+      },
+      {
+        "sym": "function:shutter",
+        "kind": "function",
+        "name": "shutter",
+        "scope": "module",
+        "loc": {
+          "line": 9,
+          "endLine": 11,
+          "col": 0,
+          "endCol": 7
+        },
+        "signature": "func shutter() -> void",
+        "docstring": null,
+        "source": "func shutter() -> void:\n\tburn()\n\tbolt()"
+      },
+      {
+        "sym": "function:bolt",
+        "kind": "function",
+        "name": "bolt",
+        "scope": "module",
+        "loc": {
+          "line": 14,
+          "endLine": 15,
+          "col": 0,
+          "endCol": 5
+        },
+        "signature": "func bolt() -> void",
+        "docstring": null,
+        "source": "func bolt() -> void:\n\tpass"
+      }
+    ],
+    "modulePath": "lamps/storm_lamp.gd"
+  },
+  "project.godot": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/main_scene.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 7,
+        "endLine": 7,
+        "col": 0,
+        "endCol": 42,
+        "module": "res://scenes/harbour.tscn",
+        "names": [
+          "main_scene"
+        ],
+        "aliasTarget": "scenes/harbour.tscn"
+      },
+      {
+        "id": "module/Weather.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 11,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 32,
+        "module": "res://core/weather.gd",
+        "names": [
+          "Weather"
+        ],
+        "aliasTarget": "core/weather.gd"
+      },
+      {
+        "id": "module/Weather.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 11,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 32,
+        "name": "Weather",
+        "params": [],
+        "docstring": "autoload: the engine makes res://core/weather.gd when the game starts",
+        "isAsync": false
+      },
+      {
+        "id": "module/Weather.fn/_ready.call",
+        "type": "call",
+        "parentId": "module/Weather.fn",
+        "line": 11,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 0,
+        "funcName": "_ready",
+        "args": [],
+        "isEffect": false,
+        "byEngine": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/Weather.fn/_ready.call",
+        "target": "module/_ready.fn",
+        "type": "reference",
+        "targetFile": "core/weather.gd",
+        "qualifiedTarget": "core/weather.gd:_ready"
+      },
+      {
+        "source": "module/Weather.fn",
+        "target": "module/Weather.fn/_ready.call",
+        "type": "contains"
+      }
+    ],
+    "symbolIndex": [],
+    "modulePath": "project.godot",
+    "godot": {
+      "mainScene": "res://scenes/harbour.tscn",
+      "autoloads": [
+        {
+          "name": "Weather",
+          "path": "res://core/weather.gd",
+          "global": true,
+          "line": 11,
+          "node": "module/Weather.fn"
+        }
+      ]
+    }
+  },
+  "scenes/harbour.tscn": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/keeper.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 3,
+        "endLine": 3,
+        "col": 0,
+        "endCol": 63,
+        "module": "res://core/keeper.gd",
+        "names": [
+          "keeper"
+        ],
+        "aliasTarget": "core/keeper.gd"
+      },
+      {
+        "id": "module/_ready.call",
+        "type": "call",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 0,
+        "funcName": "_ready",
+        "args": [],
+        "isEffect": false,
+        "byEngine": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/_ready.call",
+        "target": "module/_ready.fn",
+        "type": "reference",
+        "targetFile": "core/keeper.gd",
+        "qualifiedTarget": "core/keeper.gd:_ready"
+      }
+    ],
+    "symbolIndex": [],
+    "modulePath": "scenes/harbour.tscn",
+    "scene": {
+      "scripts": [
+        {
+          "path": "res://core/keeper.gd",
+          "line": 6
+        }
+      ],
+      "rootScript": "res://core/keeper.gd"
+    }
+  },
+  "tests/smoke/night.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/night.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 12,
+        "name": "night",
+        "bases": [
+          "Node"
+        ],
+        "docstring": "Runs the harbour for one night.",
+        "scriptClass": true
+      },
+      {
+        "id": "module/Harbour.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 4,
+        "endLine": 4,
+        "col": 0,
+        "endCol": 53,
+        "module": "res://scenes/harbour.tscn",
+        "names": [
+          "Harbour"
+        ],
+        "aliasTarget": "scenes/harbour.tscn"
+      },
+      {
+        "id": "module/_ready.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 7,
+        "endLine": 9,
+        "col": 0,
+        "endCol": 19,
+        "name": "_ready",
+        "params": [],
+        "docstring": null,
+        "isAsync": false,
+        "returns": "void"
+      },
+      {
+        "id": "module/_ready.fn/add_child.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 8,
+        "endLine": 8,
+        "col": 1,
+        "endCol": 33,
+        "funcName": "add_child",
+        "args": [
+          "Harbour.instantiate()"
+        ],
+        "isEffect": false,
+        "preview": "add_child(Harbour.instantiate())",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/add_child.call/Harbour.instantiate.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/add_child.call",
+        "line": 8,
+        "endLine": 8,
+        "col": 11,
+        "endCol": 32,
+        "funcName": "Harbour.instantiate",
+        "args": [],
+        "isEffect": false,
+        "preview": "Harbour.instantiate()",
+        "nested": true,
+        "nestedDepth": 1,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/get_tree_.quit.call",
+        "type": "call",
+        "parentId": "module/_ready.fn",
+        "line": 9,
+        "endLine": 9,
+        "col": 1,
+        "endCol": 19,
+        "funcName": "get_tree().quit",
+        "args": [
+          "0"
+        ],
+        "isEffect": false,
+        "receiverDecl": "=get_tree()",
+        "preview": "get_tree().quit(0)",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/_ready.fn/get_tree_.quit.call/get_tree.call",
+        "type": "call",
+        "parentId": "module/_ready.fn/get_tree_.quit.call",
+        "line": 9,
+        "endLine": 9,
+        "col": 1,
+        "endCol": 11,
+        "funcName": "get_tree",
+        "args": [],
+        "isEffect": false,
+        "preview": "get_tree()",
+        "nested": true,
+        "nestedDepth": 1,
+        "unlinked": "engine"
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/add_child.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/add_child.call",
+        "target": "module/_ready.fn/add_child.call/Harbour.instantiate.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn",
+        "target": "module/_ready.fn/get_tree_.quit.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/_ready.fn/get_tree_.quit.call",
+        "target": "module/_ready.fn/get_tree_.quit.call/get_tree.call",
+        "type": "contains"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:night",
+        "kind": "class",
+        "name": "night",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 12
+        },
+        "signature": "script night extends Node",
+        "docstring": "Runs the harbour for one night.",
+        "bases": [
+          "Node"
+        ],
+        "source": "extends Node"
+      },
+      {
+        "sym": "function:_ready",
+        "kind": "function",
+        "name": "_ready",
+        "scope": "module",
+        "loc": {
+          "line": 7,
+          "endLine": 9,
+          "col": 0,
+          "endCol": 19
+        },
+        "signature": "func _ready() -> void",
+        "docstring": null,
+        "source": "func _ready() -> void:\n\tadd_child(Harbour.instantiate())\n\tget_tree().quit(0)"
+      }
+    ],
+    "modulePath": "tests/smoke/night.gd",
+    "globalNames": [
+      {
+        "name": "Node",
+        "line": 1
+      }
+    ]
+  },
+  "tests/smoke/night.tscn": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/night.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 3,
+        "endLine": 3,
+        "col": 0,
+        "endCol": 69,
+        "module": "res://tests/smoke/night.gd",
+        "names": [
+          "night"
+        ],
+        "aliasTarget": "tests/smoke/night.gd"
+      },
+      {
+        "id": "module/_ready.call",
+        "type": "call",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 0,
+        "funcName": "_ready",
+        "args": [],
+        "isEffect": false,
+        "byEngine": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/_ready.call",
+        "target": "module/_ready.fn",
+        "type": "reference",
+        "targetFile": "tests/smoke/night.gd",
+        "qualifiedTarget": "tests/smoke/night.gd:_ready"
+      }
+    ],
+    "symbolIndex": [],
+    "modulePath": "tests/smoke/night.tscn",
+    "scene": {
+      "scripts": [
+        {
+          "path": "res://tests/smoke/night.gd",
+          "line": 6
+        }
+      ],
+      "rootScript": "res://tests/smoke/night.gd"
+    }
+  },
+  "tests/unit/test_calm.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/test_calm.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 18,
+        "name": "test_calm",
+        "bases": [
+          "RefCounted"
+        ],
+        "docstring": null,
+        "scriptClass": true
+      },
+      {
+        "id": "module/test_calm_is_the_start.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 4,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 26,
+        "name": "test_calm_is_the_start",
+        "params": [],
+        "docstring": null,
+        "isAsync": false
+      },
+      {
+        "id": "module/test_calm_is_the_start.fn/assert.call",
+        "type": "call",
+        "parentId": "module/test_calm_is_the_start.fn",
+        "line": 5,
+        "endLine": 5,
+        "col": 1,
+        "endCol": 26,
+        "funcName": "assert",
+        "args": [
+          "Weather.is_calm()"
+        ],
+        "isEffect": false,
+        "preview": "assert(Weather.is_calm())",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/test_calm_is_the_start.fn/assert.call/Weather.is_calm.call",
+        "type": "call",
+        "parentId": "module/test_calm_is_the_start.fn/assert.call",
+        "line": 5,
+        "endLine": 5,
+        "col": 8,
+        "endCol": 25,
+        "funcName": "Weather.is_calm",
+        "args": [],
+        "isEffect": false,
+        "preview": "Weather.is_calm()",
+        "nested": true,
+        "nestedDepth": 1
+      },
+      {
+        "id": "module/Weather.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 5,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://core/weather.gd",
+        "names": [
+          "Weather"
+        ],
+        "aliasTarget": "core/weather.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/test_calm_is_the_start.fn",
+        "target": "module/test_calm_is_the_start.fn/assert.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_calm_is_the_start.fn/assert.call",
+        "target": "module/test_calm_is_the_start.fn/assert.call/Weather.is_calm.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_calm_is_the_start.fn/assert.call/Weather.is_calm.call",
+        "target": "module/is_calm.fn",
+        "type": "reference",
+        "targetFile": "core/weather.gd",
+        "qualifiedTarget": "core/weather.gd:is_calm"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:test_calm",
+        "kind": "class",
+        "name": "test_calm",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 18
+        },
+        "signature": "script test_calm extends RefCounted",
+        "docstring": null,
+        "bases": [
+          "RefCounted"
+        ],
+        "source": "extends RefCounted"
+      },
+      {
+        "sym": "function:test_calm_is_the_start",
+        "kind": "function",
+        "name": "test_calm_is_the_start",
+        "scope": "module",
+        "loc": {
+          "line": 4,
+          "endLine": 5,
+          "col": 0,
+          "endCol": 26
+        },
+        "signature": "func test_calm_is_the_start()",
+        "docstring": null,
+        "source": "func test_calm_is_the_start():\n\tassert(Weather.is_calm())"
+      }
+    ],
+    "modulePath": "tests/unit/test_calm.gd",
+    "globalNames": [
+      {
+        "name": "RefCounted",
+        "line": 1
+      },
+      {
+        "name": "Weather",
+        "line": 5
+      }
+    ]
+  },
+  "tests/unit/test_lamp.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/test_lamp.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 18,
+        "name": "test_lamp",
+        "bases": [
+          "RefCounted"
+        ],
+        "docstring": null,
+        "scriptClass": true
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 4,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 33,
+        "name": "test_a_full_lamp_lights",
+        "params": [],
+        "docstring": null,
+        "isAsync": false
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn/assert.call",
+        "type": "call",
+        "parentId": "module/test_a_full_lamp_lights.fn",
+        "line": 5,
+        "endLine": 5,
+        "col": 1,
+        "endCol": 29,
+        "funcName": "assert",
+        "args": [
+          "Lamp.make(3) != null"
+        ],
+        "isEffect": false,
+        "preview": "assert(Lamp.make(3) != null)",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn/assert.call/Lamp.make.call",
+        "type": "call",
+        "parentId": "module/test_a_full_lamp_lights.fn/assert.call",
+        "line": 5,
+        "endLine": 5,
+        "col": 8,
+        "endCol": 20,
+        "funcName": "Lamp.make",
+        "args": [
+          "3"
+        ],
+        "isEffect": false,
+        "preview": "Lamp.make(3)",
+        "nested": true,
+        "nestedDepth": 1
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn/assert.call@1",
+        "type": "call",
+        "parentId": "module/test_a_full_lamp_lights.fn",
+        "line": 6,
+        "endLine": 6,
+        "col": 1,
+        "endCol": 33,
+        "funcName": "assert",
+        "args": [
+          "SignalLamp.new().flash()"
+        ],
+        "isEffect": false,
+        "preview": "assert(SignalLamp.new().flash())",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call",
+        "type": "call",
+        "parentId": "module/test_a_full_lamp_lights.fn/assert.call@1",
+        "line": 6,
+        "endLine": 6,
+        "col": 8,
+        "endCol": 32,
+        "funcName": "SignalLamp.new().flash",
+        "args": [],
+        "isEffect": false,
+        "receiverDecl": "=SignalLamp.new()",
+        "preview": "SignalLamp.new().flash()",
+        "nested": true,
+        "nestedDepth": 1,
+        "nestsInnerCalls": true,
+        "nestExtracted": true
+      },
+      {
+        "id": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call/SignalLamp.new.call",
+        "type": "call",
+        "parentId": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call",
+        "line": 6,
+        "endLine": 6,
+        "col": 8,
+        "endCol": 24,
+        "funcName": "SignalLamp.new",
+        "args": [],
+        "isEffect": false,
+        "preview": "SignalLamp.new()",
+        "nested": true,
+        "nestedDepth": 2
+      },
+      {
+        "id": "module/test_prices.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 9,
+        "endLine": 11,
+        "col": 0,
+        "endCol": 33,
+        "name": "test_prices",
+        "params": [],
+        "docstring": null,
+        "isAsync": false
+      },
+      {
+        "id": "module/test_prices.fn/tables.assign",
+        "type": "assignment",
+        "parentId": "module/test_prices.fn",
+        "line": 10,
+        "endLine": 10,
+        "col": 1,
+        "endCol": 46,
+        "name": "tables",
+        "valueKind": "other",
+        "preview": "preload(\"res://core/tables.gd\")"
+      },
+      {
+        "id": "module/test_prices.fn/tables.import_from",
+        "type": "import_from",
+        "parentId": "module/test_prices.fn",
+        "line": 10,
+        "endLine": 10,
+        "col": 15,
+        "endCol": 46,
+        "module": "res://core/tables.gd",
+        "names": [
+          "tables"
+        ],
+        "aliasTarget": "core/tables.gd"
+      },
+      {
+        "id": "module/test_prices.fn/assert.call",
+        "type": "call",
+        "parentId": "module/test_prices.fn",
+        "line": 11,
+        "endLine": 11,
+        "col": 1,
+        "endCol": 33,
+        "funcName": "assert",
+        "args": [
+          "tables.price(\"oil\") == 4"
+        ],
+        "isEffect": false,
+        "preview": "assert(tables.price(\"oil\") == 4)",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/test_prices.fn/assert.call/tables.price.call",
+        "type": "call",
+        "parentId": "module/test_prices.fn/assert.call",
+        "line": 11,
+        "endLine": 11,
+        "col": 8,
+        "endCol": 27,
+        "funcName": "tables.price",
+        "args": [
+          "\"oil\""
+        ],
+        "isEffect": false,
+        "receiverDecl": "",
+        "preview": "tables.price(\"oil\")",
+        "nested": true,
+        "nestedDepth": 1,
+        "unlinked": "receiver-untyped"
+      },
+      {
+        "id": "module/Lamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 5,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/lamp.gd",
+        "names": [
+          "Lamp"
+        ],
+        "aliasTarget": "lamps/lamp.gd",
+        "byName": true
+      },
+      {
+        "id": "module/SignalLamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/signal_lamp.gd",
+        "names": [
+          "SignalLamp"
+        ],
+        "aliasTarget": "lamps/signal_lamp.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/test_a_full_lamp_lights.fn",
+        "target": "module/test_a_full_lamp_lights.fn/assert.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call",
+        "target": "module/test_a_full_lamp_lights.fn/assert.call/Lamp.make.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn",
+        "target": "module/test_a_full_lamp_lights.fn/assert.call@1",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call@1",
+        "target": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call",
+        "target": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call/SignalLamp.new.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_prices.fn",
+        "target": "module/test_prices.fn/tables.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_prices.fn",
+        "target": "module/test_prices.fn/tables.import_from",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_prices.fn",
+        "target": "module/test_prices.fn/assert.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_prices.fn/assert.call",
+        "target": "module/test_prices.fn/assert.call/tables.price.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call/Lamp.make.call",
+        "target": "module/make.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:make"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call",
+        "target": "module/flash.fn",
+        "type": "reference",
+        "targetFile": "lamps/signal_lamp.gd",
+        "qualifiedTarget": "lamps/signal_lamp.gd:flash"
+      },
+      {
+        "source": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call/SignalLamp.new.call",
+        "target": "module/SignalLamp.class",
+        "type": "reference",
+        "targetFile": "lamps/signal_lamp.gd",
+        "qualifiedTarget": "lamps/signal_lamp.gd:SignalLamp"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:test_lamp",
+        "kind": "class",
+        "name": "test_lamp",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 18
+        },
+        "signature": "script test_lamp extends RefCounted",
+        "docstring": null,
+        "bases": [
+          "RefCounted"
+        ],
+        "source": "extends RefCounted"
+      },
+      {
+        "sym": "function:test_a_full_lamp_lights",
+        "kind": "function",
+        "name": "test_a_full_lamp_lights",
+        "scope": "module",
+        "loc": {
+          "line": 4,
+          "endLine": 6,
+          "col": 0,
+          "endCol": 33
+        },
+        "signature": "func test_a_full_lamp_lights()",
+        "docstring": null,
+        "source": "func test_a_full_lamp_lights():\n\tassert(Lamp.make(3) != null)\n\tassert(SignalLamp.new().flash())"
+      },
+      {
+        "sym": "function:test_prices",
+        "kind": "function",
+        "name": "test_prices",
+        "scope": "module",
+        "loc": {
+          "line": 9,
+          "endLine": 11,
+          "col": 0,
+          "endCol": 33
+        },
+        "signature": "func test_prices()",
+        "docstring": null,
+        "source": "func test_prices():\n\tvar tables := preload(\"res://core/tables.gd\")\n\tassert(tables.price(\"oil\") == 4)"
+      }
+    ],
+    "modulePath": "tests/unit/test_lamp.gd",
+    "globalNames": [
+      {
+        "name": "RefCounted",
+        "line": 1
+      },
+      {
+        "name": "Lamp",
+        "line": 5
+      },
+      {
+        "name": "SignalLamp",
+        "line": 6
+      }
+    ]
+  },
+  "tests/unit/test_watch.gd": {
+    "language": "gdscript",
+    "version": "2.0",
+    "nodes": [
+      {
+        "id": "module/test_watch.class",
+        "type": "class_def",
+        "parentId": null,
+        "line": 1,
+        "endLine": 1,
+        "col": 0,
+        "endCol": 18,
+        "name": "test_watch",
+        "bases": [
+          "RefCounted"
+        ],
+        "docstring": null,
+        "scriptClass": true
+      },
+      {
+        "id": "module/test_check.fn",
+        "type": "function_def",
+        "parentId": null,
+        "line": 4,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 34,
+        "name": "test_check",
+        "params": [],
+        "docstring": null,
+        "isAsync": false
+      },
+      {
+        "id": "module/test_check.fn/watch.assign",
+        "type": "assignment",
+        "parentId": "module/test_check.fn",
+        "line": 5,
+        "endLine": 5,
+        "col": 1,
+        "endCol": 31,
+        "name": "watch",
+        "valueKind": "call",
+        "preview": "Watch.new()",
+        "annotation": "Watch",
+        "callTarget": "Watch.new"
+      },
+      {
+        "id": "module/test_check.fn/assert.call",
+        "type": "call",
+        "parentId": "module/test_check.fn",
+        "line": 6,
+        "endLine": 6,
+        "col": 1,
+        "endCol": 34,
+        "funcName": "assert",
+        "args": [
+          "watch.check(Lamp.make(1))"
+        ],
+        "isEffect": false,
+        "preview": "assert(watch.check(Lamp.make(1)))",
+        "nestsInnerCalls": true,
+        "nestExtracted": true,
+        "unlinked": "engine"
+      },
+      {
+        "id": "module/test_check.fn/assert.call/watch.check.call",
+        "type": "call",
+        "parentId": "module/test_check.fn/assert.call",
+        "line": 6,
+        "endLine": 6,
+        "col": 8,
+        "endCol": 33,
+        "funcName": "watch.check",
+        "args": [
+          "Lamp.make(1)"
+        ],
+        "isEffect": false,
+        "receiverDecl": "Watch",
+        "preview": "watch.check(Lamp.make(1))",
+        "nested": true,
+        "nestedDepth": 1,
+        "nestsInnerCalls": true,
+        "nestExtracted": true
+      },
+      {
+        "id": "module/test_check.fn/assert.call/watch.check.call/Lamp.make.call",
+        "type": "call",
+        "parentId": "module/test_check.fn/assert.call/watch.check.call",
+        "line": 6,
+        "endLine": 6,
+        "col": 20,
+        "endCol": 32,
+        "funcName": "Lamp.make",
+        "args": [
+          "1"
+        ],
+        "isEffect": false,
+        "preview": "Lamp.make(1)",
+        "nested": true,
+        "nestedDepth": 2
+      },
+      {
+        "id": "module/Watch.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 5,
+        "endLine": 5,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://core/watch.gd",
+        "names": [
+          "Watch"
+        ],
+        "aliasTarget": "core/watch.gd",
+        "byName": true
+      },
+      {
+        "id": "module/Lamp.by_name.import_from",
+        "type": "import_from",
+        "parentId": null,
+        "line": 6,
+        "endLine": 6,
+        "col": 0,
+        "endCol": 0,
+        "module": "res://lamps/lamp.gd",
+        "names": [
+          "Lamp"
+        ],
+        "aliasTarget": "lamps/lamp.gd",
+        "byName": true
+      }
+    ],
+    "edges": [
+      {
+        "source": "module/test_check.fn",
+        "target": "module/test_check.fn/watch.assign",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_check.fn",
+        "target": "module/test_check.fn/assert.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_check.fn/assert.call",
+        "target": "module/test_check.fn/assert.call/watch.check.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_check.fn/assert.call/watch.check.call",
+        "target": "module/test_check.fn/assert.call/watch.check.call/Lamp.make.call",
+        "type": "contains"
+      },
+      {
+        "source": "module/test_check.fn/watch.assign",
+        "target": "module/Watch.class",
+        "type": "reference",
+        "targetFile": "core/watch.gd",
+        "qualifiedTarget": "core/watch.gd:Watch"
+      },
+      {
+        "source": "module/test_check.fn/assert.call/watch.check.call",
+        "target": "module/check.fn",
+        "type": "reference",
+        "targetFile": "core/watch.gd",
+        "qualifiedTarget": "core/watch.gd:check"
+      },
+      {
+        "source": "module/test_check.fn/assert.call/watch.check.call/Lamp.make.call",
+        "target": "module/make.fn",
+        "type": "reference",
+        "targetFile": "lamps/lamp.gd",
+        "qualifiedTarget": "lamps/lamp.gd:make"
+      }
+    ],
+    "symbolIndex": [
+      {
+        "sym": "class:test_watch",
+        "kind": "class",
+        "name": "test_watch",
+        "scope": "module",
+        "loc": {
+          "line": 1,
+          "endLine": 1,
+          "col": 0,
+          "endCol": 18
+        },
+        "signature": "script test_watch extends RefCounted",
+        "docstring": null,
+        "bases": [
+          "RefCounted"
+        ],
+        "source": "extends RefCounted"
+      },
+      {
+        "sym": "function:test_check",
+        "kind": "function",
+        "name": "test_check",
+        "scope": "module",
+        "loc": {
+          "line": 4,
+          "endLine": 6,
+          "col": 0,
+          "endCol": 34
+        },
+        "signature": "func test_check()",
+        "docstring": null,
+        "source": "func test_check():\n\tvar watch: Watch = Watch.new()\n\tassert(watch.check(Lamp.make(1)))"
+      }
+    ],
+    "modulePath": "tests/unit/test_watch.gd",
+    "globalNames": [
+      {
+        "name": "RefCounted",
+        "line": 1
+      },
+      {
+        "name": "Watch",
+        "line": 5
+      },
+      {
+        "name": "Lamp",
+        "line": 6
+      }
+    ]
+  }
+}

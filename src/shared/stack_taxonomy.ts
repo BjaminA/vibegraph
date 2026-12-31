@@ -671,6 +671,9 @@ export function classifyTool(language: string, tool: string): { role: StackRole;
       if (tool.startsWith("aws_sdk_")) return { role: "cloud", origin: "third-party" };
       return { role: "unknown", origin: "unknown" };
     }
+    case "gdscript":
+      // every import is a res:// path, so the project's own; what is left is the engine
+      return { role: "runtime", origin: "stdlib" };
     default:
       // A language with no evidence table. Claiming `third-party` here
       // would invent a dependency out of having no table at all.

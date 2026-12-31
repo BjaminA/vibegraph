@@ -37,7 +37,7 @@ export function runAffected({ root, files = [], uncommitted = false, envelope, p
   changed = [...new Set(changed)].sort();
   const { envelope: env } = loadEnvelope(absRoot, envelope, pipeline ?? {}, { cache });
   const parsed = new Set(Object.keys(env.files));
-  const reached = affectedTests(env.threads, env.entryPoints, changed);
+  const reached = affectedTests(env.threads, env.entryPoints, changed, env.files);
   // How to run each one, from the project's own files (test_commands.ts);
   // derived, never run.
   const { runs, commands } = testCommands(absRoot, reached, env.entryPoints, env.files);
@@ -59,10 +59,19 @@ export function formatAffected(r) {
   if (!r.changed.length) return "No changed files.\n";
   lines.push(`${r.changed.length} changed file(s).`, "");
   lines.push(r.tests.length ? `Tests to run (${r.tests.length}):` : "No discovered test reaches these files.");
+  // tests whose file only LOADS the change: one line per test file, since every test in it says the same
+  const byLoad = new Map();
+  for (const t of r.tests) if (t.loads?.length === t.via.length) (byLoad.get(t.file) ?? byLoad.set(t.file, []).get(t.file)).push(t);
   for (const t of r.tests) {
+    if (t.loads?.length === t.via.length) continue;
     lines.push(`  ${t.entryPointId}   reaches ${t.via.join(", ")}`);
     if (t.run) lines.push(`      run: ${commandLine(t.run)}`);
     else if (t.runReason) lines.push(`      no command: ${t.runReason}`);
+  }
+  if (byLoad.size) lines.push("", `Of these, in ${byLoad.size} test file(s) no call into the change was linked; the file loads it, itself or through other files:`);
+  for (const [file, ts] of byLoad) {
+    lines.push(`  ${file}   ${ts.length} test${ts.length === 1 ? "" : "s"}, loads ${[...new Set(ts.flatMap((t) => t.via))].sort().join(", ")}`);
+    if (!ts[0].run && ts[0].runReason) lines.push(`      no command: ${ts[0].runReason}`);
   }
   if (r.commands?.length) {
     lines.push("", `Commands to run them (${r.commands.length}, each once):`);

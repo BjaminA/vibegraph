@@ -165,7 +165,7 @@ test("a task that names no code yields an empty plan that says so, not a vacuous
   assert.equal(r3.taskNamesNoCode, true);
   assert.equal(r3.packets, 0);
   const md = readFileSync(join(dir, "plan.md"), "utf-8");
-  assert.ok(md.includes("**The task names no code**"));
+  assert.ok(md.includes("because the task names no code"));
   assert.ok(!md.includes("Every code-shaped token in the task matched a thread"));
   assert.ok(md.includes("threads/INDEX.md"), "it points at the other way in");
   assert.ok(!md.includes("vibegraph_"), "the refusal names no MCP tool the plain reader lacks");

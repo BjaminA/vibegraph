@@ -106,6 +106,7 @@ test("the tarball ships the bundle, the python scripts, the frontends and gramma
   for (const f of ["dist/cli.mjs", "package.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "requirements.txt",
     "vendor/scripts/frontends/grammars/tree-sitter-bash.wasm", "vendor/scripts/frontends/grammars/tree-sitter-tsx.wasm",
     "vendor/scripts/frontends/bash/parse_bash.mjs", "vendor/scripts/frontends/rust/parse_rust.mjs",
+    "vendor/scripts/frontends/gdscript/parse_gdscript.mjs", "vendor/scripts/frontends/grammars/tree-sitter-gdscript.wasm",
     // M-SQL (2026-11-01): the sixth language, the one reader every host uses, its grammar and the grammars' notices
     "vendor/scripts/frontends/grammars/tree-sitter-sql.wasm", "vendor/scripts/frontends/grammars/NOTICE.md",
     "vendor/scripts/frontends/sql/parse_sql.mjs", "vendor/scripts/frontends/sql/read_sql.mjs", "vendor/scripts/frontends/sql/stamp.mjs"]) {

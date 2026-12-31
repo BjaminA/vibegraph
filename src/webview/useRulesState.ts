@@ -41,6 +41,15 @@ export function sendRulesOp(op: "accept" | "reject" | "ratify" | "remove", id: s
   bridge.postMessage({ type: "rules-op", payload: { op, id, ...(pid ? { pid } : {}) } } as never);
 }
 
+/** The rule's words, edited by the person. Answered by a rules-state whose `answers` names it. */
+export function sendRuleEdit(id: string, statement: string, reason: string): void {
+  bridge.postMessage({ type: "rules-op", payload: { op: "edit", id, statement, reason } } as never);
+}
+/** One model call; the rewrite comes back as a proposal on the rule. `pid` = the proposal being revised. */
+export function sendRuleRewrite(id: string, guidance: string, pid?: string): void {
+  bridge.postMessage({ type: "rule-rewrite", payload: { id, guidance, ...(pid ? { pid } : {}) } } as never);
+}
+
 export function useRulesState(enabled: boolean): RulesState {
   const [state, setState] = useState<RulesState>(EMPTY);
   useEffect(() => {

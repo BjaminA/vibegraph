@@ -68,6 +68,7 @@ import { PROMISE_USAGE, runPromise } from "./promise.mjs";
 import { TRACE_USAGE, runTrace } from "./trace.mjs";
 import { formatClassifyReport, runClassify } from "./classify.mjs";
 import { runArchitecture } from "./architecture.mjs";
+import { runArchitectureCandidates } from "./architecture_candidates.mjs";
 import { CONSTRAINTS_USAGE, runConstraints } from "./constraints.mjs";
 import { SEEDS_USAGE, runSeeds } from "./seeds.mjs";
 import { DOCS_USAGE, runDocs } from "./docs.mjs";
@@ -227,6 +228,10 @@ usage:
                            PENDING like a model's draft, decided with --ratify / --reject
       --update             SPENDS TOKENS: the map moved since the groups were ratified (see --drift): ask a model to
                            EXTEND the ratified groups (they stay fixed; it may only add members, rules or groups)
+      --candidates [--json] EXPERIMENTAL, zero tokens, writes nothing: a preview of candidate components, each a guess
+                           at one responsibility, with the file and line of each piece of evidence; nobody has approved them.
+                           It missed its accuracy bar: on test projects it was not built for it kept 46 of 47 joins
+                           right, but found 46 of 70 links where the existing groups find 59
       --drift              zero tokens: what changed since the groups were ratified, and whether it is substantial
                            (exit 0 none · 1 minor · 2 substantial — a hook or CI can ask)
       --ratify | --reject  decide the pending proposal (running this is the human's decision)
@@ -579,6 +584,7 @@ function cmdArchitecture(args) {
         reject: { type: "boolean" }, reply: { type: "string" }, "dry-run": { type: "boolean" }, model: { type: "string" },
         modify: { type: "string" }, archify: { type: "boolean" }, force: { type: "boolean" }, "seed-plan": { type: "boolean" }, regroup: { type: "boolean" },
         update: { type: "boolean" }, drift: { type: "boolean" }, svg: { type: "string" }, json: { type: "boolean" }, anyway: { type: "boolean" },
+        candidates: { type: "boolean" },
       },
       allowPositionals: true,
     });
@@ -586,7 +592,9 @@ function cmdArchitecture(args) {
     return fail(`${e.message}\n\n${USAGE}`);
   }
   const v = parsed.values;
-  if ([v.propose, v.ratify, v.reject, v.modify !== undefined, v["seed-plan"], v.regroup, v.update, v.drift, v.svg !== undefined].filter(Boolean).length > 1) return fail("choose one of --propose, --modify, --update, --drift, --seed-plan, --regroup, --ratify, --reject, --svg");
+  if ([v.propose, v.ratify, v.reject, v.modify !== undefined, v["seed-plan"], v.regroup, v.update, v.drift, v.svg !== undefined, v.candidates].filter(Boolean).length > 1) return fail("choose one of --propose, --modify, --update, --drift, --seed-plan, --regroup, --ratify, --reject, --svg, --candidates");
+  const beside = v.candidates ? Object.keys(v).filter((k) => !["candidates", "json", "envelope"].includes(k)) : [];
+  if (beside.length) return fail(`--candidates prints a preview and writes nothing: it does not take --${beside.join(", --")}`);
   const loc = locate();
   let absRoot;
   try { absRoot = projectRoot(parsed.positionals[0]); } catch (e) { return fail(e.message); }
@@ -594,7 +602,7 @@ function cmdArchitecture(args) {
   if (!v.envelope) {
     try { pipeline = pipelineFor(loc, absRoot); } catch (e) { return fail(e.message, 3); }
   }
-  const r = runArchitecture({
+  const r = v.candidates ? runArchitectureCandidates({ root: absRoot, envelope: v.envelope, pipeline, json: v.json === true }) : runArchitecture({
     root: absRoot, out: v.out, envelope: v.envelope, pipeline, commit: gitHead(absRoot) ?? "no-git", tool: toolLabel(loc),
     action: v.svg !== undefined ? "svg" : v.propose || v.modify !== undefined ? "propose" : v.update ? "update" : v.drift ? "drift" : v["seed-plan"] ? "seed-plan" : v.regroup ? "regroup" : v.ratify ? "ratify" : v.reject ? "reject" : null,
     replyFile: v.reply, dryRun: v["dry-run"] === true, model: v.model, guidance: v.modify, archify: v.archify === true, force: v.force === true,

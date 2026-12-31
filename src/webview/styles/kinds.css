@@ -168,6 +168,15 @@ button.vg-verdict[aria-pressed="true"] { border-color: hsl(var(--h) var(--s) var
 .vg-item details summary { cursor: pointer; color: var(--text-secondary); }
 .vg-item details p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .vg-item-acts { display: flex; gap: 8px; padding: 0 12px 12px; flex-wrap: wrap; }
+/* a form inside an item: editing a rule, or saying what Claude should change */
+.vg-item-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.vg-item-form label { display: flex; flex-direction: column; gap: 4px; font: 600 var(--fs-12)/1.5 var(--font-ui); color: var(--text-secondary); }
+.vg-item-form textarea {
+  font: var(--fs-12)/1.5 var(--font-ui); color: var(--text-primary); background: var(--bg-canvas);
+  border: 1px solid var(--border-edge); border-radius: 8px; padding: 8px; resize: vertical;
+}
+.vg-item-form p { margin: 0; font-size: var(--fs-12); line-height: 1.5; color: var(--text-muted); }
+.vg-item-form p[role="alert"] { color: var(--accent-error); }
 .vg-btn {
   font: 600 var(--fs-12)/1 var(--font-ui); padding: 8px 12px; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--border-edge); color: var(--text-primary); background: var(--bg-node);

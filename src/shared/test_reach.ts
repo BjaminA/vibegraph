@@ -68,14 +68,44 @@ export function testReach(threads: ReadonlyArray<ThreadLike>, entryPoints: Reado
   return out;
 }
 
+type IrFiles = Readonly<Record<string, { language?: string; nodes?: ReadonlyArray<{ aliasTarget?: string }> }>>;
+
+/** GDScript: which of `wanted` each file loads, itself or through the files it
+ *  loads. Loading a script compiles it and runs its member values, and most
+ *  calls on a loaded value have no written type, so the call walk alone misses
+ *  tests that need the change (h036). Walked from the changed file backwards. */
+function gdLoaders(files: IrFiles, wanted: ReadonlySet<string>): Map<string, string[]> {
+  const loadedBy = new Map<string, Set<string>>();
+  for (const [f, ir] of Object.entries(files)) {
+    if (ir.language !== "gdscript") continue;
+    for (const n of ir.nodes ?? []) if (n.aliasTarget && n.aliasTarget !== f) (loadedBy.get(n.aliasTarget) ?? loadedBy.set(n.aliasTarget, new Set()).get(n.aliasTarget)!).add(f);
+  }
+  const out = new Map<string, string[]>();
+  for (const w of wanted) {
+    const seen = new Set([w]);
+    for (const at of seen) for (const f of loadedBy.get(at) ?? []) if (!seen.has(f)) { seen.add(f); (out.get(f) ?? out.set(f, []).get(f)!).push(w); }
+  }
+  return out;
+}
+
+export interface AffectedTest {
+  entryPointId: string; file: string | null;
+  /** the changed files it reaches */
+  via: string[];
+  /** GDScript: the ones of `via` its file only LOADS (directly or through other files); no call into them was linked */
+  loads?: string[];
+}
+
 /** The discovered tests whose threads touch any of `files` — what to run for
- *  a change — each with the changed files it reaches. */
+ *  a change — each with the changed files it reaches. With the IR files, a
+ *  GDScript test that loads a changed file counts too, marked `loads`. */
 export function affectedTests(
-  threads: ReadonlyArray<ThreadLike>, entryPoints: ReadonlyArray<EntryLike>, files: ReadonlyArray<string>,
-): Array<{ entryPointId: string; file: string | null; via: string[] }> {
+  threads: ReadonlyArray<ThreadLike>, entryPoints: ReadonlyArray<EntryLike>, files: ReadonlyArray<string>, irFiles?: IrFiles,
+): AffectedTest[] {
   const wanted = new Set(files);
   const fileOf = new Map(entryPoints.map((e) => [e.id, e.file ?? null]));
-  const out: Array<{ entryPointId: string; file: string | null; via: string[] }> = [];
+  const loaders = irFiles ? gdLoaders(irFiles, wanted) : new Map<string, string[]>();
+  const out: AffectedTest[] = [];
   for (const t of testThreads(threads, entryPoints)) {
     const touched = new Set<string>();
     for (const f of t.filesReached ?? []) if (wanted.has(f)) touched.add(f);
@@ -83,7 +113,9 @@ export function affectedTests(
     // the test file itself changed: it is affected too
     const own = fileOf.get(t.entryPointId!) ?? null;
     if (own && wanted.has(own)) touched.add(own);
-    if (touched.size) out.push({ entryPointId: t.entryPointId!, file: own, via: [...touched].sort() });
+    const loads = (loaders.get(own ?? "") ?? []).filter((f) => !touched.has(f)).sort();
+    for (const f of loads) touched.add(f);
+    if (touched.size) out.push({ entryPointId: t.entryPointId!, file: own, via: [...touched].sort(), ...(loads.length ? { loads } : {}) });
   }
   return out.sort((a, b) => a.entryPointId.localeCompare(b.entryPointId));
 }

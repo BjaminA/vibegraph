@@ -25,6 +25,7 @@ host only prepares trees, parses and reports.
 | `hypotheses/` | one file per hypothesis, written before its code |
 | `hook-completion.md` | whether the hooks completed in every earlier hooked study |
 | `tests/` | the harness's own tests, on a stub task with a stub claude |
+| [`arch/`](arch/README.md) | a separate benchmark: how well the architecture map's groupings match labelled fixtures. Offline, Node, no agent and no Docker (`npm run bench:arch`; candidate components: `npm run bench:arch:1b`) |
 
 Sweeps live outside the repository, under `$VGBENCH_HOME` (default
 `~/.cache/vibegraph-bench`); the pilot's report is written to `results/`.

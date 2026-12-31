@@ -435,7 +435,7 @@ function afterEdit(rel, input, { absRoot, loaded, state, constraints, trace }, d
   if (earlier.length) notes.push(`Already violated before this edit (not repeated; the end of the turn re-checks them): ${countLine(earlier)}.`);
   if (files.length && !data) {
     const what = files.length === 1 ? files[0] : `the ${files.length} changed source files`;
-    const tests = affectedTests(loaded.envelope.threads, loaded.envelope.entryPoints, files);
+    const tests = affectedTests(loaded.envelope.threads, loaded.envelope.entryPoints, files, loaded.envelope.files);
     notes.push(tests.length ? testsLine(what, tests, files) : `No discovered test reaches ${what}.`);
   }
   if (!gating.length) return { json: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: capped(`${HEADER}\n${notes.join("\n\n")}`) } } };

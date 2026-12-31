@@ -21,28 +21,37 @@ interface FactsCrossings {
   all?: ReadonlyArray<{ nodeId?: string | null }>;
 }
 
+/** Which files hold a node id, in the project's own order. */
+export type FactsIndex = Map<string, Array<{ file: string; node: { effectKind?: unknown } }>>;
+
+/** The whole project's index, for a caller that ranks many threads of one
+ *  envelope: without it each thread reads every node of every file. */
+export function factsIndex(files: Record<string, FactsFile>, wanted?: ReadonlySet<string>): FactsIndex {
+  const out: FactsIndex = new Map();
+  for (const [file, data] of Object.entries(files)) {
+    for (const n of data?.nodes ?? []) {
+      if (!n.id || (wanted && !wanted.has(n.id))) continue;
+      const at = out.get(n.id);
+      if (!at) out.set(n.id, [{ file, node: n }]);
+      else if (at[at.length - 1].file !== file) at.push({ file, node: n }); // the first node of an id in a file
+    }
+  }
+  return out;
+}
+
 export function threadFacts(
   thread: FactsThread,
   projectIR: Record<string, FactsFile> | null,
   stack: FactsStack | null,
   crossings: FactsCrossings | null,
+  index?: FactsIndex,
 ): (n: RankNode) => NodeFacts {
-  const files = projectIR ?? {};
-  // one pass over the project: irNodeId → owning file, and the node itself
-  const byId = new Map<string, { file: string; node: { effectKind?: unknown } }>();
-  const wanted = new Set(thread.nodes.map((n) => n.irNodeId).filter(Boolean) as string[]);
-  for (const [file, data] of Object.entries(files)) {
-    for (const n of data?.nodes ?? []) {
-      if (n.id && wanted.has(n.id) && !byId.has(`${file}|${n.id}`)) byId.set(`${file}|${n.id}`, { file, node: n });
-    }
-  }
-  const fileOf = new Map<string, string>();
-  for (const [k, v] of byId) fileOf.set(k.slice(v.file.length + 1), v.file);
+  const byId = index ?? factsIndex(projectIR ?? {}, new Set(thread.nodes.map((n) => n.irNodeId).filter(Boolean) as string[]));
   const list = crossings?.byThread?.[thread.entryPointId ?? ""] ?? crossings?.all ?? [];
   const crossingIds = new Set(list.map((c) => c.nodeId));
   return factsFrom({
-    ownerFile: (n) => n.file ?? (n.irNodeId ? fileOf.get(n.irNodeId) ?? null : null),
-    irNode: (file, id) => byId.get(`${file}|${id}`)?.node ?? null,
+    ownerFile: (n) => n.file ?? (n.irNodeId ? byId.get(n.irNodeId)?.at(-1)?.file ?? null : null),
+    irNode: (file, id) => byId.get(id)?.find((x) => x.file === file)?.node ?? null,
     imports: (f) => stack?.importsByFile?.[f] ?? [],
     locals: (f) => stack?.localsByFile?.[f] ?? [],
     stack: (stack ?? null) as never,

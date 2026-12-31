@@ -91,6 +91,9 @@ export function importGraph(files: Record<string, any>, packages: WorkspacePacka
       for (const spec of specs) {
         if (!spec) continue;
         const line = Number(n.line) || 0;
+        // GDScript: the linker reads res:// (its root is where project.godot is);
+        // one it found no file for is the project's own, unfound
+        if (ir?.language === "gdscript" && !n.aliasTarget) { edges.push({ from: file, to: null, spec, line, pkg: spec, unresolved: true }); continue; }
         if (n.aliasTarget && set.has(n.aliasTarget)) { edges.push({ from: file, to: n.aliasTarget, spec, line }); continue; }
         // a quoted C++ include is searched beside the including file first; only an
         // exact file there counts (include directories need compile_commands.json)

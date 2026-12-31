@@ -10,7 +10,7 @@
 import { personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -135,4 +135,40 @@ test("`coverage` with no files prints the ledger; the export writes coverage.md 
   assert.match(readFileSync(join(out, "coverage.md"), "utf-8"), /Not read/);
   assert.match(readFileSync(join(out, "architecture.md"), "utf-8"), /> \*\*Not analysed: 5 files/);
   assert.match(readFileSync(join(out, "README.md"), "utf-8"), /\*\*Not analysed: 5 files/);
+});
+
+// 2026-12-27, from a Godot game: 238 `.gd` files (65,617 lines) were counted as
+// "documents, data and assets, not code", and the page said every code file was read.
+// (GDScript is read since 2026-12-29; Lua stands in for a language nothing reads.)
+test("a project in a language no frontend reads says so, on the ledger and on an empty plan", () => {
+  const proj = join(tmp, "game");
+  mkdirSync(join(proj, "core"), { recursive: true });
+  mkdirSync(join(proj, "tools"));
+  writeFileSync(join(proj, "core/fight.lua"), "local M = {}\nfunction M.hit()\nend\n");
+  writeFileSync(join(proj, "core/glow.gdshader"), "shader_type canvas_item;\n");
+  writeFileSync(join(proj, "tools/build.py"), "def build():\n    return 1\n\nif __name__ == \"__main__\":\n    build()\n");
+  writeFileSync(join(proj, "core/thing.qqq"), "one\n");
+  writeFileSync(join(proj, "README.md"), "# game\n");
+  writeFileSync(join(proj, "LICENSE"), "x\n");
+  const l = walkSources(proj).ledger;
+  assert.deepEqual(l.notRead.map((g) => [g.kind, g.files]).sort(), [["Lua / Perl / R", 1], ["shaders", 1]]);
+  assert.equal(l.other, 3);
+  assert.deepEqual(l.otherKinds, { ".md": 1, ".qqq": 1, "(no extension)": 1 });
+  const words = ledgerInWords(l).join("\n");
+  assert.match(words, /^Not analysed: 2 files, 4 lines, listed below/m);
+  assert.match(words, /- Lua \/ Perl \/ R: 1 file, 3 lines \(`core\/fight\.lua`\)/);
+  assert.match(words, /Not known as code: 3 files \(.*`\.qqq` 1.*\)/, "a kind VibeGraph does not know can be seen");
+  const cli = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "export", proj, "--task", "make hit() in core/fight.lua stronger"],
+    { cwd: ROOT, encoding: "utf-8", env: personEnv({ VG_NO_CACHE: "1" }) });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.match(readFileSync(join(proj, ".vibegraph/knowledge/plan.md"), "utf-8"), /> \*\*Not analysed: 2 files, 4 lines\*\*/, "an empty plan says what was not read");
+});
+
+test("the ledger claims only what it knows: every file of a kind known as code", () => {
+  const proj = join(tmp, "all-read");
+  mkdirSync(proj);
+  writeFileSync(join(proj, "a.py"), "x = 1\n");
+  const words = ledgerInWords(walkSources(proj).ledger).join("\n");
+  assert.match(words, /Every file of a kind VibeGraph knows as code was read\./);
+  assert.ok(!/Every code file/.test(words));
 });

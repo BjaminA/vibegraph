@@ -53,9 +53,9 @@ import { briefInputs } from "../src/server/brief_inputs.ts";
 import { loadVocabulary, scopesNow } from "../src/server/operation_vocab.ts";
 import { deriveThreadCalls } from "../src/webview/system/threadInteraction.ts";
 import { planWork } from "../src/server/plan_work.ts";
+import { emptyPlanLines, projectFilesOf } from "../src/server/plan_empty.ts";
 import { getThreadSkill, injectableSkillText, threadSkillKey } from "../src/server/thread_skill_store.ts";
 import { threadContexts } from "./thread_context.mjs";
-import { tokenizeQuestion } from "../src/server/thread_remit.ts";
 import { deriveStackProfile } from "../src/server/quality/profile.ts";
 import { deriveQualityModel } from "../src/server/quality/model.ts";
 import { computeAcceptance } from "../src/server/quality/acceptance.ts";
@@ -456,13 +456,13 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
   let taskNamesNoCode = false;
   if (task) {
     const byEp = new Map(threads.map((t) => [t.entryPointId, t]));
-    const tokens = tokenizeQuestion(task);
-    taskNamesNoCode = tokens.nodeIds.size + tokens.files.size + tokens.symbols.size === 0;
     const raw = planWork({
       task, threads: env.threads, entryPoints: env.entryPoints,
       skillFor: (id) => byEp.get(id)?.skill ?? { exists: false, key: threadSkillKey(id), entryPointId: id },
       contractFor: (id) => { const t = byEp.get(id); return t ? { ...t.summary, constraints: t.routed.length } : null; },
+      emptyFacts: { files: env.files, projectFiles: () => projectFilesOf(absRoot), rules: constraints },
     });
+    taskNamesNoCode = raw.empty?.cause === "names-no-code";
     const calibrated = new Set([...calibratedVerbs(), ...liveGatingVerbs()]);
     const packets = raw.packets.map((p) => {
       const t = byEp.get(p.entryPointId);
@@ -490,20 +490,18 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
       "",
       `Task: ${task}`,
       "",
-      // plan_work's own note names the MCP tools a driving Claude has; this
-      // reader has none (the drill's dry run printed them into plan.md).
-      packets.length ? null : "> No thread's remit matched this task (matching is lexical over the IR — exact code-shaped tokens only, never a semantic guess).",
-      // Three honest states, not two: a task naming NO code used to print
-      // "every code-shaped token matched" (vacuously true, and it contradicted
-      // the refusal above it). M-CRYSTAL.2.
-      taskNamesNoCode
-        ? "**The task names no code** — no file, symbol or structural node id the matcher could use, so no thread was matched and this plan is empty. Name the files, symbols or node ids the task touches; matching is lexical over the IR, never a semantic guess. `threads/INDEX.md` lists every thread with the files it reaches, which is the other way in."
-        : raw.unmatchedTokens.length
+      // 2026-12-27: an empty plan on a project whose language no frontend reads
+      // looked like "nothing to do here"; the unread share explains it.
+      ...(ledgerNote(ledger) ? [ledgerNote(ledger), ""] : []),
+      // The cause and the next step, not plan_work's note: that one names MCP
+      // tools this reader has none of (the drill's dry run printed them).
+      ...(raw.empty ? emptyPlanLines(raw.empty)
+        : [raw.unmatchedTokens.length
           ? `**Code-shaped tokens in the task that matched NO thread:** ${raw.unmatchedTokens.map(tick).join(", ")} — the plan does not cover them; look before editing there.`
-          : "Every code-shaped token in the task matched a thread.",
+          : "Every code-shaped token in the task matched a thread."]),
       raw.cycles.length ? `**Dependency cycles** (order inside one is score-ranked, not topological): ${raw.cycles.map((c) => c.join(" → ")).join("; ")}` : null,
       "",
-      "Build order is dependencies-first: a packet's `depends on` packets are built BEFORE it. `outside this plan` names threads the packet touches that no packet owns — a change needed there is outside the task as decomposed, so say so rather than guessing. The decomposition is lexical over the IR (which threads own the code the task names), never a semantic guess; what each packet should DO is yours to decide.",
+      raw.empty ? "`threads/INDEX.md` lists every thread with the files it reaches, which is the other way in. Matching is lexical over the IR, never a semantic guess." : "Build order is dependencies-first: a packet's `depends on` packets are built BEFORE it. `outside this plan` names threads the packet touches that no packet owns — a change needed there is outside the task as decomposed, so say so rather than guessing. The decomposition is lexical over the IR (which threads own the code the task names), never a semantic guess; what each packet should DO is yours to decide.",
       "",
       ...packets.flatMap((p) => {
         const deps = p.boundaries.dependsOn.map((d) => packets.find((q) => q.entryPointId === d)?.id ?? d);

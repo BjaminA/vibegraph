@@ -124,6 +124,9 @@ export function discoverProject(files, entryPoints, manifests = []) {
         // another, so inside a shell file the naming is the evidence.
         // 2026-10-30: `new Worker("w.js")` runs the file too, as a Web Worker
         const worker = isWorkerStart(n);
+        // Godot runs scenes and scripts, and project.godot says which: a path
+        // named elsewhere is not a run (discover_gdscript.mjs has the entries)
+        if (files[target]?.language === "gdscript") continue;
         // 2026-11-01 (M-SQL): a `.sql` reference is only ever one something
         // runs (script_refs.mjs keeps it to a database's command line, a call
         // that runs SQL, or psql's `\i`), so the naming is the evidence

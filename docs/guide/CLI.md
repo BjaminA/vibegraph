@@ -63,6 +63,7 @@ CLI) and says so; everything else is deterministic.
 | `coverage <file>…` | Per file: parsed fully?, what reaches and tests it, unreached functions and why, env vars read, changed since the export | nothing | — |
 | `dataflow [--json]` | Untrusted input → shell / SQL text / eval, with the path; exit 1 on an unguarded flow | nothing | — |
 | `architecture` | Writes the system map | `.vibegraph/architecture-map/` | — |
+| `architecture --candidates [--json]` | EXPERIMENTAL (it missed its accuracy bar, see [below](#architecture--the-system-map-and-the-groups-the-code-cannot-show)): a preview of candidate components, each a guess at one responsibility, with the file and line of each piece of evidence; nobody has approved them | nothing | — |
 | `architecture --svg <lens> [--json]` | One lens of the map as a self-contained SVG (what the Claude Code pane draws), with a Markdown list of its boxes and edges | nothing | — |
 
 **State and check what the code cannot show**
@@ -153,7 +154,7 @@ intend to build — it will change, and it is never mixed into the rest.
 | `investigations/` | stated | the investigation boards, as hand-off documents | pick up a bug where a person left it |
 | `observations.json` | observed | what consented trace runs saw at each call site | resolve calls static analysis could not |
 | `sources.json` | derived | a hash of every source file as the export read it | `coverage` says what changed since |
-| `plan.md`, `plan.json` | derived | with `--task`: the task as packets on the threads that own it | order the work |
+| `plan.md`, `plan.json` | derived | with `--task`: the task as packets on the threads that own it | order the work; an empty one says why and what to do next |
 | `architecture.vibegraph.json`, `architecture.html` | derived + stated | with `--architecture`: the map as data (every lens) and as a picture | tools / people |
 | `ir/`, `envelope.json`, `stack.json`, `crossings.json`, `security.json`, `quality/` | derived | with `--with-ir`: the raw IR and indexes | tools, audits, your own scripts |
 
@@ -366,9 +367,9 @@ markers, from the code and `.vibegraph/constraints.json`, with no model and
 no tokens. The same tree gives the same bytes, and a second run changes
 nothing.
 
-- **The top-level file** gets the stated rules, each with the places in the
-  code its words name, and the calls to those names that could not be resolved
-  statically. It also gets the objective, the architecture groups, the
+- **The top-level file** gets the stated rules, each with the files
+  that define the names in its words (never a line number: those go stale
+  first), and the calls to those names that could not be resolved statically. It also gets the objective, the architecture groups, the
   boundaries with their payload keys, and data that one file alone writes. A
   rule an agent stated and no person reviewed is counted, not listed.
 - **One nested file per architecture group** goes in the folder the group's
@@ -394,7 +395,7 @@ nothing.
   needs the `--cap` the file was written with.
 - **`--check`** exits 0 when current, 1 when stale, and prints, by section, the
   lines that would be added and removed. An edit that moves nothing the block
-  says (a comment at the end of a file) does not make it stale.
+  says does not make it stale: a definition may move within its own file.
 
 Whether a file written this way keeps rules as well as one a maintainer wrote
 is **not yet measured**. The comparison is pre-registered as
@@ -958,6 +959,7 @@ vibegraph architecture [<root>] --propose            # spends tokens
 vibegraph architecture [<root>] --modify "<what should change>"   # spends tokens
 vibegraph architecture [<root>] --seed-plan [--force] # zero tokens: groups read off the plan
 vibegraph architecture [<root>] --regroup [--force]   # zero tokens: groups re-formed from facts
+vibegraph architecture [<root>] --candidates [--json] # experimental, zero tokens, writes nothing: candidate components
 vibegraph architecture [<root>] --drift              # zero tokens: what changed since ratifying
 vibegraph architecture [<root>] --update             # spends tokens: extend the ratified groups
 vibegraph architecture [<root>] --ratify | --reject
@@ -995,6 +997,52 @@ external_http). A planned process with no `at` and no code is listed as not
 seeded, with the reason. It is stored pending like a model's draft and
 decided with `--ratify` / `--reject`; the GUI's **Seed groups** button (on the
 Plan / Overlay switch) does the same.
+
+`--candidates` previews candidate components: each a guess at one
+responsibility, however it is deployed. A box on the map says where code runs,
+so one box can hold billing and reporting. This looks for them apart, down to
+the symbol when one file holds both. For each candidate it prints the members,
+the reasons it is one candidate, and the file and line of each piece of
+evidence. The `why:` lines are checked against the finished candidate. They do
+not give a reason for each join. Then comes what lies outside the tree: shared
+services, starts, workflows through several candidates and cycles. It names
+each file, function and class left unassigned with the reason, each file the
+parser read only in part with what it dropped, and every code file no frontend
+reads, of the kinds of code VibeGraph can name. Functions and classes in tests
+and generated code are accounted for by file. It also lists each package (the
+nearest folder with a manifest) and the packages each candidate is in, which
+join and split nothing.
+
+A boundary between two candidates is always listed when some evidence crosses
+it. Of the pairs that only meet in something shared or in a start, it lists up
+to 5,000 and counts the rest, each pair once. Under each boundary is everything
+that crosses it (calls, imports, store uses, starts of another program, HTTP
+calls, tool calls), with file and line. Two candidates can also meet in a
+shared service, a shared store or a start. The boundary refers to each of those
+by the name its own section begins with, and prints one file and line for each
+side and how many lines that side has. Every symbol and every other line is in
+that section. A boundary's `why:` line is a summary: it counts what crosses and
+names at most four of the things both meet in. It gives no cause for the two
+being apart.
+
+Calls, imports and writing the same table can join code. Starting a process or
+calling over HTTP is listed and joins nothing. Between files, reading a table
+joins nothing. Inside one file, a function that only reads tables, and writes
+none, is kept with the code there that writes what it reads, or with others
+that read it, when that points to one part of the file. Each read of a table is
+printed with the label `[not used to join: reading a store is no claim to it]`,
+which is about use between files.
+
+The result is derived and nobody has approved it. It changes no group, map or
+export. `--json` prints the same as data.
+
+The preview is **experimental**, because it missed the accuracy bar set before
+it was scored. On four small test projects it was not built for, it kept 46 of
+47 joins right, where the existing groups keep 59 of 112. It found only 46 of
+70 links, where the existing groups find 59. So two units in one candidate
+usually belong together, but one responsibility is often split into several
+candidates. Both outputs say this: the text on its first line, `--json` in
+`experimental`.
 
 Without a flag: writes `architecture.md`, `architecture.vibegraph.json`,
 `architecture.html` and `architecture.json` into

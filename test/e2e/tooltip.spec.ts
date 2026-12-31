@@ -9,6 +9,7 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 
+const IS_PROJECT = (process.env.VG_FIXTURE ?? "").includes("deps_demo");
 const tip = (page: Page) => page.locator("#vg-tip[role=tooltip]");
 
 async function boot(page: Page) {
@@ -18,6 +19,7 @@ async function boot(page: Page) {
 }
 
 test.describe("toolbar tooltip", () => {
+  test.skip(!IS_PROJECT, "Requires VG_FIXTURE=test/fixtures/threads/deps_demo (npm run test:e2e-deps)");
   test("no toolbar element carries a browser title; each carries data-tip", async ({ page }) => {
     await boot(page);
     await expect(page.locator("[data-top-toolbar] [title]")).toHaveCount(0);

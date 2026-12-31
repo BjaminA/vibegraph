@@ -362,6 +362,10 @@ function collect(env: StackEnvelopeLike): { observations: Observation[]; imports
           if (!RUST_TOOLS[root] && !root.startsWith("aws_sdk_")) continue;
           observations.push({ tool: root, file, nodeId: n.id, line: n.line, kind: "call", language: lang });
         }
+      } else if (lang === "gdscript" && t === "import_from") {
+        // a res:// path is a file of this project, found or not: never a tool
+        projectSpecs.add(`${file}|${String(n.module ?? "")}`);
+        if (typeof n.aliasTarget === "string" && fileSet.has(n.aliasTarget)) addImport(file, n.aliasTarget, n);
       } else if (lang === "cpp" && t === "import") {
         const raw = Array.isArray(n.names) && typeof n.names[0] === "string" ? n.names[0] : "";
         if (!raw) continue;

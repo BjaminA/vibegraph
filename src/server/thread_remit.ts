@@ -150,13 +150,21 @@ const trimFileToken = (t: string): string => {
   while (s.startsWith("(") && opens(s) > 0) s = s.slice(1);
   return s;
 };
-const BACKTICK_RE = /`([^`]+)`/g;
+// One line only: a stray backtick, or a fence, must not pair with the next
+// line's and turn every span after it inside out (2026-12-28, h034).
+const BACKTICK_RE = /`([^`\n]+)`/g;
+// Written like a path or a file name, whatever its ending. A workflow, a
+// Dockerfile and a program with no extension are read too; such a token counts
+// only when a thread reaches a file of exactly that name (2026-12-28, h034).
+const PATHLIKE_RE = /[A-Za-z0-9_\-.()[\]@+]+(?:\/[A-Za-z0-9_\-.()[\]@+]+)+|[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+/g;
 const WORD_TOKEN_RE = /[A-Za-z_][A-Za-z0-9_]*(?:[.:][A-Za-z_][A-Za-z0-9_]*)*(?:\(\))?/g;
 
 interface QuestionTokens {
   nodeIds: Set<string>;
   files: Set<string>;
   symbols: Set<string>;
+  /** written like a file under no registered extension; a file only if a remit holds it */
+  paths: Set<string>;
 }
 
 function stripCall(token: string): string {
@@ -189,10 +197,15 @@ export function tokenizeQuestion(question: string): QuestionTokens {
       symbols.add(token);
     }
   }
-  return { nodeIds, files, symbols };
+  const paths = new Set<string>();
+  for (const raw of [...[...question.matchAll(BACKTICK_RE)].map((m) => m[1].trim()), ...(question.match(PATHLIKE_RE) ?? [])]) {
+    const t = trimFileToken(raw).replace(/^\.\//, "").replace(/[.)]+$/, "");
+    if (t && !/\s/.test(t) && !files.has(t) && !nodeIds.has(t)) paths.add(t);
+  }
+  return { nodeIds, files, symbols, paths };
 }
 
-function fileMatches(token: string, files: Set<string>): boolean {
+export function fileMatches(token: string, files: Set<string>): boolean {
   if (files.has(token)) return true;
   // A bare basename — or the tail of a path ("api/vote/route.ts") — matches
   // iff exactly one remit file ends with it.
@@ -222,6 +235,7 @@ export function matchQuestion(
     let score = 0;
     for (const t of tokens.nodeIds) if (remit.nodeIds.has(t)) { matchedOn.push({ kind: "node-id", token: t }); score += KIND_SCORE["node-id"]; }
     for (const t of tokens.files) if (fileMatches(t, remit.files)) { matchedOn.push({ kind: "file", token: t }); score += KIND_SCORE.file; }
+    for (const t of tokens.paths) if (fileMatches(t, remit.files)) { matchedOn.push({ kind: "file", token: t }); score += KIND_SCORE.file; }
     for (const t of tokens.symbols) {
       if (remit.seedSymbols.has(t)) { matchedOn.push({ kind: "symbol", token: t }); score += SEED_SYMBOL_SCORE; }
       else if (remit.symbols.has(t)) { matchedOn.push({ kind: "symbol", token: t }); score += KIND_SCORE.symbol; }

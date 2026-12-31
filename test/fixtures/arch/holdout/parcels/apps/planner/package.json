@@ -1,0 +1,11 @@
+{
+  "name": "@parcels/planner",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "plan": "tsx src/plan.ts" },
+  "dependencies": {
+    "@parcels/data": "1.0.0",
+    "@parcels/shipment": "1.0.0",
+    "tsx": "^4.16.2"
+  }
+}

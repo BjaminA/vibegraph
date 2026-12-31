@@ -1,0 +1,7 @@
+{
+  "name": "@parcels/shipment",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": { "@parcels/data": "1.0.0" }
+}

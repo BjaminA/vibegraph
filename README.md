@@ -12,7 +12,7 @@ pointers and keep them true as the code moves.
 hold; the experiments, negatives included, are in [`bench/`](bench/), and the
 write-up is [`paper/paper.md`](paper/paper.md).
 
-VibeGraph parses your code (Python, TypeScript, bash, C++, Rust, SQL) into an IR,
+VibeGraph parses your code (Python, TypeScript, bash, C++, Rust, SQL, GDScript) into an IR,
 traces every entry point forward as a *thread* across files and languages, and
 draws the whole system as an architecture map whose every edge names the
 protocol it was read from. You can use it two ways, and they share one
@@ -572,6 +572,7 @@ source files ──parse──▶ IR {nodes, edges, symbolIndex} ──▶ threa
 | Bash (`.sh`, `#!` scripts) | yes | yes | — / yes, with nothing external executed |
 | C++ | yes | yes (clang-format if installed) | — |
 | Rust | yes | yes (rustfmt if installed) | — |
+| GDScript (`.gd`, `.tscn`, `project.godot`) | files, references, calls through written types, connected signals | — | — |
 
 Plain `.js`/`.jsx` are not parsed yet. Anything skipped is counted and
 reported, never dropped silently.

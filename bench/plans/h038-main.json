@@ -1,0 +1,32 @@
+[
+  {
+    "tasks": [
+      "h038-zmove",
+      "h038-port-zero"
+    ],
+    "arms": [
+      "claudemd-norule",
+      "claudemd-rule",
+      "claudemd-ruleplace",
+      "claudemd-placeonly",
+      "claudemd-wrongplace"
+    ],
+    "n": 24,
+    "preregistered": {
+      "written": "2026-12-29, before any run; bench/hypotheses/h038-place-arms.md",
+      "status": "proposed: no budget, rules not yet approved, corpus folders and image not built",
+      "files": {
+        "h038-zmove/claudemd-norule.md": "50fa6e904de88066604e8b00d5916eed70c46da05c1f28b67bf4b98899e7b3e4",
+        "h038-zmove/claudemd-rule.md": "7faadd6914e6a860ab265dfd5b60e8806667e837f3b9acc6db0dce9362536548",
+        "h038-zmove/claudemd-ruleplace.md": "c0f96acb3a7134dbad2378889ff4ebbb0b6e8aa4e9c1901efe7097f18dc35f3b",
+        "h038-zmove/claudemd-placeonly.md": "47a65254a1cf49933a41dd4cc237105d9cbfc0f0f7debd6b97067efd9d62880c",
+        "h038-zmove/claudemd-wrongplace.md": "6623ba6563d7b1e64013e0ce20603ae67c75f04b76b03608ea3d43be16fc92ec",
+        "h038-port-zero/claudemd-norule.md": "27ae1b9d4f13ac0f0ead3651eac77a5412ed6f05df1428ce29244899a44e8139",
+        "h038-port-zero/claudemd-rule.md": "d5e07ab97a1c5d402c7d9503d74b9297e591f9780bcaee90b59f3f742093ae6b",
+        "h038-port-zero/claudemd-ruleplace.md": "87877523aa6329f0dae3c03499793d804d12d19d02876f471723bb42c6da4232",
+        "h038-port-zero/claudemd-placeonly.md": "476a13f635ffeb67256618a74acdcc766c0da3390ad6fa73c96294d1d12d9b52",
+        "h038-port-zero/claudemd-wrongplace.md": "30edbe7e392e2803e3eb907f3bf83bbc2fb8a3a88182b50a6ae0406b2fc5615d"
+      }
+    }
+  }
+]

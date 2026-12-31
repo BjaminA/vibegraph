@@ -167,6 +167,11 @@ export function parseCommand(
       if (moduleId) argv.push("--module-path", moduleId);
       return { bin: process.execPath, argv, needsPythonEnv: false };
     }
+    case "gdscript": {
+      const argv = [path.join(scriptsDir, "frontends", "gdscript", "parse_gdscript.mjs"), filePath];
+      if (moduleId) argv.push("--module-path", moduleId);
+      return { bin: process.execPath, argv, needsPythonEnv: false };
+    }
     default:
       throw new Error(`No parse frontend registered for language '${lang.id}'`);
   }
@@ -212,6 +217,12 @@ export function batchParseCommand(lang: LanguageInfo, scriptsDir: string): Parse
         argv: [path.join(scriptsDir, "frontends", "sql", "parse_sql.mjs"), "--batch"],
         needsPythonEnv: false,
       };
+    case "gdscript":
+      return {
+        bin: process.execPath,
+        argv: [path.join(scriptsDir, "frontends", "gdscript", "parse_gdscript.mjs"), "--batch"],
+        needsPythonEnv: false,
+      };
     default:
       throw new Error(`No batch-parse frontend registered for language '${lang.id}'`);
   }
@@ -239,6 +250,8 @@ export function linkCommand(lang: LanguageInfo, scriptsDir: string): ParseComman
       return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "rust", "link_rust.mjs")], needsPythonEnv: false };
     case "sql":
       return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "sql", "link_sql.mjs")], needsPythonEnv: false };
+    case "gdscript":
+      return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "gdscript", "link_gdscript.mjs")], needsPythonEnv: false };
     default:
       return null;
   }
@@ -294,6 +307,8 @@ export function discoverCommand(lang: LanguageInfo, scriptsDir: string): ParseCo
       return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "cpp", "discover_cpp.mjs")], needsPythonEnv: false };
     case "rust":
       return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "rust", "discover_rust.mjs")], needsPythonEnv: false };
+    case "gdscript":
+      return { bin: process.execPath, argv: [path.join(scriptsDir, "frontends", "gdscript", "discover_gdscript.mjs")], needsPythonEnv: false };
     default:
       return null;
   }

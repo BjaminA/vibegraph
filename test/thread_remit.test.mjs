@@ -301,3 +301,25 @@ test("framework folder names in a path route: (group), [id], [...slug]; a path's
   assert.deepEqual([...tokenizeQuestion("(edit app/x.ts)").files], ["app/x.ts"], "the prose's parenthesis is not the path's");
   assert.equal(matchQuestion("add a count next to getVotesByChatId(chatId)", NEXT)[0].entryPointId, "app/(chat)/api/vote/route.ts:GET", "camelCase is code");
 });
+
+// 2026-12-28 (bench/hypotheses/h034-empty-plans.md): names the matcher missed though a thread reaches them.
+const oneFile = (file, entry = `${file}:module`) => buildRemitIndex([{
+  seed: { file, qualifiedName: "job:module", irNodeId: "module" }, entryPointId: entry, filesReached: [file], nodes: [],
+}]);
+const filesHit = (task, index) => matchQuestion(task, index).flatMap((m) => m.matchedOn.map((t) => `${t.kind} ${t.token}`));
+
+test("a file read under no source extension is matched by its name: a workflow, a program with none", () => {
+  const wf = oneFile(".github/workflows/deploy-to-prod.yml"), bin = oneFile("tools/bin/run-it");
+  assert.deepEqual(filesHit("The same change on `deploy-to-prod.yml`", wf), ["file deploy-to-prod.yml"]);
+  assert.deepEqual(filesHit("see .github/workflows/deploy-to-prod.yml.", wf), ["file .github/workflows/deploy-to-prod.yml"]);
+  assert.deepEqual(filesHit("`bin/run-it` drops a flag", bin), ["file bin/run-it"]);
+  assert.deepEqual(filesHit("`run-it` drops a flag", bin), ["file run-it"]);
+  assert.deepEqual(filesHit("and run-it again", bin), [], "bare and unmarked, it is only a word");
+  assert.deepEqual(filesHit("deploy to prod, then README.md and/or notes", wf), []);
+});
+
+test("a stray backtick does not turn the names after it inside out", () => {
+  const index = buildRemitIndex([{ seed: { file: "a.tsx", qualifiedName: "a:Panel" }, entryPointId: "a.tsx:Panel", filesReached: [], nodes: [] }]);
+  assert.deepEqual(filesHit("an odd ` here\nand then `Panel` shows it", index), ["symbol Panel"]);
+  assert.deepEqual(filesHit("```\nnpm test\n```\nand then `Panel` shows it", index), ["symbol Panel"]);
+});

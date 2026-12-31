@@ -19,6 +19,7 @@ licence permits redistribution with its notice, which is given below.
 | [simonw/sqlite-utils](https://github.com/simonw/sqlite-utils) | `9c66bafa` | Apache-2.0 | its authors, as in that repository | `corpus/pilot-sqlite-markdown` |
 | [PrefectHQ/fastmcp](https://github.com/PrefectHQ/fastmcp) | see `outside/SELECTION.md` | Apache-2.0 | its authors, as in that repository | `outside/invariants/`, `results/h014-calibration/`, `results/h016/`, `results/h017/`, `results/h018/`, `results/h022/` |
 | [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai) | see `outside/SELECTION.md` | MIT | its authors, as in that repository | `outside/invariants/`, `results/h014-calibration/`, `results/h018/` |
+| [redis/redis-py](https://github.com/redis/redis-py) | `22f38fa7^`, `2113f3b3^`, `68b13424` | MIT | Copyright (c) 2022-2023, Redis, inc. | `hypotheses/h038-place-arms.md`, `h038_arms.py` (rule sentences) |
 
 The MIT and BSD-3-Clause terms require their notice to stay with copies. The
 full texts are in each repository's `LICENSE` file at the pinned commit; the

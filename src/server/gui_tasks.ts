@@ -11,7 +11,7 @@
 // running one named, never queued behind it.
 
 /** "setup": the setup's "Run all" (setup_run.ts), opened in the setup guide */
-export type GuiTaskKind = "brief" | "groups" | "rules" | "setup" | "plan";
+export type GuiTaskKind = "brief" | "groups" | "rules" | "rule-rewrite" | "setup" | "plan";
 
 export interface GuiTaskStep { at: string; text: string; live?: boolean }
 
@@ -21,6 +21,8 @@ export interface GuiTask {
   label: string;
   /** where its result is read: "map" (the Brief card, the groups bar) or a panel id ("rules") */
   open: string;
+  /** the one item it works on, when it works on one (a rule's id) */
+  subject?: string;
   startedAt: string;
   endedAt?: string;
   state: "running" | "done" | "failed";
@@ -45,7 +47,7 @@ const FINISHED_KEEP = 6;
 const THROTTLE_MS = 300;
 
 export interface GuiTasks {
-  start(kind: GuiTaskKind, label: string, open: string): GuiTaskHandle | { refused: string };
+  start(kind: GuiTaskKind, label: string, open: string, subject?: string): GuiTaskHandle | { refused: string };
   running(kind: GuiTaskKind): GuiTask | null;
   list(): GuiTask[];
   dismiss(id: string): void;
@@ -63,11 +65,11 @@ export function createGuiTasks(broadcast: (tasks: GuiTask[]) => void, now: () =>
   };
   const running = (kind: GuiTaskKind) => tasks.find((t) => t.kind === kind && t.state === "running") ?? null;
 
-  function start(kind: GuiTaskKind, label: string, open: string): GuiTaskHandle | { refused: string } {
+  function start(kind: GuiTaskKind, label: string, open: string, subject?: string): GuiTaskHandle | { refused: string } {
     const busy = running(kind);
     if (busy) return { refused: `${busy.label} is already running (since ${busy.startedAt.slice(11, 19)}); it carries on whether its panel is open or not` };
     const at = now();
-    const t: GuiTask = { id: `${kind}-${at.getTime().toString(36)}`, kind, label, open, startedAt: at.toISOString(), state: "running", steps: [] };
+    const t: GuiTask = { id: `${kind}-${at.getTime().toString(36)}`, kind, label, open, ...(subject ? { subject } : {}), startedAt: at.toISOString(), state: "running", steps: [] };
     tasks.push(t);
     const finished = tasks.filter((x) => x.state !== "running");
     for (const old of finished.slice(0, Math.max(0, finished.length - FINISHED_KEEP))) tasks.splice(tasks.indexOf(old), 1);

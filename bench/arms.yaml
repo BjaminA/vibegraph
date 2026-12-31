@@ -29,6 +29,9 @@
 # files 'vibegraph readme sync' wrote (root and nested), installed from the
 # task's gen/ or derived/ folder (context_tree): from the stated rules plus the
 # code, or from the code alone.
+# claudemd-norule, -rule, -ruleplace, -placeonly and -wrongplace are h038's arms:
+# one file with the rule and its place each present, absent or (the place) wrong,
+# at one length (bench/h038_arms.py writes them).
 # export is h2h3's arm D on the bench: VibeGraph's export for the task, the
 # stated rules on disk and a CLAUDE.md pointing at both, frozen in the task's
 # export/ folder (fleet-region/build_export.sh) and installed as a context_tree.
@@ -56,6 +59,11 @@
     "claudemd-searchfirst": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-searchfirst.md"},
     "claudemd-unplaced": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-unplaced.md"},
     "claudemd-placed": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-placed.md"},
+    "claudemd-norule": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-norule.md"},
+    "claudemd-rule": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-rule.md"},
+    "claudemd-ruleplace": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-ruleplace.md"},
+    "claudemd-placeonly": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-placeonly.md"},
+    "claudemd-wrongplace": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-wrongplace.md"},
     "claudemd-stale": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-stale.md"},
     "claudemd-tool": {"rules": ["claudemd"], "hooks": false, "claudemd_file": "claudemd-tool.md"},
     "claudemd-gen": {"rules": [], "hooks": false, "context_tree": "gen"},

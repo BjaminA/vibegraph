@@ -470,6 +470,14 @@ export function attributeBoundary(input: BoundaryInput): Attribution | null {
     if (t) return decorate(fromTool(t, "call-site"));
   }
 
+  // GDScript: every call that leaves the project is into the engine (the linker
+  // marks it `unlinked: "engine"`; the rest are gaps, `dynamic` or `unresolved`).
+  // Without a known effect it is the language's own work, not a boundary.
+  if (language === "gdscript" && input.kind === "external") {
+    if (!effectKind) return { tool: "Godot engine", role: "builtin", origin: "language", how: "builtin" };
+    return decorate({ tool: "Godot engine", role: "runtime", origin: "stdlib", how: "runtime" });
+  }
+
   // 4. The receiver head is an import binding in this file. File-exact.
   //    An alias binds its own name: parse_cst.py keeps `y as z` in the
   //    import's names and importBindings reads `z` (2026-10-30: this said the

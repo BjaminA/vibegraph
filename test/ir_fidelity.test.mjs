@@ -153,6 +153,39 @@ out=$(s16 | s17 || true)
     expect: ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09",
       "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19"],
   },
+  gdscript: {
+    frontend: join(ROOT, "scripts", "frontends", "gdscript", "parse_gdscript.mjs"),
+    ext: ".gd",
+    probe: `extends Node
+@onready var m := s01()
+var hp := 1:
+	set(v):
+		hp = s02(v)
+func positions(flag, xs, d = s03()):
+	var a = s04()
+	if s05() > 0:
+		pass
+	elif s06():
+		pass
+	while s07():
+		break
+	for x in s08():
+		pass
+	match s09():
+		_:
+			pass
+	var t = s10() if flag else s11()
+	var arr = [s12(), {"k": s13()}]
+	xs.map(func(x): return s14(x))
+	take(s15().size())
+	a += s16()
+	arr[s17()] = 1
+	assert(not s18() and s19())
+	await s20()
+	return "%s" % [s21()]
+`,
+    expect: Array.from({ length: 21 }, (_, i) => `s${String(i + 1).padStart(2, "0")}`),
+  },
   // M-SQL (2026-11-01): a function a statement calls runs when it runs, in
   // any clause; a built-in (coalesce, count) is SQL's own and is not minted,
   // but what it is handed still is (s02, s07).

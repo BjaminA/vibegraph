@@ -3,6 +3,114 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## Unreleased: a rule reworded in the Rules panel
+
+- **A rule can be reworded in the Rules panel.** A card offered only Ratify
+  and Remove, so a rule whose point was right and wording was not had to be
+  changed from the command line. Every rule now also has **Edit** (its text and
+  its reason, applied at once and kept in its history) and **Ask Claude to
+  rewrite** (say what should change; one model call proposes new words, shown
+  before and after). A proposed rewording can be accepted, rejected, or sent
+  back with **Ask Claude to revise**, whose next attempt replaces it
+  (recorded as a revision, not a rejection). A rule with ten open proposals is
+  refused before the model call, not after. Only the
+  words change: the scope and the check stay as they are. Neither ratifies the
+  rule.
+- **All rules shows a rule's open proposals** above it; they were listed only
+  under Awaiting you.
+
+## Unreleased: GDScript is read (files, references, calls and signals)
+
+- **A Godot project's `.gd`, `.tscn` and `project.godot` files are parsed**
+  (tree-sitter-gdscript, vendored). Followed: `preload` / `load` of a `res://`
+  path, `extends` by path and by `class_name`, autoloads, and the script a scene
+  attaches. Read only: no editor, no run, no tracer.
+- **Entry points:** the main scene, each autoload, each `test_*` function of a
+  `test_*.gd` under a tests folder, and each scene there whose root has a script.
+- **`affected` and the post-edit hook name the Godot tests a change needs**: the
+  ones that call into the changed file, and, marked apart, the ones whose file
+  only loads it. The command comes from a Python script of the project that
+  takes `--only` and names the test's folder; with none, it says so.
+- **Calls through a written type are followed**: a typed variable, parameter or
+  member, `:=` from a function that declares what it returns, an element of
+  `Array[T]`, `T.new().f()`, `x as T`. Where a deeper script overrides the
+  function, the call has no single answer and is a gap.
+- **`signal.connect(f)` links to `f`**, marked as run later. An `emit()` is not
+  joined to the functions connected to it. An awaited call links like any other.
+- **A call on a value with no written type is a gap, counted on `coverage.md`,
+  never guessed.** It counts as the engine's when no script in the project
+  defines a function of that name.
+- An export of a Godot project takes longer, since its code is now read.
+
+## Unreleased: a preview of candidate components
+
+- **`architecture --candidates [--json]`** lists candidate components, each a
+  guess at one responsibility, with the file and line of each piece of
+  evidence. The map's own boxes say where code runs. A file can be divided
+  between two candidates. Each candidate says why it is one, in words checked
+  against the finished candidate. A boundary between two candidates lists what
+  crosses it. Where both sides meet in a shared service, a shared store or a
+  start, it refers to that record and gives one file and line for each side.
+  Its one-line reason counts these things and gives no cause for the two being
+  apart.
+  Up to 5,000 pairs that only meet are listed, and the rest are counted. What
+  could not be placed is listed with the reason, down to the function; tests
+  and generated code are accounted for by file. It also names each file the
+  parser read only in part, and the package a file is in, which joins and
+  splits nothing. It spends no tokens and writes nothing. Nobody has approved
+  a candidate, and no group, map or export reads one, so the other commands
+  behave as before.
+- **The preview is experimental, and says so on its first line and in
+  `--json`.** It missed its accuracy bar. On four small test projects it was
+  not built for, it kept 46 of 47 joins right (the existing groups: 59 of 112)
+  but found only 46 of 70 links, where the existing groups find 59.
+- **`npm run bench:arch:1b`** scores it against the existing boxes and a
+  community method on labelled fixtures (`bench/results/arch/1b-partition.md`).
+
+## Unreleased: an unread language is named, not counted as assets
+
+- **`coverage` no longer says every code file was read when it was not.** A
+  Godot game had 238 `.gd` files (65,617 lines) counted under "Documents, data
+  and assets, not code", and its page said "Every code file the walk saw was
+  read". GDScript, shaders, Erlang, Haskell, OCaml, F#, Clojure, Zig, Nim,
+  Julia and Solidity are now listed as code no frontend reads, so the README,
+  `coverage.md`, `architecture.md` and the setup step all say so. None of them
+  is parsed: this is the honest count, not support.
+- **The files that are not known as code are shown by extension.** A language
+  with no row in the table can now be seen in the list, and the sentence for a
+  project read in full claims only the kinds VibeGraph knows.
+- **`plan.md` says what was not read.** An empty plan on a project whose
+  language no frontend reads looked like a task that touches nothing.
+
+## Unreleased: `readme sync` names files, not lines
+
+- **A place in the written block is a name and its file.** It was `name` at
+  `file:line`. Followed for a year in two projects, 22.5 % of the line places
+  were stale after three months against 5.3 % of the names in their file
+  (`bench/hypotheses/h035-places-go-stale.md`), and most of `readme sync
+  --check`'s warnings were about places still right.
+- **`--check` no longer calls a block stale because a definition moved within
+  its own file.** It still does when the name leaves the file, or another file
+  defines it.
+- **A block written by an earlier version reads stale once.** Run `readme sync`.
+- `context-file` and the prompt hooks' places keep their lines.
+
+## Unreleased: an empty plan says why
+
+- **`export --task`, `vibegraph_plan_work` and a refused work run give one cause
+  and one next step when a plan has no packet**: the task names no code; it
+  names code no thread runs through; it names a file VibeGraph did not read; or
+  it names something the project does not have. `plan.json` carries it as
+  `empty`.
+- **Folders and tested rules' places that share a word with the task are
+  listed as that**, never as a match, and make no packet.
+- **Two names the matcher missed.** A file read under no source ending (a
+  workflow, `bin/run-it`) is now matched by its name, and one stray backtick no
+  longer hides every backticked name after it. Prompt hooks and chat routing use
+  the same matcher, so they gain both.
+- A task in ordinary words still makes no plan. That is on purpose
+  (`bench/hypotheses/h034-empty-plans.md`).
+
 ## 0.71.1 (2026-12-21): Windows batch parse, honest autonomy status, C++ sibling includes, layer coverage
 
 - **Python parses on Windows.** `parse_cst.py --batch` started its worker

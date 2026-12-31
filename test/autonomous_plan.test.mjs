@@ -21,9 +21,13 @@ import { planBacklog, formatBacklog, reviewOps, backlogCount } from "../src/serv
 import { autonomyState, autonomousMode, setAutonomousMode, staysPersons, staysPersonsCommand, MODE_FILE } from "../src/server/autonomy.ts";
 import { planToolEdit } from "../src/server/plan_server.ts";
 import { runAutonomous, stepRoot } from "../scripts/cli/autonomous.mjs";
+import { sessionOrigin } from "../scripts/cli/session_origin.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAIN = join(ROOT, "scripts/cli/main.mjs");
+/** `autonomous on` reads the process tree and refuses under any Claude Code session, by design: no environment
+ *  clears it. Two tests need a person's terminal for it, as in autonomous_session.test.mjs. */
+const IN_A_SESSION = sessionOrigin() ? "run outside a Claude Code session: `autonomous on` refuses inside one" : false;
 const tmp = mkdtempSync(join(tmpdir(), "vg-autoplan-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -157,7 +161,7 @@ test("plan review: what the agent agreed is listed, never counted as waiting, an
   assert.deepEqual(reviewOps(b, ["all"], []).ops, [], "`all` still means what waits");
 });
 
-test("the CLI, MCP and the person-step list: with the mode turned on an agent's edit lands agreed; turned off, proposed", () => {
+test("the CLI, MCP and the person-step list: with the mode turned on an agent's edit lands agreed; turned off, proposed", { skip: IN_A_SESSION }, () => {
   const root = project();
   const on = cli(root, ["autonomous", "on"]);
   assert.equal(on.status, 0, on.stderr);
@@ -193,7 +197,7 @@ test("the CLI, MCP and the person-step list: with the mode turned on an agent's 
 // the folder the command ran from, not the project it acts on, so a project a
 // person turned ON lifted steps aimed at a project left off (and the other way
 // round, a step on a project turned on was refused from any other folder).
-test("the lift reads the mode of the project the step acts on, not the folder it runs from", () => {
+test("the lift reads the mode of the project the step acts on, not the folder it runs from", { skip: IN_A_SESSION }, () => {
   const onRoot = project(false);
   assert.equal(cli(onRoot, ["autonomous", "on"]).status, 0);
   const offRoot = project(false);

@@ -40,6 +40,8 @@ test("extension routing: registered languages only", () => {
       h: languageForPath("include/geo.h")?.id ?? null,
       rs: languageForPath("src/router.rs")?.id ?? null,
       sql: languageForPath("db/migrations/001_init.SQL")?.id ?? null,
+      gd: languageForPath("core/fight.gd")?.id ?? null,
+      tscn: languageForPath("scenes/main.tscn")?.id ?? null,
       monacoSql: monacoLanguageForPath("db/views.sql"),
       noext: languageForPath("Makefile")?.id ?? null,
       monacoPy: monacoLanguageForPath("x/y.py"),
@@ -53,6 +55,7 @@ test("extension routing: registered languages only", () => {
   assert.equal(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout.trim());
   assert.equal(out.py, "python");
+  assert.deepEqual([out.gd, out.tscn], ["gdscript", "gdscript"], "scripts and the scenes that attach them");
   assert.equal(out.pyUpper, "python", "extension match is case-insensitive");
   // bash registered with M-LANG2, jsts (.ts/.tsx ONLY — .js/.jsx wait
   // on the M19 text-scanned-frontend decision) with M-LANG3, cpp with

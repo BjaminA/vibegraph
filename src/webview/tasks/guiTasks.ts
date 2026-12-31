@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { bridge, type ExtensionMessage } from "../types";
 
-export type GuiTaskKind = "brief" | "groups" | "rules" | "setup" | "plan";
+export type GuiTaskKind = "brief" | "groups" | "rules" | "rule-rewrite" | "setup" | "plan";
 export interface GuiTaskStep { at: string; text: string; live?: boolean }
 export interface GuiTask {
   id: string;
@@ -14,6 +14,8 @@ export interface GuiTask {
   label: string;
   /** where its result is read: "map" or a panel id ("rules") */
   open: string;
+  /** the one item it works on, when it works on one (a rule's id) */
+  subject?: string;
   startedAt: string;
   endedAt?: string;
   state: "running" | "done" | "failed";

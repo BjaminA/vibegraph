@@ -16,7 +16,7 @@ import { buildEnvSurface, configuredByFor } from "../src/shared/env_surface.ts";
 import { readEnvDeclarations } from "../src/server/env_declarations.ts";
 import { computeNearClones } from "../src/shared/near_clones.ts";
 import { rankThread } from "../src/shared/thread_rank.ts";
-import { threadFacts } from "../src/shared/thread_rank_facts.ts";
+import { factsIndex, threadFacts } from "../src/shared/thread_rank_facts.ts";
 import { findingsByThread } from "../src/server/dataflow.ts";
 import { cachedDataflow } from "./dataflow_cache.mjs";
 
@@ -41,13 +41,14 @@ export function threadContexts(env, absRoot, constraints, prebuilt = {}) {
   const dataflow = prebuilt.dataflow ?? cachedDataflow(env, absRoot);
   const untrusted = findingsByThread(dataflow);
   const byEntry = new Map();
+  const index = factsIndex(env.files);
   for (const t of env.threads) {
     const ep = t.entryPointId;
     if (!ep) continue;
     // `only` — the threads a caller needs (the prompt hook routes to three),
     // computed by the same recipe as the export.
     if (prebuilt.only && !prebuilt.only.has(ep)) continue;
-    const contract = computeThreadContract(t, { ...baseOpts, ...threadAdjacency(graph, ep), testedBy: tests.get(ep), configuredBy: configuredByFor(envSurface, ep), untrusted: untrusted.get(ep), nearClonesFor: (f, id) => clones.get(`${f}::${id}`), rankFor: (th) => rankThread(th, threadFacts(th, env.files, stack, crossings)) });
+    const contract = computeThreadContract(t, { ...baseOpts, ...threadAdjacency(graph, ep), testedBy: tests.get(ep), configuredBy: configuredByFor(envSurface, ep), untrusted: untrusted.get(ep), nearClonesFor: (f, id) => clones.get(`${f}::${id}`), rankFor: (th) => rankThread(th, threadFacts(th, env.files, stack, crossings, index)) });
     const routed = routeConstraints(constraints, { entryPointId: ep, filesReached: contract.filesReached, stack: stack.byThread[ep] ?? [] });
     const rulesBlock = skillRulesBlock(routed);
     byEntry.set(ep, { thread: t, contract, routed, rulesBlock, stamp: threadSkillStamp(t, rulesBlock) });

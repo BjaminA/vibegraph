@@ -85,8 +85,6 @@ function terminals(env) {
   return out;
 }
 
-const where = (x) => `${x.file}${x.line ? `:${x.line}` : ""}`;
-
 /** The facts for one tree. Throws only when the envelope cannot be built. */
 export function readmeFacts(absRoot) {
   const { envelope: env } = loadEnvelope(absRoot, null, pipelineHere(absRoot), { cache: true });
@@ -104,10 +102,12 @@ export function readmeFacts(absRoot) {
     const inScope = (f) => c.scope?.all || statedScopeFiles(c, [f]).length > 0;
     const unresolved = uniqSorted(terms
       .filter((x) => names.has(x.label.split(".").pop()) && inScope(x.file))
-      .map((x) => `\`${x.label}\` at ${where(x)} (${x.kind})`));
+      .map((x) => `\`${x.label}\` at ${x.file} (${x.kind})`));
     return {
       id: c.id, text: c.text.trim(), scope: scopeText(c.scope),
-      places: ps.map((p) => ({ name: p.name, file: p.file, line: p.line })),
+      // a file, never a line: a line is wrong four times as often after three months, and each one that
+      // moves makes --check call a true block stale (bench h035). Two definitions in one file are one place.
+      places: [...new Map(ps.map((p) => [`${p.name}\0${p.file}`, { name: p.name, file: p.file }])).values()],
       unresolved,
     };
   });
@@ -164,7 +164,7 @@ export function readmeFacts(absRoot) {
     }),
     rules: rules.flatMap((r) => {
       const here = r.places.filter((p) => under(p.file, dir));
-      return here.length ? [`${r.id}: ${here.map((p) => `\`${p.name}\` at ${p.file}:${p.line}`).join(", ")}`] : [];
+      return here.length ? [`${r.id}: ${here.map((p) => `\`${p.name}\` at ${p.file}`).join(", ")}`] : [];
     }),
   }));
 

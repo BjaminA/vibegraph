@@ -26,12 +26,14 @@
 
 import {
   buildRemitIndex,
+  fileMatches,
   matchQuestion,
   tokenizeQuestion,
   type RemitThreadInput,
   type ThreadRemit,
 } from "./thread_remit.ts";
 import { type ThreadSkillResult } from "./thread_skill_store.ts";
+import { emptyPlanLines, explainEmptyPlan, type EmptyPlan, type EmptyPlanFacts } from "./plan_empty.ts";
 import { deriveThreadCalls } from "../webview/system/threadInteraction.ts";
 
 export type PacketSkillStatus = "authoritative" | "stale" | "draft" | "none";
@@ -89,6 +91,9 @@ export interface WorkPlan {
   cycles: string[][];
   planNote: string;
   verification: string[];
+  /** Why there is no packet, and one next step (plan_empty.ts). Only on an
+   *  empty plan whose caller supplied `emptyFacts`. */
+  empty?: EmptyPlan;
 }
 
 // The floor the caller checks each packet's output against — real tool names,
@@ -153,7 +158,10 @@ function findUnmatchedTokens(task: string, index: ThreadRemit[]): string[] {
   for (const t of tokens.files) {
     if (!index.some((r) => r.files.has(t) || [...r.files].some((f) => f.endsWith(`/${t}`)))) unmatched.push(t);
   }
+  // `deploy.yml` is also read as the dotted name `deploy.yml`: a file already matched is not a missing symbol
+  const asFile = [...tokens.paths].filter((t) => index.some((r) => fileMatches(t, r.files)));
   for (const t of tokens.symbols) {
+    if (asFile.some((f) => f === t || f.endsWith(t))) continue;
     if (!index.some((r) => r.symbols.has(t))) unmatched.push(`\`${t}\``);
   }
   return unmatched.sort();
@@ -174,6 +182,8 @@ export interface PlanWorkArgs {
    *  effects/round trips + routed constraint count). Optional: absent
    *  callers get packets without the `contract` field. */
   contractFor?: (entryPointId: string) => PacketContractSummary | null;
+  /** What says WHY a plan is empty. Read only when it is. */
+  emptyFacts?: EmptyPlanFacts;
 }
 
 export function planWork(args: PlanWorkArgs): WorkPlan {
@@ -183,12 +193,14 @@ export function planWork(args: PlanWorkArgs): WorkPlan {
   const unmatchedTokens = findUnmatchedTokens(args.task, index);
 
   if (matches.length === 0) {
+    const empty = args.emptyFacts && explainEmptyPlan(args.task, args.emptyFacts, new Set(index.flatMap((r) => [...r.files])));
     return {
       task: args.task,
       packets: [],
       unmatchedTokens,
       cycles: [],
-      planNote:
+      ...(empty ? { empty } : {}),
+      planNote: (empty ? emptyPlanLines(empty).join("\n").replace(/\*\*/g, "") + "\n\n" : "") +
         "No thread's remit matched this task (matching is lexical over the IR — exact code-shaped tokens only, never a semantic guess). " +
         "Name the code the task touches (backticked symbols, file names, or structural node ids), or explore first with vibegraph_list_entry_points / vibegraph_find_symbol.",
       verification: VERIFICATION,

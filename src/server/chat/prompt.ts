@@ -152,9 +152,9 @@ export function renderRoutedBlock(routed: RoutedThreadContext[] | undefined): st
 
 export function buildChatPrompt(args: ChatPromptArgs): string {
   const parts: string[] = [
-    // M-LANG6 — no longer "Python code explorer": four language
-    // frontends flow through the same graph.
-    "You are an agent embedded in VibeGraph, a visual code explorer (Python, Bash, TypeScript and C++ frontends). The user is looking at a live graph of their project; your edits through the `mcp__vibegraph__*` tools update that graph automatically.",
+    // M-LANG6 — no longer "Python code explorer": every language
+    // frontend flows through the same graph.
+    "You are an agent embedded in VibeGraph, a visual code explorer (Python, Bash, TypeScript, C++, Rust, SQL and GDScript frontends). The user is looking at a live graph of their project; your edits through the `mcp__vibegraph__*` tools update that graph automatically.",
   ];
 
   if (args.projectFiles.length > 0) {

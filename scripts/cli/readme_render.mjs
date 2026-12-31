@@ -6,12 +6,12 @@
 const oneLine = (s) => String(s).replace(/\s*\n\s*/g, " ").trim();
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** "`a` at x:1, x:9; `b` at y:2" */
+/** "`a` at x, z; `b` at y" */
 function placesText(places) {
   const byName = new Map();
   for (const p of places) {
     if (!byName.has(p.name)) byName.set(p.name, []);
-    byName.get(p.name).push(`${p.file}:${p.line}`);
+    byName.get(p.name).push(p.file);
   }
   return [...byName].map(([n, at]) => `\`${n}\` at ${at.join(", ")}`).join("; ");
 }
@@ -34,7 +34,7 @@ export function topUnits(facts, { fileName, nestedFile, command = "vibegraph" })
     if (r.places.length) lines.push(`  - Where its words name code: ${placesText(r.places)}`);
     if (r.unresolved.length) lines.push(`  - Calls to those names not resolved statically: ${r.unresolved.join(", ")}`);
     const head = i === 0
-      ? `\n### Stated rules (${facts.rules.length})\n\nA place under a rule is where the rule's words name code. It does not claim the rule governs that line.\n\n`
+      ? `\n### Stated rules (${facts.rules.length})\n\nA place under a rule is where the rule's words name code. It does not claim the rule governs that code.\n\n`
       : "";
     units.push({ id: r.id, text: head + lines.join("\n") });
   });

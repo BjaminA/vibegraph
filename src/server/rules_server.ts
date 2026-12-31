@@ -6,6 +6,8 @@
 //   accept / reject  a proposal      (constraint accept|reject <id> <pN>)
 //   ratify           an agent's rule (constraints ratify <id>)
 //   remove           a rule          (constraints remove <id>)
+//   edit             a rule's words  (constraint edit <id> --text)
+// "Ask Claude to rewrite" is a model call, so it is its own message (rule_rewrite.ts).
 // The viewer is the person's own machine, so these are person steps; the
 // history names the person (src/server/person.ts). An agent never reaches
 // them: MCP has no tool for them, and the CLI refuses them from Claude Code.
@@ -14,6 +16,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { awaitsReview, isClassification, loadConstraints, removeConstraintAndDemote, statedRules, type Constraint } from "./constraint_store.ts";
 import { decideConstraintProposal, editConstraint, ratifyConstraint } from "./constraint_edit.ts";
+import { joinWhy } from "../shared/rule_readable.ts";
 import { checkStatedRules, ruleVerdict, type RuleCheckRow, type RuleVerdict } from "./constraint_report.ts";
 
 export interface RuleRow {
@@ -85,11 +88,19 @@ export function handleRulesOp(root: string, msg: unknown, who: string): { change
     if (!r.removed) return { changed: false, error: `no constraint ${id}` };
     return { changed: true, message: `removed ${id}${r.demoted.length ? ` — the plan's ${r.demoted.join(", ")} became planned rules again` : ""}` };
   }
+  // 2026-12-28: a person rewords a rule in the panel. It stays agent-stated
+  // until they ratify it: editing is not agreeing
+  if (op === "edit") {
+    if (typeof p.statement !== "string" || !p.statement.trim()) return { changed: false, error: "a rule needs its text" };
+    const r = editConstraint(root, id, { text: joinWhy(p.statement, typeof p.reason === "string" ? p.reason : "") }, { by: "human", who, via: "viewer", why: "edited in the Rules panel" });
+    if (r.error) return { changed: false, error: r.error };
+    return { changed: true, message: `${id} changed${r.constraint!.source === "human" ? "" : ": ratify it when it reads right"}` };
+  }
   // 2026-10-26: a person adopts a check VibeGraph found for a rule whose own no
   // longer reads (run_impact.ts); validated as the whole rule, recorded as theirs
   if (op === "set-check") {
     const r = editConstraint(root, id, { check: p.check }, { by: "human", who, via: "viewer", why: typeof p.why === "string" ? p.why.slice(0, 300) : "a check that reads against the code as it is" });
     return r.error ? { changed: false, error: r.error } : { changed: true, message: `${id}'s check changed: ${(r.changed ?? []).join(", ") || "no field moved"}` };
   }
-  return { changed: false, error: `unknown rules op ${String(op)}: accept, reject, ratify, remove or set-check` };
+  return { changed: false, error: `unknown rules op ${String(op)}: accept, reject, ratify, remove, edit or set-check` };
 }

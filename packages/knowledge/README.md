@@ -241,7 +241,7 @@ to read the folder's index first. Re-run `export` after you edit; the
 folder is a snapshot.
 
 Python 3 and libcst are required for the parse step (Python, Bash,
-TypeScript, C++, Rust and SQL are read; Python through libcst, the others through
+TypeScript, C++, Rust, SQL and GDScript are read; Python through libcst, the others through
 committed tree-sitter grammars). When libcst is missing the tool installs it
 into a directory it owns and tells you where. `init` needs neither.
 
@@ -627,6 +627,6 @@ That second claim is an argument, not yet a measurement.
   ratifies it. Thread skills, READMEs and explanations are drafted and
   ratified in VibeGraph itself.
 - It does not route a task semantically. A task that names no code yields
-  no plan.
+  no plan; `plan.md` says so, with what to do next.
 - It does not edit anything. VibeGraph's edit path (a CST patch with
   format-and-diff confinement) stays in VibeGraph.

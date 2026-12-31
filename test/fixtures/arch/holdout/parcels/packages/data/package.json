@@ -1,0 +1,7 @@
+{
+  "name": "@parcels/data",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": { "pg": "^8.12.0" }
+}

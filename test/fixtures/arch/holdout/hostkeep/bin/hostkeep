@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Runs one command from the commands folder: hostkeep <command> [arguments]
+set -euo pipefail
+
+HOSTKEEP_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export HOSTKEEP_HOME
+
+usage() {
+  echo "usage: hostkeep <command> [arguments]" >&2
+  for file in "$HOSTKEEP_HOME"/commands/*.sh; do
+    echo "  $(basename "$file" .sh)" >&2
+  done
+  exit 64
+}
+
+main() {
+  local name="${1:-}"
+  [ -n "$name" ] || usage
+  shift
+  local file="$HOSTKEEP_HOME/commands/$name.sh"
+  [ -f "$file" ] || usage
+  exec bash "$file" "$@"
+}
+
+main "$@"

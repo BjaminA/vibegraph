@@ -1,0 +1,10 @@
+{
+  "name": "ledger-app",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node app/main.ts" },
+  "dependencies": {
+    "pg": "^8.12.0",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "version": "1",
+  "note": "Written before the held-out set was opened. freeze1b.mjs fills `freeze`, once. A change to a frozen file after that is listed in laterChanges with the file, the reason and the effect on the scores.",
+  "success": {
+    "on": "the held-out cases, both unit kinds pooled, logical axis",
+    "precision": "above 0.38, and above the existing clusters' on the same cases",
+    "recall": "no lower than the existing clusters' on the same cases",
+    "ifMissed": "1B reports a negative result, the preview is labelled experimental, and the method is not changed to fit"
+  },
+  "choiceRule": {
+    "default": "the simple method",
+    "leidenReplacesItOnlyIf": [
+      "it gets at least 2 more held-out pairs right, pooled over both unit kinds",
+      "its precision is no lower and its recall is no lower",
+      "its median build time is at most 2 times the simple method's on the larger project",
+      "its peak memory is at most 1.5 times the simple method's on the larger project"
+    ],
+    "code": "chooseMethod in bench/arch/methods1b.mjs"
+  },
+  "opened": "once, by `npm run bench:arch:1b -- --open-holdout`, which refuses before the freeze and when a frozen file has changed",
+  "parameters": {
+    "simple": {
+      "majority": {
+        "value": 0.5,
+        "reason": "a share, so it does not depend on project size: one half is the only point at which at most one part can hold most of anything"
+      },
+      "separateParts": {
+        "value": 3,
+        "reason": "one user is a private helper and two are a relation between two parts; three is the first count at which something serves parts that have no other tie"
+      },
+      "neighbours": {
+        "value": 2,
+        "reason": "one neighbour cannot agree with anything; two is the fewest that can"
+      },
+      "walkUnits": {
+        "value": 500,
+        "reason": "a bound on work, not on the answer: a walk that reaches it is reported as stopped"
+      },
+      "listedBoundaries": {
+        "value": 5000,
+        "reason": "a bound on output, not on the answer: pairs grow with the square of the components. A pair with evidence that crosses it is always listed. The limit applies to the pairs that meet only in something shared or a start, and those beyond it are counted, each pair once"
+      }
+    },
+    "leiden": {
+      "resolution": {
+        "value": 1,
+        "reason": "1 is modularity as it was defined; no other value was tried before the sensitivity table"
+      },
+      "seed": {
+        "value": 1,
+        "reason": "any fixed number gives a repeatable run; the sensitivity table tries others"
+      },
+      "randomness": {
+        "value": 0.01,
+        "reason": "the default of the authors' own implementation"
+      },
+      "maxRounds": {
+        "value": 20,
+        "reason": "a bound on work: a run stops earlier, as soon as a round changes nothing"
+      }
+    }
+  },
+  "development": {
+    "inView": "the core and development fixtures and labels were read before the method was written, so scores on them are not a test of it",
+    "changedAfterAScore": [],
+    "changedBeforeAnyScore": "two rules were added after the first run on a copy of this repository's own src folder, which has no labels: weak helpers had chained 574 of its 751 files into one group. A helper now joins only users that share most of what they share, and a shared part with more code than users is a component"
+  },
+  "hashes": "sha256 of each file's bytes; the set's hash is the sha256 of the lines `path<TAB>hash` in path order. The method files are METHOD_FILES in bench/arch/protocol1b.mjs. The held-out set is bench/arch/holdout.v1.json and every file under each case root it names",
+  "freeze": {
+    "commit": "a3f46d8ed151db9f10294a058132838e446bb50f",
+    "at": "2026-12-28T20:24:46.917Z",
+    "method": {
+      "sha256": "3a924b959e6dc14b9762ce04217702414a056d41d5cd0ea01982b68d725684be",
+      "files": {
+        "bench/arch/leiden.mjs": "9b371976cd20b83460229c3f94aa98754120be1524bfc77312dd4d102367e1c2",
+        "bench/arch/methods1b.mjs": "f2aeb7779ca6f92f0c3e29296443d1c1295951d7b0b4cdebec10442fd9db8e32",
+        "bench/arch/score.mjs": "a369c6e6f7d1c616a6aabfe1fa0993077b6f43b17ebeb3b8489c57dc7ee1702b",
+        "src/server/arch_candidates.ts": "965f2a41ca0a75d2e0fdca89ce1e0f4eee97a628c6ed95fdfa6d20c25d205dd0",
+        "src/server/arch_candidates_blocks.ts": "246142f554f632980c878822b3e7e4c203de022b734f6e15f7507f34d488af16",
+        "src/server/arch_candidates_evidence.ts": "fb75b89cef4ae9813658cb8f65343e7d7c5083413dbe3fc78cb304e0a220644a",
+        "src/server/arch_candidates_input.ts": "d9231dcd607a64a9b3f0d0811e4dfb607b56b9951b3cc993756ef5a69c52588d",
+        "src/server/arch_candidates_partition.ts": "54e578ba8b5fd32b33841074b8549d0d1257dff12b937ac2124af0a03d8cf308",
+        "src/server/arch_candidates_types.ts": "cc30fe908beeb373d5c2148d4e11fcac568f9b75fa5aba35f5a7e05b7eddca06",
+        "src/server/arch_candidates_view.ts": "d406ac468f3a34538a0f7b4c41820f4e1a4f9358db83427c0cc3a700a5d21446"
+      }
+    },
+    "heldOut": {
+      "sha256": "41e9734cd3a4b2766d701be8baed66ef53561dd1a39c06bf9e515c64bfa4e36b",
+      "files": {
+        "bench/arch/holdout.v1.json": "9e55f989c044b98dbcd8597c0a46379c9aa11a56ce8b706813ccb8405b0283c4",
+        "test/fixtures/arch/holdout/box_office/package.json": "1462f4ac7b32d55a9c0af1b1fb42649bc4df5cb44561d3c3cda62fca03733032",
+        "test/fixtures/arch/holdout/box_office/src/api.ts": "c5b85f6cdf585fb2990e842a6ea8b12439abc461893639990c44645e96ccaa08",
+        "test/fixtures/arch/holdout/box_office/src/card.ts": "dc64aa908b14131c9d3fb81b2f3f31b4e8ffbfdb87d92925c436edfc84e67213",
+        "test/fixtures/arch/holdout/box_office/src/door/admission.ts": "ebea084a48a0025767bfdd0e56e256b981e58ce5e3b9c8e117d88e17ae5eb37b",
+        "test/fixtures/arch/holdout/box_office/src/door/headcount.ts": "782e72ec793f1d6566fe7dc3dfa4e292a2c2dfb83223e03f24373816ca889dda",
+        "test/fixtures/arch/holdout/box_office/src/door/ticket-code.ts": "6f53007f608a338cc70af41bad18fcabe061d956401fb46d1850cad4f776f01c",
+        "test/fixtures/arch/holdout/box_office/src/expire-holds.ts": "7d021bd0974dd6cc44c13722c44d9d61c27bba931056833c1deb8a42f6515611",
+        "test/fixtures/arch/holdout/box_office/src/holds.ts": "87aa66decb56c721372c87de14bfb1690fc33475f6d95f0954b534ab9673c5c9",
+        "test/fixtures/arch/holdout/box_office/src/mail.ts": "0535fb1855e9ce1f52934a3abbffece5a70d9b1e1bab8ef7148171862fa52033",
+        "test/fixtures/arch/holdout/box_office/src/main.ts": "1aaddf2e773c738e0a1e8d4f80722e216fcedbca0a3bce9bdd387bc0eae1a72a",
+        "test/fixtures/arch/holdout/box_office/src/money.ts": "a65c30141539d506c1550b54aa7bd7cae05817a8c52e126e380315c18d7e11ac",
+        "test/fixtures/arch/holdout/box_office/src/notices.ts": "487a34229026f2cf2befb28e0417c4078a0fde4872f28044d2dadfe0b84c3b7d",
+        "test/fixtures/arch/holdout/box_office/src/orders.ts": "be2feefcc886cc77fa952633860dcf0c263cf309ec2781ee17e6873bd97715ba",
+        "test/fixtures/arch/holdout/box_office/src/prices.ts": "5d64eab434b0e690dcd9ccc8c0992acb8382704bd11e36a2131c8d5fd59ca883",
+        "test/fixtures/arch/holdout/box_office/src/receipts.ts": "ce9256e934fc7f92904ba42a7f911e1d874d1a31ced90ec57cc12393e3110c85",
+        "test/fixtures/arch/holdout/box_office/src/seat-map.ts": "e18b63325f175465b13a8df060ef339fa550aa16197cd87ce7c536f7987b3d4c",
+        "test/fixtures/arch/holdout/box_office/src/settings.ts": "4e23442085eec6053953526ec3b1f83c28b4ca64b61a05747beff3b26bb5114b",
+        "test/fixtures/arch/holdout/box_office/src/shows.ts": "c070c830afe8277f7affae028c80af11e862050879047603e4452bc7e2636914",
+        "test/fixtures/arch/holdout/box_office/src/staff-api.ts": "fd381b33f861809906ffc6ad624040f10c815394bebc447e0d84d3f8d3382bd1",
+        "test/fixtures/arch/holdout/box_office/src/store.ts": "e13d5ffae170a2973565533eac71704f6d94fc83b0b2d2ebda231ce2a75b0637",
+        "test/fixtures/arch/holdout/box_office/src/vouchers.ts": "a74c322b124c80fe196b4aeed3a9fa8002b461f1f47d28df172330fc728294b5",
+        "test/fixtures/arch/holdout/hostkeep/bin/hostkeep": "573920ed8591c79830d51706aa4c8525b91a3a7ef154dfbaa32d1b022852cd83",
+        "test/fixtures/arch/holdout/hostkeep/commands/doctor.sh": "e4d923f5072eb83610f3ba546859022e1b236f0c804114e9a21f8ce6efff3b3a",
+        "test/fixtures/arch/holdout/hostkeep/commands/dump.sh": "70388e05310604a3e55a606b8f4a6b69896e3ccfc912b0d0d20b06495a7a506f",
+        "test/fixtures/arch/holdout/hostkeep/commands/expiry.sh": "76111d4cf490ac24111bd455bcb2e8203e3c9c00c6c40e2b75109af6ff5c5acb",
+        "test/fixtures/arch/holdout/hostkeep/commands/grant.sh": "b9e960f5616a1daed23c379f4620f6a346c60af8e3295f1cf91a512010dffcb3",
+        "test/fixtures/arch/holdout/hostkeep/commands/prune.sh": "99c82bd2809e31c081dd743903b6b92dc97e8767203cb2ab4d033b0b379c6b29",
+        "test/fixtures/arch/holdout/hostkeep/commands/rehearse.sh": "2061842e1e69fab856b1bda0866c0ff556ee59b4b5ea6ea90bcb4ad6f059d5de",
+        "test/fixtures/arch/holdout/hostkeep/commands/renew.sh": "241665b27c32db031238965a3061d339eb755b93dd578153fd6356289026268a",
+        "test/fixtures/arch/holdout/hostkeep/commands/restore.sh": "055aab86497193ed34ee93b5540c10cd82a5199c9aa57fefc9ad3763cd90bc6d",
+        "test/fixtures/arch/holdout/hostkeep/commands/revoke.sh": "d4b7d84c408881b6f0a41d5792f94fedc5b91debeee629cdb0b7df2081e5c3e8",
+        "test/fixtures/arch/holdout/hostkeep/commands/who.sh": "c0ce64e5d848dbcf28f118b48be9735355cb3b685e5dbf77b1c569548a1919bf",
+        "test/fixtures/arch/holdout/hostkeep/etc/nightly.sh": "aeb7cabc169ac260960b411174ebce7f268b9a23ce2a62ef24f8f20451dab54c",
+        "test/fixtures/arch/holdout/hostkeep/lib/alert.sh": "96f094576d55d44442b719482f2c77d4233daa5103bf700fc428c21bbd527949",
+        "test/fixtures/arch/holdout/hostkeep/lib/offsite.sh": "1e9da5152b5a3773ec7e7589e7c6beb9b79f2fb33304a16a0c6e761ae0072b50",
+        "test/fixtures/arch/holdout/hostkeep/lib/people.sh": "459d9b0dc5cc96c3d44b52eeefe0c6b3eeab72c3d74c503b7704fa7f364c0cdb",
+        "test/fixtures/arch/holdout/hostkeep/lib/retry.sh": "0b61bbb49c60204cc72c6c34ef2a8dfeb2f86be7ffe4e9ace7bd39c7bbf3187f",
+        "test/fixtures/arch/holdout/hostkeep/lib/say.sh": "2ed68d077c10358b1c53e35f5d3517ca9a95306972e69fcf5acfcc6fe6e11c0b",
+        "test/fixtures/arch/holdout/hostkeep/lib/settings.sh": "43b9c480f967f5799d5e202b490293cd34780408cc35155dc8b89d4ddb62da93",
+        "test/fixtures/arch/holdout/hostkeep/lib/tls.sh": "b852fcbe6d77d94ca627ebc31d0643f70da1287f309ea38dc3d0d05250a65f43",
+        "test/fixtures/arch/holdout/hostkeep/sql/row_counts.sql": "cb8314766b91d3541f021c58f90e6a0afcb3fbe796be0e9fdb5866c6176f2886",
+        "test/fixtures/arch/holdout/hostkeep/tools/growth.py": "216d26cd6032d2c30acc34e17d85ac9a34aa6fde4bf8cf46d1123c9fee2cfd70",
+        "test/fixtures/arch/holdout/parcels/apps/depot/package.json": "b4c22ecc0063b1c62f60c5a7827cf2646fe6aabc852d7bceedad87d8cdf6139a",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/announce.ts": "ca2696d5d5a922f8325f64f1996f08a85aff0bae75dad6f8f4215c400d71e1d3",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/damage.ts": "00edd6cfeb43236255cbbcd121b1e73da3d95f4ef09737bdaf4d47540804b8c3",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/loading.ts": "c55b4e7749f8ccb2bfee5b1039f71b4e7843a142add0fd0dc4bab007d7a77806",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/scales.ts": "59ab1d6e452dfa9dc666faf7c59e7e90868535971b291b831177f74ec116d1c9",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/scans.ts": "04262631bb2423f53c5daf658fef81754b4d73087e2e59b1991577affa7b3dc8",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/server.ts": "4e73850e9ba8d7650c003d1c2253e21c7876d71f6606b084116ba145126cd7d3",
+        "test/fixtures/arch/holdout/parcels/apps/depot/src/vans.ts": "5d4cdb819957b4b457d24cbf5a6c6013568277a5eedf187d87d8c7dfb7dffa10",
+        "test/fixtures/arch/holdout/parcels/apps/planner/package.json": "c59b6cd299c9d9ba3a96676af6a6cefa8556d19146a38548df6ab836b0ca5777",
+        "test/fixtures/arch/holdout/parcels/apps/planner/src/driving-order.ts": "7f278d89d85b842780b26746fe18b8d6803b9a77ba3a89a267569bedf8ba3075",
+        "test/fixtures/arch/holdout/parcels/apps/planner/src/plan.ts": "16819a191688c66e8abd0ea6f667925c0f5f8779063db91997eb01b78cf06eae",
+        "test/fixtures/arch/holdout/parcels/apps/planner/src/split.ts": "5ce266015420db80256655dfe9f6d0e3d483fa79070e9ab3f1ff3d653565f4e8",
+        "test/fixtures/arch/holdout/parcels/apps/site/package.json": "9e7f04530ac1d61b36757a7ee67383ace200abd509cf7b617646f403d6914527",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/claims.ts": "31508446856557439240bec4fde34c52762dcea5533cc9f815cb4de3b5fc9506",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/delivery-options.ts": "2afe2e622460052900e9cebe196ad7bab12ecef42c034118933a9ae519f80fe7",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/email.ts": "182b33079c5f55d9d3b2c2f1c5087ee47ec3b7489ff7ff37734db890770e8808",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/followers.ts": "40b3dc0b017be1cf528d4ab939ba5d6667294923ad6a6923ef706626bf629082",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/page.ts": "a67b5b4da7163756e9e6000dc98bcf30791f515c4fd2aba193a49dede52ec67e",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/server.ts": "7b2d1dc4cfd99b2af767854ec0ad3864c7d37f0180fc758f2663d85a7dad68f7",
+        "test/fixtures/arch/holdout/parcels/apps/site/src/track.ts": "675be390cfeab8a417d10b35441f2d5805d6d0d2dac34b3205a2345735a07213",
+        "test/fixtures/arch/holdout/parcels/package.json": "6b0846e56dfa7a0f89d637eb051e3205f081860ea603a5972f009716bc3afe6b",
+        "test/fixtures/arch/holdout/parcels/packages/data/package.json": "c740c1e66612f63f60ce3fb27f4211468271f669889db02f85c82762d43da90b",
+        "test/fixtures/arch/holdout/parcels/packages/data/src/index.ts": "5843f5370a7a277691fd441998e8ba6061940f1184b226a10562fa574ae9ca95",
+        "test/fixtures/arch/holdout/parcels/packages/shipment/package.json": "5eefd7d92eac3b955cc8a4b2c27f8a82f0f35f3fa8b4a4ea1e6e72e6562bfc67",
+        "test/fixtures/arch/holdout/parcels/packages/shipment/src/distance.ts": "9c27a041af4a929008785c1e8623e9ce014061729d3d8a2cc1d3843341030ad6",
+        "test/fixtures/arch/holdout/parcels/packages/shipment/src/events.ts": "8e131692e97dceabc757ff12e47b04d885264f649c1dc94e88395203b03b7315",
+        "test/fixtures/arch/holdout/parcels/packages/shipment/src/index.ts": "944923ce918f75051d529ab817b800a2d1a82c16617962dcc4cff7aea23c9ea7",
+        "test/fixtures/arch/holdout/parcels/packages/shipment/src/number.ts": "4b80d3f1d410210b62ce8e8ec8c9f6f2c257dbe6d2bd001da72e19f1de2baf7d",
+        "test/fixtures/arch/holdout/vet_clinic/Procfile": "c4d4e0662e4c6219a1571acc925ddee439ed886745a260d8e336018871789c4e",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/app.py": "5cfd7474fb33d246918bac7ad92b403d5c4f17b809b2f282fe92a033a38c9aaa",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/jobs/evening.py": "cd3e7ce67cea8f7154128b837b9e9a48a2116a474483b35507ff137ab409b56c",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/models/charge.py": "f2d158777d57614b5676d902e63c1e680f8827b0bf1246bda6160a6b9ab83a44",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/models/medicine.py": "86d76ae6c98f9a605131db04bdf20aaadb47c2cc67780a58be1544e57859f10d",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/models/pet.py": "fcf70c8ebd0d9eac46deae5cfc65e846f7c0d39c3abad4531eb208703af0d140",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/models/prescription.py": "38f38171533e9cbf04c9bb745d97b696f47a1a75d8ec7d8f850a3c07165581de",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/models/slot.py": "a8f93035c7c990fc022538ffbd0a449a7fb40e9f60a106a0864a592c15437770",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/routes/appointments.py": "7270a24b935106585bb4c8ad3f73679ea47c0f0320c0ed336b2165812d221c01",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/routes/payments.py": "784e3c7048d2d2a8de8599762fb4247cc01aa38a333dadb17d0e260bba37a828",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/routes/pets.py": "890cd12f741bd6ac6a40a004fcfcea1ada16b3cb5eb057dbe7ee265fa01b0260",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/routes/prescriptions.py": "841521977c555986bb60fea9da58c01f4ab9aff04b15c85743eec2e7e6d20e21",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/charging.py": "1a86bb09f6234f60bd3dd50fe16fb7aec286d0afc32b5ab97b470aa4d959d0d6",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/dispensing.py": "e449620f0cb262bcb7c3ad60198a7951fcdfdb9b601989021d12d3d6c544e797",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/kennels.py": "f598d4c349e498c3841d90af6bb92859d2085887b88a4d56a175c571c846ddec",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/opening_hours.py": "f971cf444b71d8c7c514c0c5cade6ec2969bd177dadda76f3868aedf788c1d0f",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/reminders.py": "03a02f1b7f313625f0c40e3710a65cf29675b8f12b204f2f57b1a8302e9372b5",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/services/scheduling.py": "b0f9ccbd3d5e21cbb22dff0df5c7bec3094cacf3b0dda1c37e0ce7a79b225ec6",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/support/clock.py": "d2d5c016bc8095afa4086ce68cf507f7da5c17b2e82d7d7c774ef7e78813567e",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/support/database.py": "bcd899e393b119078a5ce586c314aae9205d46c889246801542e0b3fcc2695b4",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/support/errors.py": "9fca93c0a0585fdb43a1d94b91bbb4b93f72752ef7c56403f789ac8beeb8448d",
+        "test/fixtures/arch/holdout/vet_clinic/clinic/support/staff.py": "96adf14cc86ce8d938ce31dee6d1f5a218d4a73ec3b5671177a118327e3895dc",
+        "test/fixtures/arch/holdout/vet_clinic/requirements.txt": "733003845cbe15c572c1c0f3cb375f1582e2cb6494706cbee3798f525b973ff6"
+      }
+    }
+  },
+  "laterChanges": [
+    {
+      "file": "src/server/arch_candidates.ts",
+      "reason": "the view named nowhere a function that no component holds when most of its file is in one (ledger row B40). After every placement is made, it now asks src/server/arch_candidates_report.ts for those symbols with a reason, for the files read only in part (B7) and for the packages (B4). That new module decides no placement, so it is not one of the method files. A later commit (f1b983dd) put a missing space in the parameter list of `assemble`, which changes no behaviour. After the audit that followed review 2, the `reasons` of a component are written by src/server/arch_candidates_reasons.ts, another module that decides no placement: the sentence printed when no reason was recorded was untrue of 49 of the 175 components on this repository's own src, and some recorded reasons no longer held once all was placed. In a second pass the same module also writes the `reason` of a shared service, a shared store, a start and an unassigned file, entry point or symbol, because the sentences the partition records count parts as they were when it recorded them, and some were untrue of the finished view",
+      "effect": "reporting only: `reasons` on a component differ, and after the second pass `reason` on the records it names. With those sentences taken out, placements, component ids and members, stores, shared services, starts, boundaries and the other fields are identical on 14 cases for both methods, and scores are unchanged. The saved report prints the new reason of 25 unassigned files"
+    },
+    {
+      "file": "src/server/arch_candidates_input.ts",
+      "reason": "it gathers each file's nearest package manifest, by the rule the architecture map already uses, so the view can name packages (B4)",
+      "effect": "reporting only: placements identical on 14 cases for both methods, scores unchanged"
+    },
+    {
+      "file": "src/server/arch_candidates_types.ts",
+      "reason": "the types of the new fields: unassignedSymbols, followers, partlyRead and packages on the view, and packages on a component. After review 2, also the new form of one existing field: `shared` on a boundary was a list of names and is now a list of references, each with a line of code for both sides (SideLine and MeetingPoint). After the audit that followed review 2, the reason given for the parameter listedBoundaries, and comments. In a second pass, five of the six lines of CANDIDATE_LIMITS were reworded, because each said more than the code does. No parameter's value changed",
+      "effect": "reporting only: placements identical on 14 cases for both methods, scores unchanged. The saved report prints the new reason for listedBoundaries and the reworded limits, and this file changes nothing else in it"
+    },
+    {
+      "file": "src/server/arch_candidates_view.ts",
+      "reason": "a boundary that rests only on a shared service, a shared store or a start named it and gave no file and line, and named only the first two symbols of a service (review 2; ledger rows B5, B21 and B36). It now refers to the record of each one both sides meet in, with one line of code for each side taken from that record's own evidence, and how many lines each side has. The one-line reason says when it leaves some out. The boundaries are built after every placement is made. After the audit that followed review 2, `boundariesNotListed` counts pairs: it had added one for each thing a pair meets in, and a pair with evidence that crosses it could use up two places of the limit. Now a pair that something crosses is always listed, and the limit applies to the pairs that only meet in something shared or a start. In a second pass, the `reason` of a boundary says what crosses, what both sides meet in, what both hold and how much each keeps inside, and no longer gives a cause for the two being apart, which was untrue of some; and the `reason` of a subsystem no longer says that each of its components uses another, since some are only used",
+      "effect": "reporting only. After the second pass the `reason` of a boundary and of a subsystem differ, and nothing else this file writes. After review 2, `reason` and `shared` on a boundary differed. Placements, components, shared services, starts, which pairs have a boundary, what crosses them and every other field were identical on 14 cases for both methods, and scores were unchanged. The count of pairs not listed differs only where there are more pairs than the limit. None of the 14 cases has, so there every boundary is identical before and after that change"
+    }
+  ]
+}

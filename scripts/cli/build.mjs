@@ -20,7 +20,7 @@
 import * as esbuild from "esbuild";
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const PKG = join(ROOT, "packages", "knowledge");
@@ -94,7 +94,7 @@ export async function buildPackage({ quiet = false } = {}) {
 
   // The visualisation: the same two esbuild configs `npm run build` uses,
   // written to vendor/dist without source maps.
-  const { serverConfig, webviewConfig } = await import(join(ROOT, "esbuild.mjs"));
+  const { serverConfig, webviewConfig } = await import(pathToFileURL(join(ROOT, "esbuild.mjs")).href);
   const APP = join(PKG, "vendor", "dist");
   const server = await esbuild.build({ ...serverConfig, entryPoints: [join(ROOT, "server.ts")], outfile: join(APP, "server.js"), sourcemap: false, metafile: true, logLevel: quiet ? "error" : "warning" });
   const webview = await esbuild.build({ ...webviewConfig, entryPoints: [join(ROOT, "src", "webview", "index.tsx")], outfile: join(APP, "webview.js"), sourcemap: false, metafile: true, logLevel: quiet ? "error" : "warning" });

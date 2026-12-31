@@ -1,0 +1,11 @@
+; A made-up project: a keeper tends lamps. One case for each link the frontend follows.
+config_version=5
+
+[application]
+
+config/name="Lantern demo"
+run/main_scene="res://scenes/harbour.tscn"
+
+[autoload]
+
+Weather="*res://core/weather.gd"

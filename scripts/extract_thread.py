@@ -323,6 +323,17 @@ def classify_sql(call_node: dict, call_target: str, defined: set) -> str:
     return "unresolved" if call_target in defined else "external"
 
 
+def classify_gdscript(unlinked: Optional[str]) -> str:
+    """The linker settled it (scripts/frontends/gdscript/link_gdscript.mjs) and
+    wrote why. The engine's own is 'external'. A receiver whose class the source
+    does not say is 'dynamic': what it holds is decided while running. The rest
+    ('overridden', 'not-found', 'ambiguous', 'computed-path') is a gap of ours,
+    'unresolved'."""
+    if unlinked == "engine":
+        return "external"
+    return "dynamic" if (unlinked or "").startswith("receiver-") else "unresolved"
+
+
 def classify_nonpython(call_node: dict, call_target: str) -> str:
     """M-LANG2b terminal classifier for non-Python frontends (bash first).
 
@@ -452,6 +463,26 @@ def module_descendants(ir: dict) -> List[dict]:
     return out
 
 
+def gdscript_subtree(ir: dict, fn: dict, subtree: List[dict]) -> List[dict]:
+    """What runs when a GDScript class is made, for the two nodes `X.new()`
+    links to: the class itself (its member initialisers, and no method: a
+    method is not run by being defined) and its `_init` (the initialisers run
+    first, then the body)."""
+    is_class = fn.get("type") == "class_def"
+    if not is_class and fn.get("name") != "_init":
+        return subtree
+    owner = fn if is_class else find_node(ir, fn.get("parentId") or "")
+    by_parent = _index(ir).by_parent
+    made: List[dict] = []
+    stack = ["" if owner is None or owner.get("scriptClass") else owner["id"]]
+    while stack:
+        for child in by_parent.get(stack.pop(), []):
+            if child.get("type") not in ("function_def", "class_def"):
+                made.append(child)
+                stack.append(child["id"])
+    return made if is_class else made + subtree
+
+
 def module_seed_node(file_path: str) -> dict:
     return {"id": MODULE_SEED, "type": "module", "name": os.path.basename(file_path),
             "parentId": None, "line": 1}
@@ -559,7 +590,7 @@ def _container_kind_subtype(ir_node: dict) -> str:
 #: How each language spells the separator in a for-each header. Absent =
 #: `in`, which is Python's and bash's and the safe default for a frontend
 #: that has not declared otherwise.
-_FOR_SEPARATOR = {"python": "in", "bash": "in", "jsts": "of", "cpp": ":", "rust": "in"}
+_FOR_SEPARATOR = {"python": "in", "bash": "in", "jsts": "of", "cpp": ":", "rust": "in", "gdscript": "in"}
 
 
 def _container_label(ir_node: dict, language: str = "python") -> str:
@@ -648,6 +679,10 @@ def resolve_same_file(ir: dict, call_target: str) -> Optional[str]:
     every local helper would misclassify as 'dynamic'."""
     if "." in call_target:
         return None  # qualified name -- not a same-file bare reference
+    # GDScript's linker has already answered for every bare call, and a call it
+    # left open (a script below overrides the function) must stay open here.
+    if ir.get("language") == "gdscript":
+        return None
     # Only module-level defs (parentId None) -- nested closures and class
     # methods are out of scope for wave 2. In node order, as the scan was.
     matches: List[str] = list(_index(ir).top_fns.get(call_target, []))
@@ -1142,6 +1177,8 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
         # Collect descendants + if_stmt ids for conditional detection.
         # M-FLOW.1 — the module seed walks what RUNS at top level only.
         subtree = module_descendants(ir) if fn_id == MODULE_SEED else descendants(ir, fn_id)
+        if ir.get("language") == "gdscript":
+            subtree = gdscript_subtree(ir, fn, subtree)
         if_ids = [n["id"] for n in subtree
                   if n.get("type") == "if_stmt" and n.get("hasElse")]
         # R3 — names bound by an assignment anywhere in this function. A
@@ -1229,6 +1266,7 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
                     # M-LANG2b — non-Python classification trusts the
                     # frontend-stamped effectKind (classify_nonpython).
                     "effectKind": n.get("effectKind"),
+                    "unlinked": n.get("unlinked"),
                     **_nest_flags(n),
                 })
             elif t == "call":
@@ -1243,6 +1281,7 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
                     # sees expanded sub-calls unless it opts in.
                     "nested": bool(n.get("nested")),
                     "effectKind": n.get("effectKind"),
+                    "unlinked": n.get("unlinked"),
                     **_nest_flags(n),
                 })
             elif t in ("return_stmt", "raise_stmt") and n.get("callTarget"):
@@ -1257,6 +1296,7 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
                     "preview": n.get("value") or n.get("exc") or n.get("callTarget"),
                     "line": n.get("line", 0),
                     "nested": False,
+                    "unlinked": n.get("unlinked"),
                     **_nest_flags(n),
                 })
         call_sites.sort(key=lambda n: n["id"])
@@ -1410,6 +1450,8 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
                         rust_param_names.add(binding)
                 kind = classify_rust(call_node, call_target,
                                      rust_head in (local_binding_names | rust_param_names))
+            elif lang == "gdscript":
+                kind = classify_gdscript(call_node.get("unlinked"))
             elif lang == "sql":
                 kind = classify_sql(call_node, call_target, sql_function_names)
             elif lang != "python":

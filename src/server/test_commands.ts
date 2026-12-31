@@ -15,6 +15,8 @@
 //      to Class.method (a module-level `def test_*` is pytest's alone);
 //   5. Rust: `cargo test` from the crate's folder, `--test <name>` for an
 //      integration test, the function's name as the filter.
+//   6. Godot, which has no test runner of its own: a Python script of the
+//      project that takes `--only` and names the test's folder.
 //
 // Anything else is `run: null` with the reason: a config built at run time, a
 // gtest binary the build makes, a TypeScript file node runs only with flags
@@ -217,6 +219,22 @@ export function testCommands(root: string, tests: ReadonlyArray<TestLike>, entry
     return { run: { argv, cwd: cwdOf(crate), from: `cargo test (${join(crate, "Cargo.toml")}; the name is a filter, so a test whose path contains it runs too)` } };
   }
 
+  // ── 6. Godot ──────────────────────────────────────────────────────────
+  // The script's own source is the evidence: an option spelled `--only`, and the
+  // test's folder, whole (`tests/unit`) or as path parts (`"tests" / "unit"`).
+  function byGodotScript(file: string): TestRun {
+    const parts = dirOf(file).split("/").filter(Boolean);
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const folder = new RegExp(`(?<![\\w/])${parts.map(esc).join("/")}(?![\\w])|${parts.map((p) => `["']${esc(p)}["']`).join("\\s*[/,]\\s*")}`);
+    const takes = Object.keys(files).filter((f) => {
+      const text = langOf(f) === "python" ? readText(f) : null;
+      return !!text && /add_argument\(\s*["']--only["']/.test(text) && folder.test(text);
+    }).sort();
+    if (takes.length !== 1) return { run: null, runReason: takes.length ? `${takes.length} scripts take --only and name ${parts.join("/")}: ${takes.join(", ")}` : `Godot has no test runner of its own, and no Python script here takes --only and names ${parts.join("/")}` };
+    const stem = path.posix.basename(file).replace(/\.[^.]+$/, "");
+    return { run: { argv: [PYTHON, takes[0], "--only", stem], cwd: ".", from: `${takes[0]} takes --only and names ${parts.join("/")}; a test whose name contains ${stem} may run too` } };
+  }
+
   const runs = new Map<string, TestRun>();
   for (const t of tests) {
     const entry = byId.get(t.entryPointId);
@@ -229,6 +247,7 @@ export function testCommands(root: string, tests: ReadonlyArray<TestLike>, entry
       else if (JS_EXT.test(file)) r = byJsRunner(file, entry);
       else if (langOf(file) === "python") r = byPython(file, entry);
       else if (langOf(file) === "rust") r = byCargo(file, entry);
+      else if (langOf(file) === "gdscript") r = byGodotScript(file);
       else if (entry?.framework === "gtest") r = { run: null, runReason: "a gtest test runs from a binary the project's build makes, and VibeGraph does not read the build" };
       else r = { run: null, runReason: `no package.json script names this file, and no runner rule covers a ${path.posix.extname(file) || "file with no extension"}` };
     }

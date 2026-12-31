@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
+import { personEnv } from "../helpers/person.mjs";
 
 const FIXTURE = process.env.VG_FIXTURE ?? "";
 const IS_GUI = FIXTURE.includes("gui_demo");
@@ -20,7 +21,7 @@ const ROOT = resolve(FIXTURE || ".");
 const RULES_FILE = join(ROOT, ".vibegraph", "constraints.json");
 const CLI = resolve("scripts/cli/main.mjs");
 const cli = (args: string[], cwd: string) =>
-  execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CLI, ...args], { cwd, encoding: "utf-8", env: { ...process.env, CLAUDECODE: "", VG_PERSON_NO_TTY: "1" } }); // the test acts as the person (0.28's no-terminal guard)
+  execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CLI, ...args], { cwd, encoding: "utf-8", env: personEnv({ VG_PERSON_NO_TTY: "1" }) }); // the test acts as the person (0.28's no-terminal guard)
 const person = () => { try { return execFileSync("git", ["config", "user.name"], { cwd: ROOT, encoding: "utf-8" }).trim() || userInfo().username; } catch { return userInfo().username; } };
 
 async function openApp(page: Page) {

@@ -82,6 +82,19 @@ export function editConstraint(root: string, id: string, patch: ConstraintPatch,
   return { constraint: updated, changed: changes.map((x) => x.field) };
 }
 
+/** Why a rule takes no further proposal, or null. Asked by a caller before it
+ *  spends a model call on one (rule_rewrite.ts). */
+export function proposalsFull(root: string, c: Constraint): string | null {
+  const open = c.proposals?.length ?? 0;
+  if (open < PROPOSALS_OPEN) return null;
+  return `${c.id} already has ${open} open proposals — ${whoDecidesText(inSessionAutonomous(root), "a person decides those first", "decide those first (autonomous mode; on a rule in force they stay a person's)")} (constraint show ${c.id})`;
+}
+
+function newProposal(c: Constraint, patch: ConstraintPatch, opts: { by: ConstraintActor; why: string; now?: () => Date }): ConstraintProposal {
+  const n = Math.max(0, ...(c.proposals ?? []).map((p) => Number(p.id.slice(1)) || 0), ...(c.changes ?? []).map((ch) => Number(ch.fromProposal?.slice(1)) || 0)) + 1;
+  return { id: `p${n}`, at: (opts.now?.() ?? new Date()).toISOString(), by: opts.by, patch, why: opts.why.trim().slice(0, 400) };
+}
+
 /** A change offered for a person to accept; the rule is untouched meanwhile. */
 export function proposeConstraintEdit(root: string, id: string, patch: ConstraintPatch, opts: { by: ConstraintActor; why: string; now?: () => Date }):
   { proposal?: ConstraintProposal; error?: string } {
@@ -91,11 +104,31 @@ export function proposeConstraintEdit(root: string, id: string, patch: Constrain
   if (!c) return { error: `no constraint ${id}` };
   const r = patched(c, patch);
   if (!r.next) return { error: `refused: ${r.error}` };
+  const full = proposalsFull(root, c);
+  if (full) return { error: full };
   const open = c.proposals ?? [];
-  if (open.length >= PROPOSALS_OPEN) return { error: `${id} already has ${open.length} open proposals — ${whoDecidesText(inSessionAutonomous(root), "a person decides those first", "decide those first (autonomous mode; on a rule in force they stay a person's)")} (constraint show ${id})` };
-  const n = Math.max(0, ...open.map((p) => Number(p.id.slice(1)) || 0), ...(c.changes ?? []).map((ch) => Number(ch.fromProposal?.slice(1)) || 0)) + 1;
-  const proposal: ConstraintProposal = { id: `p${n}`, at: (opts.now?.() ?? new Date()).toISOString(), by: opts.by, patch, why: opts.why.trim().slice(0, 400) };
+  const proposal = newProposal(c, patch, opts);
   c.proposals = [...open, proposal];
+  saveConstraints(root, list);
+  return { proposal };
+}
+
+/** A new attempt takes an open proposal's place, because a person asked for one.
+ *  The history says REVISED, not rejected: nobody turned the change down. The
+ *  count of open proposals does not grow, so a full rule can still be revised. */
+export function reviseConstraintProposal(root: string, id: string, pid: string, patch: ConstraintPatch, opts: { by: ConstraintActor; why: string; who?: string; via?: DecisionDoor; now?: () => Date }):
+  { proposal?: ConstraintProposal; error?: string } {
+  if (!opts.why?.trim()) return { error: "a proposal says why (--why): the person deciding it needs the reason" };
+  const list = loadConstraints(root);
+  const c = list.find((x) => x.id === id);
+  if (!c) return { error: `no constraint ${id}` };
+  const old = c.proposals?.find((p) => p.id === pid);
+  if (!old) return { error: `${id} has no open proposal ${pid} (constraint show ${id})` };
+  const r = patched(c, patch);
+  if (!r.next) return { error: `refused: ${r.error}` };
+  const proposal = newProposal(c, patch, opts);
+  c.proposals = c.proposals!.map((p) => (p === old ? proposal : p));
+  c.changes = [...(c.changes ?? []), { at: proposal.at, by: "human" as const, ...(opts.who ? { who: opts.who } : {}), ...(opts.via ? { via: opts.via } : {}), field: "proposal", before: old.patch, after: patch, why: `asked for a revision of ${pid} (proposed by ${old.by}), now ${proposal.id}: ${proposal.why}`, fromProposal: pid }].slice(-CHANGES_KEPT);
   saveConstraints(root, list);
   return { proposal };
 }

@@ -27,10 +27,61 @@ export interface CoverageLedger {
   /** 2026-11-03: folders whose count ran out of budget, so their number in
    *  `skippedDirs` is a FLOOR, not what they hold (src/server/source_walk.ts) */
   skippedDirsCapped?: string[];
-  /** documents, data and assets: files */
+  /** files of no kind known as code: documents, data and assets, and a language nobody has added a row for */
   other: number;
+  /** 2026-12-27: `other` by extension, so a language missing from UNREAD_CODE_KINDS can be seen */
+  otherKinds?: Record<string, number>;
+  /** 2026-12-29: how each call was answered, for a language whose linker says why it linked none (GDScript) */
+  calls?: Record<string, CallCount>;
   /** 2026-10-23: test runners whose globs reach files the walk did not read (src/server/test_runners.ts) */
   testRunners?: RunnerReach[];
+}
+
+/** Calls into the project, into the engine, and the gaps by reason. */
+export interface CallCount { linked: number; engine: number; gaps: Record<string, number>; connects?: { all: number; named: number } }
+
+const GAP_WORDS: Record<string, string> = {
+  "receiver-untyped": "on a value with no written type",
+  "receiver-wider": "on a value whose written type lacks the function, which another script defines",
+  "receiver-expression": "on the result of another call or an index, of no written type",
+  overridden: "to a function a deeper script overrides",
+  "computed-path": "on a script loaded by a computed path",
+  "not-found": "to a name no file here defines",
+  ambiguous: "to a name more than one file defines",
+};
+
+/** Count them from the linked IR. A language that stamps no reason is not counted. */
+export function countCalls(irs: Iterable<{ language?: string; nodes?: ReadonlyArray<Record<string, unknown>>; edges?: ReadonlyArray<Record<string, unknown>> } | undefined>): Record<string, CallCount> {
+  const out: Record<string, CallCount> = {};
+  for (const ir of irs) {
+    if (ir?.language !== "gdscript") continue;
+    const c = (out[ir.language] ??= { linked: 0, engine: 0, gaps: {} });
+    const called = new Set((ir.edges ?? []).filter((e) => e.type === "reference").map((e) => e.source));
+    for (const x of ir.nodes ?? []) {
+      if (x.byEngine || x.onSignal) { if (x.onSignal && c.connects) c.connects.named++; continue; }
+      if (/(^|\.)connect$/.test(String(x.funcName ?? x.callTarget ?? "")) && x.unlinked === "engine") (c.connects ??= { all: 0, named: 0 }).all++;
+      const why = x.unlinked as string | undefined;
+      if (why === "engine") c.engine++;
+      else if (why) c.gaps[why] = (c.gaps[why] ?? 0) + 1;
+      else if (called.has(x.id)) c.linked++;
+    }
+  }
+  return out;
+}
+
+function callLines(calls: Record<string, CallCount> | undefined): string[] {
+  const out: string[] = [];
+  for (const [lang, c] of Object.entries(calls ?? {})) {
+    const gaps = Object.entries(c.gaps).sort((a, b) => b[1] - a[1]);
+    const open = gaps.reduce((s, [, k]) => s + k, 0), all = c.linked + c.engine + open;
+    if (!all) continue;
+    const pct = (k: number) => `${((100 * k) / all).toFixed(0)} %`;
+    out.push("", `**Calls in ${lang}** (${n(all)}): ${n(c.linked)} linked to a function of this project (${pct(c.linked)}), ${n(c.engine)} into the engine (${pct(c.engine)}), ${n(open)} not answered (${pct(open)}).`);
+    if (open) out.push("A call not answered is a gap. It is never guessed, so a function with no caller here may still have one:");
+    for (const [why, k] of gaps) out.push(`- ${n(k)} ${GAP_WORDS[why] ?? why}`);
+    if (c.connects) out.push(`Signals: ${n(c.connects.all)} connect() calls, ${n(c.connects.named)} linked to the function they are handed. The others are handed an inline function, which is read where it is written, or a value that names none. An emit() is not joined to the functions connected to it.`);
+  }
+  return out;
 }
 
 export interface RunnerReach {
@@ -63,6 +114,7 @@ export function runnerReachLines(rs: readonly RunnerReach[] | undefined): string
 export const UNREAD_CODE_KINDS: ReadonlyArray<{ kind: string; ext?: string[]; name?: RegExp; path?: RegExp }> = [
   { kind: "Vue / Svelte / Astro components", ext: [".vue", ".svelte", ".astro"] },
   { kind: "notebooks", ext: [".ipynb"] },
+  { kind: "shaders", ext: [".gdshader", ".gdshaderinc", ".glsl", ".vert", ".frag", ".comp", ".hlsl", ".wgsl", ".metal", ".shader"] },
   { kind: "Go", ext: [".go"] },
   { kind: "Java / Kotlin / Scala", ext: [".java", ".kt", ".kts", ".scala", ".groovy"] },
   { kind: "Ruby", ext: [".rb"] },
@@ -71,7 +123,9 @@ export const UNREAD_CODE_KINDS: ReadonlyArray<{ kind: string; ext?: string[]; na
   { kind: "Swift / Objective-C", ext: [".swift", ".m", ".mm"] },
   { kind: "C", ext: [".c"] },
   { kind: "Lua / Perl / R", ext: [".lua", ".pl", ".pm", ".r"] },
-  { kind: "Elixir / Dart", ext: [".ex", ".exs", ".dart"] },
+  { kind: "Elixir / Erlang / Dart", ext: [".ex", ".exs", ".erl", ".dart"] },
+  { kind: "Haskell / OCaml / F# / Clojure", ext: [".hs", ".ml", ".mli", ".fs", ".fsx", ".clj", ".cljs", ".cljc"] },
+  { kind: "Zig / Nim / Julia / Solidity", ext: [".zig", ".nim", ".jl", ".sol"] },
   { kind: "PowerShell / batch / zsh / fish", ext: [".ps1", ".bat", ".cmd", ".zsh", ".fish"] },
   { kind: "Terraform", ext: [".tf", ".hcl"] },
   { kind: "Dockerfiles", name: /^Dockerfile(\..+)?$|\.dockerfile$/i },
@@ -79,11 +133,17 @@ export const UNREAD_CODE_KINDS: ReadonlyArray<{ kind: string; ext?: string[]; na
   { kind: "CI workflows", path: /^\.github\/workflows\/[^/]+\.ya?ml$/ },
 ];
 
-/** The unread-code kind of a path, or null for documents, data and assets. */
-export function unreadKindOf(rel: string): string | null {
+/** A path's extension in lower case, or "" (a dotfile such as `.gitignore` has none). */
+export function extensionOf(rel: string): string {
   const base = rel.split("/").pop() ?? rel;
   const dot = base.lastIndexOf(".");
-  const ext = dot > 0 ? base.slice(dot).toLowerCase() : "";
+  return dot > 0 ? base.slice(dot).toLowerCase() : "";
+}
+
+/** The unread-code kind of a path, or null when it is not known as code. */
+export function unreadKindOf(rel: string): string | null {
+  const base = rel.split("/").pop() ?? rel;
+  const ext = extensionOf(rel);
   return UNREAD_CODE_KINDS.find((k) => (k.ext && ext && k.ext.includes(ext)) || k.name?.test(base) || k.path?.test(rel))?.kind ?? null;
 }
 
@@ -111,7 +171,8 @@ export function ledgerInWords(l: CoverageLedger, max = 12): string[] {
   const langs = Object.entries(l.parsed.byLanguage).map(([k, v]) => `${k} ${plural(v.files, "file")} (${plural(v.lines, "line")})`).join(", ");
   out.push(`Read: ${plural(l.parsed.files, "file")}, ${plural(l.parsed.lines, "line")}${langs ? ` (${langs})` : ""}.`);
   const head = ledgerHeadline(l);
-  out.push(head ? `${head[0].toUpperCase()}${head.slice(1)}, listed below. Nothing VibeGraph shows describes them.` : "Every code file the walk saw was read.");
+  out.push(head ? `${head[0].toUpperCase()}${head.slice(1)}, listed below. Nothing VibeGraph shows describes them.` : "Every file of a kind VibeGraph knows as code was read.");
+  out.push(...callLines(l.calls));
   const list = (title: string, xs: LedgerFile[]) => {
     if (!xs.length) return;
     out.push("", `**${title}** (${xs.length}):`);
@@ -130,8 +191,16 @@ export function ledgerInWords(l: CoverageLedger, max = 12): string[] {
   const capped = new Set(l.skippedDirsCapped ?? []);
   if (dirs.length) out.push("", `**Folders not walked:** ${dirs.map(([d, k]) => `\`${d}/\` (${skippedCount(k, capped.has(d))})`).join(", ")}.`);
   out.push(...runnerReachLines(l.testRunners));
-  out.push("", `Documents, data and assets: ${plural(l.other, "file")}, not code.`);
+  out.push("", `Not known as code: ${plural(l.other, "file")}${otherInWords(l.otherKinds)}. Documents, data and assets belong here. A programming language here is one VibeGraph does not know, so it was not read either.`);
   return out;
+}
+
+/** The kinds of `other`, most files first: " (`.png` 210, `.md` 40, and 3 more kinds)". */
+function otherInWords(kinds: Record<string, number> | undefined, max = 12): string {
+  const xs = Object.entries(kinds ?? {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  if (!xs.length) return "";
+  const shown = xs.slice(0, max).map(([k, v]) => `${k.startsWith(".") ? `\`${k}\`` : k} ${n(v)}`);
+  return ` (${shown.join(", ")}${xs.length > max ? `, and ${plural(xs.length - max, "more kind")}` : ""})`;
 }
 
 /** How much a folder not walked held: exact, or a floor when counting it ran

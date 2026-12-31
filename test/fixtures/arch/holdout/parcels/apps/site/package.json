@@ -1,0 +1,13 @@
+{
+  "name": "@parcels/site",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "tsx src/server.ts" },
+  "dependencies": {
+    "@parcels/data": "1.0.0",
+    "@parcels/shipment": "1.0.0",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14",
+    "tsx": "^4.16.2"
+  }
+}

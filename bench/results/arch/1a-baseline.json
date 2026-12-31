@@ -1,0 +1,7322 @@
+{
+ "format": "vibegraph.arch-bench",
+ "version": 1,
+ "milestone": "1A",
+ "methods": [
+  {
+   "id": "clusters",
+   "title": "Family and package clusters",
+   "source": "buildArchModel, src/server/arch_model.ts",
+   "claims": {
+    "runtime": "system_map.ts calls a cluster \"a process\", and arch_model.ts gives a listening or spawned file its own box",
+    "deployment": "arch_model.ts: a package root is \"a directory someone deploys\"; read from the cluster's root, since two clusters can share one"
+   }
+  },
+  {
+   "id": "fact-groups",
+   "title": "Groups re-formed from facts",
+   "source": "regroupFromFacts, src/server/arch_regroup.ts",
+   "claims": {
+    "trust": "arch_regroup.ts: processes the code runs as one identity form a group; only those groups (kind \"account\") say who runs",
+    "deployment": "arch_regroup.ts: the rest are grouped by package root; only those groups (kind \"process\") say what ships together"
+   }
+  }
+ ],
+ "headline": {
+  "cases": [
+   "reporting_app",
+   "views_demo",
+   "processes_demo",
+   "library_only"
+  ],
+  "methods": {
+   "clusters": {
+    "coverage": {
+     "entry-point": {
+      "numerator": 21,
+      "denominator": 21,
+      "value": 1
+     },
+     "module": {
+      "numerator": 27,
+      "denominator": 30,
+      "value": 0.9
+     }
+    },
+    "axes": {
+     "logical": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 9
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 13
+      }
+     },
+     "runtime": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 7,
+       "mustSeparate": 8,
+       "ambiguous": 0,
+       "correctLinks": 4,
+       "falseLinks": 2,
+       "missedLinks": 3,
+       "correctSeparations": 6,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6667
+       },
+       "recall": {
+        "numerator": 4,
+        "denominator": 7,
+        "value": 0.5714
+       },
+       "coverage": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 6,
+       "mustSeparate": 5,
+       "ambiguous": 2,
+       "correctLinks": 5,
+       "falseLinks": 1,
+       "missedLinks": 1,
+       "correctSeparations": 3,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 5,
+        "denominator": 6,
+        "value": 0.8333
+       },
+       "recall": {
+        "numerator": 5,
+        "denominator": 6,
+        "value": 0.8333
+       },
+       "coverage": {
+        "numerator": 27,
+        "denominator": 30,
+        "value": 0.9
+       },
+       "unsupported": 0
+      }
+     },
+     "deployment": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 5,
+       "mustSeparate": 2,
+       "ambiguous": 1,
+       "correctLinks": 5,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 2,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 5,
+       "mustSeparate": 1,
+       "ambiguous": 1,
+       "correctLinks": 3,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 1,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 5,
+        "value": 0.6
+       },
+       "coverage": {
+        "numerator": 27,
+        "denominator": 30,
+        "value": 0.9
+       },
+       "unsupported": 0
+      }
+     },
+     "trust": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 6
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 3
+      }
+     }
+    },
+    "diagnostic": {
+     "logical": {
+      "entry-point": {
+       "mustLink": 3,
+       "mustSeparate": 5,
+       "ambiguous": 1,
+       "correctLinks": 3,
+       "falseLinks": 5,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 8,
+        "value": 0.375
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "mustLink": 6,
+       "mustSeparate": 4,
+       "ambiguous": 3,
+       "correctLinks": 4,
+       "falseLinks": 3,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 4,
+        "denominator": 7,
+        "value": 0.5714
+       },
+       "recall": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6667
+       },
+       "coverage": {
+        "numerator": 27,
+        "denominator": 30,
+        "value": 0.9
+       },
+       "unsupported": 1
+      }
+     }
+    }
+   },
+   "fact-groups": {
+    "coverage": {
+     "entry-point": {
+      "numerator": 21,
+      "denominator": 21,
+      "value": 1
+     },
+     "module": {
+      "numerator": 27,
+      "denominator": 30,
+      "value": 0.9
+     }
+    },
+    "axes": {
+     "logical": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 9
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 13
+      }
+     },
+     "runtime": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 15
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 13
+      }
+     },
+     "deployment": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 5,
+       "mustSeparate": 2,
+       "ambiguous": 1,
+       "correctLinks": 2,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 3,
+        "mustSeparate": 2
+       },
+       "precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 2,
+        "denominator": 5,
+        "value": 0.4
+       },
+       "coverage": {
+        "numerator": 11,
+        "denominator": 21,
+        "value": 0.5238
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 5,
+       "mustSeparate": 1,
+       "ambiguous": 1,
+       "correctLinks": 0,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 5,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+       },
+       "recall": {
+        "numerator": 0,
+        "denominator": 5,
+        "value": 0
+       },
+       "coverage": {
+        "numerator": 13,
+        "denominator": 30,
+        "value": 0.4333
+       },
+       "unsupported": 0
+      }
+     },
+     "trust": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 2,
+       "mustSeparate": 2,
+       "ambiguous": 2,
+       "correctLinks": 1,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 2,
+       "abstentions": {
+        "mustLink": 1,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5
+       },
+       "coverage": {
+        "numerator": 10,
+        "denominator": 21,
+        "value": 0.4762
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 1,
+       "mustSeparate": 2,
+       "ambiguous": 0,
+       "correctLinks": 1,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 2,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 17,
+        "denominator": 30,
+        "value": 0.5667
+       },
+       "unsupported": 0
+      }
+     }
+    },
+    "diagnostic": {
+     "logical": {
+      "entry-point": {
+       "mustLink": 3,
+       "mustSeparate": 5,
+       "ambiguous": 1,
+       "correctLinks": 3,
+       "falseLinks": 5,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 8,
+        "value": 0.375
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "mustLink": 6,
+       "mustSeparate": 4,
+       "ambiguous": 3,
+       "correctLinks": 4,
+       "falseLinks": 3,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 4,
+        "denominator": 7,
+        "value": 0.5714
+       },
+       "recall": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6667
+       },
+       "coverage": {
+        "numerator": 27,
+        "denominator": 30,
+        "value": 0.9
+       },
+       "unsupported": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "heldOut": {
+  "cases": [
+   "reporting_app_heldout"
+  ],
+  "methods": {
+   "clusters": {
+    "coverage": {
+     "entry-point": {
+      "numerator": 7,
+      "denominator": 7,
+      "value": 1
+     },
+     "module": {
+      "numerator": 10,
+      "denominator": 13,
+      "value": 0.7692
+     }
+    },
+    "axes": {
+     "logical": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 9
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 13
+      }
+     },
+     "runtime": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 4,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 3,
+       "falseLinks": 0,
+       "missedLinks": 1,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 4,
+        "value": 0.75
+       },
+       "coverage": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 3,
+       "mustSeparate": 1,
+       "ambiguous": 0,
+       "correctLinks": 2,
+       "falseLinks": 0,
+       "missedLinks": 1,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 2,
+        "denominator": 3,
+        "value": 0.6667
+       },
+       "coverage": {
+        "numerator": 10,
+        "denominator": 13,
+        "value": 0.7692
+       },
+       "unsupported": 0
+      }
+     },
+     "deployment": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 2,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 2,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 3,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 1,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 1,
+        "denominator": 3,
+        "value": 0.3333
+       },
+       "coverage": {
+        "numerator": 10,
+        "denominator": 13,
+        "value": 0.7692
+       },
+       "unsupported": 0
+      }
+     },
+     "trust": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 2
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 1
+      }
+     }
+    },
+    "diagnostic": {
+     "logical": {
+      "entry-point": {
+       "mustLink": 3,
+       "mustSeparate": 5,
+       "ambiguous": 1,
+       "correctLinks": 3,
+       "falseLinks": 5,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 8,
+        "value": 0.375
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "mustLink": 6,
+       "mustSeparate": 4,
+       "ambiguous": 3,
+       "correctLinks": 4,
+       "falseLinks": 3,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 4,
+        "denominator": 7,
+        "value": 0.5714
+       },
+       "recall": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6667
+       },
+       "coverage": {
+        "numerator": 10,
+        "denominator": 13,
+        "value": 0.7692
+       },
+       "unsupported": 1
+      }
+     }
+    }
+   },
+   "fact-groups": {
+    "coverage": {
+     "entry-point": {
+      "numerator": 7,
+      "denominator": 7,
+      "value": 1
+     },
+     "module": {
+      "numerator": 10,
+      "denominator": 13,
+      "value": 0.7692
+     }
+    },
+    "axes": {
+     "logical": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 9
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 13
+      }
+     },
+     "runtime": {
+      "entry-point": {
+       "claimed": false,
+       "unresolved": 4
+      },
+      "module": {
+       "claimed": false,
+       "unresolved": 4
+      }
+     },
+     "deployment": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 2,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 0,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+       },
+       "recall": {
+        "numerator": 0,
+        "denominator": 2,
+        "value": 0
+       },
+       "coverage": {
+        "numerator": 1,
+        "denominator": 7,
+        "value": 0.1429
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 3,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 0,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 3,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+       },
+       "recall": {
+        "numerator": 0,
+        "denominator": 3,
+        "value": 0
+       },
+       "coverage": {
+        "numerator": 2,
+        "denominator": 13,
+        "value": 0.1538
+       },
+       "unsupported": 0
+      }
+     },
+     "trust": {
+      "entry-point": {
+       "claimed": true,
+       "mustLink": 2,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 1,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 1,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5
+       },
+       "coverage": {
+        "numerator": 6,
+        "denominator": 7,
+        "value": 0.8571
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "claimed": true,
+       "mustLink": 1,
+       "mustSeparate": 0,
+       "ambiguous": 0,
+       "correctLinks": 1,
+       "falseLinks": 0,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 9,
+        "denominator": 13,
+        "value": 0.6923
+       },
+       "unsupported": 0
+      }
+     }
+    },
+    "diagnostic": {
+     "logical": {
+      "entry-point": {
+       "mustLink": 3,
+       "mustSeparate": 5,
+       "ambiguous": 1,
+       "correctLinks": 3,
+       "falseLinks": 5,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 0,
+        "mustSeparate": 0
+       },
+       "precision": {
+        "numerator": 3,
+        "denominator": 8,
+        "value": 0.375
+       },
+       "recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1
+       },
+       "coverage": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1
+       },
+       "unsupported": 0
+      },
+      "module": {
+       "mustLink": 6,
+       "mustSeparate": 4,
+       "ambiguous": 3,
+       "correctLinks": 4,
+       "falseLinks": 3,
+       "missedLinks": 0,
+       "correctSeparations": 0,
+       "abstentions": {
+        "mustLink": 2,
+        "mustSeparate": 1
+       },
+       "precision": {
+        "numerator": 4,
+        "denominator": 7,
+        "value": 0.5714
+       },
+       "recall": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6667
+       },
+       "coverage": {
+        "numerator": 10,
+        "denominator": 13,
+        "value": 0.7692
+       },
+       "unsupported": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "example": {
+  "case": "reporting_app",
+  "a": "src/invoices/routes.ts:createInvoice",
+  "b": "src/revenue/routes.ts:showRevenue",
+  "group": [
+   "cluster:api-express:."
+  ],
+  "runtime": {
+   "pair": "ra-r01",
+   "label": "must-link",
+   "placed": "together",
+   "rationale": "server.ts mounts both routers on the one express app that listens."
+  },
+  "logical": {
+   "pair": "ra-l04",
+   "label": "must-separate",
+   "claimedBy": [],
+   "rationale": "Billing issues invoices; reporting only sums them. They meet in one table and share no rule."
+  },
+  "holds": true
+ },
+ "controls": {
+  "criterion": {
+   "precision": 0.9,
+   "recall": 0.9
+  },
+  "cases": [
+   "reporting_app",
+   "views_demo",
+   "processes_demo",
+   "library_only"
+  ],
+  "over-merged": {
+   "title": "Control: every unit in one group",
+   "total": {
+    "mustLink": 35,
+    "mustSeparate": 29,
+    "ambiguous": 10,
+    "correctLinks": 35,
+    "falseLinks": 29,
+    "missedLinks": 0,
+    "correctSeparations": 0,
+    "abstentions": {
+     "mustLink": 0,
+     "mustSeparate": 0
+    },
+    "precision": {
+     "numerator": 35,
+     "denominator": 64,
+     "value": 0.5469
+    },
+    "recall": {
+     "numerator": 35,
+     "denominator": 35,
+     "value": 1
+    }
+   },
+   "verdicts": {
+    "precision": "fail",
+    "recall": "pass"
+   },
+   "byAxis": {
+    "logical": {
+     "precision": {
+      "numerator": 9,
+      "denominator": 18,
+      "value": 0.5
+     },
+     "recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "verdicts": {
+      "precision": "fail",
+      "recall": "pass"
+     }
+    },
+    "runtime": {
+     "precision": {
+      "numerator": 13,
+      "denominator": 26,
+      "value": 0.5
+     },
+     "recall": {
+      "numerator": 13,
+      "denominator": 13,
+      "value": 1
+     },
+     "verdicts": {
+      "precision": "fail",
+      "recall": "pass"
+     }
+    },
+    "deployment": {
+     "precision": {
+      "numerator": 10,
+      "denominator": 13,
+      "value": 0.7692
+     },
+     "recall": {
+      "numerator": 10,
+      "denominator": 10,
+      "value": 1
+     },
+     "verdicts": {
+      "precision": "fail",
+      "recall": "pass"
+     }
+    },
+    "trust": {
+     "precision": {
+      "numerator": 3,
+      "denominator": 7,
+      "value": 0.4286
+     },
+     "recall": {
+      "numerator": 3,
+      "denominator": 3,
+      "value": 1
+     },
+     "verdicts": {
+      "precision": "fail",
+      "recall": "pass"
+     }
+    }
+   },
+   "unsupported": 5
+  },
+  "over-split": {
+   "title": "Control: every unit alone",
+   "total": {
+    "mustLink": 35,
+    "mustSeparate": 29,
+    "ambiguous": 10,
+    "correctLinks": 0,
+    "falseLinks": 0,
+    "missedLinks": 35,
+    "correctSeparations": 29,
+    "abstentions": {
+     "mustLink": 0,
+     "mustSeparate": 0
+    },
+    "precision": {
+     "numerator": 0,
+     "denominator": 0,
+     "value": null
+    },
+    "recall": {
+     "numerator": 0,
+     "denominator": 35,
+     "value": 0
+    }
+   },
+   "verdicts": {
+    "precision": "unavailable",
+    "recall": "fail"
+   },
+   "byAxis": {
+    "logical": {
+     "precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "recall": {
+      "numerator": 0,
+      "denominator": 9,
+      "value": 0
+     },
+     "verdicts": {
+      "precision": "unavailable",
+      "recall": "fail"
+     }
+    },
+    "runtime": {
+     "precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "recall": {
+      "numerator": 0,
+      "denominator": 13,
+      "value": 0
+     },
+     "verdicts": {
+      "precision": "unavailable",
+      "recall": "fail"
+     }
+    },
+    "deployment": {
+     "precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "recall": {
+      "numerator": 0,
+      "denominator": 10,
+      "value": 0
+     },
+     "verdicts": {
+      "precision": "unavailable",
+      "recall": "fail"
+     }
+    },
+    "trust": {
+     "precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "recall": {
+      "numerator": 0,
+      "denominator": 3,
+      "value": 0
+     },
+     "verdicts": {
+      "precision": "unavailable",
+      "recall": "fail"
+     }
+    }
+   },
+   "unsupported": 5
+  }
+ },
+ "shuffles": {
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "identical": true
+ },
+ "cases": [
+  {
+   "id": "reporting_app",
+   "set": "headline",
+   "status": "authored",
+   "root": "test/fixtures/arch/reporting_app",
+   "eligible": {
+    "entryPoints": 7,
+    "modules": 13,
+    "testEntryPointsLeftOut": 0,
+    "notParsed": [
+     {
+      "id": "src/invoices/Receipt.vue",
+      "reason": "no frontend reads Vue / Svelte / Astro components"
+     }
+    ]
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 2,
+     "groups": [
+      {
+       "id": "cluster:api-express:.",
+       "label": "HTTP API (express)",
+       "members": [
+        "src/handlers/download.ts:downloadRevenue",
+        "src/handlers/health.ts:showHealth",
+        "src/handlers/refund.ts:refundInvoice",
+        "src/invoices/routes.ts:createInvoice",
+        "src/invoices/routes.ts:showInvoice",
+        "src/revenue/routes.ts:showRevenue"
+       ]
+      },
+      {
+       "id": "cluster:cli-package-script:.",
+       "label": "CLI (package-script)",
+       "members": [
+        "src/server.ts:module"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 10,
+       "denominator": 13,
+       "value": 0.7692,
+       "unassigned": [
+        "src/barcode/digits.ts",
+        "src/barcode/encode.ts",
+        "src/invoices/Receipt.vue"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "src/handlers/download.ts:downloadRevenue": [
+        "cluster:api-express:."
+       ],
+       "src/handlers/health.ts:showHealth": [
+        "cluster:api-express:."
+       ],
+       "src/handlers/refund.ts:refundInvoice": [
+        "cluster:api-express:."
+       ],
+       "src/invoices/routes.ts:createInvoice": [
+        "cluster:api-express:."
+       ],
+       "src/invoices/routes.ts:showInvoice": [
+        "cluster:api-express:."
+       ],
+       "src/revenue/routes.ts:showRevenue": [
+        "cluster:api-express:."
+       ],
+       "src/server.ts:module": [
+        "cluster:cli-package-script:."
+       ]
+      },
+      "module": {
+       "src/handlers/download.ts": [
+        "cluster:api-express:."
+       ],
+       "src/handlers/health.ts": [
+        "cluster:api-express:."
+       ],
+       "src/handlers/refund.ts": [
+        "cluster:api-express:."
+       ],
+       "src/invoices/routes.ts": [
+        "cluster:api-express:."
+       ],
+       "src/invoices/tax.ts": [
+        "cluster:api-express:."
+       ],
+       "src/lib/db.ts": [
+        "cluster:api-express:."
+       ],
+       "src/lib/log.ts": [
+        "cluster:api-express:.",
+        "cluster:cli-package-script:."
+       ],
+       "src/revenue/routes.ts": [
+        "cluster:api-express:."
+       ],
+       "src/revenue/totals.ts": [
+        "cluster:api-express:."
+       ],
+       "src/server.ts": [
+        "cluster:cli-package-script:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l01",
+         "ra-l02",
+         "ra-l03",
+         "ra-l04",
+         "ra-l05",
+         "ra-l06",
+         "ra-l07",
+         "ra-l08",
+         "ra-l09"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l20",
+         "ra-l21",
+         "ra-l22",
+         "ra-l23",
+         "ra-l24",
+         "ra-l25",
+         "ra-l26",
+         "ra-l27",
+         "ra-l28",
+         "ra-l29",
+         "ra-l30",
+         "ra-l31",
+         "ra-l32"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 4,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 3,
+        "falseLinks": 0,
+        "missedLinks": 1,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 4,
+         "value": 0.75
+        },
+        "outcomes": [
+         {
+          "id": "ra-r01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r04",
+          "label": "must-link",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/invoices/Receipt.vue"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 1,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 1,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 3,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-r20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r22",
+          "label": "must-link",
+          "placed": "apart"
+         },
+         {
+          "id": "ra-r23",
+          "label": "must-separate",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-d01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-d02",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/invoices/Receipt.vue"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 3,
+         "value": 0.3333
+        },
+        "outcomes": [
+         {
+          "id": "ra-d20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-d21",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d22",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-t01",
+         "ra-t02"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-t20"
+        ]
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 3,
+        "mustSeparate": 5,
+        "ambiguous": 1,
+        "correctLinks": 3,
+        "falseLinks": 5,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 8,
+         "value": 0.375
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-l01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l04",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l05",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l06",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l07",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l08",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l09",
+          "label": "ambiguous",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/invoices/Receipt.vue"
+         ]
+        },
+        "mustLink": 6,
+        "mustSeparate": 4,
+        "ambiguous": 3,
+        "correctLinks": 4,
+        "falseLinks": 3,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714
+        },
+        "recall": {
+         "numerator": 4,
+         "denominator": 6,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l22",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l23",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l24",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l25",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l26",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l27",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l28",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l29",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l30",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l31",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l32",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": [
+         {
+          "id": "src/lib/db.ts",
+          "why": "no single owner, placed in exactly one group"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 2,
+     "groups": [
+      {
+       "id": "facts-id-ledger-user",
+       "kind": "account",
+       "label": "HTTP API · runs as $LEDGER_USER",
+       "members": [
+        "cluster:api-express:."
+       ]
+      },
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "server · port 8080",
+       "members": [
+        "cluster:cli-package-script:."
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 10,
+       "denominator": 13,
+       "value": 0.7692,
+       "unassigned": [
+        "src/barcode/digits.ts",
+        "src/barcode/encode.ts",
+        "src/invoices/Receipt.vue"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "src/handlers/download.ts:downloadRevenue": [
+        "facts-id-ledger-user"
+       ],
+       "src/handlers/health.ts:showHealth": [
+        "facts-id-ledger-user"
+       ],
+       "src/handlers/refund.ts:refundInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "src/invoices/routes.ts:createInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "src/invoices/routes.ts:showInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "src/revenue/routes.ts:showRevenue": [
+        "facts-id-ledger-user"
+       ],
+       "src/server.ts:module": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "src/handlers/download.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/handlers/health.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/handlers/refund.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/invoices/routes.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/invoices/tax.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/lib/db.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/lib/log.ts": [
+        "facts-id-ledger-user",
+        "facts-pkg"
+       ],
+       "src/revenue/routes.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/revenue/totals.ts": [
+        "facts-id-ledger-user"
+       ],
+       "src/server.ts": [
+        "facts-pkg"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l01",
+         "ra-l02",
+         "ra-l03",
+         "ra-l04",
+         "ra-l05",
+         "ra-l06",
+         "ra-l07",
+         "ra-l08",
+         "ra-l09"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l20",
+         "ra-l21",
+         "ra-l22",
+         "ra-l23",
+         "ra-l24",
+         "ra-l25",
+         "ra-l26",
+         "ra-l27",
+         "ra-l28",
+         "ra-l29",
+         "ra-l30",
+         "ra-l31",
+         "ra-l32"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-r01",
+         "ra-r02",
+         "ra-r03",
+         "ra-r04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-r20",
+         "ra-r21",
+         "ra-r22",
+         "ra-r23"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 1,
+         "denominator": 7,
+         "value": 0.1429,
+         "unassigned": [
+          "src/handlers/download.ts:downloadRevenue",
+          "src/handlers/health.ts:showHealth",
+          "src/handlers/refund.ts:refundInvoice",
+          "src/invoices/routes.ts:createInvoice",
+          "src/invoices/routes.ts:showInvoice",
+          "src/revenue/routes.ts:showRevenue"
+         ]
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 2,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "ra-d01",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d02",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 2,
+         "denominator": 13,
+         "value": 0.1538,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/handlers/download.ts",
+          "src/handlers/health.ts",
+          "src/handlers/refund.ts",
+          "src/invoices/Receipt.vue",
+          "src/invoices/routes.ts",
+          "src/invoices/tax.ts",
+          "src/lib/db.ts",
+          "src/revenue/routes.ts",
+          "src/revenue/totals.ts"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 3,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 3,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "ra-d20",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d21",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d22",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 6,
+         "denominator": 7,
+         "value": 0.8571,
+         "unassigned": [
+          "src/server.ts:module"
+         ]
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 1,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "outcomes": [
+         {
+          "id": "ra-t01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-t02",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 9,
+         "denominator": 13,
+         "value": 0.6923,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/invoices/Receipt.vue",
+          "src/server.ts"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-t20",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 3,
+        "mustSeparate": 5,
+        "ambiguous": 1,
+        "correctLinks": 3,
+        "falseLinks": 5,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 8,
+         "value": 0.375
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-l01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l04",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l05",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l06",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l07",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l08",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l09",
+          "label": "ambiguous",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "src/barcode/digits.ts",
+          "src/barcode/encode.ts",
+          "src/invoices/Receipt.vue"
+         ]
+        },
+        "mustLink": 6,
+        "mustSeparate": 4,
+        "ambiguous": 3,
+        "correctLinks": 4,
+        "falseLinks": 3,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714
+        },
+        "recall": {
+         "numerator": 4,
+         "denominator": 6,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l22",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l23",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l24",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l25",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l26",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l27",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l28",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l29",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l30",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l31",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l32",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": [
+         {
+          "id": "src/lib/db.ts",
+          "why": "no single owner, placed in exactly one group"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   },
+   "trace": {
+    "files": [
+     {
+      "stage": "seen",
+      "count": 13,
+      "dropped": []
+     },
+     {
+      "stage": "parsed",
+      "count": 12,
+      "dropped": [
+       "src/invoices/Receipt.vue"
+      ]
+     },
+     {
+      "stage": "on a thread",
+      "count": 10,
+      "dropped": [
+       "src/barcode/digits.ts",
+       "src/barcode/encode.ts"
+      ]
+     },
+     {
+      "stage": "reached by a cluster",
+      "count": 10,
+      "dropped": []
+     },
+     {
+      "stage": "reached by a fact group",
+      "count": 10,
+      "dropped": []
+     },
+     {
+      "stage": "reached by a group of the hierarchy",
+      "count": 10,
+      "dropped": []
+     },
+     {
+      "stage": "named in the system map",
+      "count": 8,
+      "dropped": [
+       "src/invoices/tax.ts",
+       "src/lib/log.ts"
+      ]
+     }
+    ],
+    "entryPoints": [
+     {
+      "stage": "discovered",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "not a test",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "on a thread",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "in a cluster",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "in a fact group",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "in the hierarchy",
+      "count": 7,
+      "dropped": []
+     },
+     {
+      "stage": "in the system map, with its process",
+      "count": 7,
+      "dropped": []
+     }
+    ],
+    "edges": {
+     "calls": [
+      {
+       "stage": "calls that leave the project",
+       "count": 31,
+       "dropped": []
+      },
+      {
+       "stage": "a rule names the tool",
+       "count": 30,
+       "dropped": [
+        "src/lib/log.ts:3 new Date().toISOString"
+       ]
+      },
+      {
+       "stage": "drawn on a model edge",
+       "count": 1,
+       "dropped": [
+        "src/handlers/download.ts:11 months.map",
+        "src/handlers/download.ts:13 lines.join",
+        "src/handlers/download.ts:13 res.type",
+        "src/handlers/download.ts:13 res.type(\"text/csv\").send",
+        "src/handlers/download.ts:9 Number",
+        "src/handlers/health.ts:9 res.json",
+        "src/handlers/refund.ts:13 res.status",
+        "src/handlers/refund.ts:13 res.status(204).end",
+        "src/invoices/routes.ts:17 res.status",
+        "src/invoices/routes.ts:17 res.status(201).json",
+        "src/invoices/routes.ts:24 res.status",
+        "src/invoices/routes.ts:24 res.status(404).end",
+        "src/invoices/routes.ts:27 res.json",
+        "src/invoices/tax.ts:5 Math.round",
+        "src/lib/log.ts:3 Date",
+        "src/lib/log.ts:3 JSON.stringify",
+        "src/lib/log.ts:3 console.log",
+        "src/revenue/routes.ts:12 res.json",
+        "src/revenue/routes.ts:9 Number",
+        "src/server.ts:10 express",
+        "src/server.ts:11 app.use",
+        "src/server.ts:11 express.json",
+        "src/server.ts:12 app.use",
+        "src/server.ts:13 app.use",
+        "src/server.ts:14 app.use",
+        "src/server.ts:15 app.use",
+        "src/server.ts:16 app.use",
+        "src/server.ts:18 Number",
+        "src/server.ts:19 app.listen"
+       ]
+      }
+     ],
+     "crossings": [
+      {
+       "stage": "crossings on a thread",
+       "count": 0,
+       "dropped": []
+      },
+      {
+       "stage": "matched to an entry point",
+       "count": 0,
+       "dropped": []
+      },
+      {
+       "stage": "drawn between two boxes",
+       "count": 0,
+       "dropped": []
+      }
+     ],
+     "model": {
+      "edges": [
+       "cluster:api-express:.->tool:pg:uses:SQL",
+       "cluster:api-express:.->zone:sql:tables:uses:read",
+       "cluster:api-express:.->zone:sql:tables:uses:write"
+      ],
+      "inSystemMap": 3,
+      "refsCapped": false
+     }
+    },
+    "fileStates": {
+     "not-parsed": [
+      {
+       "id": "src/invoices/Receipt.vue",
+       "reason": "no frontend reads Vue / Svelte / Astro components"
+      }
+     ],
+     "parsed-unassigned": [
+      "src/barcode/digits.ts",
+      "src/barcode/encode.ts"
+     ],
+     "placed": [
+      "src/handlers/download.ts",
+      "src/handlers/health.ts",
+      "src/handlers/refund.ts",
+      "src/invoices/routes.ts",
+      "src/invoices/tax.ts",
+      "src/lib/db.ts",
+      "src/lib/log.ts",
+      "src/revenue/routes.ts",
+      "src/revenue/totals.ts",
+      "src/server.ts"
+     ]
+    }
+   }
+  },
+  {
+   "id": "reporting_app_heldout",
+   "set": "held-out",
+   "status": "authored",
+   "root": "test/fixtures/arch/reporting_app_heldout",
+   "labelsOf": "reporting_app",
+   "eligible": {
+    "entryPoints": 7,
+    "modules": 13,
+    "testEntryPointsLeftOut": 0,
+    "notParsed": [
+     {
+      "id": "app/accounts/Slip.vue",
+      "reason": "no frontend reads Vue / Svelte / Astro components"
+     }
+    ]
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 2,
+     "groups": [
+      {
+       "id": "cluster:api-express:.",
+       "label": "HTTP API (express)",
+       "members": [
+        "app/accounts/issue.ts:createInvoice",
+        "app/accounts/issue.ts:showInvoice",
+        "app/analysis/monthly.ts:showRevenue",
+        "app/endpoints/credit.ts:refundInvoice",
+        "app/endpoints/csv.ts:downloadRevenue",
+        "app/endpoints/ping.ts:showHealth"
+       ]
+      },
+      {
+       "id": "cluster:cli-package-script:.",
+       "label": "CLI (package-script)",
+       "members": [
+        "app/main.ts:module"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 10,
+       "denominator": 13,
+       "value": 0.7692,
+       "unassigned": [
+        "app/accounts/Slip.vue",
+        "app/labels/bars.ts",
+        "app/labels/parity.ts"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "app/accounts/issue.ts:createInvoice": [
+        "cluster:api-express:."
+       ],
+       "app/accounts/issue.ts:showInvoice": [
+        "cluster:api-express:."
+       ],
+       "app/analysis/monthly.ts:showRevenue": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/credit.ts:refundInvoice": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/csv.ts:downloadRevenue": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/ping.ts:showHealth": [
+        "cluster:api-express:."
+       ],
+       "app/main.ts:module": [
+        "cluster:cli-package-script:."
+       ]
+      },
+      "module": {
+       "app/accounts/issue.ts": [
+        "cluster:api-express:."
+       ],
+       "app/accounts/vat.ts": [
+        "cluster:api-express:."
+       ],
+       "app/analysis/monthly.ts": [
+        "cluster:api-express:."
+       ],
+       "app/analysis/sums.ts": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/credit.ts": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/csv.ts": [
+        "cluster:api-express:."
+       ],
+       "app/endpoints/ping.ts": [
+        "cluster:api-express:."
+       ],
+       "app/main.ts": [
+        "cluster:cli-package-script:."
+       ],
+       "app/util/logger.ts": [
+        "cluster:api-express:.",
+        "cluster:cli-package-script:."
+       ],
+       "app/util/postgres.ts": [
+        "cluster:api-express:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l01",
+         "ra-l02",
+         "ra-l03",
+         "ra-l04",
+         "ra-l05",
+         "ra-l06",
+         "ra-l07",
+         "ra-l08",
+         "ra-l09"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l20",
+         "ra-l21",
+         "ra-l22",
+         "ra-l23",
+         "ra-l24",
+         "ra-l25",
+         "ra-l26",
+         "ra-l27",
+         "ra-l28",
+         "ra-l29",
+         "ra-l30",
+         "ra-l31",
+         "ra-l32"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 4,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 3,
+        "falseLinks": 0,
+        "missedLinks": 1,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 4,
+         "value": 0.75
+        },
+        "outcomes": [
+         {
+          "id": "ra-r01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r04",
+          "label": "must-link",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 1,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 1,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 3,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-r20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-r22",
+          "label": "must-link",
+          "placed": "apart"
+         },
+         {
+          "id": "ra-r23",
+          "label": "must-separate",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-d01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-d02",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 3,
+         "value": 0.3333
+        },
+        "outcomes": [
+         {
+          "id": "ra-d20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-d21",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d22",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-t01",
+         "ra-t02"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-t20"
+        ]
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 3,
+        "mustSeparate": 5,
+        "ambiguous": 1,
+        "correctLinks": 3,
+        "falseLinks": 5,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 8,
+         "value": 0.375
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-l01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l04",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l05",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l06",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l07",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l08",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l09",
+          "label": "ambiguous",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts"
+         ]
+        },
+        "mustLink": 6,
+        "mustSeparate": 4,
+        "ambiguous": 3,
+        "correctLinks": 4,
+        "falseLinks": 3,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714
+        },
+        "recall": {
+         "numerator": 4,
+         "denominator": 6,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l22",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l23",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l24",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l25",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l26",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l27",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l28",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l29",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l30",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l31",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l32",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": [
+         {
+          "id": "app/util/postgres.ts",
+          "why": "no single owner, placed in exactly one group"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 2,
+     "groups": [
+      {
+       "id": "facts-id-ledger-user",
+       "kind": "account",
+       "label": "HTTP API · runs as $LEDGER_USER",
+       "members": [
+        "cluster:api-express:."
+       ]
+      },
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "server · port 8080",
+       "members": [
+        "cluster:cli-package-script:."
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 10,
+       "denominator": 13,
+       "value": 0.7692,
+       "unassigned": [
+        "app/accounts/Slip.vue",
+        "app/labels/bars.ts",
+        "app/labels/parity.ts"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "app/accounts/issue.ts:createInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "app/accounts/issue.ts:showInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "app/analysis/monthly.ts:showRevenue": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/credit.ts:refundInvoice": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/csv.ts:downloadRevenue": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/ping.ts:showHealth": [
+        "facts-id-ledger-user"
+       ],
+       "app/main.ts:module": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "app/accounts/issue.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/accounts/vat.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/analysis/monthly.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/analysis/sums.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/credit.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/csv.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/endpoints/ping.ts": [
+        "facts-id-ledger-user"
+       ],
+       "app/main.ts": [
+        "facts-pkg"
+       ],
+       "app/util/logger.ts": [
+        "facts-id-ledger-user",
+        "facts-pkg"
+       ],
+       "app/util/postgres.ts": [
+        "facts-id-ledger-user"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l01",
+         "ra-l02",
+         "ra-l03",
+         "ra-l04",
+         "ra-l05",
+         "ra-l06",
+         "ra-l07",
+         "ra-l08",
+         "ra-l09"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-l20",
+         "ra-l21",
+         "ra-l22",
+         "ra-l23",
+         "ra-l24",
+         "ra-l25",
+         "ra-l26",
+         "ra-l27",
+         "ra-l28",
+         "ra-l29",
+         "ra-l30",
+         "ra-l31",
+         "ra-l32"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ra-r01",
+         "ra-r02",
+         "ra-r03",
+         "ra-r04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ra-r20",
+         "ra-r21",
+         "ra-r22",
+         "ra-r23"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 1,
+         "denominator": 7,
+         "value": 0.1429,
+         "unassigned": [
+          "app/accounts/issue.ts:createInvoice",
+          "app/accounts/issue.ts:showInvoice",
+          "app/analysis/monthly.ts:showRevenue",
+          "app/endpoints/credit.ts:refundInvoice",
+          "app/endpoints/csv.ts:downloadRevenue",
+          "app/endpoints/ping.ts:showHealth"
+         ]
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 2,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "ra-d01",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d02",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 2,
+         "denominator": 13,
+         "value": 0.1538,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/accounts/issue.ts",
+          "app/accounts/vat.ts",
+          "app/analysis/monthly.ts",
+          "app/analysis/sums.ts",
+          "app/endpoints/credit.ts",
+          "app/endpoints/csv.ts",
+          "app/endpoints/ping.ts",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts",
+          "app/util/postgres.ts"
+         ]
+        },
+        "mustLink": 3,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 3,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 3,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "ra-d20",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d21",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-d22",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 6,
+         "denominator": 7,
+         "value": 0.8571,
+         "unassigned": [
+          "app/main.ts:module"
+         ]
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 1,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "outcomes": [
+         {
+          "id": "ra-t01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-t02",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 9,
+         "denominator": 13,
+         "value": 0.6923,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts",
+          "app/main.ts"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-t20",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 3,
+        "mustSeparate": 5,
+        "ambiguous": 1,
+        "correctLinks": 3,
+        "falseLinks": 5,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 3,
+         "denominator": 8,
+         "value": 0.375
+        },
+        "recall": {
+         "numerator": 3,
+         "denominator": 3,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ra-l01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l03",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l04",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l05",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l06",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l07",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l08",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l09",
+          "label": "ambiguous",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 10,
+         "denominator": 13,
+         "value": 0.7692,
+         "unassigned": [
+          "app/accounts/Slip.vue",
+          "app/labels/bars.ts",
+          "app/labels/parity.ts"
+         ]
+        },
+        "mustLink": 6,
+        "mustSeparate": 4,
+        "ambiguous": 3,
+        "correctLinks": 4,
+        "falseLinks": 3,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 2,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714
+        },
+        "recall": {
+         "numerator": 4,
+         "denominator": 6,
+         "value": 0.6667
+        },
+        "outcomes": [
+         {
+          "id": "ra-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l21",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l22",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l23",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l24",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l25",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l26",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l27",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l28",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l29",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "ra-l30",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l31",
+          "label": "ambiguous",
+          "placed": "together"
+         },
+         {
+          "id": "ra-l32",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": [
+         {
+          "id": "app/util/postgres.ts",
+          "why": "no single owner, placed in exactly one group"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "views_demo",
+   "set": "headline",
+   "status": "authored",
+   "root": "test/fixtures/system/views_demo",
+   "eligible": {
+    "entryPoints": 5,
+    "modules": 7,
+    "testEntryPointsLeftOut": 0,
+    "notParsed": []
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 4,
+     "groups": [
+      {
+       "id": "cluster:cli-package-script:app",
+       "label": "CLI (package-script) · app",
+       "members": [
+        "app/src/server.ts:module"
+       ]
+      },
+      {
+       "id": "cluster:cli-package-script:gateway",
+       "label": "CLI (package-script) · gateway",
+       "members": [
+        "gateway/src/server.ts:module"
+       ]
+      },
+      {
+       "id": "cluster:scripts:.",
+       "label": "Scripts",
+       "members": [
+        "tools/appoint.ts:main",
+        "tools/topology.mjs:module"
+       ]
+      },
+      {
+       "id": "cluster:scripts:decider",
+       "label": "Scripts · decider",
+       "members": [
+        "decider/bin/decider.ts:main"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 5,
+       "denominator": 5,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "app/src/server.ts:module": [
+        "cluster:cli-package-script:app"
+       ],
+       "decider/bin/decider.ts:main": [
+        "cluster:scripts:decider"
+       ],
+       "gateway/src/server.ts:module": [
+        "cluster:cli-package-script:gateway"
+       ],
+       "tools/appoint.ts:main": [
+        "cluster:scripts:."
+       ],
+       "tools/topology.mjs:module": [
+        "cluster:scripts:."
+       ]
+      },
+      "module": {
+       "app/src/server.ts": [
+        "cluster:cli-package-script:app"
+       ],
+       "decider/bin/decider.ts": [
+        "cluster:scripts:decider"
+       ],
+       "decider/src/transitions.ts": [
+        "cluster:scripts:decider"
+       ],
+       "gateway/src/server.ts": [
+        "cluster:cli-package-script:gateway"
+       ],
+       "lib/store.ts": [
+        "cluster:cli-package-script:app",
+        "cluster:cli-package-script:gateway",
+        "cluster:scripts:.",
+        "cluster:scripts:decider"
+       ],
+       "tools/appoint.ts": [
+        "cluster:scripts:."
+       ],
+       "tools/topology.mjs": [
+        "cluster:scripts:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 4,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 3,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "vd-r01",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-r02",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-r03",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-r04",
+          "label": "must-separate",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 1,
+        "mustSeparate": 2,
+        "ambiguous": 1,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 2,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "vd-r20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "vd-r21",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-r22",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-r23",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 1,
+        "mustSeparate": 2,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 2,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "vd-d01",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-d02",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-d03",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 1,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "vd-d20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "vd-d21",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-d22",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "vd-t01",
+         "vd-t02"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "vd-t20"
+        ]
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 4,
+     "groups": [
+      {
+       "id": "facts-id-decider-account",
+       "kind": "account",
+       "label": "scripts · runs as $DECIDER_ACCOUNT",
+       "members": [
+        "cluster:scripts:decider"
+       ]
+      },
+      {
+       "id": "facts-id-gateway-user-8080",
+       "kind": "account",
+       "label": "server · runs as $GATEWAY_USER · port 8080",
+       "members": [
+        "cluster:cli-package-script:gateway"
+       ]
+      },
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "scripts",
+       "members": [
+        "cluster:scripts:."
+       ]
+      },
+      {
+       "id": "facts-pkg-app",
+       "kind": "process",
+       "label": "server · port 3000 · package app",
+       "members": [
+        "cluster:cli-package-script:app"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 5,
+       "denominator": 5,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 7,
+       "denominator": 7,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "app/src/server.ts:module": [
+        "facts-pkg-app"
+       ],
+       "decider/bin/decider.ts:main": [
+        "facts-id-decider-account"
+       ],
+       "gateway/src/server.ts:module": [
+        "facts-id-gateway-user-8080"
+       ],
+       "tools/appoint.ts:main": [
+        "facts-pkg"
+       ],
+       "tools/topology.mjs:module": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "app/src/server.ts": [
+        "facts-pkg-app"
+       ],
+       "decider/bin/decider.ts": [
+        "facts-id-decider-account"
+       ],
+       "decider/src/transitions.ts": [
+        "facts-id-decider-account"
+       ],
+       "gateway/src/server.ts": [
+        "facts-id-gateway-user-8080"
+       ],
+       "lib/store.ts": [
+        "facts-id-decider-account",
+        "facts-id-gateway-user-8080",
+        "facts-pkg",
+        "facts-pkg-app"
+       ],
+       "tools/appoint.ts": [
+        "facts-pkg"
+       ],
+       "tools/topology.mjs": [
+        "facts-pkg"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "vd-r01",
+         "vd-r02",
+         "vd-r03",
+         "vd-r04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "vd-r20",
+         "vd-r21",
+         "vd-r22",
+         "vd-r23"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 3,
+         "denominator": 5,
+         "value": 0.6,
+         "unassigned": [
+          "decider/bin/decider.ts:main",
+          "gateway/src/server.ts:module"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 2,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 2
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "vd-d01",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "vd-d02",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "vd-d03",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714,
+         "unassigned": [
+          "decider/bin/decider.ts",
+          "decider/src/transitions.ts",
+          "gateway/src/server.ts"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 1,
+         "mustSeparate": 1
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "vd-d20",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "vd-d21",
+          "label": "must-separate",
+          "placed": "abstained"
+         },
+         {
+          "id": "vd-d22",
+          "label": "ambiguous",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 2,
+         "denominator": 5,
+         "value": 0.4,
+         "unassigned": [
+          "app/src/server.ts:module",
+          "tools/appoint.ts:main",
+          "tools/topology.mjs:module"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "vd-t01",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "vd-t02",
+          "label": "ambiguous",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 7,
+         "value": 0.5714,
+         "unassigned": [
+          "app/src/server.ts",
+          "tools/appoint.ts",
+          "tools/topology.mjs"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 1,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "vd-t20",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 7,
+         "denominator": 7,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "processes_demo",
+   "set": "headline",
+   "status": "authored",
+   "root": "test/fixtures/system/processes_demo",
+   "eligible": {
+    "entryPoints": 4,
+    "modules": 6,
+    "testEntryPointsLeftOut": 0,
+    "notParsed": []
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 3,
+     "groups": [
+      {
+       "id": "cluster:process:.:runner",
+       "label": "runner (svc)",
+       "members": [
+        "svc/runner.ts:main"
+       ]
+      },
+      {
+       "id": "cluster:process:.:server",
+       "label": "server (svc)",
+       "members": [
+        "svc/server.ts:module"
+       ]
+      },
+      {
+       "id": "cluster:scripts:.",
+       "label": "Scripts",
+       "members": [
+        "svc/start-runner.ts:main",
+        "tools/offline.ts:main"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 4,
+       "denominator": 4,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "svc/runner.ts:main": [
+        "cluster:process:.:runner"
+       ],
+       "svc/server.ts:module": [
+        "cluster:process:.:server"
+       ],
+       "svc/start-runner.ts:main": [
+        "cluster:scripts:."
+       ],
+       "tools/offline.ts:main": [
+        "cluster:scripts:."
+       ]
+      },
+      "module": {
+       "lib/logic.ts": [
+        "cluster:process:.:runner",
+        "cluster:scripts:."
+       ],
+       "lib/remote.ts": [
+        "cluster:process:.:runner",
+        "cluster:process:.:server"
+       ],
+       "svc/runner.ts": [
+        "cluster:process:.:runner"
+       ],
+       "svc/server.ts": [
+        "cluster:process:.:server"
+       ],
+       "svc/start-runner.ts": [
+        "cluster:scripts:."
+       ],
+       "tools/offline.ts": [
+        "cluster:scripts:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 4,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 3,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "pd-r01",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "pd-r02",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "pd-r03",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "pd-r04",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 6,
+         "denominator": 6,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 2,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "pd-r20",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "pd-r21",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "pd-r22",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "pd-d01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "pd-d02",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 6,
+         "denominator": 6,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 1,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "pd-d20",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "pd-t01",
+         "pd-t02"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "pd-t20"
+        ]
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 6,
+         "denominator": 6,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 3,
+     "groups": [
+      {
+       "id": "facts-id-its-own-identity-per-run",
+       "kind": "account",
+       "label": "scripts · runs as its own identity per run",
+       "members": [
+        "cluster:process:.:runner"
+       ]
+      },
+      {
+       "id": "facts-id-svc-user-8080",
+       "kind": "account",
+       "label": "server · runs as $SVC_USER · port 8080",
+       "members": [
+        "cluster:process:.:server"
+       ]
+      },
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "scripts",
+       "members": [
+        "cluster:scripts:."
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 4,
+       "denominator": 4,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "svc/runner.ts:main": [
+        "facts-id-its-own-identity-per-run"
+       ],
+       "svc/server.ts:module": [
+        "facts-id-svc-user-8080"
+       ],
+       "svc/start-runner.ts:main": [
+        "facts-pkg"
+       ],
+       "tools/offline.ts:main": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "lib/logic.ts": [
+        "facts-id-its-own-identity-per-run",
+        "facts-pkg"
+       ],
+       "lib/remote.ts": [
+        "facts-id-its-own-identity-per-run",
+        "facts-id-svc-user-8080"
+       ],
+       "svc/runner.ts": [
+        "facts-id-its-own-identity-per-run"
+       ],
+       "svc/server.ts": [
+        "facts-id-svc-user-8080"
+       ],
+       "svc/start-runner.ts": [
+        "facts-pkg"
+       ],
+       "tools/offline.ts": [
+        "facts-pkg"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "pd-r01",
+         "pd-r02",
+         "pd-r03",
+         "pd-r04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "pd-r20",
+         "pd-r21",
+         "pd-r22"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 2,
+         "denominator": 4,
+         "value": 0.5,
+         "unassigned": [
+          "svc/runner.ts:main",
+          "svc/server.ts:module"
+         ]
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 1,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "outcomes": [
+         {
+          "id": "pd-d01",
+          "label": "must-link",
+          "placed": "abstained"
+         },
+         {
+          "id": "pd-d02",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 3,
+         "denominator": 6,
+         "value": 0.5,
+         "unassigned": [
+          "lib/remote.ts",
+          "svc/runner.ts",
+          "svc/server.ts"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 1,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "pd-d20",
+          "label": "must-link",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 2,
+         "denominator": 4,
+         "value": 0.5,
+         "unassigned": [
+          "svc/start-runner.ts:main",
+          "tools/offline.ts:main"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "pd-t01",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "pd-t02",
+          "label": "ambiguous",
+          "placed": "abstained"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 6,
+         "value": 0.6667,
+         "unassigned": [
+          "svc/start-runner.ts",
+          "tools/offline.ts"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 1,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "pd-t20",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 6,
+         "denominator": 6,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   },
+   "trace": {
+    "files": [
+     {
+      "stage": "seen",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "parsed",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "on a thread",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "reached by a cluster",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "reached by a fact group",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "reached by a group of the hierarchy",
+      "count": 6,
+      "dropped": []
+     },
+     {
+      "stage": "named in the system map",
+      "count": 6,
+      "dropped": []
+     }
+    ],
+    "entryPoints": [
+     {
+      "stage": "discovered",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "not a test",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "on a thread",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "in a cluster",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "in a fact group",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "in the hierarchy",
+      "count": 4,
+      "dropped": []
+     },
+     {
+      "stage": "in the system map, with its process",
+      "count": 4,
+      "dropped": []
+     }
+    ],
+    "edges": {
+     "calls": [
+      {
+       "stage": "calls that leave the project",
+       "count": 12,
+       "dropped": []
+      },
+      {
+       "stage": "a rule names the tool",
+       "count": 8,
+       "dropped": [
+        "lib/logic.ts:7 store.read",
+        "lib/logic.ts:8 store.write",
+        "svc/server.ts:9 res.end",
+        "svc/server.ts:9 store.read"
+       ]
+      },
+      {
+       "stage": "drawn on a model edge",
+       "count": 2,
+       "dropped": [
+        "lib/remote.ts:4 JSON.stringify",
+        "lib/remote.ts:5 (await fetch(`${base}/${zone}/${id}`)).json",
+        "svc/server.ts:12 server.listen",
+        "svc/server.ts:8 createServer",
+        "svc/server.ts:9 JSON.stringify",
+        "svc/start-runner.ts:11 fork"
+       ]
+      }
+     ],
+     "crossings": [
+      {
+       "stage": "crossings on a thread",
+       "count": 3,
+       "dropped": []
+      },
+      {
+       "stage": "matched to an entry point",
+       "count": 1,
+       "dropped": [
+        "http lib/remote.ts:4 /*/*",
+        "http lib/remote.ts:5 /*/*"
+       ]
+      },
+      {
+       "stage": "drawn between two boxes",
+       "count": 1,
+       "dropped": []
+      }
+     ],
+     "model": {
+      "edges": [
+       "cluster:process:.:runner->tool:fetch:uses:HTTP",
+       "cluster:process:.:runner->zone:ledger/status:uses:write",
+       "cluster:process:.:server->tool:fetch:uses:HTTP",
+       "cluster:process:.:server->zone:ledger/status:uses:read",
+       "cluster:scripts:.->cluster:process:.:runner:command:exec"
+      ],
+      "inSystemMap": 5,
+      "refsCapped": false
+     }
+    },
+    "fileStates": {
+     "not-parsed": [],
+     "parsed-unassigned": [],
+     "placed": [
+      "lib/logic.ts",
+      "lib/remote.ts",
+      "svc/runner.ts",
+      "svc/server.ts",
+      "svc/start-runner.ts",
+      "tools/offline.ts"
+     ]
+    }
+   }
+  },
+  {
+   "id": "library_only",
+   "set": "headline",
+   "status": "authored",
+   "root": "test/fixtures/system/library_only",
+   "eligible": {
+    "entryPoints": 5,
+    "modules": 4,
+    "testEntryPointsLeftOut": 0,
+    "notParsed": []
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 3,
+     "groups": [
+      {
+       "id": "cluster:cli-python:.",
+       "label": "CLI (python)",
+       "members": [
+        "train.py:main"
+       ]
+      },
+      {
+       "id": "cluster:library:.",
+       "label": "Library",
+       "members": [
+        "evaluate.py:evaluate",
+        "model.py:CNNClassifier",
+        "synthetic_data.py:generate_batch"
+       ]
+      },
+      {
+       "id": "cluster:model:.",
+       "label": "Model",
+       "members": [
+        "model.py:CNNClassifier.forward"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 5,
+       "denominator": 5,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 4,
+       "denominator": 4,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "evaluate.py:evaluate": [
+        "cluster:library:."
+       ],
+       "model.py:CNNClassifier": [
+        "cluster:library:."
+       ],
+       "model.py:CNNClassifier.forward": [
+        "cluster:model:."
+       ],
+       "synthetic_data.py:generate_batch": [
+        "cluster:library:."
+       ],
+       "train.py:main": [
+        "cluster:cli-python:."
+       ]
+      },
+      "module": {
+       "evaluate.py": [
+        "cluster:cli-python:.",
+        "cluster:library:."
+       ],
+       "model.py": [
+        "cluster:cli-python:.",
+        "cluster:library:.",
+        "cluster:model:."
+       ],
+       "synthetic_data.py": [
+        "cluster:cli-python:.",
+        "cluster:library:."
+       ],
+       "train.py": [
+        "cluster:cli-python:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 3,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 0,
+        "missedLinks": 2,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 3,
+         "value": 0.3333
+        },
+        "outcomes": [
+         {
+          "id": "lo-r01",
+          "label": "must-link",
+          "placed": "apart"
+         },
+         {
+          "id": "lo-r02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "lo-r03",
+          "label": "must-link",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "lo-r20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "lo-r21",
+          "label": "must-link",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "lo-d01",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 1,
+     "groups": [
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "command line + library + 1 more",
+       "members": [
+        "cluster:cli-python:.",
+        "cluster:library:.",
+        "cluster:model:."
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 5,
+       "denominator": 5,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 4,
+       "denominator": 4,
+       "value": 1,
+       "unassigned": []
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "evaluate.py:evaluate": [
+        "facts-pkg"
+       ],
+       "model.py:CNNClassifier": [
+        "facts-pkg"
+       ],
+       "model.py:CNNClassifier.forward": [
+        "facts-pkg"
+       ],
+       "synthetic_data.py:generate_batch": [
+        "facts-pkg"
+       ],
+       "train.py:main": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "evaluate.py": [
+        "facts-pkg"
+       ],
+       "model.py": [
+        "facts-pkg"
+       ],
+       "synthetic_data.py": [
+        "facts-pkg"
+       ],
+       "train.py": [
+        "facts-pkg"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "lo-r01",
+         "lo-r02",
+         "lo-r03"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "lo-r20",
+         "lo-r21"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "lo-d01",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 0,
+         "denominator": 5,
+         "value": 0,
+         "unassigned": [
+          "evaluate.py:evaluate",
+          "model.py:CNNClassifier",
+          "model.py:CNNClassifier.forward",
+          "synthetic_data.py:generate_batch",
+          "train.py:main"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 0,
+         "denominator": 4,
+         "value": 0,
+         "unassigned": [
+          "evaluate.py",
+          "model.py",
+          "synthetic_data.py",
+          "train.py"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 5,
+         "denominator": 5,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 4,
+         "denominator": 4,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "fleet_telemetry",
+   "set": "pending",
+   "status": "pending-maintainer-review",
+   "root": "examples/fleet-telemetry",
+   "eligible": {
+    "entryPoints": 35,
+    "modules": 32,
+    "testEntryPointsLeftOut": 11,
+    "notParsed": []
+   },
+   "incomplete": [],
+   "regroupRefused": null,
+   "methods": {
+    "clusters": {
+     "groupCount": 6,
+     "groups": [
+      {
+       "id": "cluster:api-express:.",
+       "label": "HTTP API (express)",
+       "members": [
+        "gateway/server.ts:getDevice",
+        "gateway/server.ts:getExport",
+        "gateway/server.ts:getFleet",
+        "gateway/server.ts:getHealth",
+        "gateway/server.ts:postIngestRoute"
+       ]
+      },
+      {
+       "id": "cluster:api-flask:.",
+       "label": "HTTP API (flask)",
+       "members": [
+        "telemetry/app.py:alerts_route",
+        "telemetry/app.py:device_route",
+        "telemetry/app.py:devices_route",
+        "telemetry/app.py:export_route",
+        "telemetry/app.py:health",
+        "telemetry/app.py:ingest_route"
+       ]
+      },
+      {
+       "id": "cluster:cli-argparse:.",
+       "label": "CLI (argparse)",
+       "members": [
+        "telemetry/cli.py:main"
+       ]
+      },
+      {
+       "id": "cluster:cli-cpp:.",
+       "label": "CLI (cpp)",
+       "members": [
+        "codec/main.cpp:main"
+       ]
+      },
+      {
+       "id": "cluster:library:.",
+       "label": "Library",
+       "members": [
+        "telemetry/alerts.py:evaluate",
+        "telemetry/alerts.py:recent_events",
+        "telemetry/auth.py:require_token",
+        "telemetry/backfill.py:backfill_from_file",
+        "telemetry/devices.py:device_summary",
+        "telemetry/devices.py:list_device_ids",
+        "telemetry/export.py:export_csv",
+        "telemetry/export.py:parse_export",
+        "telemetry/http_client.py:post_json",
+        "telemetry/ingest.py:ingest_batch",
+        "telemetry/metrics_math.py:clamp",
+        "telemetry/metrics_math.py:rolling_mean",
+        "telemetry/normalize.py:normalize_reading",
+        "telemetry/schema.py:validate_batch",
+        "telemetry/schema.py:validate_reading",
+        "telemetry/storage.py:insert_readings",
+        "telemetry/storage.py:latest_for_device",
+        "telemetry/storage.py:list_devices",
+        "telemetry/storage.py:readings_between",
+        "telemetry/storage.py:upsert_device"
+       ]
+      },
+      {
+       "id": "cluster:scripts:.",
+       "label": "Scripts",
+       "members": [
+        "ops/backup.sh:main",
+        "ops/deploy.sh:main"
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 35,
+       "denominator": 35,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 25,
+       "denominator": 32,
+       "value": 0.7813,
+       "unassigned": [
+        "codec/packet.h",
+        "codec/packet_test.cpp",
+        "gateway/gateway.test.ts",
+        "telemetry/__init__.py",
+        "telemetry/tests/__init__.py",
+        "telemetry/tests/test_alerts.py",
+        "telemetry/tests/test_ingest.py"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "codec/main.cpp:main": [
+        "cluster:cli-cpp:."
+       ],
+       "gateway/server.ts:getDevice": [
+        "cluster:api-express:."
+       ],
+       "gateway/server.ts:getExport": [
+        "cluster:api-express:."
+       ],
+       "gateway/server.ts:getFleet": [
+        "cluster:api-express:."
+       ],
+       "gateway/server.ts:getHealth": [
+        "cluster:api-express:."
+       ],
+       "gateway/server.ts:postIngestRoute": [
+        "cluster:api-express:."
+       ],
+       "ops/backup.sh:main": [
+        "cluster:scripts:."
+       ],
+       "ops/deploy.sh:main": [
+        "cluster:scripts:."
+       ],
+       "telemetry/alerts.py:evaluate": [
+        "cluster:library:."
+       ],
+       "telemetry/alerts.py:recent_events": [
+        "cluster:library:."
+       ],
+       "telemetry/app.py:alerts_route": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/app.py:device_route": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/app.py:devices_route": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/app.py:export_route": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/app.py:health": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/app.py:ingest_route": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/auth.py:require_token": [
+        "cluster:library:."
+       ],
+       "telemetry/backfill.py:backfill_from_file": [
+        "cluster:library:."
+       ],
+       "telemetry/cli.py:main": [
+        "cluster:cli-argparse:."
+       ],
+       "telemetry/devices.py:device_summary": [
+        "cluster:library:."
+       ],
+       "telemetry/devices.py:list_device_ids": [
+        "cluster:library:."
+       ],
+       "telemetry/export.py:export_csv": [
+        "cluster:library:."
+       ],
+       "telemetry/export.py:parse_export": [
+        "cluster:library:."
+       ],
+       "telemetry/http_client.py:post_json": [
+        "cluster:library:."
+       ],
+       "telemetry/ingest.py:ingest_batch": [
+        "cluster:library:."
+       ],
+       "telemetry/metrics_math.py:clamp": [
+        "cluster:library:."
+       ],
+       "telemetry/metrics_math.py:rolling_mean": [
+        "cluster:library:."
+       ],
+       "telemetry/normalize.py:normalize_reading": [
+        "cluster:library:."
+       ],
+       "telemetry/schema.py:validate_batch": [
+        "cluster:library:."
+       ],
+       "telemetry/schema.py:validate_reading": [
+        "cluster:library:."
+       ],
+       "telemetry/storage.py:insert_readings": [
+        "cluster:library:."
+       ],
+       "telemetry/storage.py:latest_for_device": [
+        "cluster:library:."
+       ],
+       "telemetry/storage.py:list_devices": [
+        "cluster:library:."
+       ],
+       "telemetry/storage.py:readings_between": [
+        "cluster:library:."
+       ],
+       "telemetry/storage.py:upsert_device": [
+        "cluster:library:."
+       ]
+      },
+      "module": {
+       "codec/main.cpp": [
+        "cluster:cli-cpp:."
+       ],
+       "codec/packet.cpp": [
+        "cluster:cli-cpp:."
+       ],
+       "gateway/api_client.ts": [
+        "cluster:api-express:."
+       ],
+       "gateway/auth.ts": [
+        "cluster:api-express:."
+       ],
+       "gateway/cache.ts": [
+        "cluster:api-express:."
+       ],
+       "gateway/format.ts": [
+        "cluster:api-express:."
+       ],
+       "gateway/schema.ts": [
+        "cluster:api-express:."
+       ],
+       "gateway/server.ts": [
+        "cluster:api-express:."
+       ],
+       "ops/backup.sh": [
+        "cluster:scripts:."
+       ],
+       "ops/deploy.sh": [
+        "cluster:scripts:."
+       ],
+       "ops/lib/env.sh": [
+        "cluster:scripts:."
+       ],
+       "ops/lib/log.sh": [
+        "cluster:scripts:."
+       ],
+       "telemetry/alerts.py": [
+        "cluster:api-flask:.",
+        "cluster:library:."
+       ],
+       "telemetry/app.py": [
+        "cluster:api-flask:."
+       ],
+       "telemetry/auth.py": [
+        "cluster:api-flask:.",
+        "cluster:library:."
+       ],
+       "telemetry/backfill.py": [
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ],
+       "telemetry/cli.py": [
+        "cluster:cli-argparse:."
+       ],
+       "telemetry/devices.py": [
+        "cluster:api-flask:.",
+        "cluster:library:."
+       ],
+       "telemetry/export.py": [
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ],
+       "telemetry/http_client.py": [
+        "cluster:api-flask:.",
+        "cluster:library:."
+       ],
+       "telemetry/ingest.py": [
+        "cluster:api-flask:.",
+        "cluster:library:."
+       ],
+       "telemetry/metrics_math.py": [
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ],
+       "telemetry/normalize.py": [
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ],
+       "telemetry/schema.py": [
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ],
+       "telemetry/storage.py": [
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:library:."
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ft-l01",
+         "ft-l02",
+         "ft-l03",
+         "ft-l04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ft-l20",
+         "ft-l21",
+         "ft-l22"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 35,
+         "denominator": 35,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 1,
+        "mustSeparate": 3,
+        "ambiguous": 0,
+        "correctLinks": 1,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 2,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ft-r01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ft-r02",
+          "label": "must-separate",
+          "placed": "apart"
+         },
+         {
+          "id": "ft-r03",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ft-r04",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 25,
+         "denominator": 32,
+         "value": 0.7813,
+         "unassigned": [
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/gateway.test.ts",
+          "telemetry/__init__.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 1,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "ft-r20",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 35,
+         "denominator": 35,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "ft-d01",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 25,
+         "denominator": 32,
+         "value": 0.7813,
+         "unassigned": [
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/gateway.test.ts",
+          "telemetry/__init__.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": []
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 35,
+         "denominator": 35,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 2,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 1,
+        "missedLinks": 2,
+        "correctSeparations": 1,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 1,
+         "value": 0
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 2,
+         "value": 0
+        },
+        "outcomes": [
+         {
+          "id": "ft-l01",
+          "label": "must-link",
+          "placed": "apart"
+         },
+         {
+          "id": "ft-l02",
+          "label": "must-link",
+          "placed": "apart"
+         },
+         {
+          "id": "ft-l03",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l04",
+          "label": "must-separate",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 25,
+         "denominator": 32,
+         "value": 0.7813,
+         "unassigned": [
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/gateway.test.ts",
+          "telemetry/__init__.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 1,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ft-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l21",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l22",
+          "label": "ambiguous",
+          "placed": "apart"
+         }
+        ],
+        "unsupported": []
+       }
+      }
+     }
+    },
+    "fact-groups": {
+     "groupCount": 1,
+     "groups": [
+      {
+       "id": "facts-pkg",
+       "kind": "process",
+       "label": "HTTP API + command line + 2 more",
+       "members": [
+        "cluster:api-express:.",
+        "cluster:api-flask:.",
+        "cluster:cli-argparse:.",
+        "cluster:cli-cpp:.",
+        "cluster:library:.",
+        "cluster:scripts:."
+       ]
+      }
+     ],
+     "coverage": {
+      "entry-point": {
+       "numerator": 35,
+       "denominator": 35,
+       "value": 1,
+       "unassigned": []
+      },
+      "module": {
+       "numerator": 25,
+       "denominator": 32,
+       "value": 0.7813,
+       "unassigned": [
+        "codec/packet.h",
+        "codec/packet_test.cpp",
+        "gateway/gateway.test.ts",
+        "telemetry/__init__.py",
+        "telemetry/tests/__init__.py",
+        "telemetry/tests/test_alerts.py",
+        "telemetry/tests/test_ingest.py"
+       ]
+      }
+     },
+     "assignments": {
+      "entry-point": {
+       "codec/main.cpp:main": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts:getDevice": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts:getExport": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts:getFleet": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts:getHealth": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts:postIngestRoute": [
+        "facts-pkg"
+       ],
+       "ops/backup.sh:main": [
+        "facts-pkg"
+       ],
+       "ops/deploy.sh:main": [
+        "facts-pkg"
+       ],
+       "telemetry/alerts.py:evaluate": [
+        "facts-pkg"
+       ],
+       "telemetry/alerts.py:recent_events": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:alerts_route": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:device_route": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:devices_route": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:export_route": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:health": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py:ingest_route": [
+        "facts-pkg"
+       ],
+       "telemetry/auth.py:require_token": [
+        "facts-pkg"
+       ],
+       "telemetry/backfill.py:backfill_from_file": [
+        "facts-pkg"
+       ],
+       "telemetry/cli.py:main": [
+        "facts-pkg"
+       ],
+       "telemetry/devices.py:device_summary": [
+        "facts-pkg"
+       ],
+       "telemetry/devices.py:list_device_ids": [
+        "facts-pkg"
+       ],
+       "telemetry/export.py:export_csv": [
+        "facts-pkg"
+       ],
+       "telemetry/export.py:parse_export": [
+        "facts-pkg"
+       ],
+       "telemetry/http_client.py:post_json": [
+        "facts-pkg"
+       ],
+       "telemetry/ingest.py:ingest_batch": [
+        "facts-pkg"
+       ],
+       "telemetry/metrics_math.py:clamp": [
+        "facts-pkg"
+       ],
+       "telemetry/metrics_math.py:rolling_mean": [
+        "facts-pkg"
+       ],
+       "telemetry/normalize.py:normalize_reading": [
+        "facts-pkg"
+       ],
+       "telemetry/schema.py:validate_batch": [
+        "facts-pkg"
+       ],
+       "telemetry/schema.py:validate_reading": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py:insert_readings": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py:latest_for_device": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py:list_devices": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py:readings_between": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py:upsert_device": [
+        "facts-pkg"
+       ]
+      },
+      "module": {
+       "codec/main.cpp": [
+        "facts-pkg"
+       ],
+       "codec/packet.cpp": [
+        "facts-pkg"
+       ],
+       "gateway/api_client.ts": [
+        "facts-pkg"
+       ],
+       "gateway/auth.ts": [
+        "facts-pkg"
+       ],
+       "gateway/cache.ts": [
+        "facts-pkg"
+       ],
+       "gateway/format.ts": [
+        "facts-pkg"
+       ],
+       "gateway/schema.ts": [
+        "facts-pkg"
+       ],
+       "gateway/server.ts": [
+        "facts-pkg"
+       ],
+       "ops/backup.sh": [
+        "facts-pkg"
+       ],
+       "ops/deploy.sh": [
+        "facts-pkg"
+       ],
+       "ops/lib/env.sh": [
+        "facts-pkg"
+       ],
+       "ops/lib/log.sh": [
+        "facts-pkg"
+       ],
+       "telemetry/alerts.py": [
+        "facts-pkg"
+       ],
+       "telemetry/app.py": [
+        "facts-pkg"
+       ],
+       "telemetry/auth.py": [
+        "facts-pkg"
+       ],
+       "telemetry/backfill.py": [
+        "facts-pkg"
+       ],
+       "telemetry/cli.py": [
+        "facts-pkg"
+       ],
+       "telemetry/devices.py": [
+        "facts-pkg"
+       ],
+       "telemetry/export.py": [
+        "facts-pkg"
+       ],
+       "telemetry/http_client.py": [
+        "facts-pkg"
+       ],
+       "telemetry/ingest.py": [
+        "facts-pkg"
+       ],
+       "telemetry/metrics_math.py": [
+        "facts-pkg"
+       ],
+       "telemetry/normalize.py": [
+        "facts-pkg"
+       ],
+       "telemetry/schema.py": [
+        "facts-pkg"
+       ],
+       "telemetry/storage.py": [
+        "facts-pkg"
+       ]
+      }
+     },
+     "axes": {
+      "logical": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ft-l01",
+         "ft-l02",
+         "ft-l03",
+         "ft-l04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ft-l20",
+         "ft-l21",
+         "ft-l22"
+        ]
+       }
+      },
+      "runtime": {
+       "entry-point": {
+        "claimed": false,
+        "unresolved": [
+         "ft-r01",
+         "ft-r02",
+         "ft-r03",
+         "ft-r04"
+        ]
+       },
+       "module": {
+        "claimed": false,
+        "unresolved": [
+         "ft-r20"
+        ]
+       }
+      },
+      "deployment": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 35,
+         "denominator": 35,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 1,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [
+         {
+          "id": "ft-d01",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 25,
+         "denominator": 32,
+         "value": 0.7813,
+         "unassigned": [
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/gateway.test.ts",
+          "telemetry/__init__.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      },
+      "trust": {
+       "entry-point": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 0,
+         "denominator": 35,
+         "value": 0,
+         "unassigned": [
+          "codec/main.cpp:main",
+          "gateway/server.ts:getDevice",
+          "gateway/server.ts:getExport",
+          "gateway/server.ts:getFleet",
+          "gateway/server.ts:getHealth",
+          "gateway/server.ts:postIngestRoute",
+          "ops/backup.sh:main",
+          "ops/deploy.sh:main",
+          "telemetry/alerts.py:evaluate",
+          "telemetry/alerts.py:recent_events",
+          "telemetry/app.py:alerts_route",
+          "telemetry/app.py:device_route",
+          "telemetry/app.py:devices_route",
+          "telemetry/app.py:export_route",
+          "telemetry/app.py:health",
+          "telemetry/app.py:ingest_route",
+          "telemetry/auth.py:require_token",
+          "telemetry/backfill.py:backfill_from_file",
+          "telemetry/cli.py:main",
+          "telemetry/devices.py:device_summary",
+          "telemetry/devices.py:list_device_ids",
+          "telemetry/export.py:export_csv",
+          "telemetry/export.py:parse_export",
+          "telemetry/http_client.py:post_json",
+          "telemetry/ingest.py:ingest_batch",
+          "telemetry/metrics_math.py:clamp",
+          "telemetry/metrics_math.py:rolling_mean",
+          "telemetry/normalize.py:normalize_reading",
+          "telemetry/schema.py:validate_batch",
+          "telemetry/schema.py:validate_reading",
+          "telemetry/storage.py:insert_readings",
+          "telemetry/storage.py:latest_for_device",
+          "telemetry/storage.py:list_devices",
+          "telemetry/storage.py:readings_between",
+          "telemetry/storage.py:upsert_device"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       },
+       "module": {
+        "claimed": true,
+        "coverage": {
+         "numerator": 0,
+         "denominator": 32,
+         "value": 0,
+         "unassigned": [
+          "codec/main.cpp",
+          "codec/packet.cpp",
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/api_client.ts",
+          "gateway/auth.ts",
+          "gateway/cache.ts",
+          "gateway/format.ts",
+          "gateway/gateway.test.ts",
+          "gateway/schema.ts",
+          "gateway/server.ts",
+          "ops/backup.sh",
+          "ops/deploy.sh",
+          "ops/lib/env.sh",
+          "ops/lib/log.sh",
+          "telemetry/__init__.py",
+          "telemetry/alerts.py",
+          "telemetry/app.py",
+          "telemetry/auth.py",
+          "telemetry/backfill.py",
+          "telemetry/cli.py",
+          "telemetry/devices.py",
+          "telemetry/export.py",
+          "telemetry/http_client.py",
+          "telemetry/ingest.py",
+          "telemetry/metrics_math.py",
+          "telemetry/normalize.py",
+          "telemetry/schema.py",
+          "telemetry/storage.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 0,
+        "mustSeparate": 0,
+        "ambiguous": 0,
+        "correctLinks": 0,
+        "falseLinks": 0,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "recall": {
+         "numerator": 0,
+         "denominator": 0,
+         "value": null
+        },
+        "outcomes": [],
+        "unsupported": []
+       }
+      }
+     },
+     "diagnostic": {
+      "logical": {
+       "entry-point": {
+        "coverage": {
+         "numerator": 35,
+         "denominator": 35,
+         "value": 1,
+         "unassigned": []
+        },
+        "mustLink": 2,
+        "mustSeparate": 2,
+        "ambiguous": 0,
+        "correctLinks": 2,
+        "falseLinks": 2,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 2,
+         "denominator": 4,
+         "value": 0.5
+        },
+        "recall": {
+         "numerator": 2,
+         "denominator": 2,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ft-l01",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l02",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l03",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l04",
+          "label": "must-separate",
+          "placed": "together"
+         }
+        ],
+        "unsupported": []
+       },
+       "module": {
+        "coverage": {
+         "numerator": 25,
+         "denominator": 32,
+         "value": 0.7813,
+         "unassigned": [
+          "codec/packet.h",
+          "codec/packet_test.cpp",
+          "gateway/gateway.test.ts",
+          "telemetry/__init__.py",
+          "telemetry/tests/__init__.py",
+          "telemetry/tests/test_alerts.py",
+          "telemetry/tests/test_ingest.py"
+         ]
+        },
+        "mustLink": 1,
+        "mustSeparate": 1,
+        "ambiguous": 1,
+        "correctLinks": 1,
+        "falseLinks": 1,
+        "missedLinks": 0,
+        "correctSeparations": 0,
+        "abstentions": {
+         "mustLink": 0,
+         "mustSeparate": 0
+        },
+        "precision": {
+         "numerator": 1,
+         "denominator": 2,
+         "value": 0.5
+        },
+        "recall": {
+         "numerator": 1,
+         "denominator": 1,
+         "value": 1
+        },
+        "outcomes": [
+         {
+          "id": "ft-l20",
+          "label": "must-link",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l21",
+          "label": "must-separate",
+          "placed": "together"
+         },
+         {
+          "id": "ft-l22",
+          "label": "ambiguous",
+          "placed": "together"
+         }
+        ],
+        "unsupported": [
+         {
+          "id": "telemetry/storage.py",
+          "why": "no single owner, placed in exactly one group"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "shuffles": {
+    "identical": true,
+    "runs": [
+     {
+      "seed": 1,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 2,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 3,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 4,
+      "identical": true,
+      "differences": []
+     },
+     {
+      "seed": 5,
+      "identical": true,
+      "differences": []
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -5,7 +5,7 @@
 //   npm run test:readme-sync
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runReadme, addMarkers } from "../scripts/cli/readme.mjs";
@@ -61,17 +61,18 @@ test("sync writes the top-level block and one file per group folder, and touches
   assert.ok(top.startsWith(`${PERSON}\n<!-- vibegraph:begin hash=`), "the person's text is byte-identical");
   const body = findBlock(top).body;
   assert.match(body, /\*\*c1\*\* \(files `services\/billing\/`\): Only `record_charge`/);
-  assert.match(body, /`record_charge` at services\/billing\/store\.py:5/);
-  assert.match(body, /\*\*c2\*\*[^\n]*\n {2}- Where its words name code: `send_email` at services\/notify\/worker\.py:5/);
-  assert.match(body, /Calls to those names not resolved statically: `mailer\.send_email` at services\/notify\/worker\.py:15 \(dynamic\)\n/,
-    "a call to the rule's name on a parameter is said, once, at the line it is written");
+  assert.match(body, /`record_charge` at services\/billing\/store\.py\n/);
+  assert.doesNotMatch(body, /\.(py|ts):\d/, "a file, never a line: lines go stale first (h035)");
+  assert.match(body, /\*\*c2\*\*[^\n]*\n {2}- Where its words name code: `send_email` at services\/notify\/worker\.py\n/);
+  assert.match(body, /Calls to those names not resolved statically: `mailer\.send_email` at services\/notify\/worker\.py \(dynamic\)\n/,
+    "a call to the rule's name on a parameter is said, once, with the file it is written in");
   assert.ok(body.indexOf("**c2**") < body.indexOf("**c10**"), "c2 before c10");
   assert.match(body, /1 agent-stated rule waits for a person's review/);
   assert.ok(!body.includes("**c11**"), "an agent's unreviewed rule is not delivered as a rule");
   assert.match(body, /table `charges`: written only by services\/billing\/store\.py/);
   const billing = findBlock(read(root, "services/billing/CLAUDE.md")).body;
   assert.match(billing, /`services\/billing\/app\.py` `charge` \(route\/flask\): Take a payment and record it\./);
-  assert.match(billing, /- c1: `record_charge` at services\/billing\/store\.py:5/);
+  assert.match(billing, /- c1: `record_charge` at services\/billing\/store\.py$/m);
   assert.match(billing, /`services\/billing\/app\.py`: \d+ dynamic/);
   assert.match(read(root, "services/notify/CLAUDE.md"), /`services\/notify\/worker\.py` `main` \(cli\)/);
 });
@@ -116,12 +117,14 @@ test("--check fails on a stale block and names what changed; an edit that moves 
   assert.equal(sync(root, "--check").exitCode, 0);
   const store = join(root, "services/billing/store.py");
   writeFileSync(store, `"""The one writer of charges."""\nimport sqlite3\n\n\n${readFileSync(store, "utf-8").split("\n").slice(2).join("\n")}`);
+  assert.equal(sync(root, "--check").exitCode, 0, "a definition that moved down its own file is still where the block says");
   const before = read(root, "CLAUDE.md");
+  renameSync(store, join(root, "services/billing/ledger.py"));
   const c = sync(root, "--check");
   assert.equal(c.exitCode, 1);
   assert.match(c.text, /CLAUDE\.md: stale/);
-  assert.match(c.text, /removed: [^\n]*store\.py:5/);
-  assert.match(c.text, /added: {3}[^\n]*store\.py:7/);
+  assert.match(c.text, /removed: [^\n]*store\.py/);
+  assert.match(c.text, /added: {3}[^\n]*ledger\.py/);
   assert.equal(read(root, "CLAUDE.md"), before, "--check writes nothing");
   assert.equal(sync(root).exitCode, 0);
   assert.equal(sync(root, "--check").exitCode, 0);

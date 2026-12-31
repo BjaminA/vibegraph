@@ -173,7 +173,7 @@ export interface AstPayload {
 
 // M-LANG1 — mirrors schemas/ir.schema.json `language`. The full registry
 // (extensions, Monaco language, capabilities) lives in src/shared/languages.ts.
-export type LanguageId = "python" | "bash" | "jsts" | "cpp" | "rust" | "sql";
+export type LanguageId = "python" | "bash" | "jsts" | "cpp" | "rust" | "sql" | "gdscript";
 
 export interface ProjectFileData {
   nodes: AstNode[];

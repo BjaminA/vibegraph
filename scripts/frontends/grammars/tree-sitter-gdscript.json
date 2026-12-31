@@ -1,0 +1,9 @@
+{
+  "grammar": "tree-sitter-gdscript",
+  "version": "6.1.0",
+  "integrity": "sha512-Uy5+GWLkec2JaS1mamiJYsC9j/JoW2FxFq4bnji95gyTtMTsqO6+RSVIaBTU/vRGSNEi3PVDZzyV0j3B4RdntA==",
+  "license": "MIT",
+  "cli": "tree-sitter-cli@0.26.13",
+  "sha256": "a488c2cd22243aee8108bea33bed646cf871a045b156f1f1cb0138c542131fbc",
+  "bytes": 292506
+}

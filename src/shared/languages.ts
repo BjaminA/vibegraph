@@ -207,6 +207,23 @@ export const LANGUAGES: readonly LanguageInfo[] = [
     fenceTag: "sql",
     capabilities: { edit: true, run: false, trace: false, architecture: false },
   },
+  {
+    // GDScript, the seventh language (h036), read-only: files and references.
+    // One frontend reads a Godot project's three kinds of text, because a
+    // script is reached through the other two: a scene names the script on its
+    // nodes, project.godot the main scene and the autoloads. A call links when
+    // the source names the class it is made on; a call on a value whose type is
+    // not written is a gap, counted, never guessed (link_gdscript.mjs). No
+    // rewriter and no tracer, so every capability is off. Monaco has no
+    // GDScript; Python's colours are the nearest.
+    id: "gdscript",
+    label: "GDScript",
+    extensions: [".gd", ".tscn", ".godot"],
+    monacoLanguage: "python",
+    monacoByExtension: { ".tscn": "ini", ".godot": "ini" },
+    fenceTag: "gdscript",
+    capabilities: { edit: false, run: false, trace: false, architecture: false },
+  },
 ];
 
 const BY_ID = new Map(LANGUAGES.map((l) => [l.id, l]));

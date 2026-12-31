@@ -32,7 +32,7 @@
         "jsts",
         "cpp",
         "rust",
-        "sql"
+        "sql", "gdscript"
       ]
     },
     "modulePath": {
@@ -51,6 +51,25 @@
     "directive": {
       "description": "2026-10-28, JS/TS only, present only when the file says one: its \"use client\" or \"use server\" directive (a string statement before any other statement). Where a file runs starts here (src/server/runs_in.ts); a directive inside a function is not recorded.",
       "enum": ["use client", "use server"]
+    },
+    "globalNames": {
+      "description": "h036 (field-additive, GDScript only): names the file uses and does not declare, with the line of the first use. The linker turns the ones that are a class_name or an autoload into imports.",
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "line"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } } }
+    },
+    "scene": {
+      "description": "h036 (field-additive, GDScript only): what a .tscn attaches: every script on a node, and the one on the root node.",
+      "type": "object",
+      "required": ["scripts"],
+      "additionalProperties": false,
+      "properties": { "rootScript": { "type": "string" }, "scripts": { "type": "array", "items": { "type": "object", "required": ["path", "line"], "additionalProperties": false, "properties": { "path": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } } } } }
+    },
+    "godot": {
+      "description": "h036 (field-additive, GDScript only): what project.godot starts: the main scene and the autoloads (`global`: usable by name in code; `node`: the function_def standing for it).",
+      "type": "object",
+      "required": ["autoloads"],
+      "additionalProperties": false,
+      "properties": { "mainScene": { "type": "string" }, "autoloads": { "type": "array", "items": { "type": "object", "required": ["name", "path", "global", "line", "node"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "path": { "type": "string" }, "global": { "type": "boolean" }, "line": { "type": "integer", "minimum": 1 }, "node": { "$ref": "#/$defs/NodeId" } } } } }
     },
     "envReads": {
       "description": "2026-09-28 — the environment variables this file reads BY NAME, present only when there is at least one (field-additive: a file that reads none is byte-identical to before). A member access or subscript is not a call, so no node carries `process.env.X` / `os.environ['X']`; the frontend records it here. Forms: `member` (process.env.X, import.meta.env.X), `index` (process.env['X'], os.environ['X']), `destructure` (const {X} = process.env), `call` (os.environ.get('X'), os.getenv('X')), `inherited` (bash: an UPPERCASE variable expanded and never assigned in the file). A name built at runtime is not a name and is never recorded. Consumed by src/shared/env_surface.ts.",
@@ -373,7 +392,7 @@
           ]
         },
         "inCallback": {
-          "description": "2026-10-30, JS/TS only: the node sits in an inline callback's body, flattened into the function that passes it. Each entry is a call that received the callback (outermost first): `by` its callee, `arg` the argument's index, `runs` whether that call runs the callback now (array methods, a Promise executor), later (an event, a timer, a promise reaction, a registration) or unknown (scripts/frontends/jsts/callbacks.mjs). Present only inside a callback.",
+          "description": "2026-10-30, JS/TS (and GDScript signal handlers, `onSignal`): the node sits in an inline callback's body, flattened into the function that passes it. Each entry is a call that received the callback (outermost first): `by` its callee, `arg` the argument's index, `runs` whether that call runs the callback now (array methods, a Promise executor), later (an event, a timer, a promise reaction, a registration) or unknown (scripts/frontends/jsts/callbacks.mjs). Present only inside a callback.",
           "type": "array",
           "items": {
             "type": "object",
@@ -455,6 +474,8 @@
         }
       ],
       "properties": {
+        "aliasTarget": { "description": "The project file this import resolves to, stamped where the resolution is known: by the JS/TS parser for a tsconfig alias, by the GDScript linker for a res:// path.", "type": "string" },
+        "byName": { "description": "h036 (field-additive, GDScript only): no import is written. The file uses the target by its class_name or its autoload name; written by the linker.", "type": "boolean" },
         "type": {
           "const": "import_from"
         },
@@ -504,6 +525,11 @@
         }
       ],
       "properties": {
+        "declares": { "description": "h036 (field-additive, GDScript only): the statement is a declaration, not a variable.", "enum": ["signal", "const", "enum"] },
+        "inferredType": { "description": "h036 (field-additive, GDScript only): a member declared with `:=`, and the type of its value, spelled as `receiverDecl` is.", "type": "string" },
+        "unlinked": { "description": "h036 (field-additive, GDScript only): why this call has no reference edge, decided by the linker (scripts/frontends/gdscript/link_gdscript.mjs). `engine` = it cannot reach project code; every other value is a GAP, a call that may reach project code the source does not name.", "enum": ["engine", "receiver-untyped", "receiver-wider", "receiver-expression", "overridden", "computed-path", "not-found", "ambiguous"] },
+        "receiverDecl": { "description": "h036 (field-additive, GDScript only): the type the source writes for the local, parameter or expression the call is made on: a type name, or `=` and the expression whose type is written elsewhere (`=lamps[]`, `=(Lamp).twin()`), read by scripts/frontends/gdscript/types.mjs. Empty for a variable with none.", "type": "string" },
+        "connects": { "description": "h037 (field-additive, GDScript only): the function this connect() is handed, spelled as `receiverDecl` spells an expression. Absent when the source names none.", "type": "string" },
         "type": {
           "const": "assignment"
         },
@@ -619,6 +645,7 @@
         }
       ],
       "properties": {
+        "isStatic": { "description": "h036 (field-additive, GDScript only): `static func`.", "type": "boolean" },
         "type": {
           "const": "function_def"
         },
@@ -695,6 +722,8 @@
         }
       ],
       "properties": {
+        "scriptClass": { "description": "h036 (field-additive, GDScript only): the class a script file IS. Its members sit at top level, not inside this node.", "type": "boolean" },
+        "className": { "description": "h036: the script declares a class_name, so any script may use it by name.", "type": "boolean" },
         "type": {
           "const": "class_def"
         },
@@ -853,6 +882,9 @@
         }
       ],
       "properties": {
+        "unlinked": { "description": "h036 (field-additive, GDScript only): why this call has no reference edge, decided by the linker (scripts/frontends/gdscript/link_gdscript.mjs). `engine` = it cannot reach project code; every other value is a GAP, a call that may reach project code the source does not name.", "enum": ["engine", "receiver-untyped", "receiver-wider", "receiver-expression", "overridden", "computed-path", "not-found", "ambiguous"] },
+        "receiverDecl": { "description": "h036 (field-additive, GDScript only): the type the source writes for the local, parameter or expression the call is made on: a type name, or `=` and the expression whose type is written elsewhere (`=lamps[]`, `=(Lamp).twin()`), read by scripts/frontends/gdscript/types.mjs. Empty for a variable with none.", "type": "string" },
+        "connects": { "description": "h037 (field-additive, GDScript only): the function this connect() is handed, spelled as `receiverDecl` spells an expression. Absent when the source names none.", "type": "string" },
         "type": {
           "const": "return_stmt"
         },
@@ -939,6 +971,11 @@
         }
       ],
       "properties": {
+        "byEngine": { "description": "h036 (field-additive, GDScript only): a call the ENGINE makes into the script a scene or an autoload attaches (`_ready`, `_process`…). Written by the linker, at the line that attaches the script.", "type": "boolean" },
+        "onSignal": { "description": "h037 (field-additive, GDScript only): the function a signal's connect() is handed, as a call inside the connect. Written by the linker; `inCallback` says it runs later, when the signal fires.", "type": "boolean" },
+        "unlinked": { "description": "h036 (field-additive, GDScript only): why this call has no reference edge, decided by the linker (scripts/frontends/gdscript/link_gdscript.mjs). `engine` = it cannot reach project code; every other value is a GAP, a call that may reach project code the source does not name.", "enum": ["engine", "receiver-untyped", "receiver-wider", "receiver-expression", "overridden", "computed-path", "not-found", "ambiguous"] },
+        "receiverDecl": { "description": "h036 (field-additive, GDScript only): the type the source writes for the local, parameter or expression the call is made on: a type name, or `=` and the expression whose type is written elsewhere (`=lamps[]`, `=(Lamp).twin()`), read by scripts/frontends/gdscript/types.mjs. Empty for a variable with none.", "type": "string" },
+        "connects": { "description": "h037 (field-additive, GDScript only): the function this connect() is handed, spelled as `receiverDecl` spells an expression. Absent when the source names none.", "type": "string" },
         "type": {
           "const": "call"
         },

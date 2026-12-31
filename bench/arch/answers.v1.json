@@ -1,0 +1,269 @@
+{
+  "version": "1",
+  "note": "Authored expectations for bench/arch. Nothing here is read by the analysed code or copied beside it. See README.md for what each axis, label and status means.",
+  "cases": [
+    {
+      "id": "reporting_app",
+      "root": "test/fixtures/arch/reporting_app",
+      "set": "headline",
+      "status": "authored",
+      "files": {
+        "serverFile": "src/server.ts",
+        "invoiceRoutes": "src/invoices/routes.ts",
+        "tax": "src/invoices/tax.ts",
+        "receipt": "src/invoices/Receipt.vue",
+        "revenueRoutes": "src/revenue/routes.ts",
+        "totals": "src/revenue/totals.ts",
+        "refundHandler": "src/handlers/refund.ts",
+        "downloadHandler": "src/handlers/download.ts",
+        "healthHandler": "src/handlers/health.ts",
+        "log": "src/lib/log.ts",
+        "db": "src/lib/db.ts",
+        "encode": "src/barcode/encode.ts",
+        "digits": "src/barcode/digits.ts"
+      },
+      "entryPoints": {
+        "start": { "file": "serverFile", "symbol": "module" },
+        "createInvoice": { "file": "invoiceRoutes", "symbol": "createInvoice" },
+        "showInvoice": { "file": "invoiceRoutes", "symbol": "showInvoice" },
+        "showRevenue": { "file": "revenueRoutes", "symbol": "showRevenue" },
+        "refundInvoice": { "file": "refundHandler", "symbol": "refundInvoice" },
+        "downloadRevenue": { "file": "downloadHandler", "symbol": "downloadRevenue" },
+        "showHealth": { "file": "healthHandler", "symbol": "showHealth" }
+      },
+      "noSingleOwner": [
+        { "unit": "log", "axis": "logical", "rationale": "The logger is imported by the server, the invoice routes, the revenue routes and two handlers, so no feature owns it." },
+        { "unit": "db", "axis": "logical", "rationale": "The database client is imported by the invoice routes, the revenue totals and two handlers, so no feature owns it." }
+      ],
+      "pairs": [
+        { "id": "ra-l01", "axis": "logical", "a": "createInvoice", "b": "showInvoice", "label": "must-link", "rationale": "Billing: one writes an invoice and the other returns the same record." },
+        { "id": "ra-l02", "axis": "logical", "a": "createInvoice", "b": "refundInvoice", "label": "must-link", "rationale": "Billing: both change what a customer owes, on the same rows and with the same tax rule." },
+        { "id": "ra-l03", "axis": "logical", "a": "showRevenue", "b": "downloadRevenue", "label": "must-link", "rationale": "Reporting: both present the same monthly totals, one as JSON and one as CSV." },
+        { "id": "ra-l04", "axis": "logical", "a": "createInvoice", "b": "showRevenue", "label": "must-separate", "rationale": "Billing issues invoices; reporting only sums them. They meet in one table and share no rule." },
+        { "id": "ra-l05", "axis": "logical", "a": "refundInvoice", "b": "downloadRevenue", "label": "must-separate", "rationale": "One folder holds both, but a refund changes a customer's invoice and the download reads yearly totals." },
+        { "id": "ra-l06", "axis": "logical", "a": "refundInvoice", "b": "showHealth", "label": "must-separate", "rationale": "One folder holds both, but the health check answers a load balancer and knows nothing of invoices." },
+        { "id": "ra-l07", "axis": "logical", "a": "downloadRevenue", "b": "showHealth", "label": "must-separate", "rationale": "One folder holds both, but the health check reads no totals and serves no user." },
+        { "id": "ra-l08", "axis": "logical", "a": "showInvoice", "b": "downloadRevenue", "label": "must-separate", "rationale": "One returns a single customer's invoice; the other returns totals across all customers." },
+        { "id": "ra-l09", "axis": "logical", "a": "start", "b": "showHealth", "label": "ambiguous", "rationale": "Both are operational rather than a feature. One reader makes them a platform component, another leaves the start-up file outside every component." },
+        { "id": "ra-l20", "axis": "logical", "a": "invoiceRoutes", "b": "tax", "label": "must-link", "rationale": "Billing: the tax rule exists to price an invoice." },
+        { "id": "ra-l21", "axis": "logical", "a": "invoiceRoutes", "b": "refundHandler", "label": "must-link", "rationale": "Billing: both write the invoices table and both apply the tax rule, from different folders." },
+        { "id": "ra-l22", "axis": "logical", "a": "revenueRoutes", "b": "totals", "label": "must-link", "rationale": "Reporting: the route exists to return these totals." },
+        { "id": "ra-l23", "axis": "logical", "a": "totals", "b": "downloadHandler", "label": "must-link", "rationale": "Reporting: the download formats these totals, from a different folder." },
+        { "id": "ra-l24", "axis": "logical", "a": "encode", "b": "digits", "label": "must-link", "rationale": "One library: the encoder calls the check digit and nothing else does." },
+        { "id": "ra-l25", "axis": "logical", "a": "invoiceRoutes", "b": "receipt", "label": "must-link", "rationale": "Billing: the component shows the fields of one invoice, and no frontend parses it." },
+        { "id": "ra-l26", "axis": "logical", "a": "tax", "b": "totals", "label": "must-separate", "rationale": "The billing tax rule and the reporting sum share no code." },
+        { "id": "ra-l27", "axis": "logical", "a": "refundHandler", "b": "downloadHandler", "label": "must-separate", "rationale": "One folder holds both, but the first writes invoices and the second formats totals." },
+        { "id": "ra-l28", "axis": "logical", "a": "invoiceRoutes", "b": "revenueRoutes", "label": "must-separate", "rationale": "Two features served by one process over one table." },
+        { "id": "ra-l29", "axis": "logical", "a": "encode", "b": "invoiceRoutes", "label": "must-separate", "rationale": "Nothing in the application imports the barcode library." },
+        { "id": "ra-l30", "axis": "logical", "a": "log", "b": "invoiceRoutes", "label": "ambiguous", "rationale": "The logger serves both features. Billing may use it without owning it." },
+        { "id": "ra-l31", "axis": "logical", "a": "db", "b": "totals", "label": "ambiguous", "rationale": "The database client serves both features. Reporting may use it without owning it." },
+        { "id": "ra-l32", "axis": "logical", "a": "log", "b": "db", "label": "ambiguous", "rationale": "Both are shared. They could be one platform component or two separate utilities." },
+
+        { "id": "ra-r01", "axis": "runtime", "a": "createInvoice", "b": "showRevenue", "label": "must-link", "rationale": "server.ts mounts both routers on the one express app that listens." },
+        { "id": "ra-r02", "axis": "runtime", "a": "refundInvoice", "b": "downloadRevenue", "label": "must-link", "rationale": "server.ts mounts both routers on the one express app that listens." },
+        { "id": "ra-r03", "axis": "runtime", "a": "showHealth", "b": "createInvoice", "label": "must-link", "rationale": "server.ts mounts both routers on the one express app that listens." },
+        { "id": "ra-r04", "axis": "runtime", "a": "start", "b": "createInvoice", "label": "must-link", "rationale": "Running server.ts is what starts the process that answers this route. No other program exists." },
+        { "id": "ra-r20", "axis": "runtime", "a": "invoiceRoutes", "b": "totals", "label": "must-link", "rationale": "Both are loaded by server.ts through its imports." },
+        { "id": "ra-r21", "axis": "runtime", "a": "log", "b": "db", "label": "must-link", "rationale": "Both are loaded by server.ts through its imports." },
+        { "id": "ra-r22", "axis": "runtime", "a": "serverFile", "b": "invoiceRoutes", "label": "must-link", "rationale": "server.ts imports the invoice routes and mounts them." },
+        { "id": "ra-r23", "axis": "runtime", "a": "encode", "b": "serverFile", "label": "must-separate", "rationale": "No import path leads from server.ts to the barcode library, so the process never loads it." },
+
+        { "id": "ra-d01", "axis": "deployment", "a": "createInvoice", "b": "showRevenue", "label": "must-link", "rationale": "One package.json, one start script." },
+        { "id": "ra-d02", "axis": "deployment", "a": "start", "b": "createInvoice", "label": "must-link", "rationale": "One package.json, one start script." },
+        { "id": "ra-d20", "axis": "deployment", "a": "invoiceRoutes", "b": "totals", "label": "must-link", "rationale": "Both files sit under the only package.json." },
+        { "id": "ra-d21", "axis": "deployment", "a": "encode", "b": "invoiceRoutes", "label": "must-link", "rationale": "Both files sit under the only package.json, whether or not the process loads them." },
+        { "id": "ra-d22", "axis": "deployment", "a": "receipt", "b": "invoiceRoutes", "label": "must-link", "rationale": "Both files sit under the only package.json." },
+
+        { "id": "ra-t01", "axis": "trust", "a": "createInvoice", "b": "showRevenue", "label": "must-link", "rationale": "Both reach the database through one pool, opened as LEDGER_USER." },
+        { "id": "ra-t02", "axis": "trust", "a": "start", "b": "createInvoice", "label": "must-link", "rationale": "One process holds one environment, so the server and its routes act as the same account." },
+        { "id": "ra-t20", "axis": "trust", "a": "invoiceRoutes", "b": "totals", "label": "must-link", "rationale": "Both reach the database through one pool, opened as LEDGER_USER." }
+      ]
+    },
+    {
+      "id": "reporting_app_heldout",
+      "root": "test/fixtures/arch/reporting_app_heldout",
+      "set": "held-out",
+      "status": "authored",
+      "labelsOf": "reporting_app",
+      "files": {
+        "serverFile": "app/main.ts",
+        "invoiceRoutes": "app/accounts/issue.ts",
+        "tax": "app/accounts/vat.ts",
+        "receipt": "app/accounts/Slip.vue",
+        "revenueRoutes": "app/analysis/monthly.ts",
+        "totals": "app/analysis/sums.ts",
+        "refundHandler": "app/endpoints/credit.ts",
+        "downloadHandler": "app/endpoints/csv.ts",
+        "healthHandler": "app/endpoints/ping.ts",
+        "log": "app/util/logger.ts",
+        "db": "app/util/postgres.ts",
+        "encode": "app/labels/bars.ts",
+        "digits": "app/labels/parity.ts"
+      }
+    },
+    {
+      "id": "views_demo",
+      "root": "test/fixtures/system/views_demo",
+      "set": "headline",
+      "status": "authored",
+      "files": {
+        "appFile": "app/src/server.ts",
+        "gatewayFile": "gateway/src/server.ts",
+        "deciderFile": "decider/bin/decider.ts",
+        "transitions": "decider/src/transitions.ts",
+        "store": "lib/store.ts",
+        "appointFile": "tools/appoint.ts",
+        "topologyFile": "tools/topology.mjs"
+      },
+      "entryPoints": {
+        "app": { "file": "appFile", "symbol": "module" },
+        "gateway": { "file": "gatewayFile", "symbol": "module" },
+        "decider": { "file": "deciderFile", "symbol": "main" },
+        "appoint": { "file": "appointFile", "symbol": "main" },
+        "topology": { "file": "topologyFile", "symbol": "module" }
+      },
+      "noSingleOwner": [
+        { "unit": "store", "axis": "runtime", "rationale": "Four programs import the store client, so it runs in four processes." }
+      ],
+      "pairs": [
+        { "id": "vd-r01", "axis": "runtime", "a": "app", "b": "gateway", "label": "must-separate", "rationale": "Two servers, listening on ports 3000 and 8080." },
+        { "id": "vd-r02", "axis": "runtime", "a": "gateway", "b": "decider", "label": "must-separate", "rationale": "A server that listens and a command run from a shell." },
+        { "id": "vd-r03", "axis": "runtime", "a": "decider", "b": "appoint", "label": "must-separate", "rationale": "Two commands, each with its own shebang and its own main." },
+        { "id": "vd-r04", "axis": "runtime", "a": "appoint", "b": "topology", "label": "must-separate", "rationale": "Two commands, each with its own shebang. Neither starts the other." },
+        { "id": "vd-r20", "axis": "runtime", "a": "deciderFile", "b": "transitions", "label": "must-link", "rationale": "The decider command imports transitions.ts and nothing else does." },
+        { "id": "vd-r21", "axis": "runtime", "a": "appFile", "b": "gatewayFile", "label": "must-separate", "rationale": "Each file starts its own server." },
+        { "id": "vd-r22", "axis": "runtime", "a": "transitions", "b": "appFile", "label": "must-separate", "rationale": "The clerks' server never imports transitions.ts." },
+        { "id": "vd-r23", "axis": "runtime", "a": "store", "b": "appFile", "label": "ambiguous", "rationale": "The store client runs in this process and in three others." },
+
+        { "id": "vd-d01", "axis": "deployment", "a": "app", "b": "gateway", "label": "must-separate", "rationale": "Each has its own package.json and start script." },
+        { "id": "vd-d02", "axis": "deployment", "a": "gateway", "b": "decider", "label": "must-separate", "rationale": "Each has its own package.json." },
+        { "id": "vd-d03", "axis": "deployment", "a": "appoint", "b": "topology", "label": "must-link", "rationale": "Both sit in tools/, under the root package.json." },
+        { "id": "vd-d20", "axis": "deployment", "a": "deciderFile", "b": "transitions", "label": "must-link", "rationale": "Both sit under decider/package.json." },
+        { "id": "vd-d21", "axis": "deployment", "a": "appFile", "b": "transitions", "label": "must-separate", "rationale": "They sit under app/package.json and decider/package.json." },
+        { "id": "vd-d22", "axis": "deployment", "a": "store", "b": "transitions", "label": "ambiguous", "rationale": "The store client sits under the root package.json, but three packages import it by relative path and cannot ship without it." },
+
+        { "id": "vd-t01", "axis": "trust", "a": "gateway", "b": "decider", "label": "must-separate", "rationale": "The gateway acts as GATEWAY_USER and the decider writes as DECIDER_ACCOUNT." },
+        { "id": "vd-t02", "axis": "trust", "a": "app", "b": "gateway", "label": "ambiguous", "rationale": "The clerks' server names no account, so the code does not say whether it shares the gateway's." },
+        { "id": "vd-t20", "axis": "trust", "a": "gatewayFile", "b": "transitions", "label": "must-separate", "rationale": "Each file reads its own account variable." }
+      ]
+    },
+    {
+      "id": "processes_demo",
+      "root": "test/fixtures/system/processes_demo",
+      "set": "headline",
+      "status": "authored",
+      "files": {
+        "serverFile": "svc/server.ts",
+        "starterFile": "svc/start-runner.ts",
+        "runnerFile": "svc/runner.ts",
+        "offlineFile": "tools/offline.ts",
+        "logic": "lib/logic.ts",
+        "remote": "lib/remote.ts"
+      },
+      "entryPoints": {
+        "server": { "file": "serverFile", "symbol": "module" },
+        "starter": { "file": "starterFile", "symbol": "main" },
+        "runner": { "file": "runnerFile", "symbol": "main" },
+        "offline": { "file": "offlineFile", "symbol": "main" }
+      },
+      "noSingleOwner": [
+        { "unit": "logic", "axis": "runtime", "rationale": "The runner and the offline tool both import the release rule." },
+        { "unit": "remote", "axis": "runtime", "rationale": "The runner and the server both import the remote store." }
+      ],
+      "pairs": [
+        { "id": "pd-r01", "axis": "runtime", "a": "server", "b": "runner", "label": "must-separate", "rationale": "One listens on 8080; the other is forked as its own process." },
+        { "id": "pd-r02", "axis": "runtime", "a": "starter", "b": "runner", "label": "must-separate", "rationale": "The starter forks the runner, which makes it a second process." },
+        { "id": "pd-r03", "axis": "runtime", "a": "starter", "b": "offline", "label": "must-separate", "rationale": "Two commands, each with its own shebang. Neither starts the other." },
+        { "id": "pd-r04", "axis": "runtime", "a": "server", "b": "offline", "label": "must-separate", "rationale": "A server that listens and a command run from a shell." },
+        { "id": "pd-r20", "axis": "runtime", "a": "serverFile", "b": "runnerFile", "label": "must-separate", "rationale": "Each file is the main program of its own process." },
+        { "id": "pd-r21", "axis": "runtime", "a": "starterFile", "b": "offlineFile", "label": "must-separate", "rationale": "Each file is the main program of its own process." },
+        { "id": "pd-r22", "axis": "runtime", "a": "logic", "b": "offlineFile", "label": "ambiguous", "rationale": "The release rule runs in this process and in the runner." },
+
+        { "id": "pd-d01", "axis": "deployment", "a": "server", "b": "runner", "label": "must-link", "rationale": "Both sit under the only package.json." },
+        { "id": "pd-d02", "axis": "deployment", "a": "starter", "b": "offline", "label": "must-link", "rationale": "Both sit under the only package.json." },
+        { "id": "pd-d20", "axis": "deployment", "a": "logic", "b": "remote", "label": "must-link", "rationale": "Both sit in lib/, under the only package.json." },
+
+        { "id": "pd-t01", "axis": "trust", "a": "server", "b": "runner", "label": "must-separate", "rationale": "The server acts as SVC_USER; the starter makes a new account for each runner." },
+        { "id": "pd-t02", "axis": "trust", "a": "starter", "b": "offline", "label": "ambiguous", "rationale": "Neither command names the account it runs as." },
+        { "id": "pd-t20", "axis": "trust", "a": "serverFile", "b": "runnerFile", "label": "must-separate", "rationale": "One reads SVC_USER; the other is handed RUN_CONFIG_PATH for its own account." }
+      ]
+    },
+    {
+      "id": "library_only",
+      "root": "test/fixtures/system/library_only",
+      "set": "headline",
+      "status": "authored",
+      "files": {
+        "trainFile": "train.py",
+        "evaluateFile": "evaluate.py",
+        "modelFile": "model.py",
+        "dataFile": "synthetic_data.py"
+      },
+      "entryPoints": {
+        "train": { "file": "trainFile", "symbol": "main" },
+        "evaluate": { "file": "evaluateFile", "symbol": "evaluate" },
+        "generateBatch": { "file": "dataFile", "symbol": "generate_batch" },
+        "classifier": { "file": "modelFile", "symbol": "CNNClassifier" },
+        "forward": { "file": "modelFile", "symbol": "CNNClassifier.forward" }
+      },
+      "noSingleOwner": [],
+      "pairs": [
+        { "id": "lo-r01", "axis": "runtime", "a": "train", "b": "evaluate", "label": "must-link", "rationale": "train_model calls evaluate in the same process, and no other program calls it." },
+        { "id": "lo-r02", "axis": "runtime", "a": "evaluate", "b": "generateBatch", "label": "must-link", "rationale": "evaluate calls generate_batch in the same process." },
+        { "id": "lo-r03", "axis": "runtime", "a": "classifier", "b": "forward", "label": "must-link", "rationale": "forward is a method of the class." },
+        { "id": "lo-r20", "axis": "runtime", "a": "trainFile", "b": "evaluateFile", "label": "must-link", "rationale": "train.py imports evaluate.py, and train.py is the only program." },
+        { "id": "lo-r21", "axis": "runtime", "a": "modelFile", "b": "dataFile", "label": "must-link", "rationale": "train.py imports both." },
+        { "id": "lo-d01", "axis": "deployment", "a": "train", "b": "evaluate", "label": "ambiguous", "rationale": "No manifest says what is packaged or shipped together." }
+      ]
+    },
+    {
+      "id": "fleet_telemetry",
+      "root": "examples/fleet-telemetry",
+      "set": "pending",
+      "status": "pending-maintainer-review",
+      "files": {
+        "gatewayFile": "gateway/server.ts",
+        "gatewayFormat": "gateway/format.ts",
+        "appFile": "telemetry/app.py",
+        "alertsFile": "telemetry/alerts.py",
+        "ingestFile": "telemetry/ingest.py",
+        "normalizeFile": "telemetry/normalize.py",
+        "exportFile": "telemetry/export.py",
+        "storageFile": "telemetry/storage.py",
+        "cliFile": "telemetry/cli.py",
+        "backupFile": "ops/backup.sh",
+        "deployFile": "ops/deploy.sh"
+      },
+      "entryPoints": {
+        "postIngest": { "file": "gatewayFile", "symbol": "postIngestRoute" },
+        "getExport": { "file": "gatewayFile", "symbol": "getExport" },
+        "ingestRoute": { "file": "appFile", "symbol": "ingest_route" },
+        "deviceRoute": { "file": "appFile", "symbol": "device_route" },
+        "exportRoute": { "file": "appFile", "symbol": "export_route" },
+        "alertsRoute": { "file": "appFile", "symbol": "alerts_route" },
+        "evaluateAlerts": { "file": "alertsFile", "symbol": "evaluate" },
+        "cli": { "file": "cliFile", "symbol": "main" },
+        "backup": { "file": "backupFile", "symbol": "main" },
+        "deploy": { "file": "deployFile", "symbol": "main" }
+      },
+      "noSingleOwner": [
+        { "unit": "storageFile", "axis": "logical", "rationale": "Ingest, devices, export and backfill all read or write through it." }
+      ],
+      "pairs": [
+        { "id": "ft-l01", "axis": "logical", "a": "alertsRoute", "b": "evaluateAlerts", "label": "must-link", "rationale": "One raises alerts and the other lists the ones raised." },
+        { "id": "ft-l02", "axis": "logical", "a": "getExport", "b": "exportRoute", "label": "must-link", "rationale": "The gateway route forwards to the export route and formats its rows." },
+        { "id": "ft-l03", "axis": "logical", "a": "ingestRoute", "b": "deviceRoute", "label": "must-separate", "rationale": "One accepts readings from devices; the other summarises a device for a reader." },
+        { "id": "ft-l04", "axis": "logical", "a": "backup", "b": "ingestRoute", "label": "must-separate", "rationale": "A database backup is an operator's task, not part of accepting readings." },
+        { "id": "ft-l20", "axis": "logical", "a": "ingestFile", "b": "normalizeFile", "label": "must-link", "rationale": "Normalising a reading is a step of accepting it." },
+        { "id": "ft-l21", "axis": "logical", "a": "alertsFile", "b": "exportFile", "label": "must-separate", "rationale": "Paging an operator and exporting history share no rule." },
+        { "id": "ft-l22", "axis": "logical", "a": "gatewayFormat", "b": "exportFile", "label": "ambiguous", "rationale": "Both know the export's columns, one in each language. They may be one responsibility or a contract between two." },
+        { "id": "ft-r01", "axis": "runtime", "a": "ingestRoute", "b": "deviceRoute", "label": "must-link", "rationale": "Both are routes of the one Flask application." },
+        { "id": "ft-r02", "axis": "runtime", "a": "postIngest", "b": "ingestRoute", "label": "must-separate", "rationale": "An Express server calls a Flask server over HTTP." },
+        { "id": "ft-r03", "axis": "runtime", "a": "backup", "b": "deploy", "label": "must-separate", "rationale": "Two shell scripts, each run on its own." },
+        { "id": "ft-r04", "axis": "runtime", "a": "cli", "b": "exportRoute", "label": "must-separate", "rationale": "The command line runs apart from the Flask server." },
+        { "id": "ft-r20", "axis": "runtime", "a": "gatewayFile", "b": "appFile", "label": "must-separate", "rationale": "Each file is the application of its own server." },
+        { "id": "ft-d01", "axis": "deployment", "a": "postIngest", "b": "ingestRoute", "label": "ambiguous", "rationale": "The repository has no manifest that says whether the two servers ship together." }
+      ]
+    }
+  ]
+}

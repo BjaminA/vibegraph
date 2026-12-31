@@ -1,0 +1,830 @@
+{
+  "entryPoints": [
+    {
+      "id": "scenes/harbour.tscn:module",
+      "kind": "cli",
+      "file": "scenes/harbour.tscn",
+      "irNodeId": "module",
+      "qualifiedName": "scenes/harbour.tscn:module",
+      "label": "harbour.tscn",
+      "summary": "the main scene: what the game starts with",
+      "framework": "godot"
+    },
+    {
+      "id": "project.godot:Weather",
+      "kind": "cli",
+      "file": "project.godot",
+      "irNodeId": "module/Weather.fn",
+      "qualifiedName": "project.godot:Weather",
+      "label": "Weather (autoload)",
+      "summary": "the engine makes res://core/weather.gd when the game starts",
+      "framework": "godot"
+    },
+    {
+      "id": "tests/smoke/night.tscn:module",
+      "kind": "test",
+      "file": "tests/smoke/night.tscn",
+      "irNodeId": "module",
+      "qualifiedName": "tests/smoke/night.tscn:module",
+      "label": "night.tscn",
+      "summary": "Runs the harbour for one night.",
+      "framework": "godot-scene"
+    },
+    {
+      "id": "tests/unit/test_calm.gd:test_calm_is_the_start",
+      "kind": "test",
+      "file": "tests/unit/test_calm.gd",
+      "irNodeId": "module/test_calm_is_the_start.fn",
+      "qualifiedName": "tests/unit/test_calm.gd:test_calm_is_the_start",
+      "label": "test_calm_is_the_start",
+      "summary": "func test_calm_is_the_start()",
+      "framework": "godot-unit"
+    },
+    {
+      "id": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+      "kind": "test",
+      "file": "tests/unit/test_lamp.gd",
+      "irNodeId": "module/test_a_full_lamp_lights.fn",
+      "qualifiedName": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+      "label": "test_a_full_lamp_lights",
+      "summary": "func test_a_full_lamp_lights()",
+      "framework": "godot-unit"
+    },
+    {
+      "id": "tests/unit/test_lamp.gd:test_prices",
+      "kind": "test",
+      "file": "tests/unit/test_lamp.gd",
+      "irNodeId": "module/test_prices.fn",
+      "qualifiedName": "tests/unit/test_lamp.gd:test_prices",
+      "label": "test_prices",
+      "summary": "func test_prices()",
+      "framework": "godot-unit"
+    },
+    {
+      "id": "tests/unit/test_watch.gd:test_check",
+      "kind": "test",
+      "file": "tests/unit/test_watch.gd",
+      "irNodeId": "module/test_check.fn",
+      "qualifiedName": "tests/unit/test_watch.gd:test_check",
+      "label": "test_check",
+      "summary": "func test_check()",
+      "framework": "godot-unit"
+    }
+  ],
+  "threads": [
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "scenes/harbour.tscn",
+        "irNodeId": "module",
+        "qualifiedName": "scenes/harbour.tscn:module"
+      },
+      "nodes": [
+        {
+          "id": "scenes/harbour.tscn:module",
+          "kind": "seed",
+          "label": "harbour.tscn",
+          "file": "scenes/harbour.tscn",
+          "irNodeId": "module",
+          "preview": null
+        },
+        {
+          "id": "core/keeper.gd:_ready",
+          "kind": "step",
+          "label": "_ready",
+          "file": "core/keeper.gd",
+          "irNodeId": "module/_ready.fn",
+          "preview": null
+        },
+        {
+          "id": "core/weather.gd:is_calm",
+          "kind": "step",
+          "label": "is_calm",
+          "file": "core/weather.gd",
+          "irNodeId": "module/is_calm.fn",
+          "preview": null
+        },
+        {
+          "id": "core/keeper.gd:tend",
+          "kind": "step",
+          "label": "tend",
+          "file": "core/keeper.gd",
+          "irNodeId": "module/tend.fn",
+          "preview": "`lamp` has no type, so what `lamp.light()` reaches is not written anywhere."
+        },
+        {
+          "id": "dynamic:lamp.light",
+          "kind": "dynamic",
+          "label": "lamp.light",
+          "file": null,
+          "irNodeId": "module/tend.fn/lamp.light.call",
+          "preview": "lamp.light()",
+          "receiverBoundKind": "param"
+        },
+        {
+          "id": "external:print",
+          "kind": "external",
+          "label": "print",
+          "file": null,
+          "irNodeId": "module/tend.fn/print.call",
+          "preview": "print(cost_of(\"oil\"))",
+          "nestsInnerCalls": true,
+          "nestExtracted": true,
+          "effectKind": "log"
+        },
+        {
+          "id": "core/keeper.gd:cost_of",
+          "kind": "step",
+          "label": "cost_of",
+          "file": "core/keeper.gd",
+          "irNodeId": "module/cost_of.fn",
+          "preview": null
+        },
+        {
+          "id": "dynamic:tables.price",
+          "kind": "dynamic",
+          "label": "tables.price",
+          "file": null,
+          "irNodeId": "module/cost_of.fn/return@0",
+          "preview": "tables.price(name)"
+        },
+        {
+          "id": "core/keeper.gd:_ready.fn/if@0#then",
+          "kind": "container",
+          "containerKind": "if_then",
+          "label": "if Weather.is_calm()",
+          "file": "core/keeper.gd",
+          "irNodeId": "module/_ready.fn/if@0",
+          "preview": null
+        },
+        {
+          "id": "external:lamps.append",
+          "kind": "external",
+          "label": "lamps.append",
+          "file": null,
+          "irNodeId": "module/_ready.fn/lamps.append.call",
+          "preview": "lamps.append(StormLamp.new())",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "lamps/storm_lamp.gd:storm_lamp",
+          "kind": "step",
+          "label": "storm_lamp",
+          "file": "lamps/storm_lamp.gd",
+          "irNodeId": "module/storm_lamp.class",
+          "preview": "Extends by PATH, and overrides `cost`."
+        }
+      ],
+      "edges": [
+        {
+          "from": "core/keeper.gd:_ready",
+          "to": "core/weather.gd:is_calm",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/Weather.is_calm.call"
+        },
+        {
+          "from": "core/keeper.gd:tend",
+          "to": "dynamic:lamp.light",
+          "kind": "direct",
+          "irSource": "module/tend.fn/lamp.light.call"
+        },
+        {
+          "from": "core/keeper.gd:tend",
+          "to": "external:print",
+          "kind": "direct",
+          "irSource": "module/tend.fn/print.call"
+        },
+        {
+          "from": "core/keeper.gd:cost_of",
+          "to": "dynamic:tables.price",
+          "kind": "direct",
+          "irSource": "module/cost_of.fn/return@0"
+        },
+        {
+          "from": "core/keeper.gd:tend",
+          "to": "core/keeper.gd:cost_of",
+          "kind": "direct",
+          "irSource": "module/tend.fn/print.call/cost_of.call"
+        },
+        {
+          "from": "core/keeper.gd:_ready",
+          "to": "core/keeper.gd:tend",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/if@0/tend.call"
+        },
+        {
+          "from": "core/keeper.gd:_ready.fn/if@0#then",
+          "to": "core/keeper.gd:tend",
+          "kind": "contains",
+          "irSource": "module/_ready.fn/if@0"
+        },
+        {
+          "from": "core/keeper.gd:_ready",
+          "to": "external:lamps.append",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/lamps.append.call"
+        },
+        {
+          "from": "core/keeper.gd:_ready",
+          "to": "lamps/storm_lamp.gd:storm_lamp",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/lamps.append.call/StormLamp.new.call"
+        },
+        {
+          "from": "scenes/harbour.tscn:module",
+          "to": "core/keeper.gd:_ready",
+          "kind": "direct",
+          "irSource": "module/_ready.call"
+        },
+        {
+          "from": "external:lamps.append",
+          "to": "core/keeper.gd:_ready.fn/if@0#then",
+          "kind": "conditional",
+          "irSource": "module/_ready.fn/if@0"
+        }
+      ],
+      "entryPointId": "scenes/harbour.tscn:module",
+      "filesReached": [
+        "scenes/harbour.tscn",
+        "core/keeper.gd",
+        "core/weather.gd",
+        "lamps/storm_lamp.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "project.godot",
+        "irNodeId": "module/Weather.fn",
+        "qualifiedName": "project.godot:Weather"
+      },
+      "nodes": [
+        {
+          "id": "project.godot:Weather",
+          "kind": "seed",
+          "label": "Weather",
+          "file": "project.godot",
+          "irNodeId": "module/Weather.fn",
+          "preview": "autoload: the engine makes res://core/weather.gd when the game starts"
+        },
+        {
+          "id": "core/weather.gd:_ready",
+          "kind": "step",
+          "label": "_ready",
+          "file": "core/weather.gd",
+          "irNodeId": "module/_ready.fn",
+          "preview": null
+        },
+        {
+          "id": "core/weather.gd:set_wind",
+          "kind": "step",
+          "label": "set_wind",
+          "file": "core/weather.gd",
+          "irNodeId": "module/set_wind.fn",
+          "preview": null
+        },
+        {
+          "id": "external:wind_changed.emit",
+          "kind": "external",
+          "label": "wind_changed.emit",
+          "file": null,
+          "irNodeId": "module/set_wind.fn/wind_changed.emit.call",
+          "preview": "wind_changed.emit(speed)"
+        }
+      ],
+      "edges": [
+        {
+          "from": "core/weather.gd:set_wind",
+          "to": "external:wind_changed.emit",
+          "kind": "direct",
+          "irSource": "module/set_wind.fn/wind_changed.emit.call"
+        },
+        {
+          "from": "core/weather.gd:_ready",
+          "to": "core/weather.gd:set_wind",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/set_wind.call"
+        },
+        {
+          "from": "project.godot:Weather",
+          "to": "core/weather.gd:_ready",
+          "kind": "direct",
+          "irSource": "module/Weather.fn/_ready.call"
+        }
+      ],
+      "entryPointId": "project.godot:Weather",
+      "filesReached": [
+        "project.godot",
+        "core/weather.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "tests/smoke/night.tscn",
+        "irNodeId": "module",
+        "qualifiedName": "tests/smoke/night.tscn:module"
+      },
+      "nodes": [
+        {
+          "id": "tests/smoke/night.tscn:module",
+          "kind": "seed",
+          "label": "night.tscn",
+          "file": "tests/smoke/night.tscn",
+          "irNodeId": "module",
+          "preview": null
+        },
+        {
+          "id": "tests/smoke/night.gd:_ready",
+          "kind": "step",
+          "label": "_ready",
+          "file": "tests/smoke/night.gd",
+          "irNodeId": "module/_ready.fn",
+          "preview": null
+        },
+        {
+          "id": "external:add_child",
+          "kind": "external",
+          "label": "add_child",
+          "file": null,
+          "irNodeId": "module/_ready.fn/add_child.call",
+          "preview": "add_child(Harbour.instantiate())",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "external:Harbour.instantiate",
+          "kind": "external",
+          "label": "Harbour.instantiate",
+          "file": null,
+          "irNodeId": "module/_ready.fn/add_child.call/Harbour.instantiate.call",
+          "preview": "Harbour.instantiate()",
+          "nested": true
+        },
+        {
+          "id": "external:get_tree().quit",
+          "kind": "external",
+          "label": "get_tree().quit",
+          "file": null,
+          "irNodeId": "module/_ready.fn/get_tree_.quit.call",
+          "preview": "get_tree().quit(0)",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "external:get_tree",
+          "kind": "external",
+          "label": "get_tree",
+          "file": null,
+          "irNodeId": "module/_ready.fn/get_tree_.quit.call/get_tree.call",
+          "preview": "get_tree()",
+          "nested": true
+        }
+      ],
+      "edges": [
+        {
+          "from": "tests/smoke/night.gd:_ready",
+          "to": "external:add_child",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/add_child.call"
+        },
+        {
+          "from": "tests/smoke/night.gd:_ready",
+          "to": "external:Harbour.instantiate",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/add_child.call/Harbour.instantiate.call"
+        },
+        {
+          "from": "tests/smoke/night.gd:_ready",
+          "to": "external:get_tree().quit",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/get_tree_.quit.call"
+        },
+        {
+          "from": "tests/smoke/night.gd:_ready",
+          "to": "external:get_tree",
+          "kind": "direct",
+          "irSource": "module/_ready.fn/get_tree_.quit.call/get_tree.call"
+        },
+        {
+          "from": "tests/smoke/night.tscn:module",
+          "to": "tests/smoke/night.gd:_ready",
+          "kind": "direct",
+          "irSource": "module/_ready.call"
+        }
+      ],
+      "entryPointId": "tests/smoke/night.tscn:module",
+      "filesReached": [
+        "tests/smoke/night.tscn",
+        "tests/smoke/night.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "tests/unit/test_calm.gd",
+        "irNodeId": "module/test_calm_is_the_start.fn",
+        "qualifiedName": "tests/unit/test_calm.gd:test_calm_is_the_start"
+      },
+      "nodes": [
+        {
+          "id": "tests/unit/test_calm.gd:test_calm_is_the_start",
+          "kind": "seed",
+          "label": "test_calm_is_the_start",
+          "file": "tests/unit/test_calm.gd",
+          "irNodeId": "module/test_calm_is_the_start.fn",
+          "preview": null
+        },
+        {
+          "id": "external:assert",
+          "kind": "external",
+          "label": "assert",
+          "file": null,
+          "irNodeId": "module/test_calm_is_the_start.fn/assert.call",
+          "preview": "assert(Weather.is_calm())",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "core/weather.gd:is_calm",
+          "kind": "step",
+          "label": "is_calm",
+          "file": "core/weather.gd",
+          "irNodeId": "module/is_calm.fn",
+          "preview": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "tests/unit/test_calm.gd:test_calm_is_the_start",
+          "to": "external:assert",
+          "kind": "direct",
+          "irSource": "module/test_calm_is_the_start.fn/assert.call"
+        },
+        {
+          "from": "tests/unit/test_calm.gd:test_calm_is_the_start",
+          "to": "core/weather.gd:is_calm",
+          "kind": "direct",
+          "irSource": "module/test_calm_is_the_start.fn/assert.call/Weather.is_calm.call"
+        }
+      ],
+      "entryPointId": "tests/unit/test_calm.gd:test_calm_is_the_start",
+      "filesReached": [
+        "tests/unit/test_calm.gd",
+        "core/weather.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "tests/unit/test_lamp.gd",
+        "irNodeId": "module/test_a_full_lamp_lights.fn",
+        "qualifiedName": "tests/unit/test_lamp.gd:test_a_full_lamp_lights"
+      },
+      "nodes": [
+        {
+          "id": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "kind": "seed",
+          "label": "test_a_full_lamp_lights",
+          "file": "tests/unit/test_lamp.gd",
+          "irNodeId": "module/test_a_full_lamp_lights.fn",
+          "preview": null
+        },
+        {
+          "id": "external:assert",
+          "kind": "external",
+          "label": "assert",
+          "file": null,
+          "irNodeId": "module/test_a_full_lamp_lights.fn/assert.call",
+          "preview": "assert(Lamp.make(3) != null)",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "lamps/lamp.gd:make",
+          "kind": "step",
+          "label": "make",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/make.fn",
+          "preview": null
+        },
+        {
+          "id": "lamps/lamp.gd:Lamp",
+          "kind": "step",
+          "label": "Lamp",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/Lamp.class",
+          "preview": "A lamp with oil in it."
+        },
+        {
+          "id": "external:assert@1",
+          "kind": "external",
+          "label": "assert",
+          "file": null,
+          "irNodeId": "module/test_a_full_lamp_lights.fn/assert.call@1",
+          "preview": "assert(SignalLamp.new().flash())",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "lamps/signal_lamp.gd:flash",
+          "kind": "step",
+          "label": "flash",
+          "file": "lamps/signal_lamp.gd",
+          "irNodeId": "module/flash.fn",
+          "preview": null
+        },
+        {
+          "id": "lamps/lamp.gd:light",
+          "kind": "step",
+          "label": "light",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/light.fn",
+          "preview": null
+        },
+        {
+          "id": "lamps/lamp.gd:burn",
+          "kind": "step",
+          "label": "burn",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/burn.fn",
+          "preview": null
+        },
+        {
+          "id": "unresolved:cost",
+          "kind": "unresolved",
+          "label": "cost",
+          "file": null,
+          "irNodeId": "module/burn.fn/oil.assign",
+          "preview": "cost()"
+        },
+        {
+          "id": "lamps/signal_lamp.gd:SignalLamp",
+          "kind": "step",
+          "label": "SignalLamp",
+          "file": "lamps/signal_lamp.gd",
+          "irNodeId": "module/SignalLamp.class",
+          "preview": "Extends by CLASS NAME."
+        }
+      ],
+      "edges": [
+        {
+          "from": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "to": "external:assert",
+          "kind": "direct",
+          "irSource": "module/test_a_full_lamp_lights.fn/assert.call"
+        },
+        {
+          "from": "lamps/lamp.gd:make",
+          "to": "lamps/lamp.gd:Lamp",
+          "kind": "direct",
+          "irSource": "module/make.fn/lamp.assign"
+        },
+        {
+          "from": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "to": "lamps/lamp.gd:make",
+          "kind": "direct",
+          "irSource": "module/test_a_full_lamp_lights.fn/assert.call/Lamp.make.call"
+        },
+        {
+          "from": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "to": "external:assert@1",
+          "kind": "direct",
+          "irSource": "module/test_a_full_lamp_lights.fn/assert.call@1"
+        },
+        {
+          "from": "lamps/lamp.gd:burn",
+          "to": "unresolved:cost",
+          "kind": "direct",
+          "irSource": "module/burn.fn/oil.assign"
+        },
+        {
+          "from": "lamps/lamp.gd:light",
+          "to": "lamps/lamp.gd:burn",
+          "kind": "direct",
+          "irSource": "module/light.fn/burn.call"
+        },
+        {
+          "from": "lamps/signal_lamp.gd:flash",
+          "to": "lamps/lamp.gd:light",
+          "kind": "direct",
+          "irSource": "module/flash.fn/return@0"
+        },
+        {
+          "from": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "to": "lamps/signal_lamp.gd:flash",
+          "kind": "direct",
+          "irSource": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call"
+        },
+        {
+          "from": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+          "to": "lamps/signal_lamp.gd:SignalLamp",
+          "kind": "direct",
+          "irSource": "module/test_a_full_lamp_lights.fn/assert.call@1/SignalLamp.new_.flash.call/SignalLamp.new.call"
+        }
+      ],
+      "entryPointId": "tests/unit/test_lamp.gd:test_a_full_lamp_lights",
+      "filesReached": [
+        "tests/unit/test_lamp.gd",
+        "lamps/lamp.gd",
+        "lamps/signal_lamp.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "tests/unit/test_lamp.gd",
+        "irNodeId": "module/test_prices.fn",
+        "qualifiedName": "tests/unit/test_lamp.gd:test_prices"
+      },
+      "nodes": [
+        {
+          "id": "tests/unit/test_lamp.gd:test_prices",
+          "kind": "seed",
+          "label": "test_prices",
+          "file": "tests/unit/test_lamp.gd",
+          "irNodeId": "module/test_prices.fn",
+          "preview": null
+        },
+        {
+          "id": "external:assert",
+          "kind": "external",
+          "label": "assert",
+          "file": null,
+          "irNodeId": "module/test_prices.fn/assert.call",
+          "preview": "assert(tables.price(\"oil\") == 4)",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "dynamic:tables.price",
+          "kind": "dynamic",
+          "label": "tables.price",
+          "file": null,
+          "irNodeId": "module/test_prices.fn/assert.call/tables.price.call",
+          "preview": "tables.price(\"oil\")",
+          "nested": true
+        }
+      ],
+      "edges": [
+        {
+          "from": "tests/unit/test_lamp.gd:test_prices",
+          "to": "external:assert",
+          "kind": "direct",
+          "irSource": "module/test_prices.fn/assert.call"
+        },
+        {
+          "from": "tests/unit/test_lamp.gd:test_prices",
+          "to": "dynamic:tables.price",
+          "kind": "direct",
+          "irSource": "module/test_prices.fn/assert.call/tables.price.call"
+        }
+      ],
+      "entryPointId": "tests/unit/test_lamp.gd:test_prices",
+      "filesReached": [
+        "tests/unit/test_lamp.gd"
+      ]
+    },
+    {
+      "version": "1.0",
+      "seed": {
+        "file": "tests/unit/test_watch.gd",
+        "irNodeId": "module/test_check.fn",
+        "qualifiedName": "tests/unit/test_watch.gd:test_check"
+      },
+      "nodes": [
+        {
+          "id": "tests/unit/test_watch.gd:test_check",
+          "kind": "seed",
+          "label": "test_check",
+          "file": "tests/unit/test_watch.gd",
+          "irNodeId": "module/test_check.fn",
+          "preview": null
+        },
+        {
+          "id": "external:assert",
+          "kind": "external",
+          "label": "assert",
+          "file": null,
+          "irNodeId": "module/test_check.fn/assert.call",
+          "preview": "assert(watch.check(Lamp.make(1)))",
+          "nestsInnerCalls": true,
+          "nestExtracted": true
+        },
+        {
+          "id": "core/watch.gd:check",
+          "kind": "step",
+          "label": "check",
+          "file": "core/watch.gd",
+          "irNodeId": "module/check.fn",
+          "preview": "A typed parameter."
+        },
+        {
+          "id": "lamps/lamp.gd:light",
+          "kind": "step",
+          "label": "light",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/light.fn",
+          "preview": null
+        },
+        {
+          "id": "lamps/lamp.gd:burn",
+          "kind": "step",
+          "label": "burn",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/burn.fn",
+          "preview": null
+        },
+        {
+          "id": "unresolved:cost",
+          "kind": "unresolved",
+          "label": "cost",
+          "file": null,
+          "irNodeId": "module/burn.fn/oil.assign",
+          "preview": "cost()"
+        },
+        {
+          "id": "lamps/lamp.gd:make",
+          "kind": "step",
+          "label": "make",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/make.fn",
+          "preview": null
+        },
+        {
+          "id": "lamps/lamp.gd:Lamp",
+          "kind": "step",
+          "label": "Lamp",
+          "file": "lamps/lamp.gd",
+          "irNodeId": "module/Lamp.class",
+          "preview": "A lamp with oil in it."
+        },
+        {
+          "id": "core/watch.gd:Watch",
+          "kind": "step",
+          "label": "Watch",
+          "file": "core/watch.gd",
+          "irNodeId": "module/Watch.class",
+          "preview": "Keeps an eye on the lamps. Every call here is through a value whose type the\nsource writes, or through a signal."
+        }
+      ],
+      "edges": [
+        {
+          "from": "tests/unit/test_watch.gd:test_check",
+          "to": "external:assert",
+          "kind": "direct",
+          "irSource": "module/test_check.fn/assert.call"
+        },
+        {
+          "from": "lamps/lamp.gd:burn",
+          "to": "unresolved:cost",
+          "kind": "direct",
+          "irSource": "module/burn.fn/oil.assign"
+        },
+        {
+          "from": "lamps/lamp.gd:light",
+          "to": "lamps/lamp.gd:burn",
+          "kind": "direct",
+          "irSource": "module/light.fn/burn.call"
+        },
+        {
+          "from": "core/watch.gd:check",
+          "to": "lamps/lamp.gd:light",
+          "kind": "direct",
+          "irSource": "module/check.fn/return@0"
+        },
+        {
+          "from": "tests/unit/test_watch.gd:test_check",
+          "to": "core/watch.gd:check",
+          "kind": "direct",
+          "irSource": "module/test_check.fn/assert.call/watch.check.call"
+        },
+        {
+          "from": "lamps/lamp.gd:make",
+          "to": "lamps/lamp.gd:Lamp",
+          "kind": "direct",
+          "irSource": "module/make.fn/lamp.assign"
+        },
+        {
+          "from": "tests/unit/test_watch.gd:test_check",
+          "to": "lamps/lamp.gd:make",
+          "kind": "direct",
+          "irSource": "module/test_check.fn/assert.call/watch.check.call/Lamp.make.call"
+        },
+        {
+          "from": "tests/unit/test_watch.gd:test_check",
+          "to": "core/watch.gd:Watch",
+          "kind": "direct",
+          "irSource": "module/test_check.fn/watch.assign"
+        }
+      ],
+      "entryPointId": "tests/unit/test_watch.gd:test_check",
+      "filesReached": [
+        "tests/unit/test_watch.gd",
+        "core/watch.gd",
+        "lamps/lamp.gd"
+      ]
+    }
+  ]
+}

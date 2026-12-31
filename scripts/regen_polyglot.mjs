@@ -32,10 +32,12 @@ import { linkFiles as linkJsts } from "./frontends/jsts/link_jsts.mjs";
 import { linkFiles as linkCpp } from "./frontends/cpp/link_cpp.mjs";
 import { linkFiles as linkRust } from "./frontends/rust/link_rust.mjs";
 import { linkFiles as linkSql } from "./frontends/sql/link_sql.mjs";
+import { linkFiles as linkGdscript } from "./frontends/gdscript/link_gdscript.mjs";
 import { discover as discoverBash } from "./frontends/bash/discover_bash.mjs";
 import { discover as discoverJsts } from "./frontends/jsts/discover_jsts.mjs";
 import { discover as discoverCpp } from "./frontends/cpp/discover_cpp.mjs";
 import { discover as discoverRust } from "./frontends/rust/discover_rust.mjs";
+import { discover as discoverGdscript } from "./frontends/gdscript/discover_gdscript.mjs";
 import { discoverProject } from "./discover_project.mjs";
 import { mergeProjectEntries } from "./merge_entries.mjs";
 import { readPackageManifests } from "./package_entries.mjs";
@@ -51,6 +53,7 @@ const IN_PROCESS = {
   rust: { link: linkRust, discover: discoverRust },
   // a .sql file is a thread only when something runs it (project discovery)
   sql: { link: linkSql, discover: () => [] },
+  gdscript: { link: linkGdscript, discover: discoverGdscript },
 };
 
 /** A private copy for a linker, which stamps edges and effect kinds IN
@@ -330,7 +333,7 @@ export function buildPolyglotEnvelope(root = POLYGLOT_DIR, opts = {}) {
     /** Files read PARTLY (they carry an IR with `degraded`), by message. */
     partialParses: Object.fromEntries(Object.entries(files).filter(([, ir]) => ir.degraded).map(([f, ir]) => [f, typeof ir.degraded === "string" ? ir.degraded : JSON.stringify(ir.degraded)])),
     /** RC2 — every file the walk saw, accounted for (src/shared/coverage_ledger.ts). */
-    ledger: settleLedger(walkLedger, parseErrors, walked),
+    ledger: settleLedger(walkLedger, parseErrors, walked, Object.values(files)),
     /** Compiled-output directories NOT walked, with what each held (M-CMD.1). */
     skippedDirs,
     /** Manual seeds a person named that did NOT resolve, with why (M-CMD.1). */
