@@ -52,11 +52,11 @@ export function workingTreeDelta(cwd) {
  *   `results` has one row per (constraint, clause): id / rule / described /
  *   verdict / reason / offenders (`file:node`) / notFollowed / threads.
  */
-export function runConstraintChecks({ root, envelope: envelopePath, pipeline, git, uncommitted, commit, cache = false, loaded = null, commands = false }) {
+export function runConstraintChecks({ root, envelope: envelopePath, pipeline, git, uncommitted, commit, cache = false, loaded = null, commands = false, delta = null }) {
   // `loaded` — an envelope the caller already has (the hooks reuse one per run).
   const { absRoot, envelope: env, parseErrors } = loaded ?? loadEnvelope(root, envelopePath, pipeline ?? {}, { cache });
   const constraints = existsSync(join(absRoot, ".vibegraph", "constraints.json")) ? loadConstraints(absRoot) : [];
-  let runDelta = null;
+  let runDelta = delta;
   let deltaNote = null;
   if (uncommitted) {
     try { runDelta = workingTreeDelta(absRoot); deltaNote = `delta: the working tree's ${runDelta.entries.length} uncommitted change(s) against HEAD`; }

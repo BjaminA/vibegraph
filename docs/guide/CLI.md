@@ -26,6 +26,8 @@ More in [SETUP.md §2](SETUP.md#2-install--one-npm-package).
 
 ## Reference
 
+For task analysis, milestone dependencies, parallel worker recommendations and Git-based verification, see [the read-only work commands](WORK.md).
+
 ### Every command
 
 `vibegraph <command> [<project>]` — the project defaults to the

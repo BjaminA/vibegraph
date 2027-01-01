@@ -20,7 +20,7 @@ export const AFFECTED_USAGE = `affected [<root>] [<file>...] [options]   which d
                            lists each distinct command once, with the tests it runs
       exit 0 always (a report, not a gate) · 2 bad arguments or no files named`;
 
-export function runAffected({ root, files = [], uncommitted = false, envelope, pipeline, cache = false }) {
+export function runAffected({ root, files = [], uncommitted = false, envelope, pipeline, cache = false, loaded = null }) {
   const absRoot = resolve(cliPath(root));
   let changed = files.map((f) => {
     const abs = isAbsolute(f) ? f : resolve(process.cwd(), f);
@@ -35,7 +35,7 @@ export function runAffected({ root, files = [], uncommitted = false, envelope, p
     } catch { notes.push("--uncommitted: this is not a git repository, so there are no uncommitted changes to read"); }
   }
   changed = [...new Set(changed)].sort();
-  const { envelope: env } = loadEnvelope(absRoot, envelope, pipeline ?? {}, { cache });
+  const { envelope: env } = loaded ?? loadEnvelope(absRoot, envelope, pipeline ?? {}, { cache });
   const parsed = new Set(Object.keys(env.files));
   const reached = affectedTests(env.threads, env.entryPoints, changed, env.files);
   // How to run each one, from the project's own files (test_commands.ts);

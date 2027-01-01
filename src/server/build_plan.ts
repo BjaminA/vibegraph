@@ -173,13 +173,18 @@ export function nextBuildableItem(plan: BuildPlan): {
   item: BuildPlanItem | null;
   blocked: Array<{ id: string; missing: string[] }>;
 } {
-  const byId = new Map(plan.items.map((it) => [it.id, it]));
   const blocked: Array<{ id: string; missing: string[] }> = [];
-  for (const it of plan.items) {
-    if (it.status !== "pending") continue;
-    const missing = it.needs.filter((n) => byId.get(n)?.status !== "built");
-    if (missing.length === 0) return { item: it, blocked };
-    blocked.push({ id: it.id, missing });
+  for (const { item, missing } of pendingStages(plan)) {
+    if (!missing.length) return { item, blocked };
+    blocked.push({ id: item.id, missing });
   }
   return { item: null, blocked };
+}
+
+/** The CLI reports every pending stage. The interactive builder stops at the first ready one. */
+export function* pendingStages(plan: BuildPlan) {
+  const byId = new Map(plan.items.map((it) => [it.id, it]));
+  for (const item of plan.items) {
+    if (item.status === "pending") yield { item, missing: item.needs.filter((id) => byId.get(id)?.status !== "built") };
+  }
 }

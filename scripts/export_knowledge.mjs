@@ -34,7 +34,7 @@ import { buildServiceInventory } from "../src/server/service_inventory.ts";
 import { servicesPage } from "../src/shared/services.ts";
 import { buildStackIndex } from "../src/server/stack.ts";
 import { formatContractBlock, summarizeContract } from "../src/server/thread_contract.ts";
-import { loadConstraints, routeConstraints, formatConstraintsBlock, formatClassificationsBlock, statedRules } from "../src/server/constraint_store.ts";
+import { loadConstraints, formatConstraintsBlock, formatClassificationsBlock, statedRules } from "../src/server/constraint_store.ts";
 import { formatSystemSpec } from "../src/server/stack_spec.ts";
 import { buildCrossingIndex } from "../src/server/crossings.ts";
 import { archModelForEnvelope } from "../src/server/arch_envelope.ts";
@@ -52,14 +52,12 @@ import { briefMarkdown, briefWithStaleness, loadBrief } from "../src/server/brie
 import { briefInputs } from "../src/server/brief_inputs.ts";
 import { loadVocabulary, scopesNow } from "../src/server/operation_vocab.ts";
 import { deriveThreadCalls } from "../src/webview/system/threadInteraction.ts";
-import { planWork } from "../src/server/plan_work.ts";
-import { emptyPlanLines, projectFilesOf } from "../src/server/plan_empty.ts";
-import { getThreadSkill, injectableSkillText, threadSkillKey } from "../src/server/thread_skill_store.ts";
+import { emptyPlanLines } from "../src/server/plan_empty.ts";
+import { getThreadSkill, injectableSkillText } from "../src/server/thread_skill_store.ts";
+import { taskPlan } from "./task_plan.mjs";
 import { threadContexts } from "./thread_context.mjs";
 import { deriveStackProfile } from "../src/server/quality/profile.ts";
 import { deriveQualityModel } from "../src/server/quality/model.ts";
-import { computeAcceptance } from "../src/server/quality/acceptance.ts";
-import { calibratedVerbs, liveGatingVerbs } from "../src/server/quality/standings.ts";
 import { computeReachability, formatReachabilityMd } from "../src/server/reachability.ts";
 import { formatEnvSurfaceMd } from "../src/shared/env_surface_md.ts";
 import { sha1 } from "../src/server/coverage.ts";
@@ -455,32 +453,9 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
   let plan = null;
   let taskNamesNoCode = false;
   if (task) {
-    const byEp = new Map(threads.map((t) => [t.entryPointId, t]));
-    const raw = planWork({
-      task, threads: env.threads, entryPoints: env.entryPoints,
-      skillFor: (id) => byEp.get(id)?.skill ?? { exists: false, key: threadSkillKey(id), entryPointId: id },
-      contractFor: (id) => { const t = byEp.get(id); return t ? { ...t.summary, constraints: t.routed.length } : null; },
-      emptyFacts: { files: env.files, projectFiles: () => projectFilesOf(absRoot), rules: constraints },
-    });
-    taskNamesNoCode = raw.empty?.cause === "names-no-code";
-    const calibrated = new Set([...calibratedVerbs(), ...liveGatingVerbs()]);
-    const packets = raw.packets.map((p) => {
-      const t = byEp.get(p.entryPointId);
-      const routed = routeConstraints(constraints, { entryPointId: p.entryPointId, filesReached: p.filesReached, stack: stack.byThread[p.entryPointId] ?? [] });
-      const acceptance = computeAcceptance({
-        packetId: `p${p.order}`, entryPointId: p.entryPointId,
-        scope: { files: p.filesReached, declaredBy: "thread" },
-        routedConstraints: routed, profile, model, calibrated,
-        task: {
-          constraintsRouted: routed.length > 0,
-          effectfulBoundaries: Object.values(t?.summary.effects ?? {}).some((n) => n > 0),
-          systemPacket: false, crossLanguage: (t?.summary.crossesInto.length ?? 0) > 0, retry: false,
-        },
-        commit,
-      });
-      return { id: `p${p.order}`, ...p, routedConstraints: routed.map((c) => c.id), contractFile: t?.file ?? null, acceptance };
-    });
-    plan = { ...raw, packets, note: "Deterministic: plan_work over the remit index + computeAcceptance per packet. The brief a live run writes (packet tasks, edit scopes, system packets) is a model's work and is NOT here." };
+    plan = taskPlan({ task, threads, env, absRoot, constraints, stack, profile, model, commit });
+    const { packets } = plan;
+    taskNamesNoCode = plan.empty?.cause === "names-no-code";
     write("plan.json", json(plan));
     // The plan note from plan_work names the MCP tools a driving Claude has;
     // this reader has none, so the note is kept only where it explains a
@@ -495,13 +470,13 @@ export function exportKnowledge({ root, out, task, envelope: envelopePath, commi
       ...(ledgerNote(ledger) ? [ledgerNote(ledger), ""] : []),
       // The cause and the next step, not plan_work's note: that one names MCP
       // tools this reader has none of (the drill's dry run printed them).
-      ...(raw.empty ? emptyPlanLines(raw.empty)
-        : [raw.unmatchedTokens.length
-          ? `**Code-shaped tokens in the task that matched NO thread:** ${raw.unmatchedTokens.map(tick).join(", ")} — the plan does not cover them; look before editing there.`
+      ...(plan.empty ? emptyPlanLines(plan.empty)
+        : [plan.unmatchedTokens.length
+          ? `**Code-shaped tokens in the task that matched NO thread:** ${plan.unmatchedTokens.map(tick).join(", ")} — the plan does not cover them; look before editing there.`
           : "Every code-shaped token in the task matched a thread."]),
-      raw.cycles.length ? `**Dependency cycles** (order inside one is score-ranked, not topological): ${raw.cycles.map((c) => c.join(" → ")).join("; ")}` : null,
+      plan.cycles.length ? `**Dependency cycles** (order inside one is score-ranked, not topological): ${plan.cycles.map((c) => c.join(" → ")).join("; ")}` : null,
       "",
-      raw.empty ? "`threads/INDEX.md` lists every thread with the files it reaches, which is the other way in. Matching is lexical over the IR, never a semantic guess." : "Build order is dependencies-first: a packet's `depends on` packets are built BEFORE it. `outside this plan` names threads the packet touches that no packet owns — a change needed there is outside the task as decomposed, so say so rather than guessing. The decomposition is lexical over the IR (which threads own the code the task names), never a semantic guess; what each packet should DO is yours to decide.",
+      plan.empty ? "`threads/INDEX.md` lists every thread with the files it reaches, which is the other way in. Matching is lexical over the IR, never a semantic guess." : "Build order is dependencies-first: a packet's `depends on` packets are built BEFORE it. `outside this plan` names threads the packet touches that no packet owns — a change needed there is outside the task as decomposed, so say so rather than guessing. The decomposition is lexical over the IR (which threads own the code the task names), never a semantic guess; what each packet should DO is yours to decide.",
       "",
       ...packets.flatMap((p) => {
         const deps = p.boundaries.dependsOn.map((d) => packets.find((q) => q.entryPointId === d)?.id ?? d);

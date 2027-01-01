@@ -3,6 +3,24 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.73.0 (2027-01-01): planning, scheduling and verifying work from the command line
+
+- **`vibegraph work`** answers four questions as versioned JSON, for a script or
+  an agent that runs its own workers. It never starts a worker, edits the
+  project, or runs a test or a command rule, and it spends no tokens. Exit 0
+  means the report was made, not that anything is approved.
+  - **`work roadmap`**: which milestones have their prerequisites, and what the
+    others are missing.
+  - **`work analyse`**: a task as packets, with the files each could touch, the
+    rules and promises that apply, and suggested acceptance criteria. Same
+    planner as `export --task`, and no files are written.
+  - **`work schedule`**: which workers could start together, from their needs and
+    the files each says it reads and writes.
+  - **`work verify`**: what a worker changed in Git against the files it was
+    given, with the rule checks and the tests that reach the change.
+  - **`work capabilities`**: the version and actions, to ask first.
+- The guide is [WORK.md](docs/guide/WORK.md). Existing commands behave as before.
+
 ## 0.72.0 (2026-12-31): rules reworded in the panel, Godot projects are read, a preview of candidate components
 
 ### A rule reworded in the Rules panel

@@ -134,7 +134,7 @@ function skillPacketState(res: ThreadSkillResult): { status: PacketSkillStatus; 
 /** Light per-thread boundary counts, straight off the thread's node kinds
  *  (same buckets as A1's roll-up; the effects axis and per-node detail live
  *  in vibegraph_thread_blind_spots). */
-function boundaryCounts(thread: RemitThreadInput): {
+export function boundaryCounts(thread: RemitThreadInput): {
   staticallyComplete: boolean; resolutionGaps: number; runtimeDispatch: number; uncaptured: number;
 } {
   let resolutionGaps = 0, runtimeDispatch = 0, uncaptured = 0;

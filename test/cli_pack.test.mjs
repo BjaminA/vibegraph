@@ -311,3 +311,23 @@ test("from the package: a workflow's run scripts are parsed as bash, its thread 
   assert.match(index, /\.github\/workflows\/release\.yml/, "the workflow is a thread");
   assert.match(readFileSync(join(proj, ".vibegraph", "knowledge", "flows.md"), "utf-8"), /scripts\/release\.sh/, "its run step hops to the script");
 });
+
+test("packed work protocol supports stdin and agrees with export on packet identity, order, dependencies and rules", () => {
+  const invoke = (args, data) => spawnSync(process.execPath, [cli, "work", ...args], {
+    cwd: tmp, encoding: "utf8", input: JSON.stringify(data),
+    env: { ...process.env, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VG_CACHE_DIR: join(tmp, "work-cache") },
+  });
+  const probe = invoke(["capabilities"], null);
+  assert.deepEqual(JSON.parse(probe.stdout).actions, ["analyse", "schedule", "roadmap", "verify"]);
+  const result = invoke(["analyse", "--root", "fleet", "--task", "-"], { version: "1", task: TASK });
+  assert.equal(result.status, 0, result.stderr);
+  const response = JSON.parse(result.stdout);
+  const expected = JSON.parse(readFileSync(join(installedOut, "plan.json"), "utf8"));
+  const shape = (p) => [p.id, p.entryPointId, p.boundaries, p.routedConstraints, p.skill, p.acceptance.invariants];
+  assert.ok(response.packets.length > 0);
+  assert.deepEqual(response.packets.map(shape), expected.packets.map(shape));
+  const invalid = invoke(["schedule", "--input", "-"], { version: "1", workers: [] });
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, "");
+  assert.match(invalid.stderr, /workers/);
+});

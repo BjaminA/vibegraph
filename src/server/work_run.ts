@@ -14,12 +14,8 @@
 // v1 named limits: ONE active run; a rejected packet FAILS (bounded
 // re-draft is M-AGENT4).
 //
-// M-ORCH.4 (Ben, 2026-09-08) — LANES: `run.parallel` packets may be in
-// flight at once. Independence is structural: dependencies still order
-// packets, and two packets share the lanes only when their EDIT SCOPES
-// (the brief's declared files, else the thread's files) do not overlap —
-// their handoffs are the contract between them. The serial rule is the
-// parallel=1 case, unchanged.
+// M-ORCH.4 — concurrent packets must satisfy both dependency order
+// and read/write isolation. See firstConflict and nextRunnablePacket.
 
 import * as fs from "fs";
 import * as path from "path";
@@ -205,18 +201,24 @@ export function inFlightPackets(run: WorkRun): RunPacket[] {
   return run.packets.filter((p) => p.status === "running" || p.status === "awaiting-review");
 }
 
-/** M-ORCH.4 — may `p` share the lanes with in-flight `q`? Only when
- *  neither CHANGES a file the other REACHES: a worker must never read a
- *  file another worker is changing mid-flight (the lanes drill's p6 read
- *  normalize.py before p5's change landed and escalated on stale code),
- *  and must never change a file a running worker already read. Two
- *  packets that merely READ the same file are fine. */
+// One test for both the Agent Manager and the read-only CLI. Shared reads
+// are compatible. Only one witness is needed to explain a blocked worker.
+interface WorkScope { reads: readonly string[]; writes: readonly string[] }
+
+export function firstConflict(a: WorkScope, b: WorkScope) {
+  const writes = new Set(b.writes);
+  const collision = a.writes.find((file) => writes.has(file));
+  if (collision !== undefined) return { reason: "write-write", file: collision };
+  const left = new Set(a.reads), right = new Set(b.reads);
+  const file = a.writes.find((f) => right.has(f)) ?? b.writes.find((f) => left.has(f));
+  return file === undefined ? null : { reason: "read-write", file };
+}
+
 export function laneCompatible(run: WorkRun, p: RunPacket, q: RunPacket): boolean {
-  const pScope = editScopeOf(run, p);
-  const qScope = editScopeOf(run, q);
-  const pReads = new Set(p.plan.filesReached);
-  const qReads = new Set(q.plan.filesReached);
-  return !pScope.some((f) => qReads.has(f) || qScope.includes(f)) && !qScope.some((f) => pReads.has(f));
+  return !firstConflict(
+    { reads: p.plan.filesReached, writes: editScopeOf(run, p) },
+    { reads: q.plan.filesReached, writes: editScopeOf(run, q) },
+  );
 }
 
 /** The next packet the orchestrator may start: pending, all in-plan

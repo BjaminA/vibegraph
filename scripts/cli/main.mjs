@@ -44,6 +44,7 @@ import { DATA_MAP_USAGE, runDataMap } from "./data_map.mjs";
 import { FINDINGS_USAGE, runFindings } from "../findings.mjs";
 import { HOST_USAGE, runHost } from "./host.mjs";
 import { SERVICES_USAGE, runServices } from "./services.mjs";
+import { WORK_USAGE, runWork } from "./work.mjs";
 import { PLAN_USAGE, runPlan } from "./plan.mjs";
 import { runPlanDraft } from "./plan_draft.mjs";
 import { runPlanScope, PLAN_SCOPE_USAGE } from "./plan_scope.mjs";
@@ -130,6 +131,7 @@ usage:
   ${COMMAND} ${FINDINGS_USAGE}
   ${COMMAND} ${HOST_USAGE}
   ${COMMAND} ${SERVICES_USAGE}
+  ${COMMAND} ${WORK_USAGE}
   ${COMMAND} ${PLAN_USAGE}
   ${COMMAND} ${PLAN_SCOPE_USAGE}
                                   the plan scope, agreed before a roadmap is drafted (\`draft\` SPENDS TOKENS)
@@ -986,6 +988,7 @@ function dispatch(command, rest) {
   if (command === "connection") { const r = runConnection(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "explain") { const r = runExplain(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "sources") { const r = runSources(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
+  if (command === "work") { const r = runWork(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "plan") { const r = runPlan(rest); (r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
   if (command === "direction") { const r = runDirection(rest); process.stdout.write(r.text); return r.exitCode; }
   if (command === "setup") { const r = runSetup(rest, { cli: cliInvocation(process.argv, process.execPath, process.execArgv, packageVersion(locate())).join(" ") });(r.exitCode === 0 ? process.stdout : process.stderr).write(r.text); return r.exitCode; }
