@@ -5,6 +5,7 @@
 // warns, through the same parse and review the CLI, the card and the inbox use.
 //
 //   npm run test:brief-checks
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { rmSync, writeFileSync } from "node:fs";

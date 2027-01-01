@@ -7,6 +7,7 @@
 // can be in, the held-out variant, input order, and the fixtures left alone.
 //
 //   npm run test:arch-bench
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

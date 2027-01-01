@@ -7,6 +7,7 @@
 // shared with a decoy in legacy/ or old/.
 //
 //   npm run test:script-fold
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

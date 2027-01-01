@@ -5,6 +5,7 @@
 // test/fixtures/data/records_demo (its README says what each file is for).
 //
 //   npm run test:data-map
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";

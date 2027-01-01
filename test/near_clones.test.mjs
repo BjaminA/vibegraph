@@ -3,6 +3,7 @@
 // src/shared/near_clones.ts (a private production codebase: 303 pairs, 98% judged real).
 //
 //   npm run test:near-clones
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

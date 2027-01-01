@@ -7,7 +7,7 @@
 // thread reads realised again.
 //
 //   npm run test:plan-affected
-import { actAsPerson } from "./helpers/person.mjs";
+import { actAsPerson, personEnv } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -55,7 +55,7 @@ test("ACCEPTANCE: `plan affected` names what the diff touches and the name now g
   assert.deepEqual(impact.gone.map((g) => `${g.name}@${g.where}@${g.file}`), [`score@threads classify batch step 2@${LIB}`]);
   assert.ok(impact.touched.some((t) => t.name === "classify" && t.where === "threads classify batch step 1"));
   // From the command line, the working tree is the change.
-  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", "plan", "affected", "--uncommitted", "--root", root], { encoding: "utf-8", env: { ...process.env } });
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", "plan", "affected", "--uncommitted", "--root", root], { encoding: "utf-8", env: personEnv() });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /GONE[\s\S]*score \(threads classify batch step 2; was in packages\/rules\/src\/index\.ts\) — if renamed: plan edit '\{"op":"rename-symbol","from":"score","to":"<new name>"\}'/);
 });

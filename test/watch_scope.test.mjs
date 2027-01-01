@@ -7,6 +7,7 @@
 // nothing; a page and a Python file of the project still do.
 //
 //   npm run build && npm run test:watch-scope
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";

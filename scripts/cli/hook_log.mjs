@@ -85,6 +85,7 @@ export function logEntry(event, input, out, trace, { absRoot, ms, parsed, before
   // rules routed to the threads sent, apart from those the text holds and those its budget cut (rule_block.mjs)
   if (trace.ruleFit?.routed.length) e.rules = { routed: trace.ruleFit.routed.length, sent: trace.ruleFit.sent, cut: trace.ruleFit.cut };
   if (typeof trace.checked === "number") e.checked = trace.checked;
+  if (trace.ranOut) { e.outcome = "out of time"; e.ranOut = trace.ranOut; } // hook_budget.mjs
   if (event === "session-start" && (e.source === "compact" || e.source === "clear")) e.reset = after.contracts.length === 0 && after.rules.length === 0;
   const sent = { contracts: added(before.contracts, after.contracts), rules: added(before.rules, after.rules), skills: added(before.skills, after.skills) };
   const held = after.partial.filter((p) => !before.partial.includes(p));
@@ -139,6 +140,7 @@ function lineFor(e) {
     const intro = f.introduced.map((x) => `${x.id} ${x.rule} ${x.verdict}${x.verdict === "violated" ? (x.gates ? " (gates)" : " (advisory)") : ""}`);
     out.push(`    findings: ${intro.length ? `introduced ${intro.join(", ")}` : "none introduced"}${f.earlier ? ` · ${f.earlier} earlier` : ""}${f.fresh != null ? ` · ${f.fresh} new this session` : ""}${f.blocked.length ? ` · BLOCKED on ${f.blocked.join(", ")}` : ""}`);
   }
+  if (e.ranOut) out.push(`    RAN OUT OF TIME (stopped at ${e.ranOut}): nothing was checked; the next command continues from there`);
   if (e.skipped) out.push(`    ${e.skipped}`);
   return out.join("\n");
 }

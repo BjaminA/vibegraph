@@ -5,6 +5,7 @@
 // a script, and `python -m pkg.mod` runs the module's file.
 //
 //   npm run test:command-hops
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

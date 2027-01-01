@@ -5,6 +5,7 @@
 // receiver nothing resolves. Built on a small Python project made here.
 //
 //   npm run test:census-support
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";

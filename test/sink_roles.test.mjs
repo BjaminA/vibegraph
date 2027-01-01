@@ -7,6 +7,7 @@
 // note, and a ratified spec adding rows (a draft adds none).
 //
 //   npm run test:sink-roles
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

@@ -90,7 +90,7 @@ test("disabled, the recorder is not loaded and records nothing more; forbidden, 
   const settings = JSON.parse(readFileSync(join(proj, ".claude/settings.local.json"), "utf-8"));
   assert.equal(settings.env?.NODE_OPTIONS, undefined);
   const before = runFiles().length;
-  spawnSync(process.execPath, ["bin/demo.ts"], { cwd: proj, env: { ...process.env, NODE_OPTIONS: `--import=${new URL("../scripts/node_tracer.mjs", import.meta.url).href}?root=${encodeURIComponent(proj)}` } });
+  spawnSync(process.execPath, ["bin/demo.ts"], { cwd: proj, env: personEnv({ NODE_OPTIONS: `--import=${new URL("../scripts/node_tracer.mjs", import.meta.url).href}?root=${encodeURIComponent(proj)}` }) });
   assert.equal(runFiles().length, before, "loaded by hand while disabled, the recorder does nothing");
   assert.equal(cli(["trace", "forbid", proj]).status, 0);
   const again = cli(["trace", "enable", proj]);

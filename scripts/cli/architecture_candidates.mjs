@@ -16,17 +16,21 @@ const edgeLine = (e) => `${e.type.padEnd(12)} ${e.from} -> ${e.to}  (${e.at})${e
 
 /** The counts of bench/results/arch/1b-partition.json, held-out set, both unit
  *  kinds. bench/ does not ship, so they are written here, and
- *  test/arch_candidates_report.test.mjs fails when the two differ. */
+ *  test/arch_candidates_report.test.mjs fails when the two differ. The set was
+ *  opened before the parser linked calls to a function further down a Python
+ *  file, so `originalRun` keeps what the candidates scored then (1b-original/). */
 export const HELD_OUT = {
   projects: 4,
-  candidates: { joinsRight: 46, joins: 47, linksFound: 46, links: 70 },
+  openedBeforeParserCorrection: true,
+  candidates: { joinsRight: 45, joins: 49, linksFound: 45, links: 70 },
   existingGroups: { joinsRight: 59, joins: 112, linksFound: 59, links: 70 },
+  originalRun: { joinsRight: 46, joins: 47, linksFound: 46, links: 70 },
 };
-const { candidates: ours, existingGroups: theirs } = HELD_OUT;
+const { candidates: ours, existingGroups: theirs, originalRun: first } = HELD_OUT;
 /** Why the preview is experimental: it missed the bar set before it was scored. */
 export const EXPERIMENTAL = {
   value: true,
-  reason: `it missed its accuracy bar. On ${HELD_OUT.projects} small test projects it was not built for, it kept ${ours.joinsRight} of ${ours.joins} joins right but found only ${ours.linksFound} of ${ours.links} links, where the existing groups find ${theirs.linksFound}. One responsibility is often split into several candidates`,
+  reason: `it missed its accuracy bar. On ${HELD_OUT.projects} small test projects it was not built for, it kept ${ours.joinsRight} of ${ours.joins} joins right but found only ${ours.linksFound} of ${ours.links} links, where the existing groups find ${theirs.linksFound}. Those projects had been opened before the parser was corrected, and the original run scored ${first.joinsRight} of ${first.joins} and ${first.linksFound} of ${first.links}. One responsibility is often split into several candidates`,
   heldOut: HELD_OUT,
 };
 

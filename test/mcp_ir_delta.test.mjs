@@ -7,6 +7,7 @@
  *
  * Boot: node --test test/mcp_ir_delta.test.mjs   (needs dist/ built)
  */
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";

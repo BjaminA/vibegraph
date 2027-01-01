@@ -6,6 +6,7 @@
 // and the Rules panel share.
 //
 //   npm run test:import-symbols
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

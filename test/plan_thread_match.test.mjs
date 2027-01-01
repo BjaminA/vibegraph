@@ -6,6 +6,7 @@
 // an agreed item says which field sent it back to proposed.
 //
 //   npm run test:plan-thread-match
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

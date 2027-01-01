@@ -23,16 +23,23 @@ export const REPO = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const LEFTOVERS = new Set(["node_modules", "__pycache__", ".pytest_cache"]);
 
 /** Runs `fn` on a throwaway copy of a case, so the fixture is only read. The
- *  copy's folder name is the same for every case: a name can be no hint. */
+ *  copy's folder name is the same for every case: a name can be no hint. It is
+ *  the temporary folder for the time of the run too, because a build clears what
+ *  killed runs left in that folder, and the person's own is not this bench's. */
 export function withCopy(caseRoot, fn) {
   const src = join(REPO, caseRoot);
   if (!existsSync(src)) throw new Error(`no such case folder: ${caseRoot}`);
   const tmp = mkdtempSync(join(tmpdir(), "vg-arch-bench-"));
   const root = join(tmp, "project");
+  const saved = Object.fromEntries(["TMPDIR", "TMP", "TEMP"].map((k) => [k, process.env[k]]));
   try {
+    for (const k of Object.keys(saved)) process.env[k] = tmp;
     cpSync(src, root, { recursive: true, filter: (p) => !LEFTOVERS.has(basename(p)) });
     return fn(root);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally {
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 /** Python writes no bytecode beside scripts/: a run changes no file here. */

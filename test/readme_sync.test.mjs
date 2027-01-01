@@ -3,6 +3,7 @@
 // agent's). Every case works on a fresh copy.
 //
 //   npm run test:readme-sync
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, appendFileSync } from "node:fs";

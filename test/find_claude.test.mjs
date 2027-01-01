@@ -12,6 +12,7 @@
 // bypass; and that no other file reads VG_CLAUDE_BIN or spawns "claude".
 //
 //   npm run test:find-claude
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -19,6 +20,7 @@ import { join } from "node:path";
 import { findClaude, isMissing, loginHint, parseArgv, pinnedModel } from "../src/server/find_claude.ts";
 import { spawnClassifier } from "../scripts/cli/classify.mjs";
 import { runConfig } from "../scripts/cli/config.mjs";
+import { personEnv } from "./helpers/person.mjs";
 
 /** A virtual machine: `files` maps a path to { text?, exec? }. */
 function vio(platform, files, { home = platform === "win32" ? "C:\\Users\\u" : "/home/u", config = null } = {}) {
@@ -90,7 +92,8 @@ test("nothing installed: every place tried, both fixes, no guess", () => {
 
 test("a prompt with & % ^ \" reaches Claude exactly as written, with no permission bypass", () => {
   const prompt = `say "hi" & echo %PATH% ^ | rm -rf / ; $(whoami) 'q'`;
-  const r = spawnClassifier({ prompt, cwd: process.cwd(), env: { ...process.env, VG_CLAUDE_BIN: "node test/fixtures/claude/echo_claude.mjs" } });
+  // as a person: in an agent's own session with autonomous mode on, the spawn is refused before the stub runs
+  const r = spawnClassifier({ prompt, cwd: process.cwd(), env: personEnv({ VG_CLAUDE_BIN: "node test/fixtures/claude/echo_claude.mjs" }) });
   assert.ok(r.ok, r.error);
   const argv = JSON.parse(r.text);
   assert.equal(argv.at(-1), prompt);

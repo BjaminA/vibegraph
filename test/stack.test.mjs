@@ -14,6 +14,7 @@
  *
  * Run: npm run test:stack
  */
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

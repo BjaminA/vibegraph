@@ -6,6 +6,7 @@
 // of single-writer (with `writes`) is untouched.
 //
 //   npm run test:topology-rules
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, cpSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";

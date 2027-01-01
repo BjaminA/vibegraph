@@ -49,7 +49,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
 from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 from reexports import _submodule_form, _through_reexports, build_reexports
-from syspath_roots import Consts, outside_roots, resolve_syspath_roots, stamp_resolved_modules, syspath_edits, syspath_tiers
+from syspath_roots import Consts, ProjectModules, _is_project, outside_roots, resolve_syspath_roots, stamp_resolved_modules, syspath_edits, syspath_tiers
 
 # A qualified symbol path: "<modulePath>:<name>" for module-level, or
 # "<modulePath>:<class>.<method>" for class methods. The ':' separator is
@@ -728,17 +728,12 @@ def resolve_script_dir_siblings(
     if not pkg:
         return import_map
 
-    def is_project(module: str) -> bool:
-        return module in project_modules or any(
-            m.startswith(module + ".") for m in project_modules
-        )
-
     out: Dict[str, str] = {}
     for alias, target in import_map.items():
         module, sep, sym = target.partition(":")
         top = module.split(".", 1)[0]
         sibling = f"{pkg}.{module}"
-        if module and not is_project(top) and is_project(sibling):
+        if module and not _is_project(top, project_modules) and _is_project(sibling, project_modules):
             out[alias] = f"{sibling}{sep}{sym}"
         else:
             out[alias] = target
@@ -855,7 +850,7 @@ def link(files: Dict[str, dict], project_root: Optional[str] = None, roots: Opti
     # §5.5: project-wide {qualified_fn → resolved return type}, so a binding
     # callee's return annotation resolves whether it's same-file or imported.
     function_return_types = build_function_return_types(files, module_paths)
-    project_modules = {m for m in module_paths.values() if m}
+    project_modules = ProjectModules(m for m in module_paths.values() if m)
 
     # 2026-11-03: roots the configuration or a person states (import_roots.ts)
     view = _SysPathView(files, project_root)
@@ -925,7 +920,7 @@ def syspath_report(files: Dict[str, dict], project_root: Optional[str] = None,
     (constants from other modules through the import maps), for the gap
     report behind `vibegraph import-roots`."""
     module_paths = {fp: ir.get("modulePath", "") for fp, ir in files.items()}
-    project_modules = {m for m in module_paths.values() if m}
+    project_modules = ProjectModules(m for m in module_paths.values() if m)
     view = _SysPathView(files, project_root)
     tiers = view.back(syspath_tiers(view.files, None, project_root, roots))
     maps = {fp: resolve_syspath_roots(resolve_script_dir_siblings(build_import_map(ir, module_paths[fp]), module_paths[fp], project_modules),
@@ -948,7 +943,9 @@ def main() -> None:
         json.dump({"edits": syspath_report(files, root, payload.get("roots") or [])}, sys.stdout)
         return
     enriched = link(files, root, payload.get("roots") or [], payload.get("outside") or [])
-    json.dump({"files": enriched}, sys.stdout)
+    # one string, then one write: json.dump() to a stream encodes in Python,
+    # piece by piece, and took longer than the link itself
+    sys.stdout.write(json.dumps({"files": enriched}))
 
 
 if __name__ == "__main__":

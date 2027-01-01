@@ -4,6 +4,7 @@
 // export bundle carries every saved investigation as its handoff.
 //
 //   npm run test:investigations
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";

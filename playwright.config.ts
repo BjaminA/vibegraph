@@ -1,3 +1,4 @@
+import "./test/helpers/private_tmp.mjs"; // the server this starts copies projects there
 import { defineConfig } from "@playwright/test";
 import * as path from "path";
 import * as os from "os";

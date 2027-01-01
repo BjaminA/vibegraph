@@ -11,6 +11,7 @@
 // VISIBLE, and that site is unverifiable — never a false violation.
 //
 //   npm run test:payload-check
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

@@ -5,6 +5,7 @@
 // shared the function's name and not the one that shared its path).
 //
 //   npm run test:root-commands
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -14,6 +15,8 @@ import { join, resolve } from "node:path";
 import { lookupEntry } from "../src/shared/entry_lookup.ts";
 import { givenRootFlag, rememberRoot, rootArg, rootCommands, takeRootFlag, withRootArg } from "../scripts/cli/root_arg.mjs";
 import { runHook } from "../scripts/cli/hooks.mjs";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const REPO = resolve(".");
 let base, parent, proj;

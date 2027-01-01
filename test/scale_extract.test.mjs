@@ -14,6 +14,7 @@
 // 1,000 seeds of that project; the thread snapshots pin it on the fixtures.
 //
 //   npm run test:scale-extract
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

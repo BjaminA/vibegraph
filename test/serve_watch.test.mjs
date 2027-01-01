@@ -4,6 +4,7 @@
 // 127.0.0.1; a busy port opened ANOTHER project's viewer).
 //
 //   npm run test:serve-watch     (the two-server case needs dist/ built)
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -14,6 +15,8 @@ import { fileURLToPath } from "node:url";
 import { watchProject, isWslShare, POLL_CAP } from "../src/server/watch_project.ts";
 import { servedUrl } from "../src/server/serve_address.ts";
 import { servedUrlFrom } from "../scripts/cli/view.mjs";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const eisdir = () => Object.assign(new Error("EISDIR: illegal operation on a directory, watch"), { code: "EISDIR" });

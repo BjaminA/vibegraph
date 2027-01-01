@@ -26,6 +26,10 @@ const quotedIn = (s) => [...String(s).matchAll(/(["'`])((?:\\.|(?!\1).)*)\1/g)].
 // a text that holds one of the forms (cheap, before any folding)
 const FORMS = /\bf["'][^"'\n]*\{|`[^`]*\$\{|os\.path\.join\(|Path\(\s*["']|["']\s*\+\s*[A-Za-z_$]/;
 
+// add to a name's list, in place: copying the list on every add was quadratic in
+// the calls of one name (every `test(…)` of a large suite, 2026-12-29)
+const push = (map, key, value) => { const list = map.get(key); if (list) list.push(value); else map.set(key, [value]); };
+
 /** One context per project: definitions by name, call sites by callee. */
 export function foldContext(files) {
   const defs = new Map(); // name → [{ file, node }]
@@ -36,11 +40,11 @@ export function foldContext(files) {
     const assigns = new Map();
     byFile.set(file, { nodes, byId: new Map(nodes.map((n) => [n.id, n])), assigns });
     for (const n of nodes) {
-      if (n.type === "assignment" && typeof n.name === "string") assigns.set(n.name, [...(assigns.get(n.name) ?? []), n]);
-      if (n.type === "function_def" && n.name) defs.set(n.name, [...(defs.get(n.name) ?? []), { file, node: n }]);
+      if (n.type === "assignment" && typeof n.name === "string") push(assigns, n.name, n);
+      if (n.type === "function_def" && n.name) push(defs, n.name, { file, node: n });
       // a call site: a call, or an assignment of one (`got = run_tool("fetch.py")`)
       const callee = n.funcName ?? n.callTarget;
-      if (typeof callee === "string" && Array.isArray(n.args)) { const k = callee.split(".").pop(); calls.set(k, [...(calls.get(k) ?? []), { file, node: n }]); }
+      if (typeof callee === "string" && Array.isArray(n.args)) push(calls, callee.split(".").pop(), { file, node: n });
     }
   }
   return { defs, calls, byFile, consumed: null, folds: new Map() };
@@ -163,7 +167,7 @@ function consumedArgs(ctx) {
       const fed = [];
       const r = foldNode(ctx, file, n, fed);
       if (!r.values.length) continue;
-      for (const c of fed) { const k = `${c.file}\0${c.id}`; ctx.consumed.set(k, [...(ctx.consumed.get(k) ?? []), c.arg]); }
+      for (const c of fed) push(ctx.consumed, `${c.file}\0${c.id}`, c.arg);
     }
   }
   return ctx.consumed;

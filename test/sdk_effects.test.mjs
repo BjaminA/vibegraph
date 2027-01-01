@@ -4,6 +4,7 @@
 // nested in arguments. A receiver that cannot be tied is said, not guessed.
 //
 //   node --experimental-strip-types --no-warnings --test test/sdk_effects.test.mjs
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";

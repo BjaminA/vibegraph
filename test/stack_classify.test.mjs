@@ -8,6 +8,7 @@
 // — automated tests never spawn real claude.
 //
 //   npm run test:stack-classify
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -26,6 +27,8 @@ import {
 import { formatLearn, learn } from "../scripts/stack_learn.mjs";
 import { classifierTarget } from "../scripts/cli/classify.mjs";
 import { checkUsage, classificationInput, mentionPattern } from "../src/server/stack_classify.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const FIXTURE = join(ROOT, "test/fixtures/webstack/next_demo");

@@ -12,6 +12,7 @@
 //   - Classify on the map: estimate first, then answers stored agent-stated
 //
 //   npm run test:device-role
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";

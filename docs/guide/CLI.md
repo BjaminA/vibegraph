@@ -308,6 +308,16 @@ hooks are installed, whether their command can run from this side (a Linux
 path cannot run from Windows), and whether they have **fired since they were
 installed**: every real hook run leaves a one-line record under
 `~/.cache/vibegraph-knowledge` (a `hook run` does not count — it is a test).
+A hook stops itself at three quarters of the time limit it is installed with
+(`VG_HOOK_BUDGET_MS` sets another), because Claude Code ends one at its limit
+with nothing said. It then says that nothing was checked, exits 0, and keeps the
+work it finished, so the next command continues from there. That time covers
+reading the project; the work after it is not stopped once started. After an
+edit the stated rules are checked first. When the time is spent by then, the
+untrusted-input check is not started, and the hook says that it was not run and
+that this is not a pass (`dataflow` runs it with no limit; `hook log` does not
+record that it was left out). The first such analysis of a session, at its start
+or first prompt, has no time check. `check` and `export` have no such limit.
 Exit 0, or 1 with the reason. Hooks installed mid-session apply from the next
 one; a Windows-side Claude against a WSL project needs `--target wsl`.
 
@@ -1039,11 +1049,13 @@ The result is derived and nobody has approved it. It changes no group, map or
 export. `--json` prints the same as data.
 
 The preview is **experimental**, because it missed the accuracy bar set before
-it was scored. On four small test projects it was not built for, it kept 46 of
-47 joins right, where the existing groups keep 59 of 112. It found only 46 of
-70 links, where the existing groups find 59. So two units in one candidate
-usually belong together, but one responsibility is often split into several
-candidates. Both outputs say this: the text on its first line, `--json` in
+it was scored. On four small test projects it was not built for, it kept 45 of
+49 joins right, where the existing groups keep 59 of 112. It found only 45 of
+70 links, where the existing groups find 59. Those projects had been opened
+before the parser was corrected to link a Python call to a function further
+down its file, and the original run scored 46 of 47 and 46 of 70. So two units
+in one candidate usually belong together, but one responsibility is often split
+into several candidates. Both outputs say this: the text on its first line, `--json` in
 `experimental`.
 
 Without a flag: writes `architecture.md`, `architecture.vibegraph.json`,

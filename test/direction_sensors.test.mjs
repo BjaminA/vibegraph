@@ -11,6 +11,7 @@
 // an agent's supersede waits as a proposed decision.
 //
 //   npm run test:direction-sensors
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, readFileSync } from "node:fs";

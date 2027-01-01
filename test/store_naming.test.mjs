@@ -11,6 +11,7 @@
 //   4. nothing names it, or two planned stores do → kept, said "unnamed"
 //
 //   npm run test:store-naming
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";

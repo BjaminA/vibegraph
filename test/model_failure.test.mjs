@@ -6,6 +6,9 @@
 // stopping there instead of failing every step.
 //
 //   npm run test:model-failure
+// a person's environment: in a session with autonomous mode on, the spawn is
+// left to the session and reports no failure to read
+import { personEnv } from "./helpers/person.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -52,7 +55,7 @@ test("the server's callers say the recorded failure, never a bare 'returned noth
 });
 
 test("the command line's spawn reports the kind and the remedy", () => {
-  const r = spawnClassifier({ prompt: "hi", cwd: process.cwd(), env: { ...process.env, VG_CLAUDE_BIN: "node test/fixtures/claude/expired_claude.mjs" } });
+  const r = spawnClassifier({ prompt: "hi", cwd: process.cwd(), env: personEnv({ VG_CLAUDE_BIN: "node test/fixtures/claude/expired_claude.mjs" }) });
   assert.equal(r.ok, false);
   assert.equal(r.failure.kind, "auth");
   assert.match(r.error, /^Claude Code is not logged in[\s\S]*To fix: log Claude Code in again/);

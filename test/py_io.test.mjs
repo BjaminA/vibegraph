@@ -10,6 +10,7 @@
 // Fixture test/fixtures/declared/io_demo.
 //
 //   npm run test:py-io
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

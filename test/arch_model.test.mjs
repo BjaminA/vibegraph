@@ -7,6 +7,7 @@
 // got wrong on the first probe) and the polyglot shop.
 //
 //   npm run test:arch-model
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

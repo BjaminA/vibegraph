@@ -460,6 +460,11 @@
           "type": "contains"
         },
         {
+          "source": "module/get_user_route.fn/user.assign",
+          "target": "module/get_user.fn",
+          "type": "reference"
+        },
+        {
           "source": "module/app_route.call",
           "target": "module/app.assign",
           "type": "reference",

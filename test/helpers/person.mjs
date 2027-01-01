@@ -8,6 +8,9 @@
 // A test that acts as an AGENT sets a mark itself, as before:
 //   personEnv({ CLAUDECODE: "1" })   or   { ...process.env, CLAUDECODE: "1" }
 
+// Whoever acts through the CLI may build an envelope, so it works in a folder of its own.
+import "./private_tmp.mjs";
+
 // 2026-12-19: and Codex's three (scripts/cli/hosts/codex.mjs)
 export const AGENT_MARKS = ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CODEX_CI"];
 

@@ -11,6 +11,7 @@
 // scoped to the edited file, stated last (the shape of the bench's D1 task).
 //
 //   npm run test:hooks-rule-budget
+import "./helpers/private_tmp.mjs";
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

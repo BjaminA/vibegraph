@@ -29,6 +29,7 @@ import { doctorReport, hookRunPayload, recordFired } from "./hook_tools.mjs";
 import { DEFAULT_HOST, HOSTS, hostForHook, hostFromEnv, hostPath, hostsFromFlag, hooksRunOn } from "./hosts/registry.mjs";
 import { OWN_CALL_ENV } from "../../src/shared/own_call.ts";
 import { hookLogText } from "./hook_log.mjs";
+import { hookDeadline } from "./hook_budget.mjs";
 import { runConfig, CONFIG_USAGE } from "./config.mjs";
 import { hostWarnings, installMismatch, nodeTooOld } from "./host_check.mjs";
 import { describeClaude } from "../../src/server/find_claude.ts";
@@ -232,8 +233,9 @@ usage:
                            EXTEND the ratified groups (they stay fixed; it may only add members, rules or groups)
       --candidates [--json] EXPERIMENTAL, zero tokens, writes nothing: a preview of candidate components, each a guess
                            at one responsibility, with the file and line of each piece of evidence; nobody has approved them.
-                           It missed its accuracy bar: on test projects it was not built for it kept 46 of 47 joins
-                           right, but found 46 of 70 links where the existing groups find 59
+                           It missed its accuracy bar: on test projects it was not built for it kept 45 of 49 joins
+                           right, but found 45 of 70 links where the existing groups find 59. Those projects had been
+                           opened before the parser was corrected; the original run scored 46 of 47 and 46 of 70
       --drift              zero tokens: what changed since the groups were ratified, and whether it is substantial
                            (exit 0 none · 1 minor · 2 substantial — a hook or CI can ask)
       --ratify | --reject  decide the pending proposal (running this is the human's decision)
@@ -770,7 +772,7 @@ function cmdHook(args) {
   let pipeline;
   try { pipeline = pipelineFor(locate(), absRoot); } catch (e) { return silent(`VibeGraph ${event} hook could not start the parser: ${e.message}`); }
   const t0 = Date.now();
-  const r = host.reply(event, runHook(event, input, { absRoot, pipeline, log: !manual, cap: host.inlineCap }));
+  const r = host.reply(event, runHook(event, input, { absRoot, pipeline, log: !manual, cap: host.inlineCap, budget: { deadline: hookDeadline(event, host) } }));
   // VG_HOOK_LOG: one JSON line per run (event, ms, blocked) — what a drill
   // reports as the hooks' cost. Never the payload, never the prompt.
   if (process.env.VG_HOOK_LOG) {

@@ -53,7 +53,7 @@ before(async () => {
   proj = path.join(tmpDir, "p");
   fs.cpSync(path.join(ROOT, "test/fixtures/system/views_demo"), proj, { recursive: true });
   serverProc = spawn("node", [path.join(ROOT, "dist", "server.js"), proj], {
-    env: { ...process.env, PORT: String(PORT), VG_CLAUDE_BIN: `node ${path.join(ROOT, "test/fixtures/system/fake_claude_scope.mjs")}` },
+    env: personEnv({ PORT: String(PORT), VG_CLAUDE_BIN: `node ${path.join(ROOT, "test/fixtures/system/fake_claude_scope.mjs")}` }),
     cwd: ROOT, stdio: ["ignore", "pipe", "pipe"],
   });
   await new Promise((resolve, reject) => {

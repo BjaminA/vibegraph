@@ -7,6 +7,7 @@
 // --stop stops only what --ensure started. Needs `npm run build`.
 //
 //   npm run test:view-ensure
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -14,6 +15,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { probeOtherServer } from "../src/server/serve_address.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const BASE = 4398;
 let tmp, a, b, cache;

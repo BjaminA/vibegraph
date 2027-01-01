@@ -1,0 +1,1202 @@
+{
+  "about": "What a hook run costs and leaves behind, after the change. `runs` is written by scripts/dev/measure_hook_temp.mjs. The run labelled 0899ad0c measured an export of that commit, so its tool.commit is empty. `hookFirings` was typed in from a script kept out of the repository: real hook commands under their real budgets, on one copy of this repository made a git repository of its own, in one session, one after another.",
+  "hookFirings": {
+    "measuredAt": "2026-12-29",
+    "project": "this repository, copied",
+    "budgetSeconds": {
+      "session-start": 45,
+      "prompt": 45,
+      "post-edit": 90,
+      "stop": 135
+    },
+    "sequences": {
+      "sessionStartOnAnEmptyCache": [
+        {
+          "event": "session-start",
+          "ms": 45045,
+          "exit": 0,
+          "outOfTimeAt": "parse:python",
+          "load1": 3.2,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 102
+        },
+        {
+          "event": "session-start",
+          "ms": 45385,
+          "exit": 0,
+          "outOfTimeAt": "extract",
+          "load1": 3.6,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 339
+        },
+        {
+          "event": "session-start",
+          "ms": 45380,
+          "exit": 0,
+          "outOfTimeAt": "extract",
+          "load1": 3.3,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 401
+        },
+        {
+          "event": "session-start",
+          "ms": 49150,
+          "exit": 0,
+          "outOfTimeAt": null,
+          "load1": 3.3,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 450
+        }
+      ],
+      "promptAfterIt": [
+        {
+          "event": "prompt",
+          "ms": 5374,
+          "exit": 0,
+          "outOfTimeAt": null,
+          "load1": 3.1,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 450
+        }
+      ],
+      "postEditAfterAddingASourceFile": [
+        {
+          "event": "post-edit",
+          "ms": 38788,
+          "exit": 0,
+          "outOfTimeAt": null,
+          "load1": 2.7,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 450
+        }
+      ],
+      "postEditOnAnEmptyCache": [
+        {
+          "event": "post-edit",
+          "ms": 90333,
+          "exit": 0,
+          "outOfTimeAt": "extract",
+          "load1": 5.6,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 342
+        },
+        {
+          "event": "post-edit",
+          "ms": 53178,
+          "exit": 0,
+          "outOfTimeAt": null,
+          "load1": 3.9,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 449
+        }
+      ],
+      "stopAfterIt": [
+        {
+          "event": "stop",
+          "ms": 9439,
+          "exit": 0,
+          "outOfTimeAt": null,
+          "load1": 3.6,
+          "tmpEntries": 0,
+          "tmpBytes": 0,
+          "cacheMB": 449
+        }
+      ]
+    },
+    "cpuProfileOfAPostEditAfterAddingASourceFile": {
+      "totalMs": 40156,
+      "readingTheProjectMs": 7855,
+      "untrustedInputPathsMs": 23796,
+      "checkingTheStatedRulesMs": 4459,
+      "theSameFiringAgainMs": 9967,
+      "note": "one run under node --cpu-prof, so slower than an ordinary one"
+    }
+  },
+  "runs": {
+    "after": {
+      "project": "fleet-telemetry",
+      "measuredAt": "2026-12-29T16:56:41.360Z",
+      "tookMs": 79272,
+      "tool": {
+        "commit": "aa35f54a9b7b956f22233f7ab6fa1fd5d72365e2",
+        "uncommitted": false
+      },
+      "machine": {
+        "cores": 16,
+        "loadBefore": [
+          2.8,
+          4.2,
+          4.8
+        ],
+        "loadAfter": [
+          4.8,
+          4.5,
+          4.9
+        ],
+        "node": "v22.24.0",
+        "processesRead": true
+      },
+      "cases": {
+        "cold": {
+          "state": "cold",
+          "n": 5,
+          "ms": {
+            "median": 2269,
+            "p95": 2447
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 24,
+              "p95": 28
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 1
+            },
+            "parse": {
+              "median": 2000,
+              "p95": 2173
+            },
+            "link": {
+              "median": 70,
+              "p95": 78
+            },
+            "discover": {
+              "median": 77,
+              "p95": 83
+            },
+            "cache:read threads (inside extract)": {
+              "median": 1,
+              "p95": 1
+            },
+            "extract": {
+              "median": 86,
+              "p95": 91
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 5,
+              "p95": 7
+            },
+            "cache:prune": {
+              "median": 1,
+              "p95": 2
+            }
+          },
+          "peakMB": {
+            "node": 112,
+            "largestChild": 122
+          },
+          "cache": {
+            "mode": "cold",
+            "parsed": 32,
+            "linked": [
+              "cpp",
+              "jsts",
+              "bash",
+              "python"
+            ],
+            "extracted": 46,
+            "reason": "cold: no cache yet"
+          },
+          "threads": 46,
+          "load1": {
+            "min": 2.8,
+            "max": 3.2
+          },
+          "samplesMs": [
+            2269,
+            2261,
+            2373,
+            2234,
+            2447
+          ]
+        },
+        "same": {
+          "state": "warm",
+          "n": 5,
+          "ms": {
+            "median": 32,
+            "p95": 33
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 25,
+              "p95": 26
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:read envelope": {
+              "median": 6,
+              "p95": 6
+            }
+          },
+          "peakMB": {
+            "node": 106,
+            "largestChild": 22
+          },
+          "cache": {
+            "mode": "hit",
+            "parsed": 0,
+            "linked": [],
+            "extracted": 0,
+            "reason": "nothing moved"
+          },
+          "threads": 46,
+          "load1": {
+            "min": 2.8,
+            "max": 3.2
+          },
+          "samplesMs": [
+            33,
+            32,
+            31,
+            32,
+            33
+          ]
+        },
+        "edit": {
+          "state": "warm",
+          "n": 5,
+          "ms": {
+            "median": 835,
+            "p95": 942
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 25,
+              "p95": 31
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 1
+            },
+            "parse": {
+              "median": 610,
+              "p95": 711
+            },
+            "link": {
+              "median": 57,
+              "p95": 58
+            },
+            "discover": {
+              "median": 66,
+              "p95": 68
+            },
+            "cache:read threads (inside extract)": {
+              "median": 6,
+              "p95": 7
+            },
+            "extract": {
+              "median": 71,
+              "p95": 72
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 2,
+              "p95": 2
+            },
+            "cache:prune": {
+              "median": 1,
+              "p95": 2
+            }
+          },
+          "peakMB": {
+            "node": 111,
+            "largestChild": 32
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 1,
+            "linked": [
+              "python"
+            ],
+            "extracted": 7,
+            "reason": "incremental: 1 file(s) changed"
+          },
+          "threads": 46,
+          "load1": {
+            "min": 2.8,
+            "max": 3.2
+          },
+          "samplesMs": [
+            942,
+            832,
+            856,
+            835,
+            833
+          ]
+        },
+        "doc": {
+          "state": "warm",
+          "n": 5,
+          "ms": {
+            "median": 46,
+            "p95": 55
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 25,
+              "p95": 32
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 1
+            },
+            "parse": {
+              "median": 6,
+              "p95": 7
+            },
+            "link": {
+              "median": 4,
+              "p95": 4
+            },
+            "discover": {
+              "median": 1,
+              "p95": 1
+            },
+            "cache:read threads (inside extract)": {
+              "median": 4,
+              "p95": 4
+            },
+            "extract": {
+              "median": 4,
+              "p95": 4
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 2,
+              "p95": 2
+            },
+            "cache:prune": {
+              "median": 1,
+              "p95": 1
+            }
+          },
+          "peakMB": {
+            "node": 104,
+            "largestChild": 18
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 0,
+            "linked": [],
+            "extracted": 0,
+            "reason": "incremental: 0 file(s) changed, and the set of paths"
+          },
+          "threads": 46,
+          "load1": {
+            "min": 2.8,
+            "max": 3.2
+          },
+          "samplesMs": [
+            46,
+            45,
+            45,
+            55,
+            46
+          ]
+        },
+        "source": {
+          "state": "warm",
+          "n": 5,
+          "ms": {
+            "median": 721,
+            "p95": 785
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 25,
+              "p95": 26
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 1
+            },
+            "parse": {
+              "median": 554,
+              "p95": 625
+            },
+            "link": {
+              "median": 57,
+              "p95": 59
+            },
+            "discover": {
+              "median": 67,
+              "p95": 69
+            },
+            "cache:read threads (inside extract)": {
+              "median": 7,
+              "p95": 8
+            },
+            "extract": {
+              "median": 7,
+              "p95": 8
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 1,
+              "p95": 2
+            },
+            "cache:prune": {
+              "median": 2,
+              "p95": 2
+            }
+          },
+          "peakMB": {
+            "node": 109,
+            "largestChild": 31
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 1,
+            "linked": [
+              "python"
+            ],
+            "extracted": 0,
+            "reason": "incremental: 1 file(s) changed, and the set of paths"
+          },
+          "threads": 46,
+          "load1": {
+            "min": 2.9,
+            "max": 3.1
+          },
+          "samplesMs": [
+            739,
+            721,
+            694,
+            708,
+            785
+          ]
+        }
+      },
+      "kills": {
+        "state": "cold",
+        "n": 10,
+        "finishedBeforeTheKill": 0,
+        "entriesLeft": 0,
+        "bytesLeft": 0,
+        "extractorsRunningAfter1s": 0,
+        "extractorsRunningAfter5s": 0
+      }
+    },
+    "after, this repository": {
+      "project": "gui-20261227-1feaf81e",
+      "measuredAt": "2026-12-29T17:12:44.911Z",
+      "tookMs": 190869,
+      "tool": {
+        "commit": "aa35f54a9b7b956f22233f7ab6fa1fd5d72365e2",
+        "uncommitted": false
+      },
+      "machine": {
+        "cores": 16,
+        "loadBefore": [
+          4.8,
+          5.6,
+          5.2
+        ],
+        "loadAfter": [
+          3.1,
+          5,
+          5.1
+        ],
+        "node": "v22.24.0",
+        "processesRead": true
+      },
+      "cases": {
+        "cold": {
+          "state": "cold",
+          "n": 1,
+          "ms": {
+            "median": 143437,
+            "p95": 143437
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 271,
+              "p95": 271
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 0
+            },
+            "parse": {
+              "median": 70712,
+              "p95": 70712
+            },
+            "link": {
+              "median": 3587,
+              "p95": 3587
+            },
+            "discover": {
+              "median": 2142,
+              "p95": 2142
+            },
+            "cache:read threads (inside extract)": {
+              "median": 44,
+              "p95": 44
+            },
+            "extract": {
+              "median": 64955,
+              "p95": 64955
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 1696,
+              "p95": 1696
+            },
+            "cache:prune": {
+              "median": 68,
+              "p95": 68
+            }
+          },
+          "peakMB": {
+            "node": 1387,
+            "largestChild": 1019
+          },
+          "cache": {
+            "mode": "cold",
+            "parsed": 3143,
+            "linked": [
+              "bash",
+              "jsts",
+              "python",
+              "cpp",
+              "sql",
+              "rust"
+            ],
+            "extracted": 2348,
+            "reason": "cold: no cache yet"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 4.1,
+            "max": 4.1
+          },
+          "samplesMs": [
+            143437
+          ]
+        },
+        "same": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 3266,
+            "p95": 3266
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 299,
+              "p95": 299
+            },
+            "cache:read meta": {
+              "median": 9,
+              "p95": 9
+            },
+            "cache:read envelope": {
+              "median": 2956,
+              "p95": 2956
+            }
+          },
+          "peakMB": {
+            "node": 870,
+            "largestChild": 18
+          },
+          "cache": {
+            "mode": "hit",
+            "parsed": 0,
+            "linked": [],
+            "extracted": 0,
+            "reason": "nothing moved"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 3.8,
+            "max": 3.8
+          },
+          "samplesMs": [
+            3266
+          ]
+        },
+        "edit": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 28515,
+            "p95": 28515
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 268,
+              "p95": 268
+            },
+            "cache:read meta": {
+              "median": 9,
+              "p95": 9
+            },
+            "parse": {
+              "median": 554,
+              "p95": 554
+            },
+            "link": {
+              "median": 2545,
+              "p95": 2545
+            },
+            "discover": {
+              "median": 1740,
+              "p95": 1740
+            },
+            "cache:read threads (inside extract)": {
+              "median": 1684,
+              "p95": 1684
+            },
+            "extract": {
+              "median": 22625,
+              "p95": 22625
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 709,
+              "p95": 709
+            },
+            "cache:prune": {
+              "median": 41,
+              "p95": 41
+            }
+          },
+          "peakMB": {
+            "node": 1712,
+            "largestChild": 878
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 1,
+            "linked": [
+              "jsts"
+            ],
+            "extracted": 44,
+            "reason": "incremental: 1 file(s) changed"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 3.1,
+            "max": 3.1
+          },
+          "samplesMs": [
+            28515
+          ]
+        },
+        "doc": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 4000,
+            "p95": 4000
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 265,
+              "p95": 265
+            },
+            "cache:read meta": {
+              "median": 8,
+              "p95": 8
+            },
+            "parse": {
+              "median": 735,
+              "p95": 735
+            },
+            "link": {
+              "median": 975,
+              "p95": 975
+            },
+            "discover": {
+              "median": 26,
+              "p95": 26
+            },
+            "cache:read threads (inside extract)": {
+              "median": 1733,
+              "p95": 1733
+            },
+            "extract": {
+              "median": 1735,
+              "p95": 1735
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 204,
+              "p95": 204
+            },
+            "cache:prune": {
+              "median": 27,
+              "p95": 27
+            }
+          },
+          "peakMB": {
+            "node": 1039,
+            "largestChild": 18
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 0,
+            "linked": [],
+            "extracted": 0,
+            "reason": "incremental: 0 file(s) changed, and the set of paths"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 3,
+            "max": 3
+          },
+          "samplesMs": [
+            4000
+          ]
+        },
+        "source": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 8490,
+            "p95": 8490
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 280,
+              "p95": 280
+            },
+            "cache:read meta": {
+              "median": 8,
+              "p95": 8
+            },
+            "parse": {
+              "median": 1317,
+              "p95": 1317
+            },
+            "link": {
+              "median": 2766,
+              "p95": 2766
+            },
+            "discover": {
+              "median": 2153,
+              "p95": 2153
+            },
+            "cache:read threads (inside extract)": {
+              "median": 1701,
+              "p95": 1701
+            },
+            "extract": {
+              "median": 1703,
+              "p95": 1703
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 208,
+              "p95": 208
+            },
+            "cache:prune": {
+              "median": 29,
+              "p95": 29
+            }
+          },
+          "peakMB": {
+            "node": 1231,
+            "largestChild": 141
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 1,
+            "linked": [
+              "python"
+            ],
+            "extracted": 0,
+            "reason": "incremental: 1 file(s) changed, and the set of paths"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 3.1,
+            "max": 3.1
+          },
+          "samplesMs": [
+            8490
+          ]
+        }
+      }
+    },
+    "0899ad0c, this repository": {
+      "project": "gui-20261227-1feaf81e",
+      "measuredAt": "2026-12-29T17:15:56.091Z",
+      "tookMs": 489205,
+      "tool": {
+        "commit": "",
+        "uncommitted": false
+      },
+      "machine": {
+        "cores": 16,
+        "loadBefore": [
+          3.1,
+          5,
+          5.1
+        ],
+        "loadAfter": [
+          3.3,
+          4.6,
+          4.9
+        ],
+        "node": "v22.24.0",
+        "processesRead": true
+      },
+      "cases": {
+        "cold": {
+          "state": "cold",
+          "n": 1,
+          "ms": {
+            "median": 144473,
+            "p95": 144473
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 309,
+              "p95": 309
+            },
+            "cache:read meta": {
+              "median": 0,
+              "p95": 0
+            },
+            "parse": {
+              "median": 51471,
+              "p95": 51471
+            },
+            "link": {
+              "median": 19558,
+              "p95": 19558
+            },
+            "discover": {
+              "median": 5285,
+              "p95": 5285
+            },
+            "cache:hash linked IR (inside extract)": {
+              "median": 637,
+              "p95": 637
+            },
+            "extract": {
+              "median": 64933,
+              "p95": 64933
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 2884,
+              "p95": 2884
+            },
+            "cache:prune": {
+              "median": 27,
+              "p95": 27
+            }
+          },
+          "peakMB": {
+            "node": 1245,
+            "largestChild": 1054
+          },
+          "cache": {
+            "mode": "cold",
+            "parsed": 3143,
+            "extracted": 2348,
+            "reason": "cold: no cache yet"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 5.6,
+            "max": 5.6
+          },
+          "samplesMs": [
+            144473
+          ]
+        },
+        "same": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 3233,
+            "p95": 3233
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 247,
+              "p95": 247
+            },
+            "cache:read meta": {
+              "median": 8,
+              "p95": 8
+            },
+            "cache:read envelope": {
+              "median": 2977,
+              "p95": 2977
+            }
+          },
+          "peakMB": {
+            "node": 871,
+            "largestChild": 18
+          },
+          "cache": {
+            "mode": "hit",
+            "parsed": 0,
+            "extracted": 0,
+            "reason": "nothing moved"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 5.3,
+            "max": 5.3
+          },
+          "samplesMs": [
+            3233
+          ]
+        },
+        "edit": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 51291,
+            "p95": 51291
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 278,
+              "p95": 278
+            },
+            "cache:read meta": {
+              "median": 9,
+              "p95": 9
+            },
+            "parse": {
+              "median": 1532,
+              "p95": 1532
+            },
+            "link": {
+              "median": 19600,
+              "p95": 19600
+            },
+            "discover": {
+              "median": 5396,
+              "p95": 5396
+            },
+            "cache:hash linked IR (inside extract)": {
+              "median": 632,
+              "p95": 632
+            },
+            "cache:read threads (inside extract)": {
+              "median": 1661,
+              "p95": 1661
+            },
+            "extract": {
+              "median": 23754,
+              "p95": 23754
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 687,
+              "p95": 687
+            },
+            "cache:prune": {
+              "median": 29,
+              "p95": 29
+            }
+          },
+          "peakMB": {
+            "node": 1497,
+            "largestChild": 877
+          },
+          "cache": {
+            "mode": "incremental",
+            "parsed": 1,
+            "extracted": 66,
+            "reason": "incremental: 1 file(s) changed"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 5.4,
+            "max": 5.4
+          },
+          "samplesMs": [
+            51291
+          ]
+        },
+        "doc": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 142396,
+            "p95": 142396
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 248,
+              "p95": 248
+            },
+            "cache:read meta": {
+              "median": 9,
+              "p95": 9
+            },
+            "parse": {
+              "median": 50787,
+              "p95": 50787
+            },
+            "link": {
+              "median": 19833,
+              "p95": 19833
+            },
+            "discover": {
+              "median": 5102,
+              "p95": 5102
+            },
+            "cache:hash linked IR (inside extract)": {
+              "median": 642,
+              "p95": 642
+            },
+            "extract": {
+              "median": 64313,
+              "p95": 64313
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 2069,
+              "p95": 2069
+            },
+            "cache:prune": {
+              "median": 30,
+              "p95": 30
+            }
+          },
+          "peakMB": {
+            "node": 1240,
+            "largestChild": 1044
+          },
+          "cache": {
+            "mode": "full",
+            "parsed": 3143,
+            "extracted": 2348,
+            "reason": "full: the tool, the file set or a parse-context file changed"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 4,
+            "max": 4
+          },
+          "samplesMs": [
+            142396
+          ]
+        },
+        "source": {
+          "state": "warm",
+          "n": 1,
+          "ms": {
+            "median": 144616,
+            "p95": 144616
+          },
+          "stages": {
+            "cache:fingerprint": {
+              "median": 276,
+              "p95": 276
+            },
+            "cache:read meta": {
+              "median": 8,
+              "p95": 8
+            },
+            "parse": {
+              "median": 52367,
+              "p95": 52367
+            },
+            "link": {
+              "median": 19672,
+              "p95": 19672
+            },
+            "discover": {
+              "median": 5345,
+              "p95": 5345
+            },
+            "cache:hash linked IR (inside extract)": {
+              "median": 774,
+              "p95": 774
+            },
+            "extract": {
+              "median": 64985,
+              "p95": 64985
+            },
+            "system": {
+              "median": 0,
+              "p95": 0
+            },
+            "cache:write": {
+              "median": 1928,
+              "p95": 1928
+            },
+            "cache:prune": {
+              "median": 29,
+              "p95": 29
+            }
+          },
+          "peakMB": {
+            "node": 1222,
+            "largestChild": 1052
+          },
+          "cache": {
+            "mode": "full",
+            "parsed": 3144,
+            "extracted": 2348,
+            "reason": "full: the tool, the file set or a parse-context file changed"
+          },
+          "threads": 2348,
+          "load1": {
+            "min": 3.3,
+            "max": 3.3
+          },
+          "samplesMs": [
+            144616
+          ]
+        }
+      }
+    }
+  }
+}

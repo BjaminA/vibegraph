@@ -52,7 +52,7 @@ import { languageById, languageForPath } from "../shared/languages.ts";
 import { CALLER_ROWS, VALUE_SOURCES, type CallerRow, type CallerTrust } from "../shared/caller_trust.ts";
 import { boundNames, callsInText, codeOf, mentions, paramNames, type Lang } from "./dataflow_text.ts";
 import { seedCallerSources } from "./dataflow_sources.ts";
-import { climbUpstream, type Upstream } from "./dataflow_upstream.ts";
+import { climbUpstream, threadsWalking, type Upstream } from "./dataflow_upstream.ts";
 import { buildCrossingIndex } from "./crossings.ts";
 import { KIND_ROLE, cleanedFor, jsxSinkOf, sinkOf, targetSinkOf, type SinkKind } from "./dataflow_sinks.ts";
 import { FIXED_ORIGIN, SINK_ROWS, type SinkRole, type SinkRow } from "../shared/sink_roles.ts";
@@ -199,7 +199,10 @@ function buildIndex(files: Record<string, IrFile>) {
       (calls.get(k) ?? calls.set(k, []).get(k)!).push({ file: e.targetFile ? relTarget(e.targetFile, files) : file, fnId: e.target });
     }
   }
-  return { fns, nodeFn, calls, shellImports, imported };
+  // the functions of one file, in `fns` order: asked per module-level value and per finding
+  const inFile = new Map<string, Array<[string, Fn]>>();
+  for (const e of fns) (inFile.get(e[1].file) ?? inFile.set(e[1].file, []).get(e[1].file)!).push(e);
+  return { fns, inFile, nodeFn, calls, shellImports, imported };
 }
 
 /** 2026-10-23 (a field review: a finding named a command-line argument as the
@@ -238,7 +241,7 @@ interface Taint { what: string; file: string; line: number | null; path: string[
 /** `rows`: what the project's ratified software specs add to the sink and
  *  caller tables (software_store.ts ratifiedSpecRows). */
 export function computeDataflow(env: { files: Record<string, IrFile>; entryPoints?: EntryLike[]; threads?: ThreadLike[]; rows?: { sinks?: SinkRow[]; callers?: CallerRow[] } }): DataflowReport {
-  const { fns, nodeFn, calls, shellImports, imported } = buildIndex(env.files);
+  const { fns, inFile, nodeFn, calls, shellImports, imported } = buildIndex(env.files);
   const sinkRows = [...SINK_ROWS, ...(env.rows?.sinks ?? [])];
   const callerRows = [...CALLER_ROWS, ...(env.rows?.callers ?? [])];
   // name → taint, per function
@@ -357,8 +360,8 @@ export function computeDataflow(env: { files: Record<string, IrFile>; entryPoint
     if (fn.id === "module") {
       for (const [name, t] of m) {
         if (fn.lang === "bash" && /^[0-9@*]$/.test(name)) continue;
-        for (const [otherKey, other] of fns) {
-          if (other.file !== fn.file || other.id === "module") continue;
+        for (const [otherKey, other] of inFile.get(fn.file) ?? []) {
+          if (other.id === "module") continue;
           if (other.params.some((p) => paramName(p, other.lang) === name)) continue;
           seed(otherKey, name, { ...t, path: [...t.path, other.name] });
         }
@@ -473,11 +476,10 @@ export function computeDataflow(env: { files: Record<string, IrFile>; entryPoint
   findings.length = 0;
   findings.push(...unique);
   // Which threads walk each sink's function.
+  const walkedBy = threadsWalking(env.threads ?? [], new Set(findings.map((f) => f.sink.file)));
   for (const f of findings) {
-    const sinkFn = [...fns.entries()].find(([, v]) => v.file === f.sink.file && v.nodes.some((x) => x.id === f.sink.nodeId))?.[1];
-    f.entryPointIds = (env.threads ?? [])
-      .filter((t) => t.entryPointId && (t.nodes ?? []).some((x) => x.file === f.sink.file && (x.irNodeId === sinkFn?.id || x.irNodeId === f.sink.nodeId)))
-      .map((t) => t.entryPointId!) ;
+    const sinkFn = (inFile.get(f.sink.file) ?? []).find(([, v]) => v.nodes.some((x) => x.id === f.sink.nodeId))?.[1];
+    f.entryPointIds = walkedBy(f.sink.file, [sinkFn?.id, f.sink.nodeId]);
   }
   // 2026-10-28: an operator's input that something less trusted runs takes that caller; none, INFO
   climbUpstream(findings, env.entryPoints ?? [], buildCrossingIndex({ files: env.files as never, entryPoints: (env.entryPoints ?? []) as never, threads: (env.threads ?? []) as never }), callerRows);

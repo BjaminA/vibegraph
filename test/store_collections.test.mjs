@@ -7,6 +7,7 @@
 // test/fixtures/data/vocab_demo.
 //
 //   npm run test:store-collections
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";

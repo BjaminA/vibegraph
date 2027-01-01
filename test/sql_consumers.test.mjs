@@ -2,6 +2,7 @@
 // file's own statements apart), the dataflow sink (a SQL text's holes, whole),
 // an SDK call's effect (what its statements do, not its method's name) and
 // the thread contract's boundary line.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";

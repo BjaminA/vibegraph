@@ -21,6 +21,7 @@
  *
  * Boot: node --experimental-strip-types --no-warnings --test test/openai_shim.test.mjs
  */
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -35,6 +36,7 @@ import { DEFAULT_TIERS, sanitiseTiers, resolveTierRoute, routeLabel } from "../s
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { classifierTarget, spawnClassifier } from "../scripts/cli/classify.mjs";
+import { personEnv } from "./helpers/person.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SHIM = join(ROOT, "scripts", "vg_openai_shim.mjs");
@@ -129,9 +131,9 @@ before(async () => {
 after(() => mcpHttp?.close());
 
 const NO_MCP = '{"mcpServers":{}}';
-/** The environment a shim runs in: no key, no sampling, unless the test says so. */
+/** The environment a shim runs in: a person's, no key, no sampling, unless the test says so. */
 function cleanEnv(extra) {
-  const env = { ...process.env, VG_OPENAI_RETRY_MS: "5", ...extra };
+  const env = personEnv({ VG_OPENAI_RETRY_MS: "5", ...extra });
   for (const k of ["OPENAI_API_KEY", "VG_OPENAI_KEY", "OPENAI_BASE_URL", "VG_OPENAI_TEMPERATURE", "VG_OPENAI_EFFORT", "VG_OPENAI_MAX_OUTPUT_TOKENS", "VG_OPENAI_TOOLS"]) {
     if (!(k in extra)) delete env[k];
   }
@@ -295,7 +297,6 @@ test("a command's draft follows the project's route, and a prompt too long for a
   assert.equal(target.args[0], SHIM);
   assert.equal(target.label, `openai:plain@${new URL(fakeUrl).host}`);
   const env = cleanEnv({});
-  for (const k of ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID"]) delete env[k];
   // spawnClassifier blocks its process, and the fake service lives in this
   // one: run it in a child, as a command does
   const script = `import { spawnClassifier } from ${JSON.stringify(new URL("../scripts/cli/classify.mjs", import.meta.url).href)};

@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { basename, dirname, resolve } from "node:path";
 import { buildPolyglotEnvelope } from "./regen_polyglot.mjs";
 import { buildEnvelopeCached } from "./envelope_cache.mjs";
+import { buildBudget } from "./build_budget.mjs";
 import { buildStackIndex } from "../src/server/stack.ts";
 import { buildQualityFacts } from "../src/server/quality/facts.ts";
 import { newRegistry } from "../src/server/quality/verbs/index.ts";
@@ -70,9 +71,12 @@ export function loadEnvelope(root, envelopePath, pipeline = {}, opts = {}) {
   // `cache` (check / affected / coverage / the hooks): the envelope cache,
   // identical answers for what did not move, no system tier. VG_NO_CACHE=1
   // turns it off everywhere.
+  // `deadline` (a hook's budget, cli/hook_budget.mjs): a build past it throws
+  // OutOfTime by name; `check` and `export` give none and run to the end.
+  const { deadline = null, now, onStage } = opts;
   const built = opts.cache && process.env.VG_NO_CACHE !== "1"
-    ? buildEnvelopeCached(absRoot, { pipeline })
-    : buildPolyglotEnvelope(absRoot, pipeline);
+    ? buildEnvelopeCached(absRoot, { pipeline, deadline, now, onStage })
+    : buildPolyglotEnvelope(absRoot, deadline === null ? pipeline : { ...pipeline, budget: buildBudget({ deadline, now, onStage }) });
   return {
     absRoot, envelope: built.envelope, parseErrors: built.parseErrors, partialParses: built.partialParses ?? {},
     skippedDirs: built.skippedDirs ?? {}, unresolvedSeeds: built.unresolvedSeeds ?? [], ledger: built.ledger ?? null,

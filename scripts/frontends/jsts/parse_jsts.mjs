@@ -26,9 +26,7 @@
 
 import { createInterface } from "node:readline";
 import { parseFile } from "./builder.mjs";
-import { findTsPaths, resolveAliasTarget } from "./tsconfig.mjs";
-import { resolveWorkspaceTarget } from "./workspace.mjs";
-import { isAbsolute, join, relative } from "node:path";
+import { stampAliases } from "./alias_stamp.mjs";
 
 /** M-CMD.1 — what an incomplete parse stamps onto its own IR. */
 export function degradedNote(dropped) {
@@ -37,44 +35,6 @@ export function degradedNote(dropped) {
     note: `the parser could not read ${dropped} construct(s) in this file and dropped them: `
       + "this IR is INCOMPLETE, and anything absent from it may still exist in the source",
   };
-}
-
-/** M-CMD.1 — stamp each bare import that a tsconfig alias resolves to project
- *  code. One fact, read by both the linker and the stack index. 2026-10-01: a
- *  workspace package imported by name (`@acme/rules`) too. */
-function stampAliases(ir, file) {
-  // M-ARCH.2 — the live server hands this parser ABSOLUTE paths from its own
-  // directory, so the cwd-relative walk joined the repo's cwd with an
-  // absolute path, found no tsconfig, and every `@/` import in the GUI
-  // dead-ended (a Next page's thread reached only itself) while the CLI,
-  // which runs in the project root with relative paths, resolved them. With
-  // VG_PROJECT_ROOT set, an absolute path is read relative to that root and
-  // the target stamped ABSOLUTE — the key space the server links in; its
-  // relativeProjectFiles() rewrites it with every other file reference.
-  const root = process.env.VG_PROJECT_ROOT;
-  const absolute = isAbsolute(file) && !!root;
-  const rel = absolute ? relative(root, file) : file;
-  const base = absolute ? root : process.cwd();
-  const tsPaths = findTsPaths(rel, base);
-  if (tsPaths) ir.tsPaths = tsPaths;
-  for (const n of ir.nodes ?? []) {
-    // 2026-09-29: also a dynamic `import("@/x")` bound by an assignment, and a
-    // `vi.mock("@/x")` / `jest.mock` — their specifier is the first argument.
-    const dynamic = (n.type === "assignment" && n.callTarget === "import")
-      || (n.type === "call" && /^(vi|jest)\.(mock|doMock)$|^mock\.module$/.test(n.funcName ?? ""));
-    if (n.type !== "import_from" && n.type !== "import" && !dynamic) continue;
-    const spec = dynamic ? specifierLiteral(n.args?.[0]) : typeof n.module === "string" ? n.module : "";
-    if (!spec || spec.startsWith(".") || spec.startsWith("/")) continue;
-    // A tsconfig alias first; else a WORKSPACE package by name (workspace.mjs).
-    const target = (tsPaths ? resolveAliasTarget(spec, tsPaths, base) : null) ?? resolveWorkspaceTarget(spec, rel, base);
-    if (target) n.aliasTarget = absolute ? join(root, target) : target;
-  }
-}
-
-/** A string literal argument's text, or "" for anything computed. */
-function specifierLiteral(arg) {
-  const m = /^\s*(["'`])([^"'`$]*)\1\s*$/.exec(arg ?? "");
-  return m ? m[2] : "";
 }
 
 async function runBatch() {

@@ -14,6 +14,7 @@
 // reported and not drawn.
 //
 //   npm run test:store-paths
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

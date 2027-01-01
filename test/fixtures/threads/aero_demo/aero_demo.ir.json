@@ -926,6 +926,11 @@
         "source": "module/apply_correction_factor.fn",
         "target": "module/apply_correction_factor.fn/math_sqrt.call",
         "type": "contains"
+      },
+      {
+        "source": "module/normalize_conditions.fn/if@0/density.assign",
+        "target": "module/density_from_temperature.fn",
+        "type": "reference"
       }
     ],
     "symbolIndex": [

@@ -3,6 +3,7 @@
 // file's silence as evidence).
 //
 //   npm run test:check-coverage
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

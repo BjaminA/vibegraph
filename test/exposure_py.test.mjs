@@ -11,6 +11,7 @@
 // Fixture test/fixtures/declared/serve_demo.
 //
 //   npm run test:exposure-py
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

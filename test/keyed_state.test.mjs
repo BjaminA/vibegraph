@@ -5,6 +5,7 @@
 // Fixture test/fixtures/trust/keyed_demo.
 //
 //   npm run test:keyed-state
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

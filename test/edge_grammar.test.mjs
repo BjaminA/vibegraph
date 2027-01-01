@@ -3,6 +3,7 @@
 // evidence, read from the IR only. A mark with no evidence is not drawn; an
 // unknown protection is "unknown", never a single line.
 
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

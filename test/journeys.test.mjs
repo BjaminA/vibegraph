@@ -5,6 +5,7 @@
 // GUI-only Journeys lens (src/webview/system/arch_journeys.ts).
 //
 //   npm run test:journeys
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";

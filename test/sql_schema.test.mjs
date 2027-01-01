@@ -1,5 +1,6 @@
 // M-SQL.6 — the project's SQL schema from its DDL facts, what the code uses
 // that the DDL lacks, and the tables on the Data lens.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

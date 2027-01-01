@@ -6,6 +6,7 @@
 // one file per shape (its README says which).
 //
 //   npm run test:trust-hops
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -38,6 +39,27 @@ test("an operator's input that a page runs, through two scripts, takes the page'
   const card = fromDataflow(report).find((x) => x.subject.file === "jobs/fetch_doc.sh");
   assert.match(card.title, /^a network client's input, through 2 hops, reaches/);
   assert.ok(card.evidence.some((e) => /^run from web\/app\/report\/\[name\]\/page\.tsx:ReportPage \(a network client\): .* → jobs\/export\.sh:module → /.test(e)));
+});
+
+test("a finding's entry points are the threads that walk its sink, in thread order", () => {
+  // the plain scan of every thread per finding, which the pass replaced with one index (2026-12-29)
+  const fnOf = (ir, id) => { const by = new Map(ir.nodes.map((n) => [n.id, n])); let n = by.get(by.get(id)?.parentId); while (n && n.type !== "function_def") n = by.get(n.parentId); return n?.id ?? "module"; };
+  for (const f of report.findings) {
+    const ids = [f.sink.nodeId, fnOf(env.files[f.sink.file], f.sink.nodeId)];
+    const walk = env.threads.filter((t) => t.nodes.some((x) => x.file === f.sink.file && ids.includes(x.irNodeId))).map((t) => t.entryPointId);
+    assert.deepEqual(f.entryPointIds, walk, `${f.sink.file}:${f.sink.line}`);
+  }
+  assert.ok(report.findings.some((f) => f.entryPointIds.length), "at least one is walked");
+});
+
+test("a module-level value reaches the functions of its own file only", () => {
+  const py = (name) => ({ language: "python", edges: [], nodes: [
+    ...(name ? [{ id: "module/import@0", type: "import", names: ["sys"], line: 1 }, { id: "module/assign@0", type: "assignment", name, preview: "sys.argv[1]", parentId: null, line: 2 }] : []),
+    { id: "module/go.fn", type: "function_def", name: "go", params: [], line: 4 },
+    { id: "module/go.fn/call@0", type: "call", funcName: "os.system", args: ["target"], parentId: "module/go.fn", line: 5 },
+  ] });
+  const r = computeDataflow({ files: { "a.py": py("target"), "b.py": py(null) } });
+  assert.deepEqual(r.findings.map((f) => [f.sink.file, f.path]), [["a.py", ["<module>", "go"]]]);
 });
 
 test("an operator's input nothing less trusted runs is information, said as such", () => {

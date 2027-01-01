@@ -11,24 +11,38 @@
 // that proven path; if a THIRD sandbox consumer appears, consolidate.
 
 import * as fs from "fs";
-import * as os from "os";
 import * as path from "path";
+import { ownedFolder } from "../../../scripts/temp_files.mjs";
+
+export { ownedFolder };
 
 export interface RunSandbox {
   root: string;
   dispose(): void;
 }
 
-export function makeRunSandbox(projectRoot: string): RunSandbox {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vg-run-sandbox-"));
-  fs.cpSync(projectRoot, root, {
-    recursive: true,
-    filter: (src) => !src.includes(`${path.sep}.git`),
-  });
-  return {
-    root,
-    dispose: () => {
-      try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best-effort */ }
-    },
+/** `example`: the consented example file (M-RUN2.3), which exists ONLY in the
+ *  copy. A copy that cannot be finished is removed before the error is thrown:
+ *  the caller never gets a `dispose` to call. The folder's
+ *  name carries its owner, so a killed server's copy goes at a later sweep. */
+export function makeRunSandbox(projectRoot: string, example?: { rel: string; content: string }): RunSandbox {
+  const root = ownedFolder("run-sandbox");
+  const dispose = () => {
+    try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best-effort */ }
   };
+  try {
+    fs.cpSync(projectRoot, root, {
+      recursive: true,
+      filter: (src) => !src.includes(`${path.sep}.git`),
+    });
+    if (example) {
+      const dst = path.join(root, example.rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.writeFileSync(dst, example.content, "utf-8");
+    }
+  } catch (e) {
+    dispose();
+    throw e;
+  }
+  return { root, dispose };
 }

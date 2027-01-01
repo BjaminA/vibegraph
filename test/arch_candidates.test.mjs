@@ -7,6 +7,7 @@
 // view reports and the preview prints is test/arch_candidates_report.test.mjs.
 //
 //   npm run test:arch-candidates
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";

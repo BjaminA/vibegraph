@@ -6,6 +6,7 @@
 // A renamed file would otherwise leave a skill sending Claude to nothing.
 //
 //   npm run test:task-skills
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";

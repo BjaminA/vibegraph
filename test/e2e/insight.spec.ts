@@ -18,6 +18,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { personEnv } from "../helpers/person.mjs";
 
 const FIXTURE = process.env.VG_FIXTURE ?? "";
 const ROOT = join(process.cwd(), "test", "fixtures", "insight", "insight_demo");
@@ -88,7 +89,7 @@ test.describe("GUI insight", () => {
       // Export (writes sources.json), then edit app.py: the live server's next
       // derived pass compares hashes and marks it.
       const ex = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", "export", ROOT],
-        { encoding: "utf-8", env: { ...process.env, PYTHONPATH: join(process.cwd(), ".pydeps") } });
+        { encoding: "utf-8", env: personEnv({ PYTHONPATH: join(process.cwd(), ".pydeps") }) });
       expect(ex.status, ex.stderr).toBe(0);
       writeFileSync(appPath, `${original}# edited after the export\n`);
       await expect(page.locator('[data-file-tree-row="app.py"]')).toHaveAttribute("data-file-changed", "true", { timeout: 60_000 });

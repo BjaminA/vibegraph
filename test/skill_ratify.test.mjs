@@ -10,6 +10,7 @@
  *
  * Boot: node --test test/skill_ratify.test.mjs   (needs dist/ built)
  */
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";

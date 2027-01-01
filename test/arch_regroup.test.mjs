@@ -11,6 +11,7 @@
 // offers it when the groups drifted, zero tokens.
 //
 //   npm run test:arch-regroup
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";

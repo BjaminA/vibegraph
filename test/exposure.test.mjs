@@ -5,6 +5,7 @@
 // Fixture test/fixtures/trust/exposure_demo: one server of each case.
 //
 //   npm run test:exposure
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

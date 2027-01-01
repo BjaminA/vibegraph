@@ -6,6 +6,7 @@
 // reasons of a component are checked in test/arch_candidates_report.test.mjs.
 //
 //   npm run test:arch-candidates
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { renderCandidates } from "../scripts/cli/architecture_candidates.mjs";

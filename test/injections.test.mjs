@@ -5,6 +5,7 @@
 // TS the linker adds the edges, so a thread walks into the implementation.
 //
 //   node --experimental-strip-types --no-warnings --test test/injections.test.mjs
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";

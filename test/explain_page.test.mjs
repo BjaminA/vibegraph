@@ -12,6 +12,7 @@
 // --architecture; the HTML loads nothing from outside.
 //
 //   npm run test:explain-page
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

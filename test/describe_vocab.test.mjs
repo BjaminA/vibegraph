@@ -15,6 +15,7 @@
 //   - `explain --terms` and `explain --compare` from the command line.
 //
 //   npm run test:describe-vocab
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

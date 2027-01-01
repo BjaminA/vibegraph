@@ -4,6 +4,7 @@
 // files is one candidate with `alsoIn`.
 //
 //   npm run test:harvest-copies
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

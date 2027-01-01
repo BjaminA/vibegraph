@@ -37,6 +37,7 @@ export function codeOf(text: string, lang: Lang): string {
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function mentions(code: string, name: string, lang: Lang): boolean {
+  if (!code.includes(name)) return false; // cheap, and most pairs end here; a pattern is built only for the rest
   if (lang === "bash") return new RegExp(`\\$\\{?${esc(name)}(?![\\w])`).test(code);
   return new RegExp(`(?<![\\w$.])${esc(name)}(?![\\w$])`).test(code);
 }

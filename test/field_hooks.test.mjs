@@ -12,6 +12,7 @@
 //   E6  `hook run` always says what it did
 //
 //   npm run test:field-hooks
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -23,6 +24,7 @@ import { actorNote, actorOf, personRefusal, wslMarkAdvice, NO_TERMINAL, PERSONS_
 import { missingPaths } from "../scripts/cli/hook_tools.mjs";
 import { testsLine } from "../scripts/cli/hooks.mjs";
 import { buildKeywordIndex, matchKeywords } from "../src/server/thread_keywords.ts";
+import { personEnv } from "./helpers/person.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const tmp = mkdtempSync(join(tmpdir(), "vg-fieldhooks-"));
@@ -36,8 +38,8 @@ test("F1: a person's step is refused with no terminal, whatever the environment 
   assert.equal(personRefusal({ VG_PERSON_NO_TTY: "1" }, { stdinTTY: false }), null);
 
   // through the real CLI: no CLAUDECODE (it did not cross the hop), no terminal
-  const env = { ...process.env };
-  delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT; delete env.NODE_TEST_CONTEXT; delete env.VG_PERSON_NO_TTY;
+  const env = personEnv();
+  delete env.NODE_TEST_CONTEXT; delete env.VG_PERSON_NO_TTY;
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "plan", "agree", "p1", tmp],
     { encoding: "utf-8", env, stdio: ["pipe", "pipe", "pipe"] });
   assert.equal(r.status, 1, r.stderr);
@@ -59,8 +61,8 @@ test("F1 / M4 class 6: with no mark and no terminal a RECORD is a model's, never
   mkdirSync(proj, { recursive: true });
   writeFileSync(join(proj, "app.py"), "def handler():\n    return 1\n");
   const add = (extra, text) => {
-    const env = { ...process.env, ...extra };
-    delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT; delete env.NODE_TEST_CONTEXT;
+    const env = personEnv(extra);
+    delete env.NODE_TEST_CONTEXT;
     if (!extra.VG_PERSON_NO_TTY) delete env.VG_PERSON_NO_TTY;
     return spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"), "constraints", "add", "--kind", "invariant", "--text", text, "--files", "app.py", proj],
       { encoding: "utf-8", env, stdio: ["pipe", "pipe", "pipe"] });
@@ -118,7 +120,7 @@ test("E6: `hook run` says what it did", () => {
   const proj = join(tmp, "p");
   cpSync(join(ROOT, "test/fixtures/python_layout/scripts_demo"), proj, { recursive: true });
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/cli/main.mjs"),
-    "hook", "run", "post-edit", "--file", "tools/report.py", "--root", proj], { encoding: "utf-8", env: { ...process.env, CLAUDECODE: "" } });
+    "hook", "run", "post-edit", "--file", "tools/report.py", "--root", proj], { encoding: "utf-8", env: personEnv() });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /hook run post-edit: (baseline recorded; no new findings|ran; no new findings|delivered \d+ chars of context|nothing to report)/);
 });

@@ -3,6 +3,7 @@
 // service now passes THROUGH that service's box: caller → broker with the
 // client's wire (one service, two clients: a web one and a gRPC one), broker →
 // target with the names it was handed. Fixture test/fixtures/arch/broker_demo.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1062,14 +1062,25 @@ def extract(project_ir: Dict[str, dict], seed_file: str, seed_id: str) -> dict:
         parked (PLAN-v5 §5.6); `flow` is additive so they layer on
         later. Only containers with thread presence participate.
         """
+        # 2026-12-29: the containers under each scope, grouped once, in `nodes`
+        # order. Each scope used to scan every node of the thread and index its
+        # file again: two thirds of the time on 41 threads of this repository.
+        # A container is under every id its own id continues past a "/".
+        under: Dict[Tuple[str, str], List[dict]] = {}
+        for n in nodes:
+            if n.get("kind") != "container":
+                continue
+            c_id = n.get("irNodeId") or ""
+            at = c_id.find("/")
+            while at >= 0:
+                under.setdefault((n.get("file"), c_id[:at]), []).append(n)
+                at = c_id.find("/", at + 1)
         for file_path, fn_id, fn_thread_id, placed in flow_scopes:
+            ctrs = under.get((file_path, fn_id))
+            if not ctrs:
+                continue  # every edge below starts from a container
             ir = project_ir[file_path]
-            by_ir = {n["id"]: n for n in ir.get("nodes", [])}
-            prefix = fn_id + "/"
-            ctrs = [n for n in nodes
-                    if n.get("kind") == "container"
-                    and n.get("file") == file_path
-                    and (n.get("irNodeId") or "").startswith(prefix)]
+            by_ir = _index(ir).last
 
             # ── try → finally joins ──────────────────────────────
             trys = [n for n in ctrs if n.get("containerKind") == "try"]
@@ -1620,6 +1631,8 @@ def _files_reached(thread):
 
 
 if __name__ == "__main__":
+    import parent_watch  # only as a program: an importer's parent is not ours to watch
+    parent_watch.start()
     ap = argparse.ArgumentParser(description="VibeGraph thread extractor.")
     ap.add_argument("--seed-file",
                     help="Project-relative file path of the seed function. Single-thread mode.")

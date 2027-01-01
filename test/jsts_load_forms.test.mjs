@@ -15,6 +15,7 @@
 // assignments or calls, so no import rule, stack fact or import graph saw them.
 //
 //   npm run test:jsts-load-forms
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildFromSource } from "../scripts/frontends/jsts/builder.mjs";

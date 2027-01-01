@@ -8,6 +8,7 @@
 // `to-store` op; a plan without stores saves byte-for-byte as before.
 //
 //   npm run test:plan-stores
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";

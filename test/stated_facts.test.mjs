@@ -7,6 +7,7 @@
 // deleted document makes it GONE; the export writes facts.md.
 //
 //   npm run test:stated-facts
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";

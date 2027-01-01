@@ -126,7 +126,7 @@ export function parseStreamLine(line: string): StreamLine {
 }
 
 type HookEntry = {
-  at?: string; event?: string; chars?: number; file?: string; program?: string; outcome?: string; skipped?: string; checked?: number;
+  at?: string; event?: string; chars?: number; file?: string; program?: string; outcome?: string; ranOut?: string; skipped?: string; checked?: number;
   routed?: Array<{ ep: string }>; deferred?: string[];
   sent?: { contracts?: string[]; rules?: string[]; skills?: string[] };
   findings?: { introduced?: Array<{ id: string; verdict: string; gates?: boolean }>; earlier?: number; blocked?: string[] };
@@ -134,6 +134,10 @@ type HookEntry = {
 
 /** One hook-log entry (scripts/cli/hook_log.mjs) as a timeline event, or null. */
 export function hookLogEvent(e: HookEntry): Ev | null {
+  if (e.ranOut) { // stopped by its time budget (scripts/cli/hook_budget.mjs): unchecked is said, never a silence
+    const vg = e.event === "session-start" ? "session" : e.event === "prompt" ? "prompt" : e.event === "stop" ? "stop" : "edit";
+    return { kind: "vg", vg, verdict: "advisory", text: `VibeGraph ran out of time at the ${e.event} hook (at ${e.ranOut}): nothing was checked or sent; the next command continues from there` };
+  }
   if (e.event === "session-start") {
     return { kind: "vg", vg: "session", text: `VibeGraph oriented the session (${e.chars ?? 0} characters: the languages, entry points, stated rules and skills)` };
   }

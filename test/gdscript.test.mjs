@@ -2,6 +2,7 @@
 // stage B: calls through written types, signals connected in code, await).
 // The fixture is a made-up project with one case for each link:
 //   test/fixtures/gdscript/lantern_demo
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

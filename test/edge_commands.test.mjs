@@ -4,6 +4,7 @@
 // rule under test: a line is cleared only when every command of the program in
 // the files its box reaches is proven to stay on the machine.
 
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

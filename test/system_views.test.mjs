@@ -12,6 +12,7 @@
 // inputs registered as one string still name their files.
 //
 //   npm run test:system-views
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

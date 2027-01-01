@@ -8,6 +8,7 @@
 // Every root here names its own cache (config.json cacheDir), so the grant
 // `autonomous on` writes never touches the real cache.
 
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -22,6 +23,7 @@ import { autonomyState, autonomousMode, setAutonomousMode, staysPersons, staysPe
 import { planToolEdit } from "../src/server/plan_server.ts";
 import { runAutonomous, stepRoot } from "../scripts/cli/autonomous.mjs";
 import { sessionOrigin } from "../scripts/cli/session_origin.mjs";
+import { personEnv as withoutMarks } from "./helpers/person.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAIN = join(ROOT, "scripts/cli/main.mjs");
@@ -41,8 +43,8 @@ function project(withPlan = true) {
   return root;
 }
 
-/** The environment a person's terminal has: no Claude Code marks, no override. */
-const personEnv = () => { const e = { ...process.env, VG_PERSON_NO_TTY: "1" }; for (const k of ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "NODE_TEST_CONTEXT"]) delete e[k]; return e; };
+/** The environment a person's terminal has: no agent's marks, no override. */
+const personEnv = () => { const e = withoutMarks({ VG_PERSON_NO_TTY: "1" }); delete e.NODE_TEST_CONTEXT; return e; };
 const cli = (root, args, env = personEnv()) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", MAIN, ...args, "--root", root], { encoding: "utf-8", cwd: root, env });
 
 const api = { id: "api", kind: "backend", label: "API", serves: "readings within a minute" };

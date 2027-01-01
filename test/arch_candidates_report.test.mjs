@@ -7,6 +7,7 @@
 // test/arch_candidates_prose.test.mjs.
 //
 //   npm run test:arch-candidates
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -47,8 +48,15 @@ test("no symbol is lost, on every fixture project and on this repository's src: 
   }
   assert.ok(listed && following, "the projects hold both kinds");
   // a function most of whose file is in a component was named nowhere before
-  const why = every.get("vet_clinic").runs[0].view.unassignedSymbols.find((u) => u.id === "clinic/services/dispensing.py:units_needed").reason;
-  assert.match(why, /no call, import or store ties it .* a call the parser could not link/);
+  // The example was vet_clinic's units_needed until 2026-12-29. It is called
+  // above its own def, and the parser links that call now (issue 002). This one
+  // has the same form: its file is in a component and it is not. Its one call,
+  // `read_sizes(path).items()`, is at the head of a chain, which is still not linked
+  const { view: hostkeep } = every.get("hostkeep").runs[0];
+  assert.equal(hostkeep.placements.files["tools/growth.py"].length, 1);
+  const why = hostkeep.unassignedSymbols.find((u) => u.id === "tools/growth.py:read_sizes").reason;
+  assert.ok(!every.get("vet_clinic").runs[0].view.unassignedSymbols.some((u) => u.id === "clinic/services/dispensing.py:units_needed"), "the old example is placed");
+  assert.match(why,/no call, import or store ties it .* a call the parser could not link/);
 });
 
 test("a file read only in part is named, with what the parser's own mark says it dropped", () => {
@@ -413,11 +421,14 @@ test("the preview prints every edge's file and line and every boundary, and writ
 });
 
 test("both outputs say the preview is experimental, with the counts of the saved held-out result", () => {
-  const { heldOut } = JSON.parse(readFileSync(join(REPO, "bench/results/arch/1b-partition.json"), "utf-8")).sets;
+  const heldOutOf = (file) => JSON.parse(readFileSync(join(REPO, "bench/results/arch", file), "utf-8")).sets.heldOut;
+  const heldOut = heldOutOf("1b-partition.json"), first1b = heldOutOf("1b-original/1b-partition.json");
   const counts = ({ both: b }) => ({ joinsRight: b.precision.numerator, joins: b.precision.denominator, linksFound: b.recall.numerator, links: b.recall.denominator });
-  const saved = { projects: heldOut.cases.length, candidates: counts(heldOut.methods.simple), existingGroups: counts(heldOut.methods.clusters) };
-  const { joinsRight, joins, linksFound, links } = saved.candidates;
-  const said = [`${joinsRight} of ${joins} joins`, `${linksFound} of ${links} links`, `the existing groups find ${saved.existingGroups.linksFound}`];
+  const saved = { projects: heldOut.cases.length, openedBeforeParserCorrection: true, candidates: counts(heldOut.methods.simple), existingGroups: counts(heldOut.methods.clusters), originalRun: counts(first1b.methods.simple) };
+  const { joinsRight, joins, linksFound, links } = saved.candidates, o = saved.originalRun;
+  // wherever the corrected counts are quoted, so is the original run and that the set was open by then
+  const said = [`${joinsRight} of ${joins} joins`, `${linksFound} of ${links} links`, `the existing groups find ${saved.existingGroups.linksFound}`,
+    "opened before the parser was corrected", `the original run scored ${o.joinsRight} of ${o.joins} and ${o.linksFound} of ${o.links}`];
   withCopy("test/fixtures/arch/reporting_app", (root) => {
     const text = cli(root, "--candidates"), data = cli(root, "--candidates", "--json");
     const [first] = text.stdout.split("\n"), { experimental } = JSON.parse(data.stdout);

@@ -23,6 +23,28 @@ export interface Upstream { caller: string; entry: string; via: string[] }
 interface EntryLike { id: string; kind?: string; file?: string; framework?: string | null; metadata?: Record<string, unknown> }
 interface FindingLike { severity: "high" | "review" | "info"; source: { trust?: string }; entryPointIds: string[]; upstream?: Upstream }
 
+/** Which entry points' threads walk a place: any of `ids` in `file`, in thread
+ *  order. The threads are read once, not once per finding (2026-12-29: 633
+ *  findings over 2,348 threads). `files`: the only files that will be asked about. */
+export function threadsWalking(
+  threads: ReadonlyArray<{ entryPointId?: string | null; nodes?: Array<{ file?: string | null; irNodeId?: string | null }> }>,
+  files: ReadonlySet<string>,
+): (file: string, ids: ReadonlyArray<string | undefined>) => string[] {
+  const at = new Map<string, Map<string, Set<number>>>();
+  threads.forEach((t, i) => {
+    if (!t.entryPointId) return;
+    for (const n of t.nodes ?? []) {
+      if (!n.file || !n.irNodeId || !files.has(n.file)) continue;
+      const ids = at.get(n.file) ?? at.set(n.file, new Map()).get(n.file)!;
+      (ids.get(n.irNodeId) ?? ids.set(n.irNodeId, new Set()).get(n.irNodeId)!).add(i);
+    }
+  });
+  return (file, ids) => {
+    const hit = new Set(ids.flatMap((id) => [...((id && at.get(file)?.get(id)) || [])]));
+    return [...hit].sort((a, b) => a - b).map((i) => threads[i].entryPointId!);
+  };
+}
+
 const MAX_HOPS = 5;
 
 export function climbUpstream(findings: FindingLike[], entryPoints: readonly EntryLike[], crossings: Pick<CrossingIndexRecord, "all">, rows?: readonly CallerRow[]): void {

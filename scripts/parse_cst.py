@@ -41,6 +41,7 @@ from literal_table import literal_table, name_pattern, structured_literal
 from receiver_types import stamp_receiver_effects
 from key_paths import collect_key_access
 from env_reads import EnvReadCollector
+from forward_refs import link_forward_references
 from sql_text import NODE_TYPES as SQL_NODE_TYPES, sql_for, stamp_sql_facts
 
 
@@ -1660,10 +1661,12 @@ def parse_file(path: str, module_path: Optional[str] = None, stamp_sql: bool = T
     # 2026-10-29: file effects decided by the receiver's type (receiver_types.py)
     stamp_receiver_effects(builder.nodes)
     version = IR_VERSION_CONTAINERS if builder._uses_containers else IR_VERSION
+    edges = resolve_nested_references(builder.nodes, builder.edges)
     result: dict = {
         "version": version,
         "nodes": builder.nodes,
-        "edges": resolve_nested_references(builder.nodes, builder.edges),
+        # 2026-12-29: calls to a def further down the file (forward_refs.py); adds edges only
+        "edges": link_forward_references(wrapper, builder.nodes, edges),
         "symbolIndex": builder.symbol_index,
     }
     if module_path is not None:

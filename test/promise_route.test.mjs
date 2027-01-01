@@ -3,6 +3,7 @@
 // person named, one promise with no group, one not confirmed.
 //
 //   npm run test:promise-route
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

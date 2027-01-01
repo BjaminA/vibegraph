@@ -11,6 +11,7 @@
 // writers; live drift is named; a trace event against the grants is flagged.
 //
 //   npm run test:topology
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

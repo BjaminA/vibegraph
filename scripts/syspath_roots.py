@@ -193,7 +193,22 @@ class Consts:
 
 # ─────────────────────────────────────────────── resolution ─────────
 
+class ProjectModules(set):
+    """The project's module paths, with every package above one worked out
+    once. Asking "does any module start with this name" by scanning them all
+    took 17 of the 19 s this repository's Python files need to link
+    (2026-12-29): the question is asked for every import of every file."""
+
+    def __init__(self, modules=()):
+        super().__init__(modules)
+        self.known = set(self) | {p[:i] for p in self for i, c in enumerate(p) if c == "."}
+
+
 def _is_project(m: str, project_modules: Set[str]) -> bool:
+    """Is this a project module, or a package that holds one?"""
+    known = getattr(project_modules, "known", None)
+    if known is not None:
+        return m in known
     return m in project_modules or any(p.startswith(m + ".") for p in project_modules)
 
 

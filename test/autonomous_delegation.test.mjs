@@ -11,6 +11,7 @@
 // Every root names its own cache (config.json cacheDir), so the grant
 // `autonomous on` writes never touches the real cache.
 
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";

@@ -6,6 +6,7 @@
 // code is test/fixtures/trust/exposure_demo, copied, with a deploy step added.
 //
 //   npm run test:host
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

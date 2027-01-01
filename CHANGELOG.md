@@ -3,6 +3,46 @@
 `vibegraph-knowledge` and the VibeGraph app. Newest first. Each entry says what
 changed and, where an existing user would notice, how behaviour differs.
 
+## 0.74.0 (2027-01-01): hooks that stop in time, and Python calls to a function further down
+
+- **A hook stops itself before Claude Code ends it.** It takes at most 75% of
+  the limit it is installed with to read the project (`VG_HOOK_BUDGET_MS` sets
+  another). When that runs out it says that nothing was checked, blocks
+  nothing, keeps what it finished, and checks the same edit at the next hook.
+  Before, a hook on a large project was ended with nothing kept and nothing
+  said. `check` and `export` have no limit. The work after the project is read
+  is not stopped once it has started, so a hook can still run past its share.
+- **Following untrusted input after an edit is faster, and is left out when
+  there is no time for it.** The analysis alone took 24.7 s before and 9.7 s
+  after on this repository (one run each, the second on a busier machine), with
+  the same output. When the hook's time is spent by then, it says that this
+  check was not run and that this is not a pass. The stated rules are checked
+  first and still block. `hook log` does not record that it was left out, and a
+  session's first analysis has no time check.
+- **A new file no longer discards the cache.** Adding a Markdown or a source
+  file made the next hook read the whole project again. On this repository
+  (3,143 source files, one run each on one machine) that took 142 s for a
+  Markdown file and 145 s for a Python file straight before this change, and
+  takes 4 s and 8.5 s after it. An edit to
+  `package.json`, a `tsconfig.json`, `Cargo.toml`, a workflow or the manual
+  entry points still rebuilds everything.
+- **A run that is killed leaves no working file in the temporary folder.** Files
+  that older versions left are removed at a later run, once they have been idle
+  for an hour. On Windows, where this was not tested, a later run removes the
+  file of a run that was killed.
+- **A Python call links to a function or class defined further down the same
+  file**, where the name can mean only one thing when the call runs. The parser
+  used to link only upwards. **Behaviour change:** a stated rule such as
+  `callers-only` can now answer "violated" where it said it could not verify,
+  and candidate components on Python code can differ. Threads already followed
+  these calls and do not change.
+- **The candidate components' scores, corrected.** The 0.72.0 entry gives the
+  scores from before this parser change. On the same four small test projects,
+  the preview now keeps 45 of 49 joins right and finds 45 of 70 links, where
+  the existing groups find 59. Those projects had been opened before the parser
+  was corrected, and the original run scored 46 of 47 and 46 of 70. The accuracy
+  bar is still missed.
+
 ## 0.73.0 (2027-01-01): planning, scheduling and verifying work from the command line
 
 - **`vibegraph work`** answers four questions as versioned JSON, for a script or

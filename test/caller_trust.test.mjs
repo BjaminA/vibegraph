@@ -5,6 +5,7 @@
 // of caller in TypeScript and Python, and three that must not count.
 //
 //   npm run test:caller-trust
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

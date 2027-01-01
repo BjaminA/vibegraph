@@ -95,31 +95,31 @@
   },
   "decided": true,
   "chosen": "simple",
-  "reason": "the simple method is kept: Leiden fails morePairsRight, precisionNoLower, recallNoLower",
+  "reason": "the simple method is kept: Leiden fails morePairsRight, recallNoLower",
   "tests": {
    "morePairsRight": {
     "need": 2,
-    "got": -11,
+    "got": -3,
     "holds": false
    },
    "precisionNoLower": {
     "simple": {
-     "numerator": 46,
-     "denominator": 47,
-     "value": 0.9787
+     "numerator": 45,
+     "denominator": 49,
+     "value": 0.9184
     },
     "leiden": {
      "numerator": 38,
-     "denominator": 42,
-     "value": 0.9048
+     "denominator": 38,
+     "value": 1
     },
-    "holds": false
+    "holds": true
    },
    "recallNoLower": {
     "simple": {
-     "numerator": 46,
+     "numerator": 45,
      "denominator": 70,
-     "value": 0.6571
+     "value": 0.6429
     },
     "leiden": {
      "numerator": 38,
@@ -3508,28 +3508,28 @@
       "mustLink": 32,
       "mustSeparate": 28,
       "ambiguous": 17,
-      "correctLinks": 19,
+      "correctLinks": 18,
       "falseLinks": 0,
-      "missedLinks": 13,
+      "missedLinks": 14,
       "correctSeparations": 28,
       "abstentions": {
        "mustLink": 0,
        "mustSeparate": 0
       },
       "precision": {
-       "numerator": 19,
-       "denominator": 19,
+       "numerator": 18,
+       "denominator": 18,
        "value": 1
       },
       "recall": {
-       "numerator": 19,
+       "numerator": 18,
        "denominator": 32,
-       "value": 0.5938
+       "value": 0.5625
       },
       "coverage": {
-       "numerator": 86,
+       "numerator": 88,
        "denominator": 97,
-       "value": 0.8866
+       "value": 0.9072
       },
       "unsupported": 4
      },
@@ -3538,17 +3538,17 @@
       "mustSeparate": 37,
       "ambiguous": 24,
       "correctLinks": 27,
-      "falseLinks": 1,
+      "falseLinks": 4,
       "missedLinks": 10,
-      "correctSeparations": 34,
+      "correctSeparations": 31,
       "abstentions": {
        "mustLink": 1,
        "mustSeparate": 2
       },
       "precision": {
        "numerator": 27,
-       "denominator": 28,
-       "value": 0.9643
+       "denominator": 31,
+       "value": 0.871
       },
       "recall": {
        "numerator": 27,
@@ -3566,34 +3566,44 @@
       "mustLink": 70,
       "mustSeparate": 65,
       "ambiguous": 41,
-      "correctLinks": 46,
-      "falseLinks": 1,
-      "missedLinks": 23,
-      "correctSeparations": 62,
+      "correctLinks": 45,
+      "falseLinks": 4,
+      "missedLinks": 24,
+      "correctSeparations": 59,
       "abstentions": {
        "mustLink": 1,
        "mustSeparate": 2
       },
       "precision": {
-       "numerator": 46,
-       "denominator": 47,
-       "value": 0.9787
+       "numerator": 45,
+       "denominator": 49,
+       "value": 0.9184
       },
       "recall": {
-       "numerator": 46,
+       "numerator": 45,
        "denominator": 70,
-       "value": 0.6571
+       "value": 0.6429
       },
       "coverage": {
-       "numerator": 152,
+       "numerator": 154,
        "denominator": 182,
-       "value": 0.8352
+       "value": 0.8462
       },
       "unsupported": 10
      },
      "wrong": [
       {
-       "id": "vc-l04",
+       "id": "vc-l01",
+       "label": "must-link",
+       "placed": "apart"
+      },
+      {
+       "id": "vc-l05",
+       "label": "must-link",
+       "placed": "apart"
+      },
+      {
+       "id": "vc-l37",
        "label": "must-link",
        "placed": "apart"
       },
@@ -3608,9 +3618,19 @@
        "placed": "apart"
       },
       {
-       "id": "vc-l40",
-       "label": "must-link",
-       "placed": "apart"
+       "id": "vc-l41",
+       "label": "must-separate",
+       "placed": "together"
+      },
+      {
+       "id": "vc-l42",
+       "label": "must-separate",
+       "placed": "together"
+      },
+      {
+       "id": "vc-l43",
+       "label": "must-separate",
+       "placed": "together"
       },
       {
        "id": "vc-l47",
@@ -3776,28 +3796,28 @@
       "mustLink": 32,
       "mustSeparate": 28,
       "ambiguous": 17,
-      "correctLinks": 13,
+      "correctLinks": 14,
       "falseLinks": 0,
-      "missedLinks": 19,
+      "missedLinks": 18,
       "correctSeparations": 28,
       "abstentions": {
        "mustLink": 0,
        "mustSeparate": 0
       },
       "precision": {
-       "numerator": 13,
-       "denominator": 13,
+       "numerator": 14,
+       "denominator": 14,
        "value": 1
       },
       "recall": {
-       "numerator": 13,
+       "numerator": 14,
        "denominator": 32,
-       "value": 0.4063
+       "value": 0.4375
       },
       "coverage": {
-       "numerator": 87,
+       "numerator": 86,
        "denominator": 97,
-       "value": 0.8969
+       "value": 0.8866
       },
       "unsupported": 4
      },
@@ -3805,23 +3825,23 @@
       "mustLink": 38,
       "mustSeparate": 37,
       "ambiguous": 24,
-      "correctLinks": 25,
-      "falseLinks": 4,
-      "missedLinks": 11,
-      "correctSeparations": 31,
+      "correctLinks": 24,
+      "falseLinks": 0,
+      "missedLinks": 12,
+      "correctSeparations": 35,
       "abstentions": {
        "mustLink": 2,
        "mustSeparate": 2
       },
       "precision": {
-       "numerator": 25,
-       "denominator": 29,
-       "value": 0.8621
+       "numerator": 24,
+       "denominator": 24,
+       "value": 1
       },
       "recall": {
-       "numerator": 25,
+       "numerator": 24,
        "denominator": 38,
-       "value": 0.6579
+       "value": 0.6316
       },
       "coverage": {
        "numerator": 65,
@@ -3835,17 +3855,17 @@
       "mustSeparate": 65,
       "ambiguous": 41,
       "correctLinks": 38,
-      "falseLinks": 4,
+      "falseLinks": 0,
       "missedLinks": 30,
-      "correctSeparations": 59,
+      "correctSeparations": 63,
       "abstentions": {
        "mustLink": 2,
        "mustSeparate": 2
       },
       "precision": {
        "numerator": 38,
-       "denominator": 42,
-       "value": 0.9048
+       "denominator": 38,
+       "value": 1
       },
       "recall": {
        "numerator": 38,
@@ -3853,9 +3873,9 @@
        "value": 0.5429
       },
       "coverage": {
-       "numerator": 152,
+       "numerator": 151,
        "denominator": 182,
-       "value": 0.8352
+       "value": 0.8297
       },
       "unsupported": 10
      },
@@ -3872,11 +3892,6 @@
       },
       {
        "id": "vc-l03",
-       "label": "must-link",
-       "placed": "apart"
-      },
-      {
-       "id": "vc-l04",
        "label": "must-link",
        "placed": "apart"
       },
@@ -3901,24 +3916,9 @@
        "placed": "apart"
       },
       {
-       "id": "vc-l41",
-       "label": "must-separate",
-       "placed": "together"
-      },
-      {
-       "id": "vc-l42",
-       "label": "must-separate",
-       "placed": "together"
-      },
-      {
-       "id": "vc-l43",
-       "label": "must-separate",
-       "placed": "together"
-      },
-      {
-       "id": "vc-l47",
-       "label": "must-separate",
-       "placed": "together"
+       "id": "vc-l36",
+       "label": "must-link",
+       "placed": "apart"
       },
       {
        "id": "bo-l03",
@@ -19738,28 +19738,11 @@
     "simple": {
      "groupCount": 9,
      "largestGroup": {
-      "numerator": 23,
-      "denominator": 61,
-      "value": 0.377
+      "numerator": 22,
+      "denominator": 63,
+      "value": 0.3492
      },
      "groups": [
-      {
-       "id": "component:032f3aed",
-       "label": "around book_appointment, cancel_appointment, day_diary and 1 more",
-       "members": [
-        "clinic/jobs/evening.py",
-        "clinic/jobs/evening.py:main",
-        "clinic/models/slot.py",
-        "clinic/routes/appointments.py",
-        "clinic/routes/appointments.py:book_appointment",
-        "clinic/routes/appointments.py:cancel_appointment",
-        "clinic/routes/appointments.py:day_diary",
-        "clinic/services/opening_hours.py",
-        "clinic/services/reminders.py",
-        "clinic/services/scheduling.py",
-        "clinic/support/clock.py"
-       ]
-      },
       {
        "id": "component:0a992319",
        "label": "around module",
@@ -19769,15 +19752,39 @@
        ]
       },
       {
-       "id": "component:1681f030",
-       "label": "around pet_history, repeat_prescription",
+       "id": "component:27392667",
+       "label": "around low_medicines",
+       "members": [
+        "clinic/routes/prescriptions.py",
+        "clinic/routes/prescriptions.py:low_medicines"
+       ]
+      },
+      {
+       "id": "component:82401451",
+       "label": "around receive_delivery",
+       "members": [
+        "clinic/models/medicine.py",
+        "clinic/routes/prescriptions.py",
+        "clinic/routes/prescriptions.py:receive_delivery"
+       ]
+      },
+      {
+       "id": "component:85493565",
+       "label": "around cancel_appointment, issue_prescription, pet_history and 1 more",
        "members": [
         "clinic/models/prescription.py",
+        "clinic/routes/appointments.py",
+        "clinic/routes/appointments.py:cancel_appointment",
         "clinic/routes/pets.py",
         "clinic/routes/pets.py:pet_history",
         "clinic/routes/prescriptions.py",
+        "clinic/routes/prescriptions.py:issue_prescription",
         "clinic/routes/prescriptions.py:repeat_prescription",
-        "clinic/services/dispensing.py"
+        "clinic/services/charging.py",
+        "clinic/services/dispensing.py",
+        "clinic/services/scheduling.py",
+        "clinic/support/clock.py",
+        "clinic/support/errors.py"
        ]
       },
       {
@@ -19785,6 +19792,22 @@
        "label": "around add, for_owner",
        "members": [
         "clinic/models/charge.py"
+       ]
+      },
+      {
+       "id": "component:d530ef0f",
+       "label": "around book_appointment, day_diary, main",
+       "members": [
+        "clinic/jobs/evening.py",
+        "clinic/jobs/evening.py:main",
+        "clinic/models/slot.py",
+        "clinic/routes/appointments.py",
+        "clinic/routes/appointments.py:book_appointment",
+        "clinic/routes/appointments.py:day_diary",
+        "clinic/services/opening_hours.py",
+        "clinic/services/reminders.py",
+        "clinic/services/scheduling.py",
+        "clinic/support/clock.py"
        ]
       },
       {
@@ -19798,25 +19821,6 @@
        ]
       },
       {
-       "id": "component:dbed5154",
-       "label": "around issue_prescription, low_medicines, receive_delivery",
-       "members": [
-        "clinic/models/medicine.py",
-        "clinic/routes/prescriptions.py",
-        "clinic/routes/prescriptions.py:issue_prescription",
-        "clinic/routes/prescriptions.py:low_medicines",
-        "clinic/routes/prescriptions.py:receive_delivery",
-        "clinic/services/dispensing.py"
-       ]
-      },
-      {
-       "id": "component:ebda3af0",
-       "label": "around add, get, set_weight",
-       "members": [
-        "clinic/models/pet.py"
-       ]
-      },
-      {
        "id": "component:f8c89f58",
        "label": "around free_runs, nights",
        "members": [
@@ -19827,6 +19831,7 @@
        "id": "component:ff731545",
        "label": "around record_weight, register_pet",
        "members": [
+        "clinic/models/pet.py",
         "clinic/routes/pets.py",
         "clinic/routes/pets.py:record_weight",
         "clinic/routes/pets.py:register_pet"
@@ -19835,17 +19840,15 @@
      ],
      "coverage": {
       "entry-point": {
-       "numerator": 43,
+       "numerator": 45,
        "denominator": 52,
-       "value": 0.8269,
+       "value": 0.8654,
        "unassigned": [
-        "clinic/services/charging.py:add_line",
         "clinic/support/database.py:execute",
         "clinic/support/database.py:fetch_all",
         "clinic/support/database.py:fetch_one",
         "clinic/support/errors.py:Conflict",
         "clinic/support/errors.py:NotAllowed",
-        "clinic/support/errors.py:NotFound",
         "clinic/support/staff.py:current_staff",
         "clinic/support/staff.py:require_vet"
        ]
@@ -19868,7 +19871,7 @@
         "component:0a992319"
        ],
        "clinic/jobs/evening.py:main": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/charge.py:add": [
         "component:aa2d24de"
@@ -19877,64 +19880,64 @@
         "component:aa2d24de"
        ],
        "clinic/models/medicine.py:add_batch": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/models/medicine.py:below_reorder_level": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/models/medicine.py:get": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/models/medicine.py:take": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/models/pet.py:add": [
-        "component:ebda3af0"
+        "component:ff731545"
        ],
        "clinic/models/pet.py:get": [
-        "component:ebda3af0"
+        "component:ff731545"
        ],
        "clinic/models/pet.py:set_weight": [
-        "component:ebda3af0"
+        "component:ff731545"
        ],
        "clinic/models/prescription.py:add": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/models/prescription.py:for_pet": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/models/prescription.py:get": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/models/prescription.py:use_repeat": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/models/slot.py:add": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/slot.py:for_pet": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/slot.py:get": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/slot.py:on_day": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/slot.py:remove": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/slot.py:taken": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/routes/appointments.py:book_appointment": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/routes/appointments.py:cancel_appointment": [
-        "component:032f3aed"
+        "component:85493565"
        ],
        "clinic/routes/appointments.py:day_diary": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/routes/payments.py:show_balance": [
         "component:d8a4ec1a"
@@ -19943,7 +19946,7 @@
         "component:d8a4ec1a"
        ],
        "clinic/routes/pets.py:pet_history": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/routes/pets.py:record_weight": [
         "component:ff731545"
@@ -19952,16 +19955,19 @@
         "component:ff731545"
        ],
        "clinic/routes/prescriptions.py:issue_prescription": [
-        "component:dbed5154"
+        "component:85493565"
        ],
        "clinic/routes/prescriptions.py:low_medicines": [
-        "component:dbed5154"
+        "component:27392667"
        ],
        "clinic/routes/prescriptions.py:receive_delivery": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/routes/prescriptions.py:repeat_prescription": [
-        "component:1681f030"
+        "component:85493565"
+       ],
+       "clinic/services/charging.py:add_line": [
+        "component:85493565"
        ],
        "clinic/services/charging.py:balance": [
         "component:d8a4ec1a"
@@ -19970,28 +19976,31 @@
         "component:d8a4ec1a"
        ],
        "clinic/services/dispensing.py:issue": [
-        "component:dbed5154"
+        "component:85493565"
        ],
        "clinic/services/dispensing.py:repeat": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/services/opening_hours.py:is_open": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/services/reminders.py:remind": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/services/scheduling.py:book": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/services/scheduling.py:cancel": [
-        "component:032f3aed"
+        "component:85493565"
        ],
        "clinic/support/clock.py:now": [
-        "component:032f3aed"
+        "component:85493565"
        ],
        "clinic/support/clock.py:tomorrow": [
-        "component:032f3aed"
+        "component:d530ef0f"
+       ],
+       "clinic/support/errors.py:NotFound": [
+        "component:85493565"
        ]
       },
       "module": {
@@ -19999,58 +20008,62 @@
         "component:0a992319"
        ],
        "clinic/jobs/evening.py": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/models/charge.py": [
         "component:aa2d24de"
        ],
        "clinic/models/medicine.py": [
-        "component:dbed5154"
+        "component:82401451"
        ],
        "clinic/models/pet.py": [
-        "component:ebda3af0"
+        "component:ff731545"
        ],
        "clinic/models/prescription.py": [
-        "component:1681f030"
+        "component:85493565"
        ],
        "clinic/models/slot.py": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/routes/appointments.py": [
-        "component:032f3aed"
+        "component:85493565",
+        "component:d530ef0f"
        ],
        "clinic/routes/payments.py": [
         "component:d8a4ec1a"
        ],
        "clinic/routes/pets.py": [
-        "component:1681f030",
+        "component:85493565",
         "component:ff731545"
        ],
        "clinic/routes/prescriptions.py": [
-        "component:1681f030",
-        "component:dbed5154"
+        "component:27392667",
+        "component:82401451",
+        "component:85493565"
        ],
        "clinic/services/charging.py": [
+        "component:85493565",
         "component:d8a4ec1a"
        ],
        "clinic/services/dispensing.py": [
-        "component:1681f030",
-        "component:dbed5154"
+        "component:85493565"
        ],
        "clinic/services/kennels.py": [
         "component:f8c89f58"
        ],
        "clinic/services/opening_hours.py": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/services/reminders.py": [
-        "component:032f3aed"
+        "component:d530ef0f"
        ],
        "clinic/services/scheduling.py": [
-        "component:032f3aed"
+        "component:85493565",
+        "component:d530ef0f"
        ],
        "clinic/support/clock.py": [
-        "component:032f3aed"
+        "component:85493565",
+        "component:d530ef0f"
        ]
       }
      },
@@ -20058,17 +20071,15 @@
       "entry-point": {
        "claimed": true,
        "coverage": {
-        "numerator": 43,
+        "numerator": 45,
         "denominator": 52,
-        "value": 0.8269,
+        "value": 0.8654,
         "unassigned": [
-         "clinic/services/charging.py:add_line",
          "clinic/support/database.py:execute",
          "clinic/support/database.py:fetch_all",
          "clinic/support/database.py:fetch_one",
          "clinic/support/errors.py:Conflict",
          "clinic/support/errors.py:NotAllowed",
-         "clinic/support/errors.py:NotFound",
          "clinic/support/staff.py:current_staff",
          "clinic/support/staff.py:require_vet"
         ]
@@ -20076,29 +20087,29 @@
        "mustLink": 7,
        "mustSeparate": 7,
        "ambiguous": 4,
-       "correctLinks": 6,
+       "correctLinks": 5,
        "falseLinks": 0,
-       "missedLinks": 1,
+       "missedLinks": 2,
        "correctSeparations": 7,
        "abstentions": {
         "mustLink": 0,
         "mustSeparate": 0
        },
        "precision": {
-        "numerator": 6,
-        "denominator": 6,
+        "numerator": 5,
+        "denominator": 5,
         "value": 1
        },
        "recall": {
-        "numerator": 6,
+        "numerator": 5,
         "denominator": 7,
-        "value": 0.8571
+        "value": 0.7143
        },
        "outcomes": [
         {
          "id": "vc-l01",
          "label": "must-link",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l02",
@@ -20113,12 +20124,12 @@
         {
          "id": "vc-l04",
          "label": "must-link",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l05",
          "label": "must-link",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l06",
@@ -20168,7 +20179,7 @@
         {
          "id": "vc-l15",
          "label": "ambiguous",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l16",
@@ -20205,17 +20216,17 @@
        "mustSeparate": 10,
        "ambiguous": 5,
        "correctLinks": 8,
-       "falseLinks": 1,
+       "falseLinks": 4,
        "missedLinks": 3,
-       "correctSeparations": 9,
+       "correctSeparations": 6,
        "abstentions": {
         "mustLink": 0,
         "mustSeparate": 0
        },
        "precision": {
         "numerator": 8,
-        "denominator": 9,
-        "value": 0.8889
+        "denominator": 12,
+        "value": 0.6667
        },
        "recall": {
         "numerator": 8,
@@ -20261,7 +20272,7 @@
         {
          "id": "vc-l37",
          "label": "must-link",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l38",
@@ -20276,22 +20287,22 @@
         {
          "id": "vc-l40",
          "label": "must-link",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l41",
          "label": "must-separate",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l42",
          "label": "must-separate",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l43",
          "label": "must-separate",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l44",
@@ -20367,8 +20378,8 @@
      "groupCount": 11,
      "largestGroup": {
       "numerator": 11,
-      "denominator": 62,
-      "value": 0.1774
+      "denominator": 61,
+      "value": 0.1803
      },
      "groups": [
       {
@@ -20387,30 +20398,6 @@
         "clinic/jobs/evening.py:main",
         "clinic/services/reminders.py",
         "clinic/support/clock.py"
-       ]
-      },
-      {
-       "id": "component:0f8077ea",
-       "label": "around issue_prescription, low_medicines",
-       "members": [
-        "clinic/models/medicine.py",
-        "clinic/routes/prescriptions.py",
-        "clinic/routes/prescriptions.py:issue_prescription",
-        "clinic/routes/prescriptions.py:low_medicines",
-        "clinic/services/dispensing.py",
-        "clinic/support/errors.py"
-       ]
-      },
-      {
-       "id": "component:1681f030",
-       "label": "around pet_history, repeat_prescription",
-       "members": [
-        "clinic/models/prescription.py",
-        "clinic/routes/pets.py",
-        "clinic/routes/pets.py:pet_history",
-        "clinic/routes/prescriptions.py",
-        "clinic/routes/prescriptions.py:repeat_prescription",
-        "clinic/services/dispensing.py"
        ]
       },
       {
@@ -20433,6 +20420,15 @@
        ]
       },
       {
+       "id": "component:2e66bc65",
+       "label": "around pet_history",
+       "members": [
+        "clinic/models/prescription.py",
+        "clinic/routes/pets.py",
+        "clinic/routes/pets.py:pet_history"
+       ]
+      },
+      {
        "id": "component:82401451",
        "label": "around receive_delivery",
        "members": [
@@ -20447,8 +20443,6 @@
        "members": [
         "clinic/routes/appointments.py",
         "clinic/routes/appointments.py:cancel_appointment",
-        "clinic/services/charging.py",
-        "clinic/services/dispensing.py",
         "clinic/services/scheduling.py",
         "clinic/support/clock.py"
        ]
@@ -20462,6 +20456,19 @@
         "clinic/routes/payments.py:show_balance",
         "clinic/routes/payments.py:take_payment",
         "clinic/services/charging.py"
+       ]
+      },
+      {
+       "id": "component:f0672a46",
+       "label": "around issue_prescription, low_medicines, repeat_prescription",
+       "members": [
+        "clinic/models/medicine.py",
+        "clinic/routes/prescriptions.py",
+        "clinic/routes/prescriptions.py:issue_prescription",
+        "clinic/routes/prescriptions.py:low_medicines",
+        "clinic/routes/prescriptions.py:repeat_prescription",
+        "clinic/services/dispensing.py",
+        "clinic/support/errors.py"
        ]
       },
       {
@@ -20484,10 +20491,11 @@
      ],
      "coverage": {
       "entry-point": {
-       "numerator": 44,
+       "numerator": 43,
        "denominator": 52,
-       "value": 0.8462,
+       "value": 0.8269,
        "unassigned": [
+        "clinic/services/charging.py:add_line",
         "clinic/support/database.py:execute",
         "clinic/support/database.py:fetch_all",
         "clinic/support/database.py:fetch_one",
@@ -20528,13 +20536,13 @@
         "component:82401451"
        ],
        "clinic/models/medicine.py:below_reorder_level": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/models/medicine.py:get": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/models/medicine.py:take": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/models/pet.py:add": [
         "component:ff731545"
@@ -20546,16 +20554,16 @@
         "component:ff731545"
        ],
        "clinic/models/prescription.py:add": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/models/prescription.py:for_pet": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/models/prescription.py:get": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/models/prescription.py:use_repeat": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/models/slot.py:add": [
         "component:21a2aed5"
@@ -20591,7 +20599,7 @@
         "component:d8a4ec1a"
        ],
        "clinic/routes/pets.py:pet_history": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/routes/pets.py:record_weight": [
         "component:ff731545"
@@ -20600,19 +20608,16 @@
         "component:ff731545"
        ],
        "clinic/routes/prescriptions.py:issue_prescription": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/routes/prescriptions.py:low_medicines": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/routes/prescriptions.py:receive_delivery": [
         "component:82401451"
        ],
        "clinic/routes/prescriptions.py:repeat_prescription": [
-        "component:1681f030"
-       ],
-       "clinic/services/charging.py:add_line": [
-        "component:bce5566c"
+        "component:f0672a46"
        ],
        "clinic/services/charging.py:balance": [
         "component:d8a4ec1a"
@@ -20621,10 +20626,10 @@
         "component:d8a4ec1a"
        ],
        "clinic/services/dispensing.py:issue": [
-        "component:0f8077ea"
+        "component:f0672a46"
        ],
        "clinic/services/dispensing.py:repeat": [
-        "component:1681f030"
+        "component:f0672a46"
        ],
        "clinic/services/opening_hours.py:is_open": [
         "component:1fbea549"
@@ -20656,14 +20661,14 @@
         "component:d8a4ec1a"
        ],
        "clinic/models/medicine.py": [
-        "component:0f8077ea",
-        "component:82401451"
+        "component:82401451",
+        "component:f0672a46"
        ],
        "clinic/models/pet.py": [
         "component:ff731545"
        ],
        "clinic/models/prescription.py": [
-        "component:1681f030"
+        "component:2e66bc65"
        ],
        "clinic/models/slot.py": [
         "component:21a2aed5"
@@ -20677,22 +20682,18 @@
         "component:d8a4ec1a"
        ],
        "clinic/routes/pets.py": [
-        "component:1681f030",
+        "component:2e66bc65",
         "component:ff731545"
        ],
        "clinic/routes/prescriptions.py": [
-        "component:0f8077ea",
-        "component:1681f030",
-        "component:82401451"
+        "component:82401451",
+        "component:f0672a46"
        ],
        "clinic/services/charging.py": [
-        "component:bce5566c",
         "component:d8a4ec1a"
        ],
        "clinic/services/dispensing.py": [
-        "component:0f8077ea",
-        "component:1681f030",
-        "component:bce5566c"
+        "component:f0672a46"
        ],
        "clinic/services/kennels.py": [
         "component:f8c89f58"
@@ -20717,10 +20718,11 @@
       "entry-point": {
        "claimed": true,
        "coverage": {
-        "numerator": 44,
+        "numerator": 43,
         "denominator": 52,
-        "value": 0.8462,
+        "value": 0.8269,
         "unassigned": [
+         "clinic/services/charging.py:add_line",
          "clinic/support/database.py:execute",
          "clinic/support/database.py:fetch_all",
          "clinic/support/database.py:fetch_one",
@@ -20734,23 +20736,23 @@
        "mustLink": 7,
        "mustSeparate": 7,
        "ambiguous": 4,
-       "correctLinks": 2,
+       "correctLinks": 3,
        "falseLinks": 0,
-       "missedLinks": 5,
+       "missedLinks": 4,
        "correctSeparations": 7,
        "abstentions": {
         "mustLink": 0,
         "mustSeparate": 0
        },
        "precision": {
-        "numerator": 2,
-        "denominator": 2,
+        "numerator": 3,
+        "denominator": 3,
         "value": 1
        },
        "recall": {
-        "numerator": 2,
+        "numerator": 3,
         "denominator": 7,
-        "value": 0.2857
+        "value": 0.4286
        },
        "outcomes": [
         {
@@ -20771,7 +20773,7 @@
         {
          "id": "vc-l04",
          "label": "must-link",
-         "placed": "apart"
+         "placed": "together"
         },
         {
          "id": "vc-l05",
@@ -20862,23 +20864,23 @@
        "mustLink": 11,
        "mustSeparate": 10,
        "ambiguous": 5,
-       "correctLinks": 8,
-       "falseLinks": 4,
-       "missedLinks": 3,
-       "correctSeparations": 6,
+       "correctLinks": 7,
+       "falseLinks": 0,
+       "missedLinks": 4,
+       "correctSeparations": 10,
        "abstentions": {
         "mustLink": 0,
         "mustSeparate": 0
        },
        "precision": {
-        "numerator": 8,
-        "denominator": 12,
-        "value": 0.6667
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1
        },
        "recall": {
-        "numerator": 8,
+        "numerator": 7,
         "denominator": 11,
-        "value": 0.7273
+        "value": 0.6364
        },
        "outcomes": [
         {
@@ -20914,7 +20916,7 @@
         {
          "id": "vc-l36",
          "label": "must-link",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l37",
@@ -20939,17 +20941,17 @@
         {
          "id": "vc-l41",
          "label": "must-separate",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l42",
          "label": "must-separate",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l43",
          "label": "must-separate",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l44",
@@ -20969,7 +20971,7 @@
         {
          "id": "vc-l47",
          "label": "must-separate",
-         "placed": "together"
+         "placed": "apart"
         },
         {
          "id": "vc-l48",
@@ -22144,14 +22146,12 @@
     "simple": {
      "components": 9,
      "shared": [
-      "clinic/services/charging.py:add_line",
       "clinic/support/database.py:_run",
       "clinic/support/database.py:execute",
       "clinic/support/database.py:fetch_all",
       "clinic/support/database.py:fetch_one",
       "clinic/support/errors.py:ClinicError",
       "clinic/support/errors.py:Conflict",
-      "clinic/support/errors.py:NotFound",
       "clinic/support/errors.py:NotAllowed"
      ],
      "wiring": [
@@ -22160,11 +22160,11 @@
      "cycles": [],
      "unassigned": [],
      "notCovered": [],
-     "subsystems": 2,
-     "boundaries": 19,
-     "overlappingWorkflows": 11,
+     "subsystems": 1,
+     "boundaries": 20,
+     "overlappingWorkflows": 10,
      "edges": {
-      "call": 96,
+      "call": 99,
       "import": 2,
       "shared-write": 10,
       "read": 12,
@@ -22175,6 +22175,7 @@
     "leiden": {
      "components": 11,
      "shared": [
+      "clinic/services/charging.py:add_line",
       "clinic/support/database.py:_run",
       "clinic/support/database.py:execute",
       "clinic/support/database.py:fetch_all",
@@ -22200,7 +22201,7 @@
      "boundaries": 29,
      "overlappingWorkflows": 7,
      "edges": {
-      "call": 96,
+      "call": 99,
       "import": 2,
       "shared-write": 10,
       "read": 12,
@@ -22294,24 +22295,24 @@
     "oneCall": {
      "simple": {
       "added": {
-       "from": "clinic/jobs/evening.py:main",
-       "to": "clinic/models/prescription.py:add"
+       "from": "clinic/routes/prescriptions.py:low_medicines",
+       "to": "clinic/models/medicine.py:add_batch"
       },
       "units": 74,
       "pairs": 2701,
-      "changed": 214,
-      "share": 0.0792,
+      "changed": 6,
+      "share": 0.0022,
       "sameComponentIds": false
      },
      "leiden": {
       "added": {
        "from": "clinic/jobs/evening.py:main",
-       "to": "clinic/models/medicine.py:below_reorder_level"
+       "to": "clinic/routes/appointments.py:book_appointment"
       },
       "units": 74,
       "pairs": 2701,
-      "changed": 23,
-      "share": 0.0085,
+      "changed": 34,
+      "share": 0.0126,
       "sameComponentIds": false
      }
     }

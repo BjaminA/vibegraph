@@ -1,0 +1,224 @@
+{
+ "invocation": "node --experimental-strip-types --no-warnings bench/arch/run1b.mjs --open-holdout",
+ "format": "vibegraph.arch-bench-timing",
+ "version": 1,
+ "milestone": "1B",
+ "unit": "ms",
+ "revision": "fe99bb1dd777aa1d6c73eef5316f7fec3c376a74",
+ "dirty": false,
+ "trees": {
+  "src": "0f8cb7149ed593418da3bf798fecd6f22d6a0f7b",
+  "scripts": "fe13201723735969ffc3d52d01049b2d8bf43f79",
+  "bench/arch": "4a8784e9ccc269f3a9e983db55f658062d967278"
+ },
+ "node": "v22.24.0",
+ "python": "Python 3.12.3",
+ "os": "linux 6.8.0-90-generic",
+ "cpu": "Intel(R) Xeon(R) E-2378G CPU @ 2.80GHz",
+ "cores": 16,
+ "definitions": {
+  "parse": "walk, parse, link, discover and extract threads, once. Not part of either method",
+  "facts": "import graph, table and file zones, generated headers and unread files, once. The same for both methods; the stack index and the crossings are not in it",
+  "build": "evidence, blocks, partition and view from facts already gathered, in one process. The first 5 runs of each method are discarded, and the two methods take turns",
+  "peak": "the most memory a fresh Node process held (resident set, from getrusage) while it read the project's facts from a file and built the view once. \"none\" reads the facts and builds nothing, so it is the floor",
+  "p95": "nearest rank"
+ },
+ "cases": [
+  {
+   "id": "reporting_app",
+   "root": "test/fixtures/arch/reporting_app",
+   "size": {
+    "files": 13,
+    "entryPoints": 7,
+    "symbols": 13,
+    "edges": 24,
+    "components": 4
+   },
+   "parseMs": 306,
+   "factsMs": 6,
+   "build": {
+    "simple": {
+     "n": 40,
+     "p50": 1.01,
+     "p95": 1.71,
+     "min": 0.91,
+     "max": 2.54,
+     "spread": 1.64,
+     "stdev": 0.35
+    },
+    "leiden": {
+     "n": 40,
+     "p50": 1.08,
+     "p95": 1.85,
+     "min": 0.99,
+     "max": 2.35,
+     "spread": 1.36,
+     "stdev": 0.32
+    }
+   }
+  },
+  {
+   "id": "circular_pair",
+   "root": "test/fixtures/arch/dev/circular_pair",
+   "size": {
+    "files": 18,
+    "entryPoints": 11,
+    "symbols": 23,
+    "edges": 59,
+    "components": 6
+   },
+   "parseMs": 287,
+   "factsMs": 3,
+   "build": {
+    "simple": {
+     "n": 40,
+     "p50": 2.71,
+     "p95": 3.28,
+     "min": 1.7,
+     "max": 3.39,
+     "spread": 1.69,
+     "stdev": 0.63
+    },
+    "leiden": {
+     "n": 40,
+     "p50": 3.02,
+     "p95": 3.78,
+     "min": 1.78,
+     "max": 4.06,
+     "spread": 2.28,
+     "stdev": 0.7
+    }
+   }
+  },
+  {
+   "id": "one_file_api",
+   "root": "test/fixtures/arch/dev/one_file_api",
+   "size": {
+    "files": 17,
+    "entryPoints": 37,
+    "symbols": 38,
+    "edges": 68,
+    "components": 4
+   },
+   "parseMs": 1057,
+   "factsMs": 3,
+   "build": {
+    "simple": {
+     "n": 40,
+     "p50": 1.88,
+     "p95": 3.31,
+     "min": 1.66,
+     "max": 3.67,
+     "spread": 2.01,
+     "stdev": 0.55
+    },
+    "leiden": {
+     "n": 40,
+     "p50": 2.25,
+     "p95": 3.91,
+     "min": 2.11,
+     "max": 3.98,
+     "spread": 1.88,
+     "stdev": 0.59
+    }
+   }
+  },
+  {
+   "id": "two_programs",
+   "root": "test/fixtures/arch/dev/two_programs",
+   "size": {
+    "files": 17,
+    "entryPoints": 10,
+    "symbols": 23,
+    "edges": 51,
+    "components": 3
+   },
+   "parseMs": 315,
+   "factsMs": 4,
+   "build": {
+    "simple": {
+     "n": 40,
+     "p50": 1.52,
+     "p95": 2.13,
+     "min": 1.37,
+     "max": 2.37,
+     "spread": 1.01,
+     "stdev": 0.25
+    },
+    "leiden": {
+     "n": 40,
+     "p50": 1.66,
+     "p95": 2.17,
+     "min": 1.48,
+     "max": 2.46,
+     "spread": 0.97,
+     "stdev": 0.23
+    }
+   }
+  }
+ ],
+ "larger": {
+  "id": "vibegraph-src",
+  "root": "src",
+  "size": {
+   "files": 751,
+   "entryPoints": 52,
+   "symbols": 3548,
+   "edges": 8089,
+   "components": 175
+  },
+  "parseMs": 15437,
+  "factsMs": 652,
+  "build": {
+   "simple": {
+    "n": 30,
+    "p50": 384.12,
+    "p95": 441.34,
+    "min": 374.67,
+    "max": 462.09,
+    "spread": 87.42,
+    "stdev": 20.44
+   },
+   "leiden": {
+    "n": 30,
+    "p50": 343.93,
+    "p95": 411.12,
+    "min": 334.55,
+    "max": 414.89,
+    "spread": 80.34,
+    "stdev": 24.95
+   }
+  },
+  "peak": {
+   "factsMb": 39,
+   "unit": "MB",
+   "none": {
+    "n": 7,
+    "p50": 280.12,
+    "p95": 286.02,
+    "min": 268.85,
+    "max": 286.02,
+    "spread": 17.16,
+    "stdev": 6.39
+   },
+   "simple": {
+    "n": 7,
+    "p50": 286.19,
+    "p95": 311.7,
+    "min": 275.32,
+    "max": 311.7,
+    "spread": 36.38,
+    "stdev": 14
+   },
+   "leiden": {
+    "n": 7,
+    "p50": 284.57,
+    "p95": 309.8,
+    "min": 278.07,
+    "max": 309.8,
+    "spread": 31.73,
+    "stdev": 10.57
+   }
+  }
+ }
+}

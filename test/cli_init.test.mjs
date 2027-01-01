@@ -85,8 +85,8 @@ test("no CLAUDE.md: created with the block alone; --print writes nothing", () =>
 
 test("the CLI reports what it did to each file, and --print prints the block", () => {
   const dir = join(tmp, "d"); mkdirSync(dir);
-  // no `vibegraph` on PATH: the block pins the command that ran (see the last test)
-  const cli = (...args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts", "cli", "main.mjs"), "init", dir, ...args], { encoding: "utf-8", env: { ...process.env, PATH: "/usr/bin:/bin" } });
+  // no `vibegraph` on PATH, wherever one is installed: the block pins the command that ran (see the last test)
+  const cli = (...args) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts", "cli", "main.mjs"), "init", dir, ...args], { encoding: "utf-8", env: { ...process.env, PATH: dir } });
   const printed = cli("--print");
   assert.equal(printed.status, 0);
   // the block, with its commands pinned to the command that ran (here the checkout's)

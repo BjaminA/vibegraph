@@ -6,11 +6,13 @@ These are results on authored fixtures. They say nothing about how often a real 
 
 ## The choice
 
-The simple method is kept: Leiden fails morePairsRight, precisionNoLower, recallNoLower.
+The simple method is kept: Leiden fails morePairsRight, recallNoLower.
 
 The rule was fixed first: Leiden replaces the simple method only with at least 2 more held-out pairs right, neither rate lower, at most 2 times the build time and 1.5 times the peak memory on the larger project.
 
-**This is a negative result: the chosen method misses the bar on the held-out cases.** Precision is 0.98 (46/47) against 0.53 (59/112) for the existing clusters: met. Recall is 0.66 (46/70) against 0.84 (59/70): not met. Both had to be met.
+**This is a negative result: the chosen method misses the bar on the held-out cases.** Precision is 0.92 (45/49) against 0.53 (59/112) for the existing clusters: met. Recall is 0.64 (45/70) against 0.84 (59/70): not met. Both had to be met.
+
+The set was opened before the parser was corrected to link a Python call to a function further down its file, so these held-out figures are a baseline and not unseen evidence. The report of the run that opened it is kept in [1b-original](1b-original/1b-partition.md), and [1b-corrected.md](1b-corrected.md) compares the two.
 
 ## Core
 
@@ -127,12 +129,12 @@ Cases: `vet_clinic`, `box_office`, `parcels`, `hostkeep`.
 | Existing clusters, read as components | entry points | 0.53 (26/49) | 0.81 (26/32) | 31 of 60 | 0.99 (96/97) | 0, 0 | 4 |
 | Existing clusters, read as components | files | 0.52 (33/63) | 0.87 (33/38) | 37 of 75 | 0.88 (75/85) | 0, 3 | 13 |
 | Existing clusters, read as components | both | 0.53 (59/112) | 0.84 (59/70) | 68 of 135 | 0.94 (171/182) | 0, 3 | 17 |
-| Candidates, simple method | entry points | 1.00 (19/19) | 0.59 (19/32) | 47 of 60 | 0.89 (86/97) | 0, 0 | 4 |
-| Candidates, simple method | files | 0.96 (27/28) | 0.71 (27/38) | 61 of 75 | 0.78 (66/85) | 1, 2 | 6 |
-| Candidates, simple method | both | 0.98 (46/47) | 0.66 (46/70) | 108 of 135 | 0.84 (152/182) | 1, 2 | 10 |
-| Candidates, Leiden | entry points | 1.00 (13/13) | 0.41 (13/32) | 41 of 60 | 0.90 (87/97) | 0, 0 | 4 |
-| Candidates, Leiden | files | 0.86 (25/29) | 0.66 (25/38) | 56 of 75 | 0.76 (65/85) | 2, 2 | 6 |
-| Candidates, Leiden | both | 0.90 (38/42) | 0.54 (38/70) | 97 of 135 | 0.84 (152/182) | 2, 2 | 10 |
+| Candidates, simple method | entry points | 1.00 (18/18) | 0.56 (18/32) | 46 of 60 | 0.91 (88/97) | 0, 0 | 4 |
+| Candidates, simple method | files | 0.87 (27/31) | 0.71 (27/38) | 58 of 75 | 0.78 (66/85) | 1, 2 | 6 |
+| Candidates, simple method | both | 0.92 (45/49) | 0.64 (45/70) | 104 of 135 | 0.85 (154/182) | 1, 2 | 10 |
+| Candidates, Leiden | entry points | 1.00 (14/14) | 0.44 (14/32) | 42 of 60 | 0.89 (86/97) | 0, 0 | 4 |
+| Candidates, Leiden | files | 1.00 (24/24) | 0.63 (24/38) | 59 of 75 | 0.76 (65/85) | 2, 2 | 6 |
+| Candidates, Leiden | both | 1.00 (38/38) | 0.54 (38/70) | 101 of 135 | 0.83 (151/182) | 2, 2 | 10 |
 | Control: every unit in one group | entry points | 0.53 (32/60) | 1.00 (32/32) | 32 of 60 | 1.00 (97/97) | 0, 0 | 4 |
 | Control: every unit in one group | files | 0.51 (38/75) | 1.00 (38/38) | 38 of 75 | 1.00 (85/85) | 0, 0 | 24 |
 | Control: every unit in one group | both | 0.52 (70/135) | 1.00 (70/70) | 70 of 135 | 1.00 (182/182) | 0, 0 | 28 |
@@ -145,8 +147,8 @@ Every pair a method got wrong:
 | Method | Joined, should be apart | Split, should be together | Must-link, no answer | Must-separate, no answer |
 |---|---|---|---|---|
 | Existing clusters, read as components | `vc-l08`, `vc-l09`, `vc-l10`, `vc-l11`, `vc-l12`, `vc-l14`, `vc-l41`, `vc-l42`, `vc-l43`, `vc-l44`, `vc-l45`, `vc-l46`, `vc-l47`, `vc-l48`, `vc-l49`, `bo-l10`, `bo-l11`, `bo-l12`, `bo-l13`, `bo-l14`, `bo-l16`, `bo-l38`, `bo-l39`, `bo-l40`, `bo-l41`, `bo-l42`, `bo-l44`, `bo-l45`, `pa-l10`, `pa-l11`, `pa-l13`, `pa-l15`, `pa-l16`, `pa-l41`, `pa-l42`, `pa-l43`, `pa-l44`, `pa-l45`, `pa-l46`, `pa-l49`, `hk-l09`, `hk-l10`, `hk-l11`, `hk-l12`, `hk-l13`, `hk-l15`, `hk-l40`, `hk-l41`, `hk-l42`, `hk-l43`, `hk-l44`, `hk-l45`, `hk-l47` | `vc-l03`, `vc-l33`, `bo-l05`, `pa-l02`, `pa-l03`, `pa-l08`, `pa-l30`, `pa-l35`, `pa-l40`, `hk-l05`, `hk-l34` | none | `vc-l50`, `bo-l46`, `pa-l50` |
-| Candidates, simple method | `vc-l47` | `vc-l04`, `vc-l38`, `vc-l39`, `vc-l40`, `bo-l03`, `bo-l06`, `bo-l07`, `bo-l09`, `bo-l33`, `bo-l36`, `pa-l04`, `pa-l09`, `pa-l35`, `hk-l01`, `hk-l02`, `hk-l03`, `hk-l04`, `hk-l05`, `hk-l08`, `hk-l32`, `hk-l33`, `hk-l34`, `hk-l39` | `bo-l37` | `bo-l45`, `pa-l50` |
-| Candidates, Leiden | `vc-l41`, `vc-l42`, `vc-l43`, `vc-l47` | `vc-l01`, `vc-l02`, `vc-l03`, `vc-l04`, `vc-l05`, `vc-l31`, `vc-l33`, `vc-l34`, `bo-l03`, `bo-l06`, `bo-l07`, `bo-l09`, `bo-l33`, `bo-l36`, `pa-l02`, `pa-l03`, `pa-l04`, `pa-l09`, `pa-l30`, `pa-l31`, `hk-l01`, `hk-l02`, `hk-l03`, `hk-l04`, `hk-l05`, `hk-l08`, `hk-l32`, `hk-l33`, `hk-l34`, `hk-l39` | `bo-l37`, `pa-l35` | `bo-l45`, `pa-l50` |
+| Candidates, simple method | `vc-l41`, `vc-l42`, `vc-l43`, `vc-l47` | `vc-l01`, `vc-l05`, `vc-l37`, `vc-l38`, `vc-l39`, `bo-l03`, `bo-l06`, `bo-l07`, `bo-l09`, `bo-l33`, `bo-l36`, `pa-l04`, `pa-l09`, `pa-l35`, `hk-l01`, `hk-l02`, `hk-l03`, `hk-l04`, `hk-l05`, `hk-l08`, `hk-l32`, `hk-l33`, `hk-l34`, `hk-l39` | `bo-l37` | `bo-l45`, `pa-l50` |
+| Candidates, Leiden | none | `vc-l01`, `vc-l02`, `vc-l03`, `vc-l05`, `vc-l31`, `vc-l33`, `vc-l34`, `vc-l36`, `bo-l03`, `bo-l06`, `bo-l07`, `bo-l09`, `bo-l33`, `bo-l36`, `pa-l02`, `pa-l03`, `pa-l04`, `pa-l09`, `pa-l30`, `pa-l31`, `hk-l01`, `hk-l02`, `hk-l03`, `hk-l04`, `hk-l05`, `hk-l08`, `hk-l32`, `hk-l33`, `hk-l34`, `hk-l39` | `bo-l37`, `pa-l35` | `bo-l45`, `pa-l50` |
 
 - Existing clusters, read as components, unsupported placements: `src/main.ts:module` (no single owner, placed in exactly one group), `src/api.ts` (no single owner, placed in exactly one group), `src/mail.ts` (no single owner, placed in exactly one group), `src/main.ts` (no single owner, placed in exactly one group), `src/staff-api.ts` (no single owner, placed in exactly one group), `apps/depot/src/server.ts` (no single owner, placed in exactly one group), `apps/site/src/email.ts` (no single owner, placed in exactly one group), `apps/site/src/page.ts` (no single owner, placed in exactly one group), `apps/site/src/server.ts` (no single owner, placed in exactly one group), `bin/hostkeep:main` (no single owner, placed in exactly one group), `commands/doctor.sh:module` (no single owner, placed in exactly one group), `etc/nightly.sh:module` (no single owner, placed in exactly one group), `bin/hostkeep` (no single owner, placed in exactly one group), `commands/doctor.sh` (no single owner, placed in exactly one group), `etc/nightly.sh` (no single owner, placed in exactly one group), `lib/alert.sh` (no single owner, placed in exactly one group), `lib/say.sh` (no single owner, placed in exactly one group)
 - Candidates, simple method, unsupported placements: `Procfile` (no single owner, placed in exactly one group), `src/main.ts:module` (no single owner, placed in exactly one group), `src/main.ts` (no single owner, placed in exactly one group), `packages/shipment/src/distance.ts` (no single owner, placed in exactly one group), `packages/shipment/src/index.ts` (no single owner, placed in exactly one group), `bin/hostkeep:main` (no single owner, placed in exactly one group), `commands/doctor.sh:module` (no single owner, placed in exactly one group), `etc/nightly.sh:module` (no single owner, placed in exactly one group), `bin/hostkeep` (no single owner, placed in exactly one group), `etc/nightly.sh` (no single owner, placed in exactly one group)
@@ -205,8 +207,8 @@ Pairs of units whose relation (together or not) changed, of all pairs in both ru
 | reporting_app_heldout | Candidates, Leiden | identical output | 0 of 190, ids kept | 0 of 190 | 12 of 190 |
 | fleet_telemetry | Candidates, simple method | identical output | 0 of 3003, ids kept | 0 of 3003 | 0 of 3003 |
 | fleet_telemetry | Candidates, Leiden | identical output | 0 of 3003, ids kept | 50 of 3003 | 0 of 3003 |
-| vet_clinic | Candidates, simple method | identical output | 0 of 2701, ids kept | 0 of 2701 | 214 of 2701 |
-| vet_clinic | Candidates, Leiden | identical output | 0 of 2701, ids kept | 0 of 2701 | 23 of 2701 |
+| vet_clinic | Candidates, simple method | identical output | 0 of 2701, ids kept | 0 of 2701 | 6 of 2701 |
+| vet_clinic | Candidates, Leiden | identical output | 0 of 2701, ids kept | 0 of 2701 | 34 of 2701 |
 | box_office | Candidates, simple method | identical output | 0 of 561, ids kept | 0 of 561 | 18 of 561 |
 | box_office | Candidates, Leiden | identical output | 0 of 561, ids kept | 0 of 561 | 0 of 561 |
 | parcels | Candidates, simple method | identical output | 0 of 741, ids kept | 0 of 741 | 0 of 741 |
@@ -470,34 +472,34 @@ Candidates, Leiden. Shared: `ops/lib/env.sh:load_env`, `ops/lib/log.sh:log_step`
 | Method | Groups | Largest group | Entry points placed | Files placed |
 |---|---|---|---|---|
 | Existing clusters, read as components | 3 | 0.74 (52/70) | 0.98 (51/52) | 0.86 (19/22) |
-| Candidates, simple method | 9 | 0.38 (23/61) | 0.83 (43/52) | 0.82 (18/22) |
-| Candidates, Leiden | 11 | 0.18 (11/62) | 0.85 (44/52) | 0.82 (18/22) |
+| Candidates, simple method | 9 | 0.35 (22/63) | 0.87 (45/52) | 0.82 (18/22) |
+| Candidates, Leiden | 11 | 0.18 (11/61) | 0.83 (43/52) | 0.82 (18/22) |
 | Control: every unit in one group | 1 | 1.00 (74/74) | 1.00 (52/52) | 1.00 (22/22) |
 | Control: every unit alone | 74 | 0.01 (1/74) | 1.00 (52/52) | 1.00 (22/22) |
 
-Candidates, simple method. Shared: `clinic/services/charging.py:add_line`, `clinic/support/database.py:_run`, `clinic/support/database.py:execute`, `clinic/support/database.py:fetch_all`, `clinic/support/database.py:fetch_one`, `clinic/support/errors.py:ClinicError`, `clinic/support/errors.py:Conflict`, `clinic/support/errors.py:NotFound`, `clinic/support/errors.py:NotAllowed`. Wiring: `clinic/app.py`. Cycles: none. Unassigned: none. Not covered: none.
+Candidates, simple method. Shared: `clinic/support/database.py:_run`, `clinic/support/database.py:execute`, `clinic/support/database.py:fetch_all`, `clinic/support/database.py:fetch_one`, `clinic/support/errors.py:ClinicError`, `clinic/support/errors.py:Conflict`, `clinic/support/errors.py:NotAllowed`. Wiring: `clinic/app.py`. Cycles: none. Unassigned: none. Not covered: none.
 
-- `component:032f3aed` around book_appointment, cancel_appointment, day_diary and 1 more: `clinic/jobs/evening.py`, `clinic/jobs/evening.py:main`, `clinic/models/slot.py`, `clinic/routes/appointments.py`, `clinic/routes/appointments.py:book_appointment`, `clinic/routes/appointments.py:cancel_appointment`, `clinic/routes/appointments.py:day_diary`, `clinic/services/opening_hours.py`, `clinic/services/reminders.py`, `clinic/services/scheduling.py`, `clinic/support/clock.py`
 - `component:0a992319` around module: `Procfile`, `Procfile:module`
-- `component:1681f030` around pet_history, repeat_prescription: `clinic/models/prescription.py`, `clinic/routes/pets.py`, `clinic/routes/pets.py:pet_history`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:repeat_prescription`, `clinic/services/dispensing.py`
+- `component:27392667` around low_medicines: `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:low_medicines`
+- `component:82401451` around receive_delivery: `clinic/models/medicine.py`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:receive_delivery`
+- `component:85493565` around cancel_appointment, issue_prescription, pet_history and 1 more: `clinic/models/prescription.py`, `clinic/routes/appointments.py`, `clinic/routes/appointments.py:cancel_appointment`, `clinic/routes/pets.py`, `clinic/routes/pets.py:pet_history`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:issue_prescription`, `clinic/routes/prescriptions.py:repeat_prescription`, `clinic/services/charging.py`, `clinic/services/dispensing.py`, `clinic/services/scheduling.py`, `clinic/support/clock.py`, `clinic/support/errors.py`
 - `component:aa2d24de` around add, for_owner: `clinic/models/charge.py`
+- `component:d530ef0f` around book_appointment, day_diary, main: `clinic/jobs/evening.py`, `clinic/jobs/evening.py:main`, `clinic/models/slot.py`, `clinic/routes/appointments.py`, `clinic/routes/appointments.py:book_appointment`, `clinic/routes/appointments.py:day_diary`, `clinic/services/opening_hours.py`, `clinic/services/reminders.py`, `clinic/services/scheduling.py`, `clinic/support/clock.py`
 - `component:d8a4ec1a` around show_balance, take_payment: `clinic/routes/payments.py`, `clinic/routes/payments.py:show_balance`, `clinic/routes/payments.py:take_payment`, `clinic/services/charging.py`
-- `component:dbed5154` around issue_prescription, low_medicines, receive_delivery: `clinic/models/medicine.py`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:issue_prescription`, `clinic/routes/prescriptions.py:low_medicines`, `clinic/routes/prescriptions.py:receive_delivery`, `clinic/services/dispensing.py`
-- `component:ebda3af0` around add, get, set_weight: `clinic/models/pet.py`
 - `component:f8c89f58` around free_runs, nights: `clinic/services/kennels.py`
-- `component:ff731545` around record_weight, register_pet: `clinic/routes/pets.py`, `clinic/routes/pets.py:record_weight`, `clinic/routes/pets.py:register_pet`
+- `component:ff731545` around record_weight, register_pet: `clinic/models/pet.py`, `clinic/routes/pets.py`, `clinic/routes/pets.py:record_weight`, `clinic/routes/pets.py:register_pet`
 
-Candidates, Leiden. Shared: `clinic/support/database.py:_run`, `clinic/support/database.py:execute`, `clinic/support/database.py:fetch_all`, `clinic/support/database.py:fetch_one`, `clinic/support/database.py:module`, `clinic/support/errors.py:Conflict`, `clinic/support/errors.py:NotFound`, `clinic/support/staff.py:_badge`, `table:medicines`. Wiring: `clinic/app.py`. Cycles: none. Unassigned: `clinic/support/errors.py:NotAllowed`. Not covered: none.
+Candidates, Leiden. Shared: `clinic/services/charging.py:add_line`, `clinic/support/database.py:_run`, `clinic/support/database.py:execute`, `clinic/support/database.py:fetch_all`, `clinic/support/database.py:fetch_one`, `clinic/support/database.py:module`, `clinic/support/errors.py:Conflict`, `clinic/support/errors.py:NotFound`, `clinic/support/staff.py:_badge`, `table:medicines`. Wiring: `clinic/app.py`. Cycles: none. Unassigned: `clinic/support/errors.py:NotAllowed`. Not covered: none.
 
 - `component:0a992319` around module: `Procfile`, `Procfile:module`
 - `component:0d6e4079` around main: `clinic/jobs/evening.py`, `clinic/jobs/evening.py:main`, `clinic/services/reminders.py`, `clinic/support/clock.py`
-- `component:0f8077ea` around issue_prescription, low_medicines: `clinic/models/medicine.py`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:issue_prescription`, `clinic/routes/prescriptions.py:low_medicines`, `clinic/services/dispensing.py`, `clinic/support/errors.py`
-- `component:1681f030` around pet_history, repeat_prescription: `clinic/models/prescription.py`, `clinic/routes/pets.py`, `clinic/routes/pets.py:pet_history`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:repeat_prescription`, `clinic/services/dispensing.py`
 - `component:1fbea549` around book_appointment: `clinic/routes/appointments.py`, `clinic/routes/appointments.py:book_appointment`, `clinic/services/opening_hours.py`, `clinic/services/scheduling.py`
 - `component:21a2aed5` around day_diary: `clinic/models/slot.py`, `clinic/routes/appointments.py`, `clinic/routes/appointments.py:day_diary`
+- `component:2e66bc65` around pet_history: `clinic/models/prescription.py`, `clinic/routes/pets.py`, `clinic/routes/pets.py:pet_history`
 - `component:82401451` around receive_delivery: `clinic/models/medicine.py`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:receive_delivery`
-- `component:bce5566c` around cancel_appointment: `clinic/routes/appointments.py`, `clinic/routes/appointments.py:cancel_appointment`, `clinic/services/charging.py`, `clinic/services/dispensing.py`, `clinic/services/scheduling.py`, `clinic/support/clock.py`
+- `component:bce5566c` around cancel_appointment: `clinic/routes/appointments.py`, `clinic/routes/appointments.py:cancel_appointment`, `clinic/services/scheduling.py`, `clinic/support/clock.py`
 - `component:d8a4ec1a` around show_balance, take_payment: `clinic/models/charge.py`, `clinic/routes/payments.py`, `clinic/routes/payments.py:show_balance`, `clinic/routes/payments.py:take_payment`, `clinic/services/charging.py`
+- `component:f0672a46` around issue_prescription, low_medicines, repeat_prescription: `clinic/models/medicine.py`, `clinic/routes/prescriptions.py`, `clinic/routes/prescriptions.py:issue_prescription`, `clinic/routes/prescriptions.py:low_medicines`, `clinic/routes/prescriptions.py:repeat_prescription`, `clinic/services/dispensing.py`, `clinic/support/errors.py`
 - `component:f8c89f58` around free_runs, nights: `clinic/services/kennels.py`
 - `component:ff731545` around record_weight, register_pet: `clinic/models/pet.py`, `clinic/routes/pets.py`, `clinic/routes/pets.py:record_weight`, `clinic/routes/pets.py:register_pet`
 

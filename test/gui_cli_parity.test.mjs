@@ -6,6 +6,7 @@
 // to the CLI's pipeline on the same tree.
 //
 //   npm run build && npm run test:gui-cli-parity
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -19,7 +20,6 @@ import { buildStackIndex } from "../src/server/stack.ts";
 import { buildCrossingIndex } from "../src/server/crossings.ts";
 
 const ROOT = path.join(import.meta.dirname, "..");
-const FIXTURES = ["test/fixtures/data/databases_demo", "test/fixtures/declared/broker_ts"];
 const PORT = 4398;
 const cache = fs.mkdtempSync(path.join(os.tmpdir(), "vg-parity-cache-"));
 const copies = [];
@@ -59,16 +59,19 @@ const reached = (threads) => Object.fromEntries(threads.map((t) => [t.entryPoint
 const edgeIds = (m) => m.edges.map((e) => e.id).sort();
 const nodeIds = (m) => m.nodes.map((n) => n.id).sort();
 
-for (const fx of FIXTURES) {
-  test(`${fx}: the viewer's threads and map are the CLI's`, async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vg-parity-"));
-    copies.push(dir);
-    fs.cpSync(path.join(ROOT, fx), dir, { recursive: true });
-    const gui = await viewerEnvelope(dir);
-    const cli = cliOf(dir);
-    assert.deepEqual(reached(gui.threads), reached(cli.env.threads), "every thread reaches the same files");
-    assert.deepEqual(nodeIds(gui.architecture), nodeIds(cli.model), "the same boxes");
-    assert.deepEqual(edgeIds(gui.architecture), edgeIds(cli.model), "the same links");
-    assert.ok(gui.architecture.edges.some((e) => String(e.to).startsWith("zone:")), "a fixture with data links to lose");
-  });
+async function sameAsTheCli(fx) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vg-parity-"));
+  copies.push(dir);
+  fs.cpSync(path.join(ROOT, fx), dir, { recursive: true });
+  const gui = await viewerEnvelope(dir);
+  const cli = cliOf(dir);
+  assert.deepEqual(reached(gui.threads), reached(cli.env.threads), "every thread reaches the same files");
+  assert.deepEqual(nodeIds(gui.architecture), nodeIds(cli.model), "the same boxes");
+  assert.deepEqual(edgeIds(gui.architecture), edgeIds(cli.model), "the same links");
+  assert.ok(gui.architecture.edges.some((e) => String(e.to).startsWith("zone:")), "a fixture with data links to lose");
 }
+
+// Two top-level calls with literal names: `vibegraph affected` finds a test
+// file by those, and it named no command for this file while they sat in a loop.
+test("test/fixtures/data/databases_demo: the viewer's threads and map are the CLI's", () => sameAsTheCli("test/fixtures/data/databases_demo"));
+test("test/fixtures/declared/broker_ts: the viewer's threads and map are the CLI's", () => sameAsTheCli("test/fixtures/declared/broker_ts"));

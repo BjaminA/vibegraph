@@ -6,6 +6,7 @@
 // test/fixtures/rules/integrity_demo, copied into a throwaway git repository.
 //
 //   npm run test:stores-hooks
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,6 +18,8 @@ import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";
 import { proposeStores, withProposal, decideStore, loadStores, saveStores, storeFor } from "../src/server/store_table.ts";
 import { buildInbox, decideInbox } from "../src/server/inbox.ts";
 import { personOnlyStep } from "../scripts/cli/actor.mjs";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 let tmp, p;

@@ -6,6 +6,7 @@
 // Fixture: test/fixtures/stack/funnel_users_demo (TS + Python).
 //
 //   npm run test:funnel-users
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

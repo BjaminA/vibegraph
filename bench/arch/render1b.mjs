@@ -53,7 +53,8 @@ function outcome(r) {
   const met = (yes) => (yes ? "met" : "not met");
   return `${success ? "**The chosen method clears the bar on the held-out cases.**" : "**This is a negative result: the chosen method misses the bar on the held-out cases.**"} `
     + `Precision is ${fmt(ours.precision)} against ${fmt(theirs.precision)} for the existing clusters: ${met(precision)}. `
-    + `Recall is ${fmt(ours.recall)} against ${fmt(theirs.recall)}: ${met(recall)}. Both had to be met.`;
+    + `Recall is ${fmt(ours.recall)} against ${fmt(theirs.recall)}: ${met(recall)}. Both had to be met.\n\n`
+    + "The set was opened before the parser was corrected to link a Python call to a function further down its file, so these held-out figures are a baseline and not unseen evidence. The report of the run that opened it is kept in [1b-original](1b-original/1b-partition.md), and [1b-corrected.md](1b-corrected.md) compares the two.";
 }
 
 export function renderReport1b(r) {

@@ -15,14 +15,15 @@
 // Test: npm run test:polyglot (imports buildPolyglotEnvelope from here).
 
 import { IGNORE_FILE } from "../src/server/project_ignore.ts";
-import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { closeSync, openSync, readSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { openScratch, sweepOnce } from "./temp_files.mjs";
+import { buildBudget } from "./build_budget.mjs";
 import { NdjsonReader } from "../src/server/ndjson.ts";
 import { fileURLToPath } from "node:url";
 import { basename, dirname, join, relative, sep } from "node:path";
 import {
-  LANGUAGES, languageById, languageForPath,
+  LANGUAGES, languageById,
   batchParseCommand, linkCommand, discoverCommand, discoverProjectCommand, moduleIdentity,
 } from "../src/server/languages.ts";
 import { readManualSeeds } from "../src/server/manual_seeds.ts";
@@ -96,19 +97,22 @@ export const POLYGLOT_PROJECT = join(POLYGLOT_DIR, "shop_demo.project.json");
  * Shape (both accepted): `{"seeds": [{file, irNodeId}]}` or a bare array.
  */
 
+const NO_LIMIT = buildBudget();
+
 /** The parse step's output limit: a large project's IR is big, and a string
  *  much past this is past what Node can hold. */
 const PARSE_BUFFER = 384 * 1024 * 1024;
 
-function run(cmd, { input, cwd, pipeline }) {
+function run(cmd, { input, cwd, pipeline, budget = NO_LIMIT, stage = "" }) {
   // M-CRYSTAL.1 — a packaged CLI has no VibeGraph checkout: the scripts
   // directory, the python binary and its environment come from the caller.
   const bin = cmd.needsPythonEnv && pipeline.pythonBin ? pipeline.pythonBin : cmd.bin;
   const r = spawnSync(bin, cmd.argv, {
-    input, cwd, encoding: "utf-8", maxBuffer: PARSE_BUFFER,
+    input, cwd, encoding: "utf-8", maxBuffer: PARSE_BUFFER, ...budget.spawnLimit(),
     // M-SQL.4: parse_cst.py hands the SQL it kept to the reader, a Node child
     env: cmd.needsPythonEnv ? { ...pipeline.pythonEnv, VG_NODE: pipeline.pythonEnv?.VG_NODE ?? process.execPath } : process.env,
   });
+  budget.ended(r, stage);
   // 2026-10-07 — an output past the buffer KILLS the parser and leaves stderr
   // empty: "parse_cst.py failed:" and nothing else. Say what happened and the fix.
   if (r.error?.code === "ENOBUFS") {
@@ -125,46 +129,39 @@ function run(cmd, { input, cwd, pipeline }) {
  *  read back in chunks through the server's own reader (src/server/ndjson.ts,
  *  which interns repeated strings). On a 900-file project with 8,101 threads
  *  the output was 1.4 GB, held whole in spawnSync's buffer while every line
- *  was parsed beside it: 3.4 GB at the peak, out of memory in a 4 GB box. */
+ *  was parsed beside it: 3.4 GB at the peak, out of memory in a 4 GB box.
+ *  2026-12-29: that file has no name while it is in use (temp_files.mjs), so a
+ *  run that is killed here leaves nothing. The child is handed the descriptor.
+ *  `keepAt` names a file instead, which stays: the envelope cache asks for that
+ *  so that a run stopped half way keeps the lines it had (envelope_progress.mjs). */
 const LINES_CHUNK = 16 * 1024 * 1024;
-export function runLines(cmd, { input, cwd, pipeline }) {
+export function runLines(cmd, { input, cwd, pipeline, keepAt = null, budget = NO_LIMIT, stage = "" }) {
   const bin = cmd.needsPythonEnv && pipeline.pythonBin ? pipeline.pythonBin : cmd.bin;
-  const dir = mkdtempSync(join(tmpdir(), "vg-lines-"));
-  const file = join(dir, "out.ndjson");
+  sweepOnce();
+  const kept = keepAt ? openSync(keepAt, "wx+", 0o600) : null;
+  const { fd, release } = kept === null ? openScratch("lines") : { fd: kept, release: () => closeSync(kept) };
   try {
-    const wfd = openSync(file, "w");
-    let r;
-    try {
-      r = spawnSync(bin, cmd.argv, { input, cwd, stdio: ["pipe", wfd, "pipe"], maxBuffer: 64 * 1024 * 1024, env: cmd.needsPythonEnv ? pipeline.pythonEnv : process.env });
-    } finally { closeSync(wfd); }
+    const r = spawnSync(bin, cmd.argv, { input, cwd, stdio: ["pipe", fd, "pipe"], maxBuffer: 64 * 1024 * 1024, ...budget.spawnLimit(), env: cmd.needsPythonEnv ? pipeline.pythonEnv : process.env });
+    budget.ended(r, stage);
     if (r.status !== 0) throw new Error(`${cmd.argv[0]} failed: ${(String(r.stderr ?? "") || r.error?.message || `exit ${r.status}${r.signal ? `, signal ${r.signal}` : ""}`).trim()}`);
-    const reader = new NdjsonReader();
-    const rfd = openSync(file, "r");
-    try {
-      const buf = Buffer.alloc(LINES_CHUNK);
-      for (let n = readSync(rfd, buf, 0, LINES_CHUNK, null); n > 0; n = readSync(rfd, buf, 0, LINES_CHUNK, null)) reader.push(buf.subarray(0, n));
-    } finally { closeSync(rfd); }
-    reader.end();
+    const reader = readLines(fd);
     if (reader.bad) throw new Error(`${cmd.argv[0]} wrote ${reader.bad} line(s) that are not JSON`);
     return reader.items;
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { release(); }
 }
 
-/** Group a {relPath: IR} map by registered language (the server's filesByLanguage).
- *  Keys off the IR's OWN `language` stamp rather than re-deriving from the
- *  path: the parse step already decided, and an extensionless `#!` file has
- *  no extension to re-derive from (M-CMD.1). Falls back to the path for a
- *  pre-stamped IR handed in from a committed envelope. */
-function byLanguage(files) {
-  const map = new Map();
-  for (const [f, ir] of Object.entries(files)) {
-    const lang = languageById(ir?.language) ?? languageForPath(f);
-    if (!lang) continue;
-    if (!map.has(lang)) map.set(lang, {});
-    map.get(lang)[f] = ir;
-  }
-  return map;
+/** Every line of an open file, read from its start by position: the child that
+ *  wrote it left the shared offset at the end. */
+export function readLines(fd) {
+  const reader = new NdjsonReader();
+  const buf = Buffer.alloc(LINES_CHUNK);
+  for (let at = 0, n; (n = readSync(fd, buf, 0, LINES_CHUNK, at)) > 0; at += n) reader.push(buf.subarray(0, n));
+  reader.end();
+  return reader;
 }
+
+/** One thread's identity: its entry point, and where that starts. */
+export const threadKey = (entryPointId, file, irNodeId) => `${entryPointId}\u0000${file}\u0000${irNodeId}`;
 
 /**
  * @param root the analysed project
@@ -193,22 +190,22 @@ export function buildPolyglotEnvelope(root = POLYGLOT_DIR, opts = {}) {
     perLang.get(lang).push(f);
   }
 
+  // `opts.stages` (scripts/envelope_cache.mjs) answers a step whose inputs have
+  // not moved and keeps what a step produced as soon as it is there; without it
+  // every step runs. `opts.budget` stops the build between two steps.
+  const stages = opts.stages ?? null;
+  const budget = opts.budget ?? NO_LIMIT;
+
   // 1. parse — one batch per language, relative paths keyed exactly as
   //    the server's relativeProjectFiles() view; language stamped per file.
-  let files = {};
+  const parsedNow = {};
   const parseErrors = {};
-  // `opts.parseCache` (scripts/envelope_cache.mjs) answers a file whose
-  // bytes and parse context have not moved; only the rest are parsed.
-  for (const [lang, all] of perLang) {
-    const list = [];
-    for (const f of all) {
-      const hit = opts.parseCache?.lookup(f, lang.id) ?? null;
-      if (hit) files[f] = hit; else list.push(f);
-    }
-    if (!list.length) continue;
+  const parse = (lang, list) => {
+    const stage = `parse:${lang.id}`;
+    budget.check(stage);
     const cmd = batchParseCommand(lang, SCRIPTS);
     const input = list.map((f) => `${f}\t${moduleIdentity(lang, f)}`).join("\n") + "\n";
-    const parsed = run(cmd, { input, cwd: root, pipeline });
+    const parsed = run(cmd, { input, cwd: root, pipeline, budget, stage });
     // A file the frontend read PARTLY carries an IR (and `degraded` on it) and
     // an errors entry beside it. It is not a parse failure: every consumer of
     // parseErrors says "those files carry no IR", and the hooks refused edits
@@ -217,13 +214,19 @@ export function buildPolyglotEnvelope(root = POLYGLOT_DIR, opts = {}) {
     for (const [f, msg] of Object.entries(parsed.errors ?? {})) {
       if (!parsed.files?.[f]) parseErrors[f] = msg;
     }
-    for (const [f, ir] of Object.entries(parsed.files ?? {})) {
-      files[f] = { language: lang.id, ...ir };
-      opts.parseCache?.store(f, lang.id, files[f]);
-    }
+    const got = {};
+    for (const [f, ir] of Object.entries(parsed.files ?? {})) got[f] = parsedNow[f] = { language: lang.id, ...ir };
+    stages?.storeParsed(lang.id, got);
+  };
+  const stored = new Set(stages?.parsedBefore(walked) ?? []);
+  for (const [lang, all] of perLang) {
+    const list = all.filter((f) => !stored.has(f));
+    // with a cache, in chunks: a build stopped half way keeps the ones it finished
+    const size = stages?.parseChunk ?? list.length;
+    for (let i = 0; i < list.length; i += size) parse(lang, list.slice(i, i + size));
   }
   // Walked order, so a partly cached parse keys the map exactly as a full one.
-  files = Object.fromEntries(walked.filter(({ rel }) => rel in files).map(({ rel }) => [rel, files[rel]]));
+  const readable = walked.map(({ rel }) => rel).filter((f) => f in parsedNow || stored.has(f));
 
   lap("parse");
   // 2. link — per language, own files only. The Node linkers and
@@ -234,51 +237,67 @@ export function buildPolyglotEnvelope(root = POLYGLOT_DIR, opts = {}) {
   //    CLI path still exists (VG_SPAWN_PIPELINE=1 restores it). Python stays
   //    a spawn: it is a different runtime.
   const inProcess = process.env.VG_SPAWN_PIPELINE !== "1" && opts.inProcess !== false;
-  const linked = {};
-  for (const [lang, subset] of byLanguage(files)) {
-    const local = inProcess ? IN_PROCESS[lang.id] : null;
-    if (local) { Object.assign(linked, local.link(detached(subset))); continue; }
-    const cmd = linkCommand(lang, SCRIPTS);
-    if (!cmd) { Object.assign(linked, subset); continue; }
-    // 2026-11-03: the roots the configuration and agreed import-roots entries say
-    const extra = lang.id === "python" ? pythonRootInputs(root, Object.keys(files)) : {};
-    const out = run(cmd, { input: JSON.stringify({ files: subset, projectRoot: root, ...extra }), cwd: stepCwd, pipeline });
-    Object.assign(linked, out.files ?? subset);
+  const langOf = new Map(walked.map(({ rel, langId }) => [rel, languageById(langId)]));
+  const groups = new Map(); // language → its files, languages by first appearance
+  for (const f of readable) {
+    const lang = langOf.get(f);
+    if (!groups.has(lang)) groups.set(lang, []);
+    groups.get(lang).push(f);
   }
-  files = linked;
+  const link = (lang, rels, extra) => {
+    // a stored parse that cannot be read after all is parsed again
+    const gone = rels.filter((f) => !(f in parsedNow) && !(parsedNow[f] = stages.parsed(f)));
+    if (gone.length) parse(lang, gone);
+    const stage = `link:${lang.id}`;
+    budget.check(stage); // here, not in the loop: an answer already saved costs no time
+    const subset = Object.fromEntries(rels.map((f) => [f, parsedNow[f]]));
+    const local = inProcess ? IN_PROCESS[lang.id] : null;
+    if (local) return local.link(detached(subset));
+    const cmd = linkCommand(lang, SCRIPTS);
+    if (!cmd) return subset;
+    return run(cmd, { input: JSON.stringify({ files: subset, projectRoot: root, ...extra }), cwd: stepCwd, pipeline, budget, stage }).files ?? subset;
+  };
+  const files = {};
+  for (const [lang, rels] of groups) {
+    // 2026-11-03: the roots the configuration and agreed import-roots entries say
+    const extra = lang.id === "python" ? pythonRootInputs(root, readable) : {};
+    Object.assign(files, stages ? stages.linked(lang.id, rels, extra, () => link(lang, rels, extra)) : link(lang, rels, extra));
+  }
 
   lap("link");
   // 3. discover — per language; entries concatenate.
-  const entryPoints = [];
-  for (const [lang, subset] of byLanguage(files)) {
-    const local = inProcess ? IN_PROCESS[lang.id] : null;
-    if (local) { entryPoints.push(...local.discover(subset)); continue; }
-    const cmd = discoverCommand(lang, SCRIPTS);
-    if (!cmd) continue;
-    const out = run(cmd, { input: JSON.stringify({ files: subset }), cwd: stepCwd, pipeline });
-    entryPoints.push(...(out.entryPoints ?? []));
-  }
-  // 3a. PROJECT-LEVEL discovery (M-FLOW.2): a script another file names by a
-  //     literal is run, whatever its own file says. After the per-language
-  //     step so a richer discovered row is never displaced.
-  {
-    // 2026-10-01 — and what each package.json runs (bin, scripts).
-    const manifests = readPackageManifests(root);
+  const step = (name, rels, extra, compute) => (stages ? stages.step(name, rels, extra, compute) : compute());
+  // 2026-10-01 — and what each package.json runs (bin, scripts).
+  const manifests = readPackageManifests(root);
+  const { entryPoints, unresolvedSeeds } = step("discover", readable, manifests, () => {
+    const entryPoints = [];
+    for (const [lang, rels] of groups) {
+      entryPoints.push(...step(`discover:${lang.id}`, rels, null, () => {
+        budget.check("discover");
+        const subset = Object.fromEntries(rels.map((f) => [f, files[f]]));
+        const local = inProcess ? IN_PROCESS[lang.id] : null;
+        if (local) return local.discover(subset);
+        const cmd = discoverCommand(lang, SCRIPTS);
+        if (!cmd) return [];
+        return run(cmd, { input: JSON.stringify({ files: subset }), cwd: stepCwd, pipeline, budget, stage: "discover" }).entryPoints ?? [];
+      }));
+    }
+    // 3a. PROJECT-LEVEL discovery (M-FLOW.2): a script another file names by a
+    //     literal is run, whatever its own file says. After the per-language
+    //     step so a richer discovered row is never displaced.
+    budget.check("discover");
     const found = inProcess
       ? discoverProject(files, entryPoints, manifests)
-      : run(discoverProjectCommand(SCRIPTS), { input: JSON.stringify({ files, entryPoints, manifests }), cwd: stepCwd, pipeline }).entryPoints ?? [];
+      : run(discoverProjectCommand(SCRIPTS), { input: JSON.stringify({ files, entryPoints, manifests }), cwd: stepCwd, pipeline, budget, stage: "discover" }).entryPoints ?? [];
     mergeProjectEntries(entryPoints, found);
-  }
-
-  // 3b. MANUAL SEEDS — a person's named entry points, in any language, after
-  //     discovery so a seed never displaces a richer discovered row.
-  const { seeds: manualSeeds, unresolvedSeeds } = (() => {
-    const r = readManualSeeds(root, files);
-    return { seeds: r.seeds, unresolvedSeeds: r.unresolved };
-  })();
-  for (const seed of manualSeeds) {
-    if (!entryPoints.some((e) => e.id === seed.id)) entryPoints.push(seed);
-  }
+    // 3b. MANUAL SEEDS — a person's named entry points, in any language, after
+    //     discovery so a seed never displaces a richer discovered row.
+    const manual = readManualSeeds(root, files);
+    for (const seed of manual.seeds) {
+      if (!entryPoints.some((e) => e.id === seed.id)) entryPoints.push(seed);
+    }
+    return { entryPoints, unresolvedSeeds: manual.unresolved };
+  });
 
   lap("discover");
   // 4. extract — ONE batch over the merged map (threads never cross languages).
@@ -288,24 +307,25 @@ export function buildPolyglotEnvelope(root = POLYGLOT_DIR, opts = {}) {
   // keeps every test thread whole (a fixture that pins the extractor on a test).
   const slimTests = (opts.testThreads ?? (process.env.VG_TEST_THREADS === "full" ? "full" : "slim")) !== "full";
   const seeds = entryPoints.map((e) => ({ seedFile: e.file, seedId: e.irNodeId, entryPointId: e.id, ...(slimTests && e.kind === "test" ? { slim: true } : {}) }));
-  // `opts.threadCache` may hand back threads whose inputs did not move; the
+  // `opts.stages` may hand back threads whose inputs did not move; the
   // rest are extracted, and the list is reassembled in seed order so the
   // result is the one a full extraction would give.
-  const reuse = opts.threadCache?.select(seeds, files) ?? null;
+  const reuse = stages?.threads(seeds, files) ?? null;
   const toExtract = reuse ? reuse.toExtract : seeds;
+  if (toExtract.length) budget.check("extract");
   const fresh = toExtract.length
     ? runLines(
       { bin: "python3", argv: [join(SCRIPTS, "extract_thread.py"), "--batch-seeds", "--ndjson"], needsPythonEnv: true },
-      { input: JSON.stringify({ files, seeds: toExtract }), cwd: stepCwd, pipeline },
+      { input: JSON.stringify({ files, seeds: toExtract }), cwd: stepCwd, pipeline, budget, stage: "extract", keepAt: stages?.linesAt() ?? null },
     )
     : [];
   let threads = fresh;
   if (reuse) {
-    const key = (ep, file) => `${ep}\u0000${file}`;
-    const byKey = new Map(fresh.map((t) => [key(t.entryPointId, t.seed?.file), t]));
+    const byKey = new Map(fresh.map((t) => [threadKey(t.entryPointId, t.seed?.file, t.seed?.irNodeId), t]));
     threads = [];
     for (const s of seeds) {
-      const t = reuse.cached.get(key(s.entryPointId, s.seedFile)) ?? byKey.get(key(s.entryPointId, s.seedFile));
+      const k = threadKey(s.entryPointId, s.seedFile, s.seedId);
+      const t = reuse.cached.get(k) ?? byKey.get(k);
       if (t) threads.push(t);
     }
   }

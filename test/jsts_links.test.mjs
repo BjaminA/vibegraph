@@ -10,6 +10,7 @@
 //     `this.m()`, stay unlinked — the file does not say which one runs.
 //
 //   npm run test:jsts-links
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

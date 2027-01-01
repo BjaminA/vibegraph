@@ -4,6 +4,7 @@
 // before claiming anything is unused, untested or unconfigured.
 //
 //   npm run test:configuration-coverage
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, cpSync } from "node:fs";
@@ -17,6 +18,8 @@ import { formatEnvSurfaceMd } from "../src/shared/env_surface_md.ts";
 import { readEnvDeclarations } from "../src/server/env_declarations.ts";
 import { coverageFor, sha1 } from "../src/server/coverage.ts";
 import { computeReachability } from "../src/server/reachability.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const names = (ir) => (ir.envReads ?? []).map((r) => `${r.name}:${r.form}`);
 

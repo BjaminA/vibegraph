@@ -12,6 +12,7 @@
 // bin/orders-cli had no discovered entry; rollup.mjs had none.
 //
 //   npm run test:flow
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

@@ -6,6 +6,7 @@
 // round trip, a resolution gap, a runtime dispatch, and one call made twice.
 //
 //   npm run test:thread-rank
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rankThread, projectRanks, remitText, callName } from "../src/shared/thread_rank.ts";

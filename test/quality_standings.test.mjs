@@ -5,6 +5,7 @@
 // committed file byte-identically (M-TABLES precedent).
 //
 //   npm run test:quality-standings
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

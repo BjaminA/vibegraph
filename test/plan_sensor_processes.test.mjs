@@ -16,6 +16,7 @@
 // starts.
 //
 //   npm run test:plan-sensor-processes
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";

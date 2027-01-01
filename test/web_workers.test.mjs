@@ -8,6 +8,7 @@
 // "postMessage"). Pinned against test/fixtures/web/worker_demo.
 //
 //   npm run test:web-workers
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

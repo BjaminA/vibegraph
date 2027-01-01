@@ -10,6 +10,7 @@
 // Everything Windows-shaped here runs on any host through path.win32.
 //
 //   npm run test:windows-links
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

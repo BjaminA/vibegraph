@@ -11,6 +11,7 @@
 // so. cargo is never run here: the Rust case checks the command only.
 //
 //   npm run test:test-commands
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -19,6 +20,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runAffected } from "../scripts/cli/affected.mjs";
 import { commandWords } from "../src/server/test_commands.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const FIX = join(import.meta.dirname, "fixtures", "test_commands");
 const CLI = join(import.meta.dirname, "..", "scripts", "cli", "main.mjs");

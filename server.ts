@@ -123,7 +123,7 @@ import { execFileSync } from "node:child_process";
 import { buildArtifactIndex, detectMissingArtifacts, missingArtifactFor, isArtifactPath, type ArtifactRecord } from "./src/server/artifact_index";
 import { planSweep, runSweep } from "./src/server/skill_sweep";
 import { parseReviseStageBlock, applyItemRevision } from "./src/server/build_plan_modify";
-import { makeRunSandbox } from "./src/server/run/sandbox";
+import { makeRunSandbox, ownedFolder } from "./src/server/run/sandbox";
 import { getReadme as readReadmeFromStore, writeReadme, sourceHashOf, PROJECT_README_ID, type ReadmeScope } from "./src/server/readme_store";
 import { VIBEREADME_REQUIRED_SECTIONS, validateVibeReadmeBody } from "./src/server/vibereadme_contract";
 import {
@@ -3655,7 +3655,7 @@ async function changesetProposeCore(raw: unknown, effectConsentToken?: string, t
   }
 
   // ── behavioural check in a sandbox copy ──
-  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "vg-changeset-"));
+  const sandbox = ownedFolder("changeset");
   try {
     // Copy the analyzed project (greenfield: little or nothing) then lay
     // down the FORMATTED changeset files + the check module.
@@ -6123,14 +6123,10 @@ function runThreadToNodeCore(
       // literal args (an example instance) executes in a THROWAWAY COPY of
       // the project: consent means "run it", never "run it on my real files".
       // Plain runs keep the fast in-place path (clean-tree separately proven).
-      const sandbox = (synthInstance || synthData) ? makeRunSandbox(analyzedRoot()) : null;
-      const runRoot = sandbox?.root ?? analyzedRoot();
       // M-RUN2.3 — the consented example file exists ONLY in the sandbox.
-      if (synthData && dataRel && sandbox) {
-        const dst = path.join(sandbox.root, dataRel);
-        fs.mkdirSync(path.dirname(dst), { recursive: true });
-        fs.writeFileSync(dst, synthData.content, "utf-8");
-      }
+      const example = synthData && dataRel ? { rel: dataRel, content: synthData.content } : undefined;
+      const sandbox = (synthInstance || synthData) ? makeRunSandbox(analyzedRoot(), example) : null;
+      const runRoot = sandbox?.root ?? analyzedRoot();
       const env = pythonEnv();
       env.PYTHONPATH = `${runRoot}:${env.PYTHONPATH ?? ""}`;
       const raw = await new Promise<string>((resolve) => {

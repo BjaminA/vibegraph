@@ -5,6 +5,7 @@
 // a field review's §3.1 and §3.11).
 //
 //   npm run test:entry-roles
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

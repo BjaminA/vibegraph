@@ -8,6 +8,7 @@
 // unverifiable is distinct from pass, and each says what it could not check.
 //
 //   npm run test:plan-authority
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

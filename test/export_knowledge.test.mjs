@@ -10,6 +10,7 @@
 // otherwise; observations verbatim; a task naming no code says so.
 //
 //   npm run test:export-knowledge
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

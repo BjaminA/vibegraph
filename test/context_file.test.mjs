@@ -4,6 +4,7 @@
 // rule and the name defined in several modules, one of them out of scope.
 //
 //   npm run test:context-file
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

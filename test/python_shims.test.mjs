@@ -7,6 +7,7 @@
 // Fixture test/fixtures/python_layout/shim_demo.
 //
 //   npm run test:python-shims
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

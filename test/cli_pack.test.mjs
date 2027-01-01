@@ -17,7 +17,7 @@ import { actAsPerson } from "./helpers/person.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -206,10 +206,15 @@ test("init --hooks --skill from the package: the installed hook commands run on 
   assert.ok(cmd("UserPromptSubmit").includes(cli), "the hook re-runs THIS package's CLI");
   assert.match(cmd("UserPromptSubmit"), /VG_PYTHON=/, "the verified Python is pinned");
 
-  const bare = { HOME: env.HOME, PATH: "/usr/bin:/bin", VIBEGRAPH_KNOWLEDGE_HOME: home, VG_CACHE_DIR: join(tmp, "hook-cache") };
+  // TMPDIR too: a hook clears what killed runs left there, and with none it would be the real one
+  const bare = { HOME: env.HOME, PATH: "/usr/bin:/bin", TMPDIR: tmpdir(), VIBEGRAPH_KNOWLEDGE_HOME: home, VG_CACHE_DIR: join(tmp, "hook-cache") };
   const hookRun = (ev, payload) => spawnSync("bash", ["-c", cmd(ev)], { input: JSON.stringify(payload), encoding: "utf-8", env: bare, cwd: proj });
+  const left = join(tmpdir(), "vg-lines-AAAAAA");
+  mkdirSync(left);
+  utimesSync(left, new Date(0), new Date(0));
   const p = hookRun("UserPromptSubmit", { session_id: "pack", prompt: "page on region changes in telemetry/alerts.py" });
   assert.equal(p.status, 0, p.stderr);
+  assert.equal(existsSync(left), false, "the hook swept this test's own temporary folder");
   const ctx = JSON.parse(p.stdout).hookSpecificOutput.additionalContext;
   assert.match(ctx, /Thread contract/);
   assert.match(ctx, /Operators are paged ONLY through alerts\.notify/);
@@ -280,7 +285,7 @@ test("from the package: init --readme, readme sync and --check on a project neve
   const proj = join(tmp, "readme");
   cpSync(join(ROOT, "test", "fixtures", "readme", "readme_demo"), proj, { recursive: true, filter: (p) => !/[\\/](\.vibegraph|CLAUDE\.md)$/.test(p) });
   const env = { ...process.env, VIBEGRAPH_PYDEPS: join(ROOT, ".pydeps"), VIBEGRAPH_KNOWLEDGE_HOME: join(tmp, "home"), VG_CACHE_DIR: join(tmp, "readme-cache"), NODE_NO_WARNINGS: "1" };
-  delete env.VG_PYTHON; delete env.PYTHONPATH; delete env.CLAUDECODE;
+  delete env.VG_PYTHON; delete env.PYTHONPATH; actAsPerson(env);
   const vgk = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: proj, encoding: "utf-8", env });
   assert.equal(vgk("init", "--readme", "--no-claude-md", ".").status, 0);
   assert.ok(existsSync(join(proj, "AGENTS.md")) && !existsSync(join(proj, "CLAUDE.md")));

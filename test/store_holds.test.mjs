@@ -4,6 +4,7 @@
 // is the project or above it. No parse. A throwaway project in a temp folder.
 //
 //   npm run test:store-holds
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -12,6 +13,8 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { holdsFor, holdsLine } from "../src/server/store_holds.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 let tmp, p;

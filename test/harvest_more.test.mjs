@@ -5,6 +5,7 @@
 // harvest had read none of them.
 //
 //   npm run test:harvest-more
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

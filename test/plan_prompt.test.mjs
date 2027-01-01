@@ -5,6 +5,7 @@
 // guess at existing code. Once per thread per session.
 //
 //   npm run test:plan-prompt
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";

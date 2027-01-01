@@ -2,6 +2,7 @@
 // `_archive/` were parsed with the rest and listed as rule offenders).
 //
 //   npm run test:historical-copies
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { historicalAdvice, historicalFolders, inHistorical } from "../src/server/historical_copies.ts";

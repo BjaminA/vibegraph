@@ -5,6 +5,7 @@
 // only then "start a task". Walked here on an empty project, filling each gap in turn.
 //
 //   npm run test:now-state
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

@@ -9,6 +9,7 @@
 // Fixture test/fixtures/declared/sched_demo (host/ is a saved observation).
 //
 //   npm run test:schedules
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";

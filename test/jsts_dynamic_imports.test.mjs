@@ -3,6 +3,7 @@
 // client>")` read as a plain assignment: the stack never saw the package, and
 // `new Client(…)` was attributed to nothing. And a destructured `require`
 // bound the pattern's own text, `"{ readFile }"`, which matched no call.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

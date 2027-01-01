@@ -1,0 +1,860 @@
+{
+ "format": "vibegraph.arch-bench-compare",
+ "version": 1,
+ "milestone": "1B",
+ "runs": {
+  "parserChange": "00f984f8b92681f8859d928cf2b291f13183f257",
+  "openedAt": "81b93a5a",
+  "original": {
+   "rebuiltAt": "d999bda8b8a80dc3f9b1cbb595c7ddd2972b47d6",
+   "method": "8031c198cc0b820f9ef89eee6175fb20c8b9304692fce669d476bbe4777ed51c",
+   "heldOut": "41e9734cd3a4b2766d701be8baed66ef53561dd1a39c06bf9e515c64bfa4e36b"
+  },
+  "corrected": {
+   "method": "8031c198cc0b820f9ef89eee6175fb20c8b9304692fce669d476bbe4777ed51c",
+   "heldOut": "41e9734cd3a4b2766d701be8baed66ef53561dd1a39c06bf9e515c64bfa4e36b"
+  },
+  "methodTakenAgain": {
+   "files": [
+    "bench/arch/leiden.mjs",
+    "src/server/arch_candidates.ts",
+    "src/server/arch_candidates_blocks.ts",
+    "src/server/arch_candidates_evidence.ts",
+    "src/server/arch_candidates_input.ts",
+    "src/server/arch_candidates_partition.ts",
+    "src/server/arch_candidates_types.ts",
+    "src/server/arch_candidates_view.ts"
+   ],
+   "note": "In this public copy an internal label was removed from a comment in `bench/arch/leiden.mjs`, `src/server/arch_candidates.ts`, `src/server/arch_candidates_blocks.ts`, `src/server/arch_candidates_evidence.ts`, `src/server/arch_candidates_input.ts`, `src/server/arch_candidates_partition.ts`, `src/server/arch_candidates_types.ts`, `src/server/arch_candidates_view.ts`. The method hash was taken again after that, for both runs, so it is not the hash at the commit named here. No code in those files changed."
+  }
+ },
+ "casesMoved": [
+  "vet_clinic"
+ ],
+ "sensitivityMoved": false,
+ "scores": {
+  "core": {
+   "clusters": {
+    "original": {
+     "precision": {
+      "numerator": 7,
+      "denominator": 15,
+      "value": 0.4667
+     },
+     "recall": {
+      "numerator": 7,
+      "denominator": 9,
+      "value": 0.7778
+     },
+     "right": 7,
+     "pairs": 18
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 7,
+      "denominator": 15,
+      "value": 0.4667
+     },
+     "recall": {
+      "numerator": 7,
+      "denominator": 9,
+      "value": 0.7778
+     },
+     "right": 7,
+     "pairs": 18
+    }
+   },
+   "simple": {
+    "original": {
+     "precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "right": 18,
+     "pairs": 18
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "right": 18,
+     "pairs": 18
+    }
+   },
+   "leiden": {
+    "original": {
+     "precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "right": 18,
+     "pairs": 18
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1
+     },
+     "right": 18,
+     "pairs": 18
+    }
+   }
+  },
+  "development": {
+   "clusters": {
+    "original": {
+     "precision": {
+      "numerator": 46,
+      "denominator": 85,
+      "value": 0.5412
+     },
+     "recall": {
+      "numerator": 46,
+      "denominator": 56,
+      "value": 0.8214
+     },
+     "right": 50,
+     "pairs": 102
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 46,
+      "denominator": 85,
+      "value": 0.5412
+     },
+     "recall": {
+      "numerator": 46,
+      "denominator": 56,
+      "value": 0.8214
+     },
+     "right": 50,
+     "pairs": 102
+    }
+   },
+   "simple": {
+    "original": {
+     "precision": {
+      "numerator": 47,
+      "denominator": 47,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 47,
+      "denominator": 56,
+      "value": 0.8393
+     },
+     "right": 90,
+     "pairs": 102
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 47,
+      "denominator": 47,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 47,
+      "denominator": 56,
+      "value": 0.8393
+     },
+     "right": 90,
+     "pairs": 102
+    }
+   },
+   "leiden": {
+    "original": {
+     "precision": {
+      "numerator": 32,
+      "denominator": 33,
+      "value": 0.9697
+     },
+     "recall": {
+      "numerator": 32,
+      "denominator": 56,
+      "value": 0.5714
+     },
+     "right": 77,
+     "pairs": 102
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 32,
+      "denominator": 33,
+      "value": 0.9697
+     },
+     "recall": {
+      "numerator": 32,
+      "denominator": 56,
+      "value": 0.5714
+     },
+     "right": 77,
+     "pairs": 102
+    }
+   }
+  },
+  "heldOut": {
+   "clusters": {
+    "original": {
+     "precision": {
+      "numerator": 59,
+      "denominator": 112,
+      "value": 0.5268
+     },
+     "recall": {
+      "numerator": 59,
+      "denominator": 70,
+      "value": 0.8429
+     },
+     "right": 68,
+     "pairs": 135
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 59,
+      "denominator": 112,
+      "value": 0.5268
+     },
+     "recall": {
+      "numerator": 59,
+      "denominator": 70,
+      "value": 0.8429
+     },
+     "right": 68,
+     "pairs": 135
+    }
+   },
+   "simple": {
+    "original": {
+     "precision": {
+      "numerator": 46,
+      "denominator": 47,
+      "value": 0.9787
+     },
+     "recall": {
+      "numerator": 46,
+      "denominator": 70,
+      "value": 0.6571
+     },
+     "right": 108,
+     "pairs": 135
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 45,
+      "denominator": 49,
+      "value": 0.9184
+     },
+     "recall": {
+      "numerator": 45,
+      "denominator": 70,
+      "value": 0.6429
+     },
+     "right": 104,
+     "pairs": 135
+    }
+   },
+   "leiden": {
+    "original": {
+     "precision": {
+      "numerator": 38,
+      "denominator": 42,
+      "value": 0.9048
+     },
+     "recall": {
+      "numerator": 38,
+      "denominator": 70,
+      "value": 0.5429
+     },
+     "right": 97,
+     "pairs": 135
+    },
+    "corrected": {
+     "precision": {
+      "numerator": 38,
+      "denominator": 38,
+      "value": 1
+     },
+     "recall": {
+      "numerator": 38,
+      "denominator": 70,
+      "value": 0.5429
+     },
+     "right": 101,
+     "pairs": 135
+    }
+   }
+  }
+ },
+ "heldOutMissed": {
+  "count": 24,
+  "recovered": 2,
+  "stillMissed": 22,
+  "newlyMissed": 3,
+  "netLinksFound": -1,
+  "pairs": [
+   {
+    "id": "vc-l04",
+    "project": "vet_clinic",
+    "units": [
+     "issuePrescription",
+     "repeatPrescription"
+    ],
+    "was": "apart",
+    "is": "together"
+   },
+   {
+    "id": "vc-l38",
+    "project": "vet_clinic",
+    "units": [
+     "clinic/routes/payments.py",
+     "clinic/models/charge.py"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "vc-l39",
+    "project": "vet_clinic",
+    "units": [
+     "clinic/services/charging.py",
+     "clinic/models/charge.py"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "vc-l40",
+    "project": "vet_clinic",
+    "units": [
+     "clinic/routes/pets.py",
+     "clinic/models/pet.py"
+    ],
+    "was": "apart",
+    "is": "together"
+   },
+   {
+    "id": "bo-l03",
+    "project": "box_office",
+    "units": [
+     "showSeats",
+     "holdSeats"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l06",
+    "project": "box_office",
+    "units": [
+     "payOrder",
+     "refundOrder"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l07",
+    "project": "box_office",
+    "units": [
+     "payOrder",
+     "showOrder"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l09",
+    "project": "box_office",
+    "units": [
+     "admitTicket",
+     "showHeadcount"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l33",
+    "project": "box_office",
+    "units": [
+     "src/orders.ts",
+     "src/receipts.ts"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l36",
+    "project": "box_office",
+    "units": [
+     "src/door/admission.ts",
+     "src/door/headcount.ts"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "bo-l37",
+    "project": "box_office",
+    "units": [
+     "src/door/admission.ts",
+     "src/door/ticket-code.ts"
+    ],
+    "was": "abstained",
+    "is": "abstained"
+   },
+   {
+    "id": "pa-l04",
+    "project": "parcels",
+    "units": [
+     "followParcel",
+     "parcelMoved"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "pa-l09",
+    "project": "parcels",
+    "units": [
+     "reportDamage",
+     "settleClaim"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "pa-l35",
+    "project": "parcels",
+    "units": [
+     "apps/depot/src/announce.ts",
+     "apps/site/src/followers.ts"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l01",
+    "project": "hostkeep",
+    "units": [
+     "dump",
+     "restore"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l02",
+    "project": "hostkeep",
+    "units": [
+     "dump",
+     "prune"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l03",
+    "project": "hostkeep",
+    "units": [
+     "restore",
+     "rehearse"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l04",
+    "project": "hostkeep",
+    "units": [
+     "rehearse",
+     "rowCounts"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l05",
+    "project": "hostkeep",
+    "units": [
+     "dump",
+     "growth"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l08",
+    "project": "hostkeep",
+    "units": [
+     "grant",
+     "who"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l32",
+    "project": "hostkeep",
+    "units": [
+     "commands/restore.sh",
+     "commands/rehearse.sh"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l33",
+    "project": "hostkeep",
+    "units": [
+     "commands/rehearse.sh",
+     "sql/row_counts.sql"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l34",
+    "project": "hostkeep",
+    "units": [
+     "tools/growth.py",
+     "commands/dump.sh"
+    ],
+    "was": "apart",
+    "is": "apart"
+   },
+   {
+    "id": "hk-l39",
+    "project": "hostkeep",
+    "units": [
+     "lib/people.sh",
+     "commands/who.sh"
+    ],
+    "was": "apart",
+    "is": "apart"
+   }
+  ]
+ },
+ "better": [
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l04",
+   "project": "vet_clinic",
+   "units": [
+    "issuePrescription",
+    "repeatPrescription"
+   ],
+   "label": "must-link",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l40",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/routes/pets.py",
+    "clinic/models/pet.py"
+   ],
+   "label": "must-link",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l04",
+   "project": "vet_clinic",
+   "units": [
+    "issuePrescription",
+    "repeatPrescription"
+   ],
+   "label": "must-link",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l41",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/scheduling.py",
+    "clinic/services/dispensing.py"
+   ],
+   "label": "must-separate",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l42",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/scheduling.py",
+    "clinic/services/charging.py"
+   ],
+   "label": "must-separate",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l43",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/dispensing.py",
+    "clinic/services/charging.py"
+   ],
+   "label": "must-separate",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l47",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/routes/prescriptions.py",
+    "clinic/routes/pets.py"
+   ],
+   "label": "must-separate",
+   "was": "together",
+   "is": "apart"
+  }
+ ],
+ "worse": [
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l01",
+   "project": "vet_clinic",
+   "units": [
+    "bookAppointment",
+    "cancelAppointment"
+   ],
+   "label": "must-link",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l05",
+   "project": "vet_clinic",
+   "units": [
+    "receiveDelivery",
+    "lowMedicines"
+   ],
+   "label": "must-link",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l37",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/dispensing.py",
+    "clinic/models/medicine.py"
+   ],
+   "label": "must-link",
+   "was": "together",
+   "is": "apart"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l41",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/scheduling.py",
+    "clinic/services/dispensing.py"
+   ],
+   "label": "must-separate",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l42",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/scheduling.py",
+    "clinic/services/charging.py"
+   ],
+   "label": "must-separate",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "simple",
+   "id": "vc-l43",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/dispensing.py",
+    "clinic/services/charging.py"
+   ],
+   "label": "must-separate",
+   "was": "apart",
+   "is": "together"
+  },
+  {
+   "set": "heldOut",
+   "method": "leiden",
+   "id": "vc-l36",
+   "project": "vet_clinic",
+   "units": [
+    "clinic/services/dispensing.py",
+    "clinic/models/prescription.py"
+   ],
+   "label": "must-link",
+   "was": "together",
+   "is": "apart"
+  }
+ ],
+ "edges": [
+  {
+   "project": "vet_clinic",
+   "pythonFiles": 21,
+   "edges": [
+    {
+     "file": "clinic/services/dispensing.py",
+     "line": 15,
+     "caller": "issue",
+     "target": "units_needed",
+     "targetLine": 30
+    },
+    {
+     "file": "clinic/services/dispensing.py",
+     "line": 16,
+     "caller": "issue",
+     "target": "_hand_out",
+     "targetLine": 34
+    },
+    {
+     "file": "clinic/services/dispensing.py",
+     "line": 27,
+     "caller": "repeat",
+     "target": "_hand_out",
+     "targetLine": 34
+    }
+   ]
+  },
+  {
+   "project": "box_office",
+   "pythonFiles": 0,
+   "edges": []
+  },
+  {
+   "project": "parcels",
+   "pythonFiles": 0,
+   "edges": []
+  },
+  {
+   "project": "hostkeep",
+   "pythonFiles": 1,
+   "edges": []
+  }
+ ],
+ "choice": {
+  "original": {
+   "chosen": "simple",
+   "reason": "the simple method is kept: Leiden fails morePairsRight, precisionNoLower, recallNoLower",
+   "bar": {
+    "precision": true,
+    "recall": false,
+    "success": false
+   }
+  },
+  "corrected": {
+   "chosen": "simple",
+   "reason": "the simple method is kept: Leiden fails morePairsRight, recallNoLower",
+   "bar": {
+    "precision": true,
+    "recall": false,
+    "success": false
+   },
+   "tests": {
+    "morePairsRight": {
+     "need": 2,
+     "got": -3,
+     "holds": false
+    },
+    "precisionNoLower": {
+     "simple": {
+      "numerator": 45,
+      "denominator": 49,
+      "value": 0.9184
+     },
+     "leiden": {
+      "numerator": 38,
+      "denominator": 38,
+      "value": 1
+     },
+     "holds": true
+    },
+    "recallNoLower": {
+     "simple": {
+      "numerator": 45,
+      "denominator": 70,
+      "value": 0.6429
+     },
+     "leiden": {
+      "numerator": 38,
+      "denominator": 70,
+      "value": 0.5429
+     },
+     "holds": false
+    },
+    "buildTime": {
+     "limit": 2,
+     "holds": true
+    },
+    "peakMemory": {
+     "limit": 1.5,
+     "holds": true
+    }
+   }
+  }
+ },
+ "firstBaseline": {
+  "moved": false,
+  "sha256": {
+   "1a-baseline.json": "37a75620c7b798038e7360c524817493d51c08a24b225e0e9ea6d1629776b490",
+   "1a-baseline.md": "4cef5ba23205e72eb32ef336400defc909e24d4cc368ce794b404d6514fc7c3f"
+  }
+ }
+}

@@ -7,6 +7,7 @@
 // shared/scope_route.ts); picked chips add up to the scope the stored rule has.
 //
 //   npm run test:rule-scope-groups
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

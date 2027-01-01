@@ -10,7 +10,8 @@
 // renamed, so a name a manifest carries always has its whole content, and the
 // manifest is written after its blobs. A blob that cannot be read fails the
 // read and the caller rebuilds; it never yields a partial envelope. After a
-// manifest is written, every blob it does not name is deleted.
+// manifest is written, every blob it does not name is deleted, unless a build
+// that is still running names it (envelope_progress.mjs).
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -40,6 +41,8 @@ export function putBlob(dir, text, name = null) {
   }
   return n;
 }
+
+export const hasBlob = (dir, name) => existsSync(join(dir, BLOBS, `${name}.json`));
 
 /** One stored value; throws when the blob is missing or unreadable. */
 export function getBlob(dir, name) {

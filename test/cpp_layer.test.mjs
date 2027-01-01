@@ -9,6 +9,7 @@
 // The cases are the report's table, run through the real `check`.
 //
 //   npm run test:cpp-layer
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

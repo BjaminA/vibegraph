@@ -9,6 +9,7 @@
 // says the same thing.
 //
 //   npm run test:node-io
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, writeFileSync, readFileSync, rmSync } from "node:fs";

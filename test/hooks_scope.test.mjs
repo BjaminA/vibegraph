@@ -7,6 +7,7 @@
 // the first case pins that, with the flag off.
 //
 //   npm run test:hooks-scope
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, appendFileSync } from "node:fs";

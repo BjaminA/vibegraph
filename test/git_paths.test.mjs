@@ -7,6 +7,7 @@
 // `affected` maps a changed file in the folder to the threads that walk it.
 //
 //   npm run test:git-paths
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

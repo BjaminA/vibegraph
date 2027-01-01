@@ -9,6 +9,7 @@
 // CLI inbox did not record at all before.
 //
 //   npm run test:inbox-door
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -21,12 +22,13 @@ import { proposeConstraintEdit } from "../src/server/constraint_edit.ts";
 import { loadArchStore, saveArchStore } from "../src/server/arch_store.ts";
 import { loadPlan, savePlan } from "../src/server/plan_store.ts";
 import { personName } from "../src/server/person.ts";
+import { personEnv } from "./helpers/person.mjs";
 
 let tmp, root;
 // a child with no terminal and none of the escapes: what the pane's command is
 const bare = () => {
-  const env = { ...process.env };
-  for (const k of ["NODE_TEST_CONTEXT", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "VG_PERSON_NO_TTY", "VG_DECISION_VIA"]) delete env[k];
+  const env = personEnv();
+  for (const k of ["NODE_TEST_CONTEXT", "VG_PERSON_NO_TTY", "VG_DECISION_VIA"]) delete env[k];
   return env;
 };
 const cli = (args, env = {}) => spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/cli/main.mjs", ...args, "--root", root], { encoding: "utf-8", env: { ...bare(), ...env } });

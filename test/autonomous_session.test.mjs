@@ -16,6 +16,7 @@
 // (fixtures/autonomy/fake_session.mjs) is the real /proc walk. Run outside a
 // Claude Code session.
 
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";

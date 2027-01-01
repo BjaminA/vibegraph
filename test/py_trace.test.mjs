@@ -8,12 +8,15 @@
 // `trace enable` writes it, the way other suites seed an agreed state.
 //
 //   npm run test:py-trace
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const tmp = mkdtempSync(join(tmpdir(), "vg-pytrace-"));
 const proj = join(tmp, "p");

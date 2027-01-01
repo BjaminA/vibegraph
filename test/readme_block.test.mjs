@@ -3,6 +3,7 @@
 // outside the markers, the cap refusing whole units and naming them.
 //
 //   npm run test:readme-sync
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EMPTY_BLOCK, END, bodyDiff, bytes, editedByHand, findBlock, fitUnits, hash16, renderBlock, splice } from "../scripts/cli/readme_block.mjs";

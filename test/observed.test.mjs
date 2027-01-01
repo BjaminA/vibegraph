@@ -7,6 +7,7 @@
 // writes observed.md and the plan section says the line is observed.
 //
 //   npm run test:observed
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";

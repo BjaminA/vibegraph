@@ -5,6 +5,7 @@
 // (src/server/brief_group_preview.ts).
 //
 //   npm run test:gui-tasks
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

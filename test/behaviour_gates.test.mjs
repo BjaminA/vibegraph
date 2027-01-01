@@ -7,6 +7,7 @@
 // file is for).
 //
 //   npm run test:behaviour-gates
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

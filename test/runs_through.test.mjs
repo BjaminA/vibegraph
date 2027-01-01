@@ -4,6 +4,7 @@
 // test/fixtures/trust/metered_demo (its README says what each file is for).
 //
 //   npm run test:runs-through
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

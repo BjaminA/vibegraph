@@ -36,7 +36,8 @@ import { loadEnvelope } from "../quality_check.mjs";
 import { cacheDirFor } from "../envelope_cache.mjs";
 import { threadContexts } from "../thread_context.mjs";
 import { runConstraintChecks, workingTreeDelta } from "./check.mjs";
-import { appendLesson, fileDiff, offenderFile } from "./lessons.mjs";
+import { remember, settlePending } from "./pending_blocks.mjs";
+import { checkTimeLeft, lateBaselineNote, outOfTimeAnswer, ranOutNote } from "./hook_budget.mjs";
 import { fitContract, restOfContract } from "./contract_fit.mjs";
 import { buildRemitIndex, matchQuestion, applyRoutingBudget, tokenizeQuestion } from "../../src/server/thread_remit.ts";
 import { buildKeywordIndex, matchKeywords } from "../../src/server/thread_keywords.ts";
@@ -108,7 +109,10 @@ function check(absRoot, loaded, commands = false) {
  *  `ls`, a `git status` — found no stamp and ran a full check). */
 function takeBaseline(absRoot, loaded, state, constraints) {
   if (state.baseline) return;
-  state.baseline = findingsOf(check(absRoot, loaded)).map((f) => f.key); state.basis = basisOf(constraints);
+  const now = findingsOf(check(absRoot, loaded));
+  state.baseline = now.map((f) => f.key); state.basis = basisOf(constraints);
+  state.lateBaseline = lateBaselineNote(state, now, new Map(constraints.map((c) => [c.id, c.text]))) ?? undefined; // hook_budget.mjs
+  delete state.ranOut;
   state.sourceStamp ??= sourceStamp(absRoot);
   untrustedBaseline(loaded.envelope, absRoot, state); projectDirectionBaseline(absRoot, loaded, state);
 }
@@ -144,6 +148,7 @@ function onSessionStart(input, { absRoot, loaded, state, constraints }) {
     return null; // resumed with its context intact
   }
   takeBaseline(absRoot, loaded, state, constraints);
+  const late = ranOutNote("session-start", state); if (late) out.push(late);
   untrustedBaseline(loaded.envelope, absRoot, state); projectDirectionBaseline(absRoot, loaded, state);
   out.unshift(orientation(absRoot, loaded, constraints));
   const pn = parseNote(loaded);
@@ -159,6 +164,7 @@ function onPrompt(input, { absRoot, loaded, state, constraints, trace }) {
   const out = [];
   let room = cap - HEADER.length - 400;
   takeBaseline(absRoot, loaded, state, constraints);
+  const late = ranOutNote("prompt", state); if (late) { out.push(late); room -= late.length; }
   const pn = parseNote(loaded);
   if (pn && state.parseNote !== pn) { out.push(pn); state.parseNote = pn; room -= pn.length; }
   // The routed threads come first (2026-10-20, live run: the whole plan and five
@@ -327,30 +333,6 @@ function onPrompt(input, { absRoot, loaded, state, constraints, trace }) {
 
 // ── edits and stop: enforcement, and lessons ───────────────────────────
 
-/** Record a LESSON for every blocked violation that no longer shows. */
-function settlePending(absRoot, state, now, textById, sessionId) {
-  const pending = state.pendingBlocks ?? {};
-  const live = new Set(now.map((f) => f.key));
-  for (const [key, p] of Object.entries(pending)) {
-    if (live.has(key)) continue;
-    const file = offenderFile(p.offender);
-    appendLesson(absRoot, {
-      at: new Date().toISOString(), session: sessionId ?? null, ruleId: p.id, ruleText: textById.get(p.id) ?? null,
-      check: p.described, offender: p.offender, file, reason: p.reason, blockedAt: p.at,
-      diff: file ? fileDiff(absRoot, file) : null,
-      note: "the diff is the whole working-tree change to the file when the rule cleared, not only the fix",
-    });
-    delete pending[key];
-  }
-  state.pendingBlocks = pending;
-}
-
-function remember(state, gating) {
-  const pending = state.pendingBlocks ?? {};
-  for (const f of gating) pending[f.key] ??= { id: f.id, described: f.described, offender: f.offender, reason: f.reason, at: new Date().toISOString() };
-  state.pendingBlocks = pending;
-}
-
 function newFindings(absRoot, loaded, state, textById, sessionId, commands = false, constraints = []) {
   const now = findingsOf(check(absRoot, loaded, commands));
   settlePending(absRoot, state, now, textById, sessionId);
@@ -360,7 +342,9 @@ function newFindings(absRoot, loaded, state, textById, sessionId, commands = fal
     // Installed mid-session: what is there now is the baseline.
     state.baseline = now.map((f) => f.key);
     note = "VibeGraph recorded the current findings as this session's baseline; only findings after this point are reported.";
+    note = [note, lateBaselineNote(state, now, textById)].filter(Boolean).join("\n\n");
   }
+  delete state.ranOut; // this check was made
   const base = new Set(state.baseline);
   // What the PREVIOUS check saw (the baseline, at first): a finding absent
   // from it is one THIS edit introduced. One already reported at an earlier
@@ -372,7 +356,7 @@ function newFindings(absRoot, loaded, state, textById, sessionId, commands = fal
   return { fresh, introduced: fresh.filter((f) => !before.has(f.key)), earlier: fresh.filter((f) => before.has(f.key)), note };
 }
 
-function onPostEdit(input, { absRoot, loaded: load, state, constraints, trace }) {
+function onPostEdit(input, { absRoot, loaded: load, state, constraints, trace, budget }) {
   // Bash: no file path to key on. Check only when some source file moved.
   // 2026-10-07 — Claude Code on Windows edits through its PowerShell tool too
   // (field report: those edits were never checked); the same, by the stamp.
@@ -380,7 +364,7 @@ function onPostEdit(input, { absRoot, loaded: load, state, constraints, trace })
     const stamp = sourceStamp(absRoot);
     if (state.sourceStamp === stamp) { trace.skipped = "no source file changed since the last check"; return null; }
     state.sourceStamp = stamp;
-    return afterEdit(null, input, { absRoot, loaded: load(), state, constraints, trace });
+    return afterEdit(null, input, { absRoot, loaded: load(), state, constraints, trace, budget });
   }
   const target = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
   if (typeof target !== "string") return null;
@@ -391,15 +375,15 @@ function onPostEdit(input, { absRoot, loaded: load, state, constraints, trace })
   // a command or a ratified store reads such an edit (hook_data.mjs)
   if (!mayBeSource(basename(abs), abs)) {
     if (!nonSourceInterest(absRoot, rel, constraints)) return null;
-    return afterEdit(rel, input, { absRoot, loaded: load(), state, constraints, trace }, true);
+    return afterEdit(rel, input, { absRoot, loaded: load(), state, constraints, trace, budget }, true);
   }
   state.sourceStamp = sourceStamp(absRoot);
-  return afterEdit(rel, input, { absRoot, loaded: load(), state, constraints, trace });
+  return afterEdit(rel, input, { absRoot, loaded: load(), state, constraints, trace, budget });
 }
 
 /** After an edit: `rel` is the edited file, or null when a shell command
  *  changed an unknown set (then every changed file's parse and tests). */
-function afterEdit(rel, input, { absRoot, loaded, state, constraints, trace }, data = false) {
+function afterEdit(rel, input, { absRoot, loaded, state, constraints, trace, budget }, data = false) {
   const textById = new Map(constraints.map((c) => [c.id, c.text]));
   const notes = [];
   let files = rel ? [rel] : [];
@@ -418,7 +402,7 @@ function afterEdit(rel, input, { absRoot, loaded, state, constraints, trace }, d
   const { introduced, earlier, note } = newFindings(absRoot, loaded, state, textById, input.session_id, false, constraints);
   if (note) notes.push(note);
   for (const n of [directionForFindings(absRoot, introduced, state), projectDirectionAfterEdit(absRoot, loaded, state)]) if (n) notes.push(n);
-  const untrusted = newUntrustedNote(loaded.envelope, absRoot, state);
+  const untrusted = newUntrustedNote(loaded.envelope, absRoot, state, budget); // after the stated rules; said when there was no time for it
   for (const n of [untrusted, planAffectedNote(absRoot, loaded.envelope, files, state), editBriefNote(absRoot, loaded.envelope, files, state)]) if (n) notes.push(n);
   if (data) notes.push(...nonSourceNotes(absRoot, rel, constraints));
   const gating = introduced.filter((f) => f.gates);
@@ -474,17 +458,18 @@ function onStop(input, { absRoot, loaded, state, constraints, trace }) {
 /** Run one hook. Returns `{json}` to print on exit 0, `{block}` — a reason
  *  for stderr and exit 2, the form Claude Code shows to Claude on both
  *  PostToolUse and Stop — or null for silence. */
-export function runHook(event, input, { absRoot, pipeline, log = false, cap: hostCap = INLINE_CAP }) {
+export function runHook(event, input, { absRoot, pipeline, log = false, cap: hostCap = INLINE_CAP, budget = {} }) {
   const sessionPath = sessionFile(absRoot, input.session_id);
   const state = readSession(sessionPath); cap = hostCap;
+  const t0 = Date.now(), trace = {}, before = deliverySnapshot(state);
   try {
-    const t0 = Date.now(), trace = {}, before = deliverySnapshot(state);
     let memo = null;
-    const load = () => (memo ??= loadEnvelope(absRoot, null, pipeline ?? {}, { cache: true }));
+    // `budget` {deadline, now, onStage}: hook_budget.mjs; none, no limit
+    const load = () => { memo ??= loadEnvelope(absRoot, null, pipeline ?? {}, { cache: true, ...budget }); checkTimeLeft(budget); return memo; };
     const constraints = existsSync(join(absRoot, ".vibegraph", "constraints.json")) ? loadConstraints(absRoot) : [];
     // post-edit loads lazily: a shell command that changed no code costs a
     // stat walk, not a parse.
-    const ctx = { absRoot, state, constraints, trace };
+    const ctx = { absRoot, state, constraints, trace, budget };
     const raw = event === "session-start" ? noteListedRules(onSessionStart(input, { ...ctx, loaded: load() }), state)
       : event === "prompt" ? onPrompt(input, { ...ctx, loaded: load() })
         : event === "post-edit" ? withScopeRules(onPostEdit(input, { ...ctx, loaded: load }), [scopeRulesAfterEdit(input, ctx), promisesAfterEdit(input, ctx)].filter(Boolean).join("\n\n") || null, HEADER, capped) // h011, promises
@@ -495,6 +480,13 @@ export function runHook(event, input, { absRoot, pipeline, log = false, cap: hos
     if (log) appendHookLog(absRoot, logEntry(event, input, out, trace, { absRoot, ms: Date.now() - t0, parsed: memo !== null, before, after: deliverySnapshot(state) }));
     return out;
   } catch (e) {
+    const stopped = rootCommands(outOfTimeAnswer(e, event, trace), absRoot, input.cwd);
+    if (stopped) {
+      // nothing of this run is remembered but that it was stopped: the next firing checks the same edit
+      writeSession(sessionPath, { ...readSession(sessionPath), ranOut: event });
+      if (log) appendHookLog(absRoot, logEntry(event, input, stopped, trace, { absRoot, ms: Date.now() - t0, parsed: false, before, after: before }));
+      return stopped;
+    }
     return { json: { systemMessage: `VibeGraph ${event} hook failed, so nothing was checked this time: ${String(e?.message ?? e).slice(0, 300)}` } };
   }
 }

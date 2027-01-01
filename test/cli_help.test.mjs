@@ -7,6 +7,7 @@
 // --skill options and `explain` the description of `databases`.
 //
 //   npm run test:cli-help
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

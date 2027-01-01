@@ -6,6 +6,7 @@
 // `vibegraph_show` take the same road. Needs `npm run build`.
 //
 //   npm run test:navigate
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -13,6 +14,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import WebSocket from "ws";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const PORT = 4391;
 const URL_ = `http://127.0.0.1:${PORT}`;

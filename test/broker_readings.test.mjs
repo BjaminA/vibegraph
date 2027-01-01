@@ -6,6 +6,7 @@
 // condition); which condition holds, and what an unread site hands, is a
 // reading Claude proposes as a `hands` claim, citing lines, and a person
 // agrees. Run on a copy of test/fixtures/arch/broker_demo (claims are written).
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

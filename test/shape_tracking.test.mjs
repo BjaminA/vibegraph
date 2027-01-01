@@ -6,6 +6,7 @@
 // family's zone, charged to the process that wires them, for zero tokens.
 //
 //   npm run test:shape-tracking
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

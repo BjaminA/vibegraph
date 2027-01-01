@@ -6,6 +6,7 @@
 // to be undeclared, and the others said to be provided by their platform.
 //
 //   npm run test:platform-env
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

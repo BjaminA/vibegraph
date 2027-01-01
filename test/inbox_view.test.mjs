@@ -7,6 +7,7 @@
 //                is the first one's answer; a change to any of them is not
 //
 //   npm run test:inbox-view
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";

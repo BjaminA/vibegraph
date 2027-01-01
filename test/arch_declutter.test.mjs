@@ -21,6 +21,7 @@
 // call the same eight tools, plus hops between them.
 //
 //   npm run test:arch-declutter
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildArchLayout, drawnCardHeight, PORT_PITCH } from "../src/webview/system/archLayout.ts";

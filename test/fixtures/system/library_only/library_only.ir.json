@@ -1006,6 +1006,11 @@
         "source": "module/_validate_shape.fn/for@0/if@0",
         "target": "module/_validate_shape.fn/for@0/if@0/raise@0",
         "type": "contains"
+      },
+      {
+        "source": "module/generate_batch.fn/_validate_shape.call",
+        "target": "module/_validate_shape.fn",
+        "type": "reference"
       }
     ],
     "symbolIndex": [

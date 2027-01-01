@@ -9,6 +9,7 @@
 //   orchestrator exports CACHE_ROOT=".../output_cache"; web/app/api/cached reads process.env.CACHE_ROOT
 //
 //   npm run test:arch-hubs
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

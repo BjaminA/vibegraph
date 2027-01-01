@@ -11,6 +11,7 @@
 //   - a bare word no script declares is not a hop
 //
 //   npm run test:invoked-variants
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

@@ -8,6 +8,7 @@
 // of walks over the project does not grow with the number of threads.
 //
 //   npm run test:facts-once
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

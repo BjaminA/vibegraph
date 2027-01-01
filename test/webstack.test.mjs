@@ -6,6 +6,7 @@
 // to believe it, and it is how test:ir-fidelity earned its keep.
 //
 //   npm run test:webstack
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";

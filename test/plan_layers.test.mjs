@@ -10,6 +10,7 @@
 // each module's starting rule.
 //
 //   npm run test:plan-layers
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

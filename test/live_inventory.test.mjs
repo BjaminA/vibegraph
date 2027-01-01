@@ -11,6 +11,7 @@
 // word (`owner-of-entry`, `any-writer`) is never counted as a writer.
 //
 //   npm run test:live-inventory
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

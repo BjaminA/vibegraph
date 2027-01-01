@@ -6,6 +6,7 @@
 // gate, through the bash chokepoint.
 //
 //   npm run test:workflow-shell
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";

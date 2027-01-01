@@ -13,7 +13,8 @@ The current results are in [`bench/results/arch/1a-baseline.md`](../results/arch
 | `npm run test:arch-bench` | tests the scorer, the controls and the answer key |
 | `npm run bench:arch:1b` | the candidate components (1B): report and timings, a few minutes. Takes `--no-timing` and `--out DIR` too. See [Candidate components](#candidate-components-1b) |
 | `npm run bench:arch:1b:check` | rebuilds the 1B report and compares it, as above |
-| `npm run test:arch-candidates` | tests the candidate view, the preview, the choice rule and the freeze |
+| `npm run bench:arch:1b:compare` | writes the comparison of the original 1B run with the current one. With `-- --check` it rebuilds and compares, and writes nothing. See [The corrected baseline](#the-corrected-baseline) |
+| `npm run test:arch-candidates` | tests the candidate view, the preview, the choice rule, the freeze and the comparison |
 
 A fresh checkout needs `npm ci` and the Python packages in `requirements.txt`.
 
@@ -136,6 +137,20 @@ They are compared with the existing clusters read as components, which nothing i
 - *Why a boundary is there*: each listed boundary says what lies between its two sides. It lists every piece of evidence that crosses it, with file and line. For each shared service, shared store or start that both sides meet in, it holds a reference to that record and one file and line for each side. The record holds the symbols and the other lines. The one-line reason is a summary: it counts what crosses, names at most four of the things both sides meet in, and counts the lines inside each side. It gives no cause for the two being apart.
 - *Why something is shared, a start or unassigned*: a shared service or store says how many pieces of code use or write it and in how many components they ended. A start says how many files with entry points of their own it imports or calls, or how many pieces of code it alone uses. Unassigned code says what the evidence ties it to. These are counted when everything is placed.
 
+### The corrected baseline
+
+The parser used to link a Python call only to a function written above it. That was corrected on 2026-12-29, after the held-out set was opened. So there are two 1B results.
+
+| Files | What they are |
+|---|---|
+| [`1b-original/`](../results/arch/1b-original/1b-partition.md) | the run that 1B is judged on, kept byte for byte. A test pins the three files by hash |
+| [`1b-partition.md`](../results/arch/1b-partition.md) | the same method, projects and labels on the current code. `bench:arch:1b:check` compares with this one |
+| [`1b-corrected.md`](../results/arch/1b-corrected.md) | what differs, pair by pair |
+
+The corrected figures are a baseline for later work. They are not evidence on unseen projects. Of the four held-out projects only `vet_clinic` changed. Over all four, the simple method finds 45 of 70 links where the original run found 46, and 45 of its 49 joins are right where it was 46 of 47. The timings were not measured again, so `1b-timing.json` is the original file.
+
+### What the held-out set can still show
+
 **The held-out set has been used.** A changed method needs a new held-out set before it can claim anything. A better score on this one would only show that the change fits projects already seen.
 
 **How far to trust the held-out labels.**
@@ -152,7 +167,7 @@ They are compared with the existing clusters read as components, which nothing i
 - Two standing parts are not merged because of something both of them use.
 - In `hostkeep`, a shell project, the stores that are files on disk were not seen.
 - A program that starts another, or calls it over HTTP: the start or the HTTP call itself never joins them. They are joined only by other evidence, such as writing one table.
-- In Python, a call to a function defined further down the same file has no link, so it is no evidence.
+- In Python, a call to a function defined further down the same file had no link in the original run, so it was no evidence. The parser links it now.
 
 **Stability.** Each case is disturbed four ways: shuffled facts, a folder renamed, an unrelated file added, one call added between two components. The measure is the pairs of units whose relation changed, together or not, among the units both runs hold.
 
@@ -182,3 +197,4 @@ They are compared with the existing clusters read as components, which nothing i
 | `timing1b.mjs`, `peak1b.mjs` | time and peak memory |
 | `1b-protocol.json`, `protocol1b.mjs`, `freeze1b.mjs` | what was fixed first, and its hashes |
 | `run1b.mjs` | the 1B command |
+| `compare1b.mjs` | the original run beside the current one |

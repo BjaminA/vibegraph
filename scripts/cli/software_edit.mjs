@@ -6,7 +6,7 @@
 // edits it (Claude Code running this is a model: its edit sends the spec back
 // to draft — actor.mjs).
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { applySpecEdit, editRule, editUnknown } from "../../src/server/software_edit.ts";
@@ -33,15 +33,22 @@ export function runSoftwareEdit({ root, spec, action, sub, values, done, env = p
   if (action === "edit") {
     const dir = mkdtempSync(join(tmpdir(), "vg-spec-"));
     const file = join(dir, `${spec.tool.replace(/[@/]/g, "_")}.json`);
-    writeFileSync(file, JSON.stringify(spec, null, 2) + "\n");
+    const given = JSON.stringify(spec, null, 2) + "\n";
+    writeFileSync(file, given);
+    // The copy holds what the person typed, so it goes only once that is saved
+    // or when nothing was typed in it. No sweep ever takes one (temp_files.mjs).
+    const discard = () => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* a leftover copy harms nothing */ } };
     const editor = env.VISUAL || env.EDITOR || "nano";
     const [cmd, ...args] = editor.split(/\s+/);
     const r = spawnSync(cmd, [...args, file], { stdio: "inherit", env });
     if (r.error || r.status !== 0) return done(`the editor (${editor}) did not finish cleanly — nothing written; your copy is at ${file}`, 1);
-    let after;
-    try { after = JSON.parse(readFileSync(file, "utf-8")); } catch (e) { return done(`not valid JSON (${e.message}) — nothing written; your copy is at ${file}`, 1); }
+    let after, text;
+    try { text = readFileSync(file, "utf-8"); after = JSON.parse(text); } catch (e) { return done(`not valid JSON (${e.message}) — nothing written; your copy is at ${file}`, 1); }
     const out = applySpecEdit(root, spec, after, by);
-    return out.error ? done(`refused, nothing written: ${out.error}\nyour copy is at ${file} — fix it and run: vibegraph-knowledge software edit ${spec.tool}`, 1) : report(out, done, root);
+    if (out.error) return done(`refused, nothing written: ${out.error}\nyour copy is at ${file} — fix it and run: vibegraph-knowledge software edit ${spec.tool}`, 1);
+    if (!out.changes.length && text !== given) return done(`no change that a spec records; nothing written. Your copy is at ${file}`);
+    discard();
+    return report(out, done, root);
   }
   const parseCheck = (v) => {
     if (v === undefined) return { value: undefined };

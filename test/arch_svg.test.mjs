@@ -6,6 +6,7 @@
 // writes nothing; `brief --contract` prints the contract alone.
 //
 //   npm run test:arch-svg            (VG_REGEN=1 rewrites the snapshot)
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +19,8 @@ import { buildCrossingIndex } from "../src/server/crossings.ts";
 import { archModelForEnvelope } from "../src/server/arch_envelope.ts";
 import { archLensData } from "../src/server/arch_html.ts";
 import { renderArchSvg } from "../src/server/arch_svg.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const SNAP = "test/fixtures/arch_svg/views_demo.overview.svg";
 let tmp, root, model, env;

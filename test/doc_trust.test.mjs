@@ -5,6 +5,7 @@
 // facts, the architecture proposal, the tool classifier, the direction draft)
 // leave unconfirmed documents out and say so.
 
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

@@ -10,6 +10,7 @@
 //   - a slim thread's contract says it is one.
 //
 //   npm run test:slim-test-threads
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, mkdtempSync, rmSync } from "node:fs";

@@ -3,6 +3,7 @@
 // skill vibegraph-promise and its page docs/guide/PROMISES.html).
 //
 //   npm run test:promise
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";

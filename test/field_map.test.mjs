@@ -14,6 +14,7 @@
 //      stays ambiguous carries no keys
 //
 //   npm run test:field-map
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

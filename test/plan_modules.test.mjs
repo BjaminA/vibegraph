@@ -9,6 +9,7 @@
 // imported by name is PROJECT code the linker follows.
 //
 //   npm run test:plan-modules
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

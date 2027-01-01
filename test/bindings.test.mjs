@@ -7,6 +7,7 @@
 // an example template's case is a unit test below).
 //
 //   npm run test:bindings
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { buildBudget, isOutOfTime } from "./build_budget.mjs";
 import { cacheDirFor } from "./envelope_cache.mjs";
 import { computeDataflow } from "../src/server/dataflow.ts";
 import { ratifiedSpecRows } from "../src/server/software_store.ts";
@@ -26,8 +27,14 @@ export function untrustedBaseline(env, absRoot, state) {
   if (state.dataflowBaseline) return;
   try { state.dataflowBaseline = cachedDataflow(env, absRoot).findings.map(findingKey); } catch { state.dataflowBaseline = []; }
 }
-export function newUntrustedNote(env, absRoot, state) {
+/** Said when the hook's time was spent before this check could start. The
+ *  session's record is left alone, so a later run still reports a new flow. */
+const NOT_RUN = "The untrusted-input check was NOT run this time: this hook's time was already spent when it was due. That is not a pass: whether this edit lets untrusted input reach a dangerous sink is not known. The next edit VibeGraph checks tries it again; `vibegraph dataflow` runs it now, with no time limit.";
+
+/** `budget` {deadline, now, onStage}: the hook's (cli/hook_budget.mjs); none, no limit. */
+export function newUntrustedNote(env, absRoot, state, budget = {}) {
   if (!state.dataflowBaseline) return null;
+  try { buildBudget(budget).check("untrusted input"); } catch (e) { if (isOutOfTime(e)) return NOT_RUN; throw e; }
   let report;
   try { report = cachedDataflow(env, absRoot); } catch { return null; }
   const seen = new Set(state.dataflowBaseline);

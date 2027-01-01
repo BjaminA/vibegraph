@@ -381,7 +381,24 @@ def _route_metadata(decorator_src, verb):
     return md or None
 
 
-def detect_public_api(file, ir, all_files, already_seeded_ids):
+def names_referenced_from_outside(all_files):
+    """{file: names some OTHER file that is not a test references there}, in
+    one pass over the edges. Asking per file read every file's edges once per
+    file: quadratic, and most of the Python discovery step on a large project
+    (2026-12-29)."""
+    names = {}
+    for src_file, src_ir in all_files.items():
+        if _is_test_file(src_file):
+            continue
+        for e in src_ir.get("edges", []):
+            target = e.get("targetFile")
+            qt = e.get("qualifiedTarget", "")
+            if target and target != src_file and ":" in qt:
+                names.setdefault(target, set()).add(qt.split(":", 1)[1])
+    return names
+
+
+def detect_public_api(file, ir, referenced, already_seeded_ids):
     """Module-scope function_def / class_def with at least one
     incoming cross-file `reference` edge from a different file.
     Skips anything already classified by a higher-precedence kind.
@@ -391,16 +408,7 @@ def detect_public_api(file, ir, all_files, already_seeded_ids):
     fn_by_id = {n["id"]: n
                 for n in (find_function_defs(ir) + find_class_defs(ir))}
     listed = module_all(ir)
-    incoming_names = set()
-    for src_file, src_ir in all_files.items():
-        if src_file == file or _is_test_file(src_file):
-            continue
-        for e in src_ir.get("edges", []):
-            if e.get("targetFile") != file:
-                continue
-            qt = e.get("qualifiedTarget", "")
-            if ":" in qt:
-                incoming_names.add(qt.split(":", 1)[1])
+    incoming_names = referenced.get(file, set())
     for fn_id, fn in fn_by_id.items():
         # Keyed by (file, id): node ids are structural paths and repeat across
         # files, so a bare id let a cli entry in export.py hide the
@@ -545,8 +553,9 @@ def discover(all_files, manual_seeds_path: Optional[str] = None):
         claim(detect_test(file, ir), "test")
     # public_api needs the seeded set to skip route/cli/test entries.
     seeded_node_ids = {(e["file"], e["irNodeId"]) for bucket in by_kind.values() for e in bucket}
+    referenced = names_referenced_from_outside(all_files)
     for file, ir in all_files.items():
-        for e in detect_public_api(file, ir, all_files, seeded_node_ids):
+        for e in detect_public_api(file, ir, referenced, seeded_node_ids):
             key = (e["file"], e["irNodeId"])
             if key in seeded_ids:
                 continue

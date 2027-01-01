@@ -1,5 +1,6 @@
 // Run from source with npm run test:work-cli. The installed CLI is exercised
 // separately in cli_pack.test.mjs. No paid model, network or real repository writes.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

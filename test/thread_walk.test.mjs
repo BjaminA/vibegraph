@@ -14,6 +14,7 @@
 // Pinned against test/fixtures/threads/fork_demo.
 //
 //   npm run test:thread-walk
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";

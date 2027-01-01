@@ -10,6 +10,7 @@
 //      CLI handed `\\wsl.localhost\…` read it as a relative path.
 //
 //   npm run test:windows-paths
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";

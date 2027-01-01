@@ -5,6 +5,7 @@
 // Fixture test/fixtures/python_layout/shim_demo, copied.
 //
 //   npm run test:rule-relevance
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";

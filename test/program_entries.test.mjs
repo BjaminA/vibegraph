@@ -7,6 +7,7 @@
 // but runs nothing, which must stay unseeded.
 //
 //   npm run test:program-entries
+import "./helpers/private_tmp.mjs";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

@@ -1,6 +1,7 @@
 // M-SQL.3 — a .sql file joins the project: what runs it (a hop and an
 // entry) and the functions other .sql files define (a link). A .sql path is
 // RUN only where something that runs SQL is handed it.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";

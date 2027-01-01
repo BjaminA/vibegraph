@@ -7,6 +7,7 @@
 // generated knowledge/ are never asked for, and the setup guide carries it.
 //
 //   npm run test:decision-sharing
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

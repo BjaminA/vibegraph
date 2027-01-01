@@ -8,6 +8,7 @@
 // architecture-plan.html with planned boxes dashed; a closed plan writes none.
 //
 //   npm run test:plan-export
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

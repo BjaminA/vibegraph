@@ -6,6 +6,7 @@
 // imports, started by its clients through a stdio transport naming its build.
 //
 //   npm run test:tool-dispatch
+import "./helpers/private_tmp.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";

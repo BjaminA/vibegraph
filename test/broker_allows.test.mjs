@@ -3,6 +3,7 @@
 // names it may be handed, and the check reads what the code hands it from the
 // map's broker box. Run through checkStatedRules, the path `check` and the
 // Rules panel share. Fixture test/fixtures/arch/broker_demo.
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPolyglotEnvelope } from "../scripts/regen_polyglot.mjs";

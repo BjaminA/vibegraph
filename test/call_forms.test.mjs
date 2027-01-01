@@ -11,6 +11,7 @@
 // callers-only rule over it would read pass where it should not.
 //
 //   npm run test:call-forms
+import "./helpers/private_tmp.mjs";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

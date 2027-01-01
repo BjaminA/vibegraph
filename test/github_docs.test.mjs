@@ -112,7 +112,7 @@ test("granting the login is a person's step: refused when Claude Code runs it", 
   assert.notEqual(refused.status, 0);
   assert.match(refused.stdout + refused.stderr, /person's step/);
   assert.equal(githubGranted(root, "acme"), false);
-  const ok = cli(["setup", "grant", "github", "acme", root], { CLAUDECODE: "", VG_PERSON_NO_TTY: "1" });
+  const ok = cli(["setup", "grant", "github", "acme", root], { VG_PERSON_NO_TTY: "1" });
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(githubGranted(root, "acme"), true);
   assert.equal(cli(["setup", "revoke", "github", "acme", root], { CLAUDECODE: "1" }).status, 0, "taking a grant away is anyone's");

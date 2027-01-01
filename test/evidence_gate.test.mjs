@@ -7,6 +7,7 @@
 // document in one step (`sources trust --tracked`).
 //
 //   npm run test:evidence-gate
+import "./helpers/private_tmp.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
@@ -18,6 +19,8 @@ import { evidenceShort, evidenceOf } from "../src/server/evidence_check.ts";
 import { personOnlyStep } from "../scripts/cli/actor.mjs";
 import { trackedToTrust } from "../scripts/cli/sources.mjs";
 import { decideDocTrust, trustedDocFiles } from "../src/server/doc_trust.ts";
+import { actAsPerson } from "./helpers/person.mjs";
+actAsPerson(); // acts as a person, whoever runs it
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CLI = join(ROOT, "scripts/cli/main.mjs");

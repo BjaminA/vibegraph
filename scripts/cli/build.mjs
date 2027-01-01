@@ -28,7 +28,7 @@ const VENDOR = join(PKG, "vendor", "scripts");
 
 /** The Python scripts buildPolyglotEnvelope spawns (scripts/regen_polyglot.mjs
  *  + src/server/languages.ts). Each imports only the stdlib and libcst. */
-export const PYTHON_SCRIPTS = ["parse_cst.py", "literal_table.py", "receiver_types.py", "key_paths.py", "env_reads.py", "sql_text.py", "public_api.py", "reexports.py", "syspath_eval.py", "syspath_roots.py", "io_catalogue.py", "io_effects.json", "cross_file_link.py", "discover_entry_points.py", "thin_script_entry.py", "extract_thread.py", "build_system_tier.py", "effect_target.py"];
+export const PYTHON_SCRIPTS = ["parse_cst.py", "literal_table.py", "receiver_types.py", "key_paths.py", "env_reads.py", "forward_refs.py", "sql_text.py", "public_api.py", "reexports.py", "syspath_eval.py", "syspath_roots.py", "io_catalogue.py", "io_effects.json", "cross_file_link.py", "discover_entry_points.py", "thin_script_entry.py", "extract_thread.py", "parent_watch.py", "build_system_tier.py", "effect_target.py"];
 /** M-FLOW.2 — Node scripts at scripts/ root the pipeline spawns (the
  *  frontends under scripts/frontends/ are copied whole, below). */
 // node_tracer.mjs: loaded into a project's own processes (`trace enable`), so it is a file, not bundled
